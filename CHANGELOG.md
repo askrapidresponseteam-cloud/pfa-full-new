@@ -1,3 +1,13 @@
+## v1.655
+
+- **The email in gandhim's inbox: their address and mobile easy to take, and no need to take them.** Owner, 28 Nov 2026: "admins who receive email on gandhim say they cannot copy paste the email ID easily from the form.. can you make that process simpler. though one doesnt actually have to copy them".
+  - The address sat at the right of a ruled line, beside its label: a phone wrapped it, a long press took the label too, and a tap opened a new email from gandhim's own mailbox, outside the thread.
+  - Now the person's email and mobile each sit on a line of their own under the opening sentence, large and alone, so a long press takes just the address; in mail apps that honour it (Apple Mail, the iPhone's Mail, Outlook) one tap or double click selects the whole of it.
+  - Under them, "Write to Asha": it opens a new email to info@ with the record's reference in the subject. Whatever is written there is filed on the record and sent on to the person from info@, the same as pressing Reply. A line under it says so: no need to copy their address.
+  - The same on the email carrying the person's reply (Asha Rao wrote back), and on the Conversations and Old site members relays (address on its own line; Reply reaches them).
+  - The opening sentence is shorter: "To answer Asha Rao, press Reply. Your reply goes to them from info@ and is kept with this submission in the admin panel. Reply is enough: no Reply All, and no address to copy."
+  - test/email-thread.test.js: the address and mobile alone on their lines, the button's email to info@ carries the reference, and Madam's email through it is filed on the record and reaches the person from info@.
+
 ## v1.654
 
 - **Every email to info@ is kept and answered, back and forth, all through info@.** Owner, 28 Nov 2026: "ensure every revert/reply of email is properly sent and received from info@ for all queries and responses.. back and forth".

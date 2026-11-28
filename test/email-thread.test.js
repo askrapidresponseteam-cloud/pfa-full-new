@@ -916,3 +916,34 @@ test('the panel shows who wrote back, and no longer says volunteers and membersh
   assert.match(html, /every application included \(caregiver, membership, volunteer and job\), without any payment in it/);
   assert.deepEqual([...require('../lib/submission-forward.js').PANEL_ONLY_KINDS], ['PFA-VI'], 'only internship applications are kept to the panel, for the monthly report (14 Nov 2026)');
 });
+
+/* ---- owner, 28 Nov 2026: "cannot copy paste the email ID easily" --------- */
+
+test('the copy in gandhim\'s inbox: their email and mobile each on a line of their own, easy to take, and "Write to" reaches them from info@ without copying anything', async () => {
+  const res = await submit('PFA-Q', { question: 'Is the vet open on Sunday?', topic: 'An animal I found or feed', ...PLACE, name: 'Asha Rao', mobile: '9876543210', email: PERSON_A }, 'ask.html');
+  const ref = res.json.reference;
+  const copy = lastInboxCopy();
+  /* the address alone in its element, selectable whole, never beside its label */
+  assert.match(copy.html, new RegExp('user-select:all;word-break:break-all">' + PERSON_A.replace(/[.]/g, '\\.') + '</div>'));
+  assert.match(copy.html, /user-select:all;word-break:break-all">9876543210<\/div>/);
+  assert.match(copy.text, new RegExp('^Email: ' + PERSON_A.replace(/[.]/g, '\\.') + '$', 'm'), 'the plain text keeps it on a line of its own');
+  assert.match(copy.html, /no address to copy/);
+  /* the button: a new email to info@ under this record's subject */
+  const href = (/href="(mailto:[^"]+)"/.exec(copy.html) || [])[1];
+  assert.ok(href, 'Write to Asha is there');
+  const url = new URL(href.replace(/&amp;/g, '&'));
+  assert.equal(url.pathname.toLowerCase(), SITE_MAILBOX);
+  const subject = url.searchParams.get('subject');
+  assert.ok(subject.includes(ref));
+  assert.match(copy.html, />Write to Asha</);
+
+  /* Madam presses it and writes: a new email, no thread headers, from her inbox */
+  const before = toPersonA().length;
+  const sent = await arrives({ from: `Gandhi M <${INBOX}>`, to: [SITE_MAILBOX], subject, messageId: '<write1@mail.sansad.in>', date: new Date().toISOString(), text: 'Yes, from 10 to 2 on Sundays.' });
+  assert.equal(sent.json.filed, true, sent.raw.slice(0, 200));
+  assert.equal(sent.json.reference, ref, 'filed on the record it names');
+  const out = toPersonA().slice(before);
+  assert.equal(out.length, 1, 'sent on to Asha');
+  assert.equal(bare(out[0].from), SITE_MAILBOX, 'from info@, not from gandhim');
+  assert.match(out[0].text, /10 to 2 on Sundays/);
+});
