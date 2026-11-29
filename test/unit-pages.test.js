@@ -94,4 +94,6 @@ test('a unit\'s own page is kept as it is: PFA Khamgaon\'s, with its pictures as
   execFileSync(process.execPath, [path.join(ROOT, 'scripts', 'build-unit-pages.js'), '--check'], { stdio: 'pipe' });
   /* and the units page's profile links to it */
   assert.match(read('units.html'), /Visit the PFA ' \+ esc\(r\.city\) \+ ' page/);
+  /* and every unit's card in the list, too (owner, 29 Nov 2026: "dont see that link at all") */
+  assert.match(read('units.html'), /'<a class="u-unit__page" href="' \+ esc\(PAGE_OF\[u\.c\.toLowerCase\(\)\]\) \+ '">Visit the PFA ' \+ esc\(u\.c\) \+ ' page<\/a>'/);
 });

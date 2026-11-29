@@ -206,6 +206,9 @@ input,button{font-family:inherit;font-size:inherit;color:inherit}
 .u-unit__work{margin:6px 0 0;font-size:13px;line-height:1.5;color:var(--ink)}
 .u-unit__addr{margin-top:4px;font-size:12.5px;line-height:1.5;color:var(--muted);
   display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.u-unit__page{display:block;margin-top:12px;padding:11px 14px;border:1px solid var(--ink,#111);color:var(--ink,#111);font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;text-align:center;text-decoration:none;line-height:1.4}
+.u-unit__page:hover{background:var(--ink,#111);color:#fff}
+.u-unit__page:focus-visible{outline:2px solid var(--ink,#111);outline-offset:3px}
 .u-unit__reach{display:flex;flex-direction:column;gap:10px;margin-top:auto;padding-top:14px;min-width:0}
 /* Every number is a button that dials. Mobiles read in the Indian way,
    five and five; landlines as PFA publishes them. */
@@ -1640,6 +1643,14 @@ if (root.document && root.document.head) apply(read());
      UNITS, which is the source page's own order, so a list grouped by region
      and state counted 6, 7, 8 ... 41 ... 42 and looked random. */
   var seen = 0;
+  /* each unit's own page, by its town, from the list of unit pages on this
+     page (owner, 29 Nov 2026: "where is that pFa khamgaon page .. dont see
+     that link at all"): on every unit's card as well as in its profile */
+  var PAGE_OF = {};
+  [].slice.call(document.querySelectorAll('a[href^="units/"]')).forEach(function(a){
+    var k = a.textContent.trim().toLowerCase();
+    if (k && !PAGE_OF[k]) PAGE_OF[k] = a.getAttribute('href');
+  });
   var html = '';
   states.forEach(function(st){
     var list = byState[st].slice().sort(function(a, b){ return a.c.localeCompare(b.c); });
@@ -1683,6 +1694,7 @@ if (root.document && root.document.head) apply(read());
         + (u.w ? '<p class="u-unit__work">' + esc(u.w) + '</p>' : '')
         + (k && k.a ? '<span class="u-unit__addr" title="' + esc(k.a) + '">' + esc(k.a) + '</span>' : '')
         + '<span class="u-unit__reach">' + reach + '</span>'
+        + (PAGE_OF[u.c.toLowerCase()] ? '<a class="u-unit__page" href="' + esc(PAGE_OF[u.c.toLowerCase()]) + '">Visit the PFA ' + esc(u.c) + ' page</a>' : '')
         + '</article>';
     });
     html += '</div></section>';

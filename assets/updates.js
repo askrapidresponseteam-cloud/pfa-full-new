@@ -282,23 +282,47 @@
       '<span class="upd__play"><span class="upd__chip">' + PLAY + '</span><span class="upd-fbcover__word">Play</span></span></button></div>';
     var cover = box.querySelector('.upd-fbcover');
     var word = box.querySelector('.upd-fbcover__word');
-    var ended = false;
+    var ended = false, started = false, waitT = 0;
     function show(say) { cover.hidden = false; word.textContent = say; }
+    /* Never left behind the cover (owner, 29 Nov 2026: "why is this video
+       not playing"). Tested in Chrome on the live site that day: Facebook's
+       player will not start a film with its sound on when asked from our
+       page, only from a press on its own button, and asked to turn the sound
+       on while playing it stops. Started without sound it always plays. So a
+       press on the cover asks it to play as it is (a film already heard
+       resumes with its sound); if it has not begun a moment later it is
+       started without sound, and its own speaker button turns the sound on;
+       and if Facebook does not answer at all, the cover lifts and Facebook's
+       own player is there to press. The cover never stays over a film. */
+    function lift() { clearTimeout(waitT); cover.hidden = true; }
     function go() {
       var pl = want.player;
-      if (!pl) { want.go = true; word.textContent = 'Starting'; return; }
-      try { pl.unmute(); if (pl.setVolume) pl.setVolume(1); if (ended && pl.seek) pl.seek(0); pl.play(); } catch (e) { /* its own button, below the cover */ }
+      if (!pl) {
+        want.go = true; word.textContent = 'Starting';
+        clearTimeout(waitT);
+        waitT = setTimeout(function () { if (!want.player) lift(); }, 7000);
+        return;
+      }
+      started = false;
+      try { if (ended && pl.seek) pl.seek(0); pl.play(); } catch (e) { lift(); return; }
       ended = false;
+      clearTimeout(waitT);
+      waitT = setTimeout(function () {
+        if (started) return;
+        try { pl.mute(); pl.play(); } catch (e) { lift(); return; }
+        waitT = setTimeout(function () { if (!started) lift(); }, 2500);
+      }, 900);
     }
     cover.addEventListener('click', go);
+    /* it was opened by a press: it starts as soon as Facebook's player is there */
+    go();
     want.ready = function (pl) {
       try {
-        pl.subscribe('startedPlaying', function () { cover.hidden = true; ended = false; });
-        pl.subscribe('paused', function () { show('Play'); });
-        pl.subscribe('finishedPlaying', function () { ended = true; show('Watch again'); });
-      } catch (e) { /* the cover stays until pressed */ }
-      /* opened by a press: start it now, with its sound */
-      want.go = true;
+        pl.subscribe('startedPlaying', function () { started = true; lift(); ended = false; });
+        pl.subscribe('paused', function () { if (started) show('Play'); });
+        pl.subscribe('finishedPlaying', function () { ended = true; started = false; show('Watch again'); });
+      } catch (e) { lift(); return; }
+      /* opened by a press: start it now */
       if (want.go) go();
     };
     letPlaySound(box);

@@ -285,7 +285,8 @@ test('wiring: routes, panel sections, page holders, rules, policy, and no long d
   /* never an empty frame: an older update without a picture, or one whose picture fails, shows PFA's own (27 Nov 2026) */
   /* with its sound on (27 Nov 2026): Facebook's player API turns it on once ready, the frame let play sound */
   assert.match(upd, /var FB_SDK = 'https:\/\/connect\.facebook\.net\/en_US\/sdk\.js';/);
-  assert.match(upd, /pl\.unmute\(\); if \(pl\.setVolume\) pl\.setVolume\(1\);/);
+  /* (29 Nov 2026) the page never asks Facebook for sound: Facebook stops a film for that. Played for real in test/facebook-film-plays.test.js */
+  assert.doesNotMatch(upd, /pl\.unmute\(\)/);
   assert.match(upd, /f\.setAttribute\('allow', 'autoplay; encrypted-media/);
   for (const f of ['vercel.json', 'firebase.json']) assert.match(read(f), /script-src [^;]*https:\/\/connect\.facebook\.net/, f);
   /* (29 Nov 2026) and never a stand-in photograph shared between posts: no picture of its own, or one an earlier update shows, is set in type */
@@ -337,9 +338,10 @@ test('no two updates carry the same picture: the same upload, the same picture u
    film: "more in video to never be shown". */
 test('a Facebook film is covered by its own picture whenever it is not playing, so Facebook\'s "More in Video" never shows', () => {
   const upd = read('assets/updates.js');
-  assert.match(upd, /pl\.subscribe\('startedPlaying', function \(\) \{ cover\.hidden = true;/, 'playing: the cover goes');
-  assert.match(upd, /pl\.subscribe\('paused', function \(\) \{ show\('Play'\); \}\);/, 'paused: the cover comes back');
-  assert.match(upd, /pl\.subscribe\('finishedPlaying', function \(\) \{ ended = true; show\('Watch again'\); \}\);/, 'ended: the cover, to watch again');
+  /* what the cover does is played for real, against a Facebook player that behaves as Facebook's does, in test/facebook-film-plays.test.js */
+  assert.match(upd, /pl\.subscribe\('startedPlaying', function \(\) \{ started = true; lift\(\);/, 'playing: the cover goes');
+  assert.match(upd, /pl\.subscribe\('paused', function \(\) \{ if \(started\) show\('Play'\); \}\);/, 'paused: the cover comes back');
+  assert.match(upd, /pl\.subscribe\('finishedPlaying', function \(\) \{ ended = true; started = false; show\('Watch again'\); \}\);/, 'ended: the cover, to watch again');
   assert.match(upd, /class="upd-fbcover"/);
   assert.doesNotMatch(upd, /'<iframe data-fb="'/, 'no bare Facebook frame left in a card, uncovered');
   assert.match(upd, /var fbBox = e\.target\.closest\('\[data-fbplay\]'\)/, 'a card\'s film plays in its card, under the same cover');
