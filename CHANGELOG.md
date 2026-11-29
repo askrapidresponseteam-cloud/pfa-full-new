@@ -1,3 +1,7 @@
+## v1.660
+
+- **A new Newsroom story: Madhuri Dixit calls Indie dogs the smartest and most intelligent.** Owner, 29 Nov 2026: "add 1 more in news room", with the Times of India's report. Under Articles, For the animals, first as the newest: on Kon Honar Crorepati she said she has two dogs, an Indie and a Poodle, praised Indian dogs as very smart and quick to learn a home's routine, and asked the audience to clap for them (26 November 2026, Mumbai). It links to the Times of India's report. Its photograph is its own: an Indian pariah dog puppy by Anipixels, free to use under the Unsplash License, shown from images.unsplash.com, which the site's Content-Security-Policy (which picture hosts a browser may load) now allows.
+
 ## v1.659
 
 - **Facebook's "More in Video" never shows.** Owner, 29 Nov 2026: "more in video to never be shown". Facebook's player lays a panel of other films from the same page over its own whenever it is not playing (before it starts, paused, ended), and has no setting to stop it. Now, whenever a Facebook film is not playing, the update's own picture and a play button lie over it, leaving Facebook's controls along the foot free; playing, the cover is gone. Facebook's player says which (its Embedded Video Player API: started playing, paused, finished). The same in the Newsroom's cards, where a Facebook film now shows its picture and plays in its card when pressed, and in the player that opens from the bell. One thing it cannot reach: inside Facebook's own fullscreen, which is Facebook's page, not ours.

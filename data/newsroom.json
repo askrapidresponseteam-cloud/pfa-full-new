@@ -229,6 +229,24 @@
           }
         ]
       }
+    },
+    {
+      "slug": "madhuri-dixit-indie-dogs",
+      "desk": "work",
+      "tag": "Indie dogs",
+      "title": "Madhuri Dixit calls Indie dogs the smartest and most intelligent",
+      "dek": "On the quiz show Kon Honar Crorepati, the actor said she has two dogs, an Indie and a Poodle, praised Indian dogs as very smart and quick to learn a home's routine, and asked the audience to clap for them.",
+      "date": "2026-11-26",
+      "place": "Mumbai",
+      "from": "The Times of India",
+      "image": {
+        "src": "https://images.unsplash.com/photo-1655108624627-2802306434d8?auto=format&fit=crop&w=1200&q=70",
+        "alt": "An Indian pariah dog puppy, an Indie, looking up"
+      },
+      "link": {
+        "href": "https://timesofindia.indiatimes.com/entertainment/hindi/bollywood/news/madhuri-dixit-lauds-indie-dogs-calls-them-the-smartest-and-most-intelligent/articleshow/136182930.cms",
+        "label": "Read in The Times of India"
+      }
     }
   ]
 }
