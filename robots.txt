@@ -2,6 +2,7 @@
 # /api/admin/* response; this covers the page itself.
 User-agent: *
 Disallow: /admin.html
+Disallow: /unit-portal/
 Disallow: /api/
 
 Sitemap: https://peopleforanimalsindia.org/sitemap.xml

@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#ffffff">
+<title>Unit portal &#183; People for Animals</title>
+<!-- Each PFA unit's own portal (owner, 29 Nov 2026): the intake diary,
+     the animals in care, their treatment and follow-ups, the unit's money,
+     and the weekly report to headquarters. One page, signed in; everything
+     it shows comes from /api/unit/* for this person's unit only. -->
+<link rel="preload" href="/fonts/marcellus-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/unit-portal.css">
+</head>
+<body>
+<div class="up" id="up">
+  <header class="up-top">
+    <a class="up-brand" href="/" aria-label="People for Animals home">
+      <span class="up-brand-name">People for Animals</span>
+      <span class="up-brand-unit" id="upUnitName">Unit portal</span>
+    </a>
+    <button class="up-quiet" type="button" id="upSignOut" hidden>Sign out</button>
+  </header>
+
+  <!-- before signing in: sign in, set a password from a link, or ask for one -->
+  <main class="up-door" id="upDoor" hidden>
+    <section class="up-card" id="upSignIn" hidden>
+      <h1>Sign in to your unit</h1>
+      <p class="up-lede">For PFA units and their teams. Your unit lead or PFA headquarters gives you access.</p>
+      <form id="upSignInForm" novalidate>
+        <label class="up-field"><span>Email</span><input type="email" name="email" autocomplete="username" required inputmode="email"></label>
+        <label class="up-field"><span>Password</span><input type="password" name="password" autocomplete="current-password" required></label>
+        <label class="up-check"><input type="checkbox" name="keep" checked><span>Keep me signed in on this device</span></label>
+        <p class="up-msg" role="alert" hidden></p>
+        <button class="up-btn" type="submit">Sign in</button>
+      </form>
+      <button class="up-link" type="button" id="upForgotOpen">Forgot your password, or never set one?</button>
+    </section>
+
+    <section class="up-card" id="upForgot" hidden>
+      <h1>Get a password link</h1>
+      <p class="up-lede">Give the email your unit added you with. If it is on a unit's team, a link to set a password is sent to it.</p>
+      <form id="upForgotForm" novalidate>
+        <label class="up-field"><span>Email</span><input type="email" name="email" autocomplete="username" required inputmode="email"></label>
+        <p class="up-msg" role="alert" hidden></p>
+        <button class="up-btn" type="submit">Send the link</button>
+      </form>
+      <button class="up-link" type="button" data-door="signin">Back to sign in</button>
+    </section>
+
+    <section class="up-card" id="upSetup" hidden>
+      <h1>Set your password</h1>
+      <p class="up-lede" id="upSetupFor"></p>
+      <form id="upSetupForm" novalidate>
+        <label class="up-field"><span>New password</span><input type="password" name="password" autocomplete="new-password" required minlength="10"></label>
+        <label class="up-field"><span>The same again</span><input type="password" name="again" autocomplete="new-password" required></label>
+        <p class="up-hint">At least 10 characters. A short sentence you will remember works well.</p>
+        <p class="up-msg" role="alert" hidden></p>
+        <button class="up-btn" type="submit">Set password and sign in</button>
+      </form>
+    </section>
+  </main>
+
+  <!-- signed in -->
+  <div class="up-app" id="upApp" hidden>
+    <nav class="up-nav" aria-label="Portal">
+      <button type="button" data-go="today" aria-current="page"><i class="ic ic-today" aria-hidden="true"></i><span>Today</span></button>
+      <button type="button" data-go="diary"><i class="ic ic-diary" aria-hidden="true"></i><span>Diary</span></button>
+      <button type="button" data-go="animals"><i class="ic ic-paw" aria-hidden="true"></i><span>Animals</span></button>
+      <button type="button" data-go="care"><i class="ic ic-care" aria-hidden="true"></i><span>Care</span></button>
+      <button type="button" data-go="money" data-need="write"><i class="ic ic-money" aria-hidden="true"></i><span>Money</span></button>
+      <button type="button" data-go="more"><i class="ic ic-more" aria-hidden="true"></i><span>More</span></button>
+    </nav>
+    <main class="up-main" id="upMain" tabindex="-1"></main>
+  </div>
+
+  <div class="up-sheet" id="upSheet" hidden>
+    <div class="up-sheet-in" role="dialog" aria-modal="true" aria-labelledby="upSheetTitle">
+      <div class="up-sheet-head"><h2 id="upSheetTitle"></h2><button type="button" class="up-x" id="upSheetShut" aria-label="Close"></button></div>
+      <div class="up-sheet-body" id="upSheetBody"></div>
+    </div>
+  </div>
+  <p class="up-toast" id="upToast" role="status" hidden></p>
+</div>
+<script src="/assets/firebase-config.js"></script>
+<script src="/assets/unit-exif.js"></script>
+<script src="/assets/unit-portal.js"></script>
+</body>
+</html>

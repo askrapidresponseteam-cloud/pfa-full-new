@@ -776,6 +776,7 @@ body label :is(small,.opt){font-size:inherit;line-height:inherit;vertical-align:
       <button class="tab" type="button" data-tab="internship">Internship<span class="pip" id="pipIntern" hidden>0</span></button>
       <button class="tab" type="button" data-tab="employees">Job applicants</button>
       <button class="tab" type="button" data-tab="directory">People directory</button>
+      <button class="tab" type="button" data-tab="unitportals">Unit portals</button>
       <button class="tab" type="button" data-tab="birthdays">Birthdays<span class="pip" id="pipBirthdays" hidden>0</span></button>
       <button class="tab" type="button" data-tab="payments">Payments &amp; donations</button>
       <button class="tab" type="button" data-tab="shop">Shop orders<span class="pip" id="pipShop" hidden>0</span></button>
@@ -963,6 +964,7 @@ body label :is(small,.opt){font-size:inherit;line-height:inherit;vertical-align:
 
     <div class="pane" data-pane="gifts" role="region" aria-label="Seasonal gifts"></div>
     <div class="pane" data-pane="updates" role="region" aria-label="Updates"></div>
+    <div class="pane" data-pane="unitportals" role="region" aria-label="Unit portals"></div>
     <div class="pane" data-pane="live" role="region" aria-label="PFA Live"></div>
     <div class="pane" data-pane="partners" role="region" aria-label="Partners in giving"></div>
     <div class="pane" data-pane="directory" role="region" aria-label="People directory"></div>
@@ -1415,6 +1417,7 @@ window.addEventListener('unhandledrejection', function (event) {
     live: { title: 'PFA Live', module: 'live', needs: 'live' },
     partners: { title: 'Partners in giving', module: 'partners', needs: 'partners' },
     directory: { title: 'People directory', module: 'directory', needs: 'directory' },
+    unitportals: { title: 'Unit portals', module: 'unitportals', needs: 'unitportals' },
     birthdays: { title: 'Birthdays', module: 'directory', needs: 'directory' },
     analytics:   { title: 'Analytics',     module: 'analytics',   needs: 'analytics' },
     people:      { title: 'Admins & audit', module: 'people',     needs: 'people', panes: ['people', 'audit'] },
@@ -1557,6 +1560,7 @@ window.addEventListener('unhandledrejection', function (event) {
     if (tab === 'live') return window.PFALiveShow && window.PFALiveShow.pane();
     if (tab === 'partners') return window.PFAPartners && window.PFAPartners.pane();
     if (tab === 'directory') return window.PFADirectory && window.PFADirectory.pane();
+    if (tab === 'unitportals') return window.PFAUnits && window.PFAUnits.pane();
     if (tab === 'birthdays') return window.PFABirthdays && window.PFABirthdays.pane();
     if (tab === 'analytics') return window.PFAAnalytics && window.PFAAnalytics.pane();
     if (tab === 'people') return people();
@@ -6269,6 +6273,7 @@ window.addEventListener('unhandledrejection', function (event) {
 <script src="assets/admin-people.js"></script>
 <script src="assets/admin-gifts.js"></script>
 <script src="assets/admin-updates.js"></script>
+<script src="assets/admin-units.js"></script>
 <script src="assets/admin-subs.js"></script>
 <script src="assets/admin-live-show.js"></script>
 <script src="assets/admin-partners.js"></script>

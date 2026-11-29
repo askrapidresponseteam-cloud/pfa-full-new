@@ -121,6 +121,16 @@ exports.caregiverEmailWorker = onSchedule(
     } catch (error) {
       console.error('register sheet not brought up to date', String(error && error.message).slice(0, 300));
     }
+    /* each unit's weekly report to PFA headquarters, Mondays from 9 am in
+       India, once a week whichever run gets there first (lib/unit-report.js) */
+    try {
+      const REPORT = require('./lib/unit-report.js');
+      const { getDb } = require('./lib/firebase.js');
+      const ran = await REPORT.runIfDue(getDb(), require('./lib/caregiver-mail.js'));
+      if (ran.due) console.log('unit weekly reports', JSON.stringify({ week: ran.week, units: ran.units, hq: ran.sent.hq.length, money: ran.sent.money.length, unitCopies: ran.sent.units }));
+    } catch (error) {
+      console.error('unit weekly reports failed', String(error && error.message).slice(0, 300));
+    }
     try {
       const WATCH = require('./lib/reply-watch.js');
       const { getDb } = require('./lib/firebase.js');
