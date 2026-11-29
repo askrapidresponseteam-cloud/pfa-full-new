@@ -1,3 +1,8 @@
+## v1.659
+
+- **Facebook's "More in Video" never shows.** Owner, 29 Nov 2026: "more in video to never be shown". Facebook's player lays a panel of other films from the same page over its own whenever it is not playing (before it starts, paused, ended), and has no setting to stop it. Now, whenever a Facebook film is not playing, the update's own picture and a play button lie over it, leaving Facebook's controls along the foot free; playing, the cover is gone. Facebook's player says which (its Embedded Video Player API: started playing, paused, finished). The same in the Newsroom's cards, where a Facebook film now shows its picture and plays in its card when pressed, and in the player that opens from the bell. One thing it cannot reach: inside Facebook's own fullscreen, which is Facebook's page, not ours.
+- **Case 001's steps sit inside their box.** Owner, 29 Nov 2026: "numbers too close to the edge". The numbered steps (01 to 04) and the caption under the photographs keep the box's own margin, never touching its edge, on a computer and on a phone.
+
 ## v1.658
 
 - **The Kanpur story's box, in the owner's words.** Owner, 29 Nov 2026: the third point of "What the law says" now reads "Stop the cruelty. Don't stand by and film..." in place of "Filming cruelty is evidence...": intervene if it is safe, get others to help, call the police at once, and keep the original video, the link, the place and the time for the police and PFA.

@@ -214,7 +214,7 @@
           window.FB.Event.subscribe('xfbml.ready', function (msg) {
             if (!msg || msg.type !== 'video' || !fbWant || msg.id !== fbWant.id) return;
             var p = msg.instance; fbWant.player = p;
-            try { p.unmute(); if (p.setVolume) p.setVolume(1); p.play(); } catch (e) { /* the player's own button */ }
+            if (fbWant.ready) fbWant.ready(p);
           });
         } catch (e) { /* below */ }
         if (typeof prev === 'function') { try { prev(); } catch (e) { /* not ours */ } }
@@ -261,17 +261,60 @@
     f.className = 'upd-ig__own';
     return f;
   }
-  function playFb(m, u, box, w) {
+  /* Facebook's "More in Video" never shows (owner, 29 Nov 2026: "more in
+     video to never be shown"). Facebook's player lays other films from the
+     same page over its own whenever it is not playing: before it starts,
+     when it is paused, and when it ends, and it has no setting to stop that.
+     So whenever it is not playing, our own cover lies over it: the update's
+     picture and a play button, leaving Facebook's controls along the foot
+     free to use. Playing, the cover is gone and the film is Facebook's own,
+     sound on. Its player tells us which (its Embedded Video Player API:
+     startedPlaying, paused, finishedPlaying). */
+  function playFb(m, u, box, w, alive) {
+    var still = alive || function () { return ig && !ig.hidden; };
+    if (fbWant && fbWant.player) { try { fbWant.player.pause(); } catch (e) { /* gone */ } }
     var id = 'updfb' + (++fbN);
-    fbWant = { id: id };
-    box.innerHTML = '<div class="fb-video" id="' + id + '" data-href="' + esc(m.url) + '" data-width="' + w + '" data-show-text="false" data-allowfullscreen="true" data-autoplay="true"></div>';
+    var want = fbWant = { id: id };
+    var p = poster(u);
+    box.innerHTML = '<div class="upd-fbwrap"><div class="fb-video" id="' + id + '" data-href="' + esc(m.url) + '" data-width="' + w + '" data-show-text="false" data-allowfullscreen="true" data-autoplay="true"></div>' +
+      '<button type="button" class="upd-fbcover" aria-label="' + esc('Play: ' + u.title) + '">' + plate(u) +
+      (p ? '<img src="' + esc(p) + '" alt="" decoding="async" onerror="' + SWAP + '">' : '') +
+      '<span class="upd__play"><span class="upd__chip">' + PLAY + '</span><span class="upd-fbcover__word">Play</span></span></button></div>';
+    var cover = box.querySelector('.upd-fbcover');
+    var word = box.querySelector('.upd-fbcover__word');
+    var ended = false;
+    function show(say) { cover.hidden = false; word.textContent = say; }
+    function go() {
+      var pl = want.player;
+      if (!pl) { want.go = true; word.textContent = 'Starting'; return; }
+      try { pl.unmute(); if (pl.setVolume) pl.setVolume(1); if (ended && pl.seek) pl.seek(0); pl.play(); } catch (e) { /* its own button, below the cover */ }
+      ended = false;
+    }
+    cover.addEventListener('click', go);
+    want.ready = function (pl) {
+      try {
+        pl.subscribe('startedPlaying', function () { cover.hidden = true; ended = false; });
+        pl.subscribe('paused', function () { show('Play'); });
+        pl.subscribe('finishedPlaying', function () { ended = true; show('Watch again'); });
+      } catch (e) { /* the cover stays until pressed */ }
+      /* opened by a press: start it now, with its sound */
+      want.go = true;
+      if (want.go) go();
+    };
     letPlaySound(box);
     withFb().then(function (FB) {
-      if (!fbWant || fbWant.id !== id || ig.hidden) return;
+      if (fbWant !== want || !still()) return;
       FB.XFBML.parse(box);
     }).catch(function () {
-      if (!fbWant || fbWant.id !== id || ig.hidden) return;
-      box.textContent = ''; box.appendChild(fbFrame(m, u.title, w));
+      if (fbWant !== want || !still()) return;
+      /* without Facebook's script nothing says when it pauses, so the
+         cover goes only when pressed, and the film starts then */
+      var frame = box.querySelector('.upd-fbwrap');
+      var start = function () { var fv = frame.querySelector('.fb-video'); if (fv) fv.replaceWith(fbFrame(m, u.title, w)); cover.hidden = true; };
+      cover.removeEventListener('click', go);
+      cover.onclick = start;
+      /* opened by a press, so it starts now */
+      start();
     });
   }
 
@@ -419,9 +462,13 @@
          26 Nov 2026: "facebook video dimension should match the actual"): a
          reel stands nine by sixteen, a wide film sixteen by nine. It shows
          the film's own first frame and plays right there when pressed. */
-      media = '<div class="upd__media upd__media--still upd__media--fb' + (m.reel ? ' upd__media--tall' : '') + '">' +
-        '<iframe data-fb="' + esc(FACEBOOK + encodeURIComponent(m.url) + '&show_text=false&allowfullscreen=1') + '"' +
-        ' title="' + esc(kindWord + ': ' + u.title) + '" loading="lazy" scrolling="no" allow="autoplay; encrypted-media; picture-in-picture; fullscreen; web-share" allowfullscreen></iframe></div>';
+      /* (29 Nov 2026) the update's picture and a play button, and the film
+         plays right here in its card when pressed, never showing
+         Facebook's "More in Video" (playFb) */
+      media = '<div class="upd__media upd__media--still upd__media--fb' + (m.reel ? ' upd__media--tall' : '') + '" data-fbplay="' + i + '">' +
+        '<button type="button" class="upd-fbcover" aria-label="' + esc(watchWord(u) + ': ' + u.title) + '">' + plate(u) +
+        (p ? '<img src="' + esc(p) + '" alt="" loading="lazy" decoding="async" onerror="' + SWAP + '">' : '') +
+        '<span class="upd__play"><span class="upd__chip">' + PLAY + '</span>' + esc(watchWord(u)) + '</span></button></div>';
     } else if (playable(u) || framed(u)) {
       var still = plate(u) + (p ? '<img src="' + esc(p) + '" alt="" loading="lazy" decoding="async" onerror="' + SWAP + '">'
         : m.kind === 'file' && !u.noPicture ? '<video src="' + esc(m.url) + '#t=1" muted playsinline preload="metadata" aria-hidden="true"></video>' : '');
@@ -510,6 +557,13 @@
     var to = at && document.getElementById(at[1]);
     if (to) setTimeout(function () { try { to.scrollIntoView({ block: 'start' }); } catch (e) { to.scrollIntoView(); } }, 60);
     feed.addEventListener('click', function (e) {
+      var fbBox = e.target.closest('[data-fbplay]');
+      if (fbBox && !fbBox.querySelector('.upd-fbwrap')) {
+        var fu = list[+fbBox.getAttribute('data-fbplay')];
+        markSeen(fu.id);
+        playFb(fu.media, fu, fbBox, Math.round(fbBox.clientWidth) || 360, function () { return document.body.contains(fbBox); });
+        return;
+      }
       var b = e.target.closest('[data-play]');
       if (b) { play(list[+b.getAttribute('data-play')], b); return; }
       var all = e.target.closest('[data-all]');

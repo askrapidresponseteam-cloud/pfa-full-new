@@ -81,6 +81,18 @@ html.header-on-dark header.site .pfa-bell__count{box-shadow:none}
 .upd__media--fb{background:#000}
 .upd__media--fb iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .upd__media--tall{aspect-ratio:9/16;width:min(100%,360px)}
+/* Our cover over Facebook's player whenever it is not playing, so its "More
+   in Video" panel of other films never shows (owner, 29 Nov 2026). Over the
+   player it leaves the foot free, where Facebook keeps its controls. */
+.upd-fbwrap{position:relative;width:100%;height:100%}
+.upd-fbcover{position:absolute;inset:0;z-index:2;display:block;width:100%;padding:0;border:0;background:#1a1a1a;color:#fff;cursor:pointer;font:inherit;text-align:left;overflow:hidden}
+.upd-fbcover[hidden]{display:none}
+.upd-fbwrap > .upd-fbcover{bottom:64px;height:auto}
+.upd-fbcover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(.82)}
+.upd-fbcover:focus-visible{outline:2px solid #fff;outline-offset:-4px}
+.upd-fbcover:hover .upd__chip{transform:scale(1.08)}
+.upd__media--fb .fb-video,.upd__media--fb .fb-video>span{display:block!important;width:100%!important;height:100%!important}
+.upd__media--fb .fb-video iframe,.upd__media--fb iframe.upd-ig__own{position:static;display:block;width:100%!important;height:100%!important;border:0}
 /* one or two updates fill the row instead of sitting in a third of it */
 .upd__list[data-n="1"]{grid-template-columns:minmax(0,1fr)}
 .upd__list[data-n="2"]{grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr))}

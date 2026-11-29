@@ -360,6 +360,12 @@ main{background:#f2f2f0}
 .legs{max-width:1180px;margin:0 auto;padding:12px clamp(16px,3vw,32px) clamp(40px,5vw,72px)}
 .legs > .leg:first-child{margin-top:0}
 .legs .leg{background:#fff;border:1px solid var(--nr-box-line,#e3e3df)}
+/* inside the white box, the steps and the caption keep the panel's own
+   margin, never touching its edge (owner, 29 Nov 2026: "numbers too close
+   to the edge") */
+.legs .leg .rows{margin:0;padding:0 clamp(20px,4vw,64px)}
+.legs .leg .rows .row:last-child{border-bottom:0}
+.legs .leg .dots{padding:12px clamp(20px,4vw,64px)}
 @media (max-width:1000px){.nr-topics,.nr-topics[data-n="2"]{grid-template-columns:repeat(2,minmax(0,1fr))}.nr-topics[data-n="1"]{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:900px){.nr-row{grid-template-columns:minmax(0,1fr)}.nr-box--side{display:none}}
 @media (max-width:700px){
