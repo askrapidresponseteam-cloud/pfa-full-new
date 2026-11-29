@@ -339,6 +339,9 @@ input,button{font-family:inherit;font-size:inherit;color:inherit}
 .ugal__rule{width:30px;height:1px;border:0;background:#666;margin:18px 0}
 .ugal__spec{margin:0 0 6px;font-size:14px;line-height:1.5;color:var(--muted)}
 .ugal__spec a{color:var(--muted);border-bottom:1px solid #555}
+.ugal__page{display:block;width:100%;box-sizing:border-box;border:1px solid var(--ink);background:transparent;color:var(--ink);margin-top:12px;padding:14px 20px;font-size:12px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;text-align:center;text-decoration:none}
+.ugal__page:hover{background:var(--ink);color:#fff}
+.ugal__page:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
 .ugal__pill{display:block;width:100%;border:0;border-radius:0;background:#5b6cf6;color:var(--ink);margin-top:22px;padding:15px 20px;font-size:12px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;text-align:center}
 .ugal__pill:hover{filter:brightness(1.1)}
 .ugal__strip{display:flex;background:#f2f1ec;overflow-x:auto;scrollbar-width:thin}
@@ -1767,6 +1770,14 @@ if (root.document && root.document.head) apply(read());
       .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
   function text(el){ return el ? el.textContent.trim() : ''; }
+  /* each unit's own page (units/<slug>.html), found by its town in the
+     list of unit pages further up this page (owner, 29 Nov 2026: "can you
+     add the pfa khamgaon page link here") */
+  var PAGES = {};
+  [].slice.call(document.querySelectorAll('a[href^="units/"]')).forEach(function(a){
+    var k = a.textContent.trim().toLowerCase();
+    if (k && !PAGES[k]) PAGES[k] = a.getAttribute('href');
+  });
   var rows = [].slice.call(document.querySelectorAll('#ulist .u-unit')).map(function(el, ix){
     var st = el.closest ? el.closest('.u-state') : null;
     return {
@@ -1781,7 +1792,8 @@ if (root.document && root.document.head) apply(read());
       mail: el.querySelector('.u-unit__mail'),
       addr: text(el.querySelector('.u-unit__addr')),
       work: text(el.querySelector('.u-unit__work')),
-      site: el.querySelector('.u-unit__call')
+      site: el.querySelector('.u-unit__call'),
+      page: PAGES[text(el.querySelector('.u-unit__city')).toLowerCase()] || ''
     };
   });
   if (!rows.length) return;
@@ -1899,7 +1911,8 @@ if (root.document && root.document.head) apply(read());
     infoEl.innerHTML = '<p class="ugal__eyebrow">The network <b>' + counter + '</b></p>'
       + '<h2 class="ugal__name">' + esc(r.name || 'PFA ' + r.city) + '</h2>'
       + '<p class="ugal__body">' + body + '</p>'
-      + '<hr class="ugal__rule">' + specs + pill;
+      + '<hr class="ugal__rule">' + specs + pill
+      + (r.page ? '<a class="ugal__page" href="' + esc(r.page) + '">Visit the PFA ' + esc(r.city) + ' page</a>' : '');
     void infoEl.offsetWidth;
     infoEl.classList.add('is-in');
     [].slice.call(stripEl.children).forEach(function(c, i2){

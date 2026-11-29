@@ -1,3 +1,7 @@
+## v1.662
+
+- **Each unit's profile on Our units links to its own page.** Owner, 29 Nov 2026: "can you add the pfa khamgaon page link here". Under the call button in the unit's profile, a second button, "Visit the PFA Khamgaon page", opens units/khamgaon.html; every one of the 80 units gets the same, to its own page, found from the list of unit pages on the same page.
+
 ## v1.661
 
 - **Each PFA unit has its own portal, with its own logins.** Owner, 29 Nov 2026: "Create an enterprise-grade admin portal with individual logins for each PFA unit". At peopleforanimalsindia.org/unit-portal/ (kept out of search engines), made for a phone in a rescue van first, with the navigation under the thumb; on a computer the same screens sit beside a side rail.
