@@ -202,7 +202,7 @@ test('the pages, the panel and the worker say what happens now', () => {
   assert.match(page, /if \(!r \|\| !r\.started\) return;/);
   assert.doesNotMatch(page + read('intern.html') + read('intern-guide.html'), /reads every application|within a week|once PFA approves|not approved yet|still with PFA/i, 'no wait for an okay, anywhere');
   assert.match(read('admin.html'), /Applications start on their own/);
-  assert.match(read('admin.html'), /x\.kind === 'not-started' \? 'Not signed in yet \(every 3 days\)'/);
+  assert.match(read('assets/admin-intern-list.js'), /x\.kind === 'not-started' \? 'Not signed in yet \(every 3 days\)'/);
   assert.match(read('lib/intern-reminders.js'), /require\('\.\/intern-applications'\)\.sweep/);
   assert.equal(R.NUDGE_DAYS, 3);
   assert.equal(APPS.REMIND_DAYS, 3);

@@ -4949,7 +4949,6 @@ window.addEventListener('unhandledrejection', function (event) {
      to approve first, then proof waiting for review, then the batch and its
      interns, then the batch's plan and the reminder log. */
   var ip = { batch: '', home: null, view: null, apps: null, issued: null, reviewing: '', who: '' };
-  var IP_STATE = { todo: 'To do', submitted: 'Waiting', revise: 'Revise', accepted: 'Accepted' };
   function internshipPane(said) {
     var node = $('[data-pane="internship"]');
     if (!node) return undefined;
@@ -4959,11 +4958,13 @@ window.addEventListener('unhandledrejection', function (event) {
       return Promise.all([
         api('/api/admin/internship?queue=review'),
         ip.batch ? api('/api/admin/internship?batch=' + encodeURIComponent(ip.batch)) : Promise.resolve(null),
-        api('/api/admin/internship?applications=1')
+        api('/api/admin/internship?applications=1'),
+        api('/api/admin/internship?roster=1')
       ]);
     }).then(function (r) {
       ip.queue = r[0].queue || [];
       ip.apps = r[2].applications || [];
+      ip.all = r[3];
       ipPip(ip.queue.length + ip.apps.length + (Number(ip.home && ip.home.sheltersNew) || 0));
       ip.view = r[1];
       ipRender(said);
@@ -4990,20 +4991,14 @@ window.addEventListener('unhandledrejection', function (event) {
     out.push(ip.queue.length ? '<div class="ip-q">' + ip.queue.map(ipReviewRow).join('') + '</div>' : '<p class="note">Proof interns send appears here, oldest first.</p>');
     out.push('</details>');
 
-    /* 2. the batch */
+    /* 2. every intern of every batch in one list, with filters and ticks (assets/admin-intern-list.js, 29 Nov 2026) */
     var bs = h.batches || [];
-    out.push('<details class="fold" open><summary>Batches and interns</summary>');
-    if (!bs.length) out.push('<p class="note">No batch yet. The first approval makes one, starting the coming Monday.</p>');
-    else {
-      out.push('<div class="ip-bar"><label for="ipBatch">Batch</label><select id="ipBatch">' + bs.map(function (b) {
-        return '<option value="' + esc(b.batchId) + '"' + (b.batchId === ip.batch ? ' selected' : '') + '>' + esc(b.name) + ' · from ' + esc(b.startDate) + ' · ' + b.interns + ' interns' + (b.status === 'closed' ? ' · closed' : '') + '</option>';
-      }).join('') + '</select></div>');
-      if (ip.view) out.push(ipBatchView(ip.view));
-    }
-    out.push('</details>');
+    out.push('<details class="fold" open><summary>Interns</summary>' + (!bs.length ? '<p class="note">No batch yet. The first approval makes one, starting the coming Monday.</p>' : window.PFAInternList ? window.PFAInternList.draw(ip.all, ip) : '') + '</details>');
 
     /* 4. a batch, new or edited */
-    out.push('<details class="fold"><summary>' + (bs.length ? 'A new batch, or edit this one' : 'A new batch') + '</summary>' + ipBatchForm() + '</details>');
+    out.push('<details class="fold"' + (ip.editing ? ' open' : '') + '><summary>' + (bs.length ? 'A new batch, or edit one' : 'A new batch') + '</summary>' + (bs.length ? '<div class="ip-bar"><label for="ipBatch">Batch to edit</label><select id="ipBatch">' + bs.map(function (b) {
+      return '<option value="' + esc(b.batchId) + '"' + (b.batchId === ip.batch ? ' selected' : '') + '>' + esc(b.name) + ' · from ' + esc(b.startDate) + ' · ' + b.interns + ' interns' + (b.status === 'closed' ? ' · closed' : '') + '</option>';
+    }).join('') + '</select></div>' : '') + ipBatchForm() + '</details>');
     out.push('</div>');
     node.innerHTML = out.join('');
     if (said) say($('[data-ip-say]'), said.text, said.tone);
@@ -5021,32 +5016,6 @@ window.addEventListener('unhandledrejection', function (event) {
         + '<div class="ip-rev"><label>Score out of 10<input type="number" min="0" max="10" step="0.5" data-ip-score></label><label class="ip-rev__fb">Feedback for the intern<textarea rows="2" maxlength="1500" data-ip-fb placeholder="What was good, or what to change"></textarea></label></div>'
         + '<div class="ip-acts"><button class="press" type="button" data-ip="accept">Accept</button><button class="ghost" type="button" data-ip="revise">Ask for a revision</button></div></div>' : '')
       + '</div>';
-  }
-  function ipBatchView(v) {
-    var b = v.batch;
-    var rows = v.interns || [];
-    var T = window.PFAInternTime; /* Remind and More time (assets/admin-intern-time.js, 12 Nov 2026) */
-    var out = '<p class="note">Week ' + (b.week < 1 ? '0 (starts ' + esc(b.startDate) + ')' : b.week > b.weeks.length ? (b.weeks.length + ', ended') : b.week + ' of ' + b.weeks.length) + ' · ' + b.tasks.filter(function (t) { return t.kind === 'core'; }).length + ' core tasks and ' + b.electivesRequired + ' electives · ends ' + esc(b.endsOn) + '</p>' + (T && rows.length ? T.bar(v) : '');
-    if (!rows.length) return out + '<p class="note">No interns in this batch yet.</p>';
-    out += '<div class="wrap"><table class="ip-t"><thead><tr><th>Intern</th><th class="num">Done</th><th>Tasks</th><th class="num">RRT</th><th>Status</th><th aria-label="Actions"></th></tr></thead><tbody>';
-    out += rows.map(function (r) {
-      var p = r.progress || { tasks: [] };
-      var dots = p.tasks.filter(function (t) { return t.chosen; }).map(function (t) { return '<i class="ip-dot" data-s="' + t.state + '" title="' + esc(t.key + ': ' + IP_STATE[t.state] + (t.score != null ? ' ' + t.score : '')) + '"></i>'; }).join('');
-      var target = (b.tasks.filter(function (t) { return t.auto === 'rrt'; })[0] || {}).target || 0;
-      var act = ip.who === r.internId;
-      return '<tr data-intern="' + esc(r.internId) + '"><td><button class="linky" type="button" data-ip="profile"><b>' + esc(r.name) + '</b></button><br><span class="note">' + esc(r.internId) + ' · ' + esc(r.email) + '</span></td>'
-        + '<td class="num">' + p.percent + '%<br><span class="note">' + p.accepted + '/' + p.need + (p.average != null ? ' · ' + p.average : '') + '</span></td>'
-        + '<td><span class="ip-dots">' + dots + '</span>' + (p.waiting ? '<br><span class="note">' + p.waiting + ' waiting</span>' : '') + '</td>'
-        + '<td class="num">' + r.referral.registrations + (target ? '/' + target : '') + '<br><span class="note">' + r.referral.clicks + ' clicks · ' + r.referral.firstOpens + ' opens</span></td>'
-        + '<td>' + esc(r.status === 'invited' ? 'Link sent, no key yet' : r.status === 'active' ? 'Active' : r.status === 'revoked' ? 'Withdrawn' : r.status) + (r.lastSignInAt ? '<br><span class="note">in ' + esc(when(r.lastSignInAt)) + '</span>' : '') + (r.lockedUntil && Date.parse(r.lockedUntil) > Date.now() ? '<br><span class="note">locked after wrong tries</span>' : '') + (T ? T.badge(r) : '') + '</td>'
-        + '<td>' + (T ? T.acts(r) : '') + (r.status !== 'revoked' ? '<button class="linky" type="button" data-ip="revoke">Withdraw</button>' : '')
-        + (act && ip.doing === 'revoke' ? '<div class="ct-why"><input id="ipWhy" maxlength="200" placeholder="Why access is withdrawn"><button class="ghost" type="button" data-ip="revoke-yes">Withdraw access</button></div>' : '')
-        + '</td></tr>';
-    }).join('');
-    out += '</tbody></table></div>';
-    var rem = v.reminders || [];
-    if (rem.length) out += '<details class="fold"><summary>Reminder log</summary><ul class="ip-links">' + rem.map(function (x) { return '<li>' + (x.kind === 'hand' ? 'By hand' + (x.by ? ' (' + esc(x.by) + ')' : '') : x.kind === 'not-started' ? 'Not signed in yet (every 3 days)' : 'Week ' + x.week) + ', ' + esc(when(x.at)) + ': ' + x.sent + ' sent, ' + x.queued + ' queued, ' + x.failed + ' failed' + (x.kind === 'not-started' ? '' : ', ' + x.nothingOpen + ' with nothing open') + '</li>'; }).join('') + '</ul></details>';
-    return out;
   }
   function ipIssue() {
     var out = '';
@@ -5069,7 +5038,7 @@ window.addEventListener('unhandledrejection', function (event) {
       + '<div class="so-save">' + (v ? '<button class="press" type="button" data-ip="batch-save">Save this batch</button>' : '') + '<button class="ghost" type="button" data-ip="batch-new">Make a new batch</button></div>';
   }
   on('[data-pane="internship"]', 'change', function (e) {
-    if (e.target.id === 'ipBatch') { ip.batch = e.target.value; ip.who = ''; ip.doing = ''; ip.link = ''; internshipPane(); }
+    if (e.target.id === 'ipBatch') { ip.batch = e.target.value; ip.editing = true; ip.who = ''; ip.doing = ''; ip.link = ''; internshipPane(); }
   });
   on('[data-pane="internship"]', 'click', function (e) {
     var b = e.target.closest && e.target.closest('[data-ip]');
@@ -6287,6 +6256,7 @@ window.addEventListener('unhandledrejection', function (event) {
 <script src="assets/admin-digital-cards.js"></script>
 <script src="assets/admin-cardcheck.js"></script>
 <script src="assets/admin-intern-time.js"></script>
+<script src="assets/admin-intern-list.js"></script>
 <script src="assets/admin-case-nav.js"></script>
 <script src="assets/admin-analytics.js"></script>
 <script src="assets/admin-certificates.js"></script>

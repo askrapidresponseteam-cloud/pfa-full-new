@@ -370,7 +370,7 @@ test('one click from the application (7 Nov 2026): no batch needed, the details 
   /* the panel: the application lists open, first, with no batch asked for;
      the case itself carries Approve; the tab shows the count at sign-in */
   const panel = read('admin.html');
-  assert.match(panel, /api\('\/api\/admin\/internship\?applications=1'\)\n {6}\]\);/);
+  assert.match(panel, /api\('\/api\/admin\/internship\?applications=1'\),?\n(?: {8}api\('\/api\/admin\/internship\?roster=1'\)\n)? {6}\]\);/);
   assert.match(panel, /\/\* 0\. applications, first/);
   assert.doesNotMatch(panel, /Make a batch first|data-ip="apps"/);
   assert.match(panel, /c\.kind === 'PFA-VI' && can\('internship'\)\) out\.push\('<div class="vi-ok" data-vi-case="' \+ esc\(c\.reference\)/);
@@ -898,6 +898,59 @@ test('reminders by hand: one intern, everyone behind, and applications missing a
   assert.equal(apps.json.applications.find((x) => x.reference === 'PFA-VI-2026-00031').asks, 1);
 });
 
+test('every intern in one view, from every batch; reminders to everyone behind in every batch, or to the ones ticked', async () => {
+  /* owner, 29 Nov 2026: "make this all in 1 view. instead of week by week.
+     make it easy to remind all at once or 1 by 1..", "let there be filters by batch etc.." */
+  const nov = await batch();
+  const a = await onboarded('Asha Rao', 'asha@example.com', '9000000001');
+  const z = await onboarded('Zoya Khan', 'zoya@example.com', '9000000002');
+  const dec = (await admin('POST', { body: { action: 'batch-save', name: 'Second batch', startDate: START } })).json.batch.batchId;
+  assert.notEqual(dec, nov);
+  await db.collection('interns').doc(z.internId).set({ batchId: dec }, { merge: true });
+  await db.collection('interns').doc('PFA-IN-NEWABC').set({ internId: 'PFA-IN-NEWABC', name: 'Nisha Rao', email: 'nisha@example.com', status: 'invited', batchId: nov, createdAt: '2026-11-10T06:00:00.000Z' });
+  NOW = at('2026-11-20T06:00:00.000Z');
+  const all = await admin('GET', { query: { roster: '1' } });
+  assert.equal(all.status, 200, JSON.stringify(all.json));
+  assert.deepEqual(all.json.interns.map((r) => [r.name, r.batchId]).sort(), [['Asha Rao', nov], ['Nisha Rao', nov], ['Zoya Khan', dec]]);
+  assert.equal(all.json.batches.length, 2);
+  const asha = all.json.interns.find((r) => r.name === 'Asha Rao');
+  assert.ok(asha.open >= 1 && asha.overdue >= 1, 'Asha is behind: the law was due last Sunday');
+  assert.equal(all.json.interns.find((r) => r.name === 'Nisha Rao').open, 0, 'not signed in: nothing counted open');
+  assert.ok(asha.week >= 1 && asha.target === 50);
+  /* the ones ticked, from two batches: one has nothing to remind of, and is shown and never sent to */
+  sent = [];
+  let pre = await admin('POST', { body: { action: 'remind-behind', internIds: [z.internId, 'PFA-IN-NEWABC'], preview: true } });
+  assert.equal(pre.status, 200, JSON.stringify(pre.json));
+  assert.deepEqual(pre.json.interns.map((x) => [x.name, x.batch, x.never]).sort(), [['Nisha Rao', 'November 2026', 'not signed in yet'], ['Zoya Khan', 'Second batch', '']]);
+  let r = await admin('POST', { body: { action: 'remind-behind', internIds: [z.internId, 'PFA-IN-NEWABC'], token: pre.json.token, force: true } });
+  assert.equal(r.status, 200, JSON.stringify(r.json));
+  assert.deepEqual([r.json.sent, r.json.skipped], [1, 1]);
+  assert.deepEqual(sent.map((m) => m.to), ['zoya@example.com'], 'sent anyway never reaches one with nothing open');
+  assert.ok(audits.some((x) => x.action === 'intern-batch-reminded' && x.subject === '2 chosen'));
+  assert.ok((await R.logs(db, dec)).some((l) => l.kind === 'hand' && l.sent === 1), 'kept in the log of the batch it went to');
+  /* everyone behind, every open batch: Zoya was reminded a moment ago, so held back */
+  sent = [];
+  pre = await admin('POST', { body: { action: 'remind-behind', batchId: 'all', preview: true } });
+  assert.deepEqual(pre.json.interns.map((x) => [x.name, Boolean(x.skip)]).sort(), [['Asha Rao', false], ['Zoya Khan', true]]);
+  r = await admin('POST', { body: { action: 'remind-behind', batchId: 'all', token: pre.json.token } });
+  assert.deepEqual([r.json.sent, r.json.held], [1, 1]);
+  assert.deepEqual(sent.map((m) => m.to), ['asha@example.com']);
+  /* a closed batch is left out of everyone behind */
+  await db.collection('intern_batches').doc(nov).set({ status: 'closed' }, { merge: true });
+  pre = await admin('POST', { body: { action: 'remind-behind', batchId: 'all', preview: true } });
+  assert.deepEqual(pre.json.interns.map((x) => x.name), ['Zoya Khan']);
+  /* the panel: one list with filters and ticks, no batch dropdown above it */
+  const list = read('assets/admin-intern-list.js');
+  for (const bit of ['All batches', 'Behind: something overdue', 'Remind everyone behind', 'Remind the chosen', 'data-il-all', 'data-il-pick']) assert.ok(list.includes(bit), bit);
+  assert.doesNotMatch(list, /[\u2013\u2014]/, 'no long dash');
+  const html = read('admin.html');
+  assert.match(html, /<script src="assets\/admin-intern-list\.js"><\/script>/);
+  assert.match(html, /window\.PFAInternList\.draw\(ip\.all, ip\)/);
+  assert.match(html, /internship\?roster=1/);
+  assert.match(read('scripts/build-firebase.js'), /'assets\/admin-intern-list\.js'/);
+  assert.match(read('assets/admin-intern-time.js'), /internIds: st\.ids/);
+});
+
 test('more time is previewed before a reason is typed, with the email; saving still needs the reason; the panel has the controls', async () => {
   const id = await batch();
   const a = await onboarded('Asha Rao', 'asha@example.com', '9000000001');
@@ -916,8 +969,8 @@ test('more time is previewed before a reason is typed, with the email; saving st
   for (const a2 of ['remind', 'remind-behind', 'ask-missing', 'extend-batch', 'extend-intern', 'move-task', 'undo-time']) assert.match(js, new RegExp(`action: '${a2}'`), a2);
   const html = read('admin.html');
   assert.match(html, /<script src="assets\/admin-intern-time\.js"><\/script>/);
-  assert.match(html, /\(T \? T\.acts\(r\) : ''\)/);
-  assert.match(html, /\(T && rows\.length \? T\.bar\(v\) : ''\)/);
+  /* the rows and their Remind and More time are drawn by assets/admin-intern-list.js since 29 Nov 2026 */
+  assert.match(read('assets/admin-intern-list.js'), /\(T \? T\.acts\(r\) : ''\)/);
   assert.match(html, /window\.PFAInternTime\.askAll\(ip\.apps\)/);
   assert.ok(fs.statSync(path.join(ROOT, 'admin.html')).size < 409600, 'the panel stays under its ceiling');
   assert.match(read('scripts/build-firebase.js'), /'assets\/admin-intern-time\.js'/);

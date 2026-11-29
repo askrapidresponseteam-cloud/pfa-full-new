@@ -146,14 +146,19 @@
     previewSoon(0);
   }
 
-  function remindAll() {
-    st = { mode: 'behind', token: '', force: false };
-    var b = (view && view.batch) || {};
-    dlg.innerHTML = head('Remind everyone behind', esc(b.name || '') + '. Every active intern with something open gets their own list, with their own due dates.')
+  /* scope: { batchId: ID or 'all' } everyone behind there, or { ids: [...] } the ticked ones */
+  function remindAll(scope) {
+    var sc = scope || {};
+    st = { mode: 'behind', token: '', force: false, batchId: sc.ids ? '' : (sc.batchId || (view && view.batch && view.batch.batchId) || 'all'), ids: sc.ids || null };
+    var name = st.batchId && st.batchId !== 'all' && window.PFAInternList ? window.PFAInternList.nameOf(st.batchId) : '';
+    var title = st.ids ? 'Remind the ' + plural(st.ids.length, 'chosen intern') : 'Remind everyone behind' + (name ? ' in ' + name : '');
+    var sub = st.ids ? 'Each one ticked gets their own list, with their own due dates. Anyone with nothing to remind of is shown, and not sent to.'
+      : (name ? esc(name) + '. ' : 'Every open batch. ') + 'Every active intern with something open gets their own list, with their own due dates.';
+    dlg.innerHTML = head(title, sub)
       + '<div class="itm-body"><div class="itm-form">'
       + '<label class="itm-f"><span>A line from PFA (optional)</span><textarea maxlength="600" data-it-note placeholder="For example: The week ends on Sunday."></textarea><small>Goes at the top of every email, as written.</small></label>'
       + '<label class="itm-tick"><input type="checkbox" data-it-force> Also those reminded in the last 12 hours</label>'
-      + '</div><div class="itm-side" data-it-side><p class="itm-empty">Finding who is behind…</p></div></div>'
+      + '</div><div class="itm-side" data-it-side><p class="itm-empty">' + (st.ids ? 'Getting their emails ready' : 'Finding who is behind') + '\u2026</p></div></div>'
       + foot('Send');
     openDlg();
     previewSoon(0);
@@ -231,7 +236,7 @@
   function body(preview) {
     var note = val('[data-it-note]');
     if (st.mode === 'remind') return { action: 'remind', internId: st.internId, note: note, preview: preview, token: st.token, force: st.held };
-    if (st.mode === 'behind') { var f = q('[data-it-force]'); return { action: 'remind-behind', batchId: view.batch.batchId, note: note, preview: preview, token: st.token, force: Boolean(f && f.checked) }; }
+    if (st.mode === 'behind') { var f = q('[data-it-force]'); return { action: 'remind-behind', batchId: st.batchId || undefined, internIds: st.ids || undefined, note: note, preview: preview, token: st.token, force: Boolean(f && f.checked) }; }
     if (st.mode === 'ask') return { action: 'ask-missing', preview: preview, token: st.token };
     var common = { reason: val('[data-it-reason]'), note: note, notify: Boolean((q('[data-it-notify]') || {}).checked), preview: preview };
     if (st.scope === 'batch') return Object.assign({ action: 'extend-batch', batchId: view.batch.batchId, fromWeek: Number(val('[data-it-from]')), days: Number(val('[data-it-days]')) }, common);
@@ -275,12 +280,12 @@
   function drawBehind(side, d) {
     var list = d.interns || [];
     var force = Boolean((q('[data-it-force]') || {}).checked);
-    var going = list.filter(function (x) { return !x.skip || force; }).length;
+    var going = list.filter(function (x) { return !x.never && (!x.skip || force); }).length;
     var html = '<div class="itm-card"><h4>Who gets one (' + going + ' of ' + list.length + ')</h4>';
-    if (!list.length) html += '<p class="itm-empty">No active intern in this batch has anything open.</p>';
+    if (!list.length) html += '<p class="itm-empty">No active intern ' + (st.batchId === 'all' ? 'in any open batch' : 'here') + ' has anything open.</p>';
     else html += '<div class="wrap"><table class="itm-t"><thead><tr><th>Intern</th><th>Open</th></tr></thead><tbody>' + list.map(function (x) {
-      var skip = x.skip && !force;
-      return '<tr' + (skip ? ' data-skip' : '') + '><td><b>' + esc(x.name) + '</b><br><span class="note">' + esc(x.email) + '</span>' + (x.skip ? '<br><span class="note">' + (force ? 'Sent anyway: ' : 'Held back: ') + esc(x.skip) + '</span>' : '') + '</td><td>' + x.lines.map(esc).join('<br>') + '</td></tr>';
+      var skip = x.never || (x.skip && !force);
+      return '<tr' + (skip ? ' data-skip' : '') + '><td><b>' + esc(x.name) + '</b><br><span class="note">' + esc(x.email) + (x.batch ? ' · ' + esc(x.batch) : '') + '</span>' + (x.skip ? '<br><span class="note">' + (x.never ? 'Not sent: ' : force ? 'Sent anyway: ' : 'Held back: ') + esc(x.skip) + '</span>' : '') + '</td><td>' + (x.lines.length ? x.lines.map(esc).join('<br>') : '<span class="note">Nothing</span>') + '</td></tr>';
     }).join('') + '</tbody></table></div>';
     html += '</div>';
     if (d.sample) html += emailCard({ subject: d.sample.subject }, 'One of the emails, as it goes');
@@ -329,7 +334,7 @@
     api(body(false)).then(function (r) {
       var text;
       if (st.mode === 'remind') text = r.state === 'failed' ? 'The email did not go. Try again later.' : 'Reminder ' + (r.state === 'queued' ? 'queued; it goes shortly.' : 'sent.');
-      else if (st.mode === 'behind') text = r.sent + ' sent' + (r.queued ? ', ' + r.queued + ' queued' : '') + (r.failed ? ', ' + r.failed + ' did not go' : '') + (r.held ? ', ' + r.held + ' held back' : '') + '.';
+      else if (st.mode === 'behind') { text = r.sent + ' sent' + (r.queued ? ', ' + r.queued + ' queued' : '') + (r.failed ? ', ' + r.failed + ' did not go' : '') + (r.held ? ', ' + r.held + ' held back' : '') + (r.skipped ? ', ' + r.skipped + ' with nothing to remind' : '') + '.'; if (st.ids && window.PFAInternList) window.PFAInternList.clear(); }
       else if (st.mode === 'ask') text = plural(r.asked, 'applicant') + ' asked' + (r.skipped ? ', ' + r.skipped + ' skipped' : '') + (r.failed ? ', ' + r.failed + ' did not go' : '') + '.';
       else if (r.task) text = 'Moved to ' + day(r.until) + (r.told && r.told.state === 'sent' ? '; the intern has been emailed.' : '.');
       else {
@@ -457,9 +462,13 @@
     if (!b) return;
     var what = b.getAttribute('data-it-open');
     var row = b.closest('tr[data-intern]');
+    var L = window.PFAInternList;
+    /* every intern in one list (29 Nov 2026): the window is given the batch of the row, or of the button */
+    if (L && (row || b.getAttribute('data-batch'))) view = L.viewFor(row ? row.getAttribute('data-intern') : '', row ? row.getAttribute('data-batch') : b.getAttribute('data-batch'));
     if (what === 'remind') remindOne(row.getAttribute('data-intern'));
     else if (what === 'time') timeFor('intern', row.getAttribute('data-intern'));
-    else if (what === 'behind') remindAll();
+    else if (what === 'behind') remindAll({ batchId: b.getAttribute('data-batch') || '' });
+    else if (what === 'chosen') { var ids = L ? L.chosen() : []; if (ids.length) remindAll({ ids: ids }); }
     else if (what === 'batch') timeFor('batch');
     else if (what === 'ask') askAll();
   });

@@ -28,6 +28,8 @@ test('a unit page: its facts, its structured data, links that work from one fold
   for (const u of list) {
     const html = read(`units/${u.slug}.html`);
     assert.match(html, new RegExp(`<link rel="canonical" href="https://peopleforanimalsindia\\.org/units/${u.slug}">`));
+    /* a unit's own page (units/khamgaon.html, 29 Nov 2026) is theirs: checked below, not as a generated one */
+    if (UP.isOwn(u.slug)) continue;
     assert.match(html, /<base href="\/">/);
     assert.match(html, /<title>Animal rescue in [^<]+ \| People for Animals<\/title>/);
     const ld = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1]));
@@ -73,4 +75,23 @@ test('search titles: the laws, units and library pages say what people search fo
   assert.match(read('units.html'), /<title>Animal rescue near you: PFA units across India/);
   assert.match(read('library.html'), /<title>Animal welfare laws and handbooks: PFA Library/);
   assert.match(read('search.html'), /<meta name="robots" content="noindex, follow">/, 'search results are not pages to index');
+});
+
+test('a unit\'s own page is kept as it is: PFA Khamgaon\'s, with its pictures as files', () => {
+  /* owner, 29 Nov 2026: "this is khamgaon page.. what did u do" */
+  assert.ok(UP.isOwn('khamgaon'), 'units/khamgaon.html is the unit\'s own page');
+  const html = read('units/khamgaon.html');
+  assert.match(html, /<title>PFA Khamgaon \| Our work, our community<\/title>/);
+  assert.match(html, /Ashha - The Hope/);
+  assert.match(html, /href="tel:\+919423118333"/);
+  assert.doesNotMatch(html, /[\u2013\u2014]/, 'no long dashes');
+  assert.doesNotMatch(html, /data:[a-z]+\/[a-z0-9+-]+;base64,/, 'pictures and the font are files, not inside the page');
+  assert.ok(html.length < 80000, `the page itself is light (${html.length} bytes)`);
+  for (const m of html.matchAll(/(?:src|url\()=?['"]?(\/media\/unit-pages\/khamgaon\/[^'")\s]+)/g)) {
+    assert.ok(fs.existsSync(path.join(ROOT, m[1])), `${m[1]} is there`);
+  }
+  /* the generator leaves it alone, and --check counts it as current */
+  execFileSync(process.execPath, [path.join(ROOT, 'scripts', 'build-unit-pages.js'), '--check'], { stdio: 'pipe' });
+  /* and the units page's profile links to it */
+  assert.match(read('units.html'), /Visit the PFA ' \+ esc\(r\.city\) \+ ' page/);
 });
