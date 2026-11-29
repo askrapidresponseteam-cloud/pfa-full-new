@@ -77,6 +77,10 @@ function validate(data, root = ROOT) {
   const own = fs.readFileSync(path.join(root, 'newsroom.html'), 'utf8');
   const slugs = new Set();
   const fronts = new Set();
+  /* every picture on the page belongs to one story only (owner, 29 Nov
+     2026: "cannot have same image for multiple posts whatsoever") */
+  const pictures = new Map();
+
   data.stories.forEach((st, i) => {
     const where = `story ${i + 1}${st && text(st.title) ? ` (${st.title})` : ''}`;
     const say = (what) => problems.push(`${where}: ${what}`);
@@ -99,6 +103,9 @@ function validate(data, root = ROOT) {
     /* every story carries a photograph (owner, 27 Nov 2026: "if no photo, it
        looks odd. there cannot be any place where a photo is needed and it
        isnt there") */
+    const label = text(st.title) ? `"${st.title}"` : `story ${i + 1}`;
+    if (st.image && text(st.image.src)) { if (pictures.has(st.image.src.toLowerCase())) say(`image ${st.image.src} is already the picture of ${pictures.get(st.image.src.toLowerCase())}: every story needs a picture of its own`); else pictures.set(st.image.src.toLowerCase(), label); }
+    if (st.story && st.story.figure && text(st.story.figure.src)) { const k = st.story.figure.src.toLowerCase(); if (pictures.has(k)) say(`story.figure ${st.story.figure.src} is already the picture of ${pictures.get(k)}: every story needs a picture of its own`); else pictures.set(k, label); }
     if (st.image == null) say('image is missing: every story carries a photograph');
     else {
       const p = st.image;
@@ -111,10 +118,34 @@ function validate(data, root = ROOT) {
        26 Nov 2026, a newspaper clipping: "add this under news"): the paper
        is named under the story instead of a link, and only for PFA work
        or a welfare outcome reported in the press */
+    /* the story in full, written for this page (owner, 29 Nov 2026, the
+       Kanpur clipping: "add this to the newsroom, with this supporting
+       image. write like a proper times article"): set below the desks
+       under its own anchor, and the card's headline leads to it */
+    if (st.story != null) {
+      const t = st.story;
+      if (!t || typeof t !== 'object') say('story, when given, must be an entry');
+      else {
+        if (!text(t.headline) || t.headline.length > 140) say('story.headline must be given, at most 140 characters');
+        if (!text(t.byline) || t.byline.length > 120) say('story.byline must be given, at most 120 characters');
+        if (!Array.isArray(t.paragraphs) || t.paragraphs.length < 3 || !t.paragraphs.every(text)) say('story.paragraphs must be at least three paragraphs');
+        const fig = t.figure;
+        if (!fig || !text(fig.src) || !text(fig.alt) || !text(fig.caption)) say('story.figure needs a src, an alt and a caption');
+        else if (!/^[a-z0-9][\w./-]*$/i.test(fig.src) || fig.src.includes('..') || !fs.existsSync(path.join(root, fig.src))) say(`story.figure: ${fig.src} is not on disk`);
+        if (t.aside != null && (!text(t.aside.title) || !Array.isArray(t.aside.items) || !t.aside.items.length || !t.aside.items.every(text))) say('story.aside needs a title and its items');
+        (t.links || []).forEach((l) => {
+          const m = /^([a-z0-9][\w-]*\.html)(?:#([\w-]+))?$/i.exec(String((l && l.href) || ''));
+          if (!m || !text(l.label)) say('story.links: each needs a page on this site and a label');
+          else if (!fs.existsSync(path.join(root, m[1]))) say(`story.links: ${m[1]} is not a page on this site`);
+        });
+      }
+    }
     if (st.print != null) {
       if (!text(st.print) || st.print.length > 60) say('print, when given, must name the paper in at most 60 characters');
       if (st.desk !== 'work') say('only a "work" story may be one reported in print');
       if (st.link != null) say('a story reported in print has no link; give one or the other');
+    } else if (st.story && st.link == null) {
+      /* its headline leads to the story in full on this page */
     } else if (!st.link || !text(st.link.href) || !text(st.link.label)) say('link needs an href and a label');
     else if (/^https:\/\//.test(st.link.href)) {
       /* a press report: an https address that parses, and only for a story
@@ -134,17 +165,18 @@ function validate(data, root = ROOT) {
 
 const newestFirst = (stories) => stories.slice().sort((a, b) => (a.date === b.date ? (a.slug < b.slug ? -1 : 1) : (a.date < b.date ? 1 : -1)));
 
-/* A photograph that cannot be had is replaced by PFA's own (27 Nov 2026:
-   "there cannot be any place where a photo is needed and it isnt there");
-   only if that fails too is the story set in type. */
-const FALLBACK = 'img/og-default.jpg';
-const ONERROR = `onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src='${FALLBACK}';return}var t=this.closest('[data-tile]');if(t)t.setAttribute('data-noimg','');var f=this.closest('[data-shot]');if(f)f.remove()"`;
+/* A photograph that cannot be had leaves the story set in type. It used to
+   give way to PFA's own photograph first, which put the same picture on
+   every story whose own failed (owner, 29 Nov 2026: "cannot have same image
+   for multiple posts whatsoever"). */
+const ONERROR = `onerror="var t=this.closest('[data-tile]');if(t)t.setAttribute('data-noimg','');var f=this.closest('[data-shot]');if(f)f.remove()"`;
 
 /* A report on another site opens in a new tab, without handing it this page. */
-const rel = (st) => (/^https:\/\//.test(st.link.href) ? ' target="_blank" rel="noopener noreferrer external"' : '');
+const linkOf = (st) => (st.story ? { href: `#story-${st.slug}`, label: 'Read the story' } : st.link);
+const rel = (st) => (/^https:\/\//.test(linkOf(st).href) ? ' target="_blank" rel="noopener noreferrer external"' : '');
 /* the headline: a link to where the story is, or, for one reported only in
    print, the headline alone */
-const headline = (st, cls) => (st.print ? esc(st.title) : `<a${cls ? ` class="${cls}"` : ''} href="${esc(st.link.href)}"${rel(st)}>${esc(st.title)}</a>`);
+const headline = (st, cls) => (st.print && !st.story ? esc(st.title) : `<a${cls ? ` class="${cls}"` : ''} href="${esc(linkOf(st).href)}"${rel(st)}>${esc(st.title)}</a>`);
 
 /* A story's date, set once (20 Oct 2026). The cards and tiles used to print
    it twice: the large numerals for the eye, marked aria-hidden, and again in
@@ -200,8 +232,31 @@ function card(st, typeset) {
     `<p class="nr-card__from"><span class="nr-tag" data-desk="${esc(st.desk)}">${esc(st.tag || DESKS[st.desk].tag)}</span><span>${esc(st.from || st.place)}</span></p>`,
     `<h3 class="nr-card__title">${headline(st)}</h3>`,
     `<p class="nr-card__dek">${esc(st.dek)}</p>`,
-    `<p class="nr-card__meta">${when}${st.print ? `<span class="nr-card__print">${esc(st.print)}</span>` : `<span class="nr-card__more">${esc(st.link.label)}</span>`}</p>`,
+    `<p class="nr-card__meta">${when}${st.print && !st.story ? `<span class="nr-card__print">${esc(st.print)}</span>` : `<span class="nr-card__more">${esc(linkOf(st).label)}</span>`}</p>`,
     '</li>'
+  ].join('\n');
+}
+
+/* A story in full, as a newspaper sets one: the section and the dateline,
+   the headline, the standfirst, the byline, the photograph with its
+   caption, then the copy, the boxed facts and where to go next. */
+function storyHtml(st) {
+  const t = st.story;
+  const d = parseDate(st.date);
+  const paras = t.paragraphs.map((p, i) => `<p>${i === 0 ? `<span class="nr-story__dateline">${esc(st.place.toUpperCase())}:</span> ` : ''}${esc(p)}</p>`).join('\n');
+  const aside = t.aside ? `<aside class="nr-story__box" aria-label="${esc(t.aside.title)}"><h5>${esc(t.aside.title)}</h5><ul>${t.aside.items.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></aside>` : '';
+  const links = (t.links || []).length ? `<p class="nr-story__next">${t.links.map((l, i) => `<a class="btn${i ? ' btn--light' : ''}" href="${esc(l.href)}">${esc(l.label)}</a>`).join('')}</p>` : '';
+  return [
+    `<article class="nr-story" id="story-${esc(st.slug)}" aria-labelledby="story-${esc(st.slug)}-title">`,
+    `<p class="nr-story__kicker"><span class="nr-tag" data-desk="${esc(st.desk)}">${esc(st.tag || DESKS[st.desk].tag)}</span><span>${esc(st.place)}</span><time datetime="${esc(st.date)}">${esc(long(d))}</time></p>`,
+    `<h4 class="nr-story__title" id="story-${esc(st.slug)}-title">${esc(t.headline)}</h4>`,
+    `<p class="nr-story__dek">${esc(st.dek)}</p>`,
+    `<p class="nr-story__by">${esc(t.byline)}</p>`,
+    /* the clipping opens whole, to be read at full size on a phone */
+    `<figure class="nr-story__fig"><a href="${esc(t.figure.src)}" target="_blank" rel="noopener"><img src="${esc(t.figure.src)}" alt="${esc(t.figure.alt)}" loading="lazy" decoding="async" ${ONERROR}></a><figcaption>${esc(t.figure.caption)} Tap it to read it at full size.</figcaption></figure>`,
+    `<div class="nr-story__copy">\n${paras}\n${aside}\n${links}\n</div>`,
+    '<p class="nr-story__top"><a href="#top">Back to the Newsroom</a></p>',
+    '</article>'
   ].join('\n');
 }
 
@@ -213,10 +268,29 @@ function render(page, data) {
   const rest = stories.filter((s) => !onFront.has(s.slug));
   const desks = GROUPS.map((g) => ({ ...g, items: rest.filter((s) => DESKS[s.desk].group === g.id) })).filter((g) => g.items.length);
   const hasCase = page.includes('id="case-001"');
-  const links = [front.length ? '<a href="#front">Front page</a>' : '']
-    .concat(desks.map((g) => `<a href="#desk-${g.id}">${esc(g.title)}</a>`))
-    .concat(hasCase ? ['<a href="#case-file">Case file</a>'] : [])
+  /* The page in sections, each named in the strap (owner, 29 Nov 2026:
+     "have proper sections within newsroom page.. for articles. videos
+     etc"): Videos and Notices, the updates PFA writes in the panel, painted
+     by assets/updates.js only when there are some; Top stories; Articles,
+     with its desks and the stories written in full; and Cases. */
+  const articleDesks = desks.filter((g) => g.id !== 'cases');
+  const caseDesk = desks.find((g) => g.id === 'cases');
+  const full = stories.filter((s) => s.story);
+  const nArticles = articleDesks.reduce((n, g) => n + g.items.length, 0) + full.filter((s) => !articleDesks.some((g) => g.items.includes(s))).length;
+  const hasArticles = articleDesks.length > 0 || full.length > 0;
+  const hasCases = Boolean(caseDesk) || hasCase;
+  const links = [front.length ? '<a href="#front">Top stories</a>' : '']
+    .concat(hasArticles ? ['<a href="#articles">Articles</a>'] : [])
+    .concat(hasCases ? [`<a href="#${caseDesk ? 'case-desk' : 'case-file'}">Cases</a>`] : [])
     .filter(Boolean).join('');
+  const head = (id, title, count) => `<div class="nr-sec__head"><h2 class="nr-sec__title" id="${id}-title">${esc(title)}</h2>${count ? `<p class="nr-sec__count">${esc(count)}</p>` : ''}</div>`;
+  const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+  const deskHtml = (g) => [
+    `<section class="nr-desk" id="desk-${g.id}" aria-labelledby="desk-${g.id}-title">`,
+    `<div class="nr-desk__head"><h3 class="nr-desk__title" id="desk-${g.id}-title">${esc(g.title)}</h3><p class="nr-desk__count">${plural(g.items.length, 'story', 'stories')}</p></div>`,
+    `<ol class="nr-cards" data-cols="${columnsFor(g.items.length)}">\n${g.items.map((st) => card(st, g.items.some((x) => x.image))).join('\n')}\n</ol>`,
+    '</section>'
+  ].join('\n');
   const side = front.slice(1).map((s, i) => tile(s, front.length === 4 && i === 2 ? 'wide' : 'small')).join('\n');
   const block = [
     '<section class="nr" id="top" aria-labelledby="nrTitle">',
@@ -227,16 +301,33 @@ function render(page, data) {
     `<div class="nr-strap"><nav class="nr-desks" aria-label="Newsroom sections">${links}</nav><p class="nr-count">${stories.length} ${stories.length === 1 ? 'story' : 'stories'} on the record</p></div>`,
     '</div>',
     /* "From PFA" (26 Nov 2026): updates written in the panel, put in by
-       assets/updates.js; hidden, and empty, until there is one */
-    '<section class="upd" id="from-pfa" data-updates="feed" aria-label="From PFA" hidden></section>',
-    front.length ? `<div class="nr-front" id="front" data-count="${front.length}">\n${tile(front[0], 'lead')}${front.length > 1 ? `\n<div class="nr-front__side">\n${side}\n</div>` : ''}\n</div>` : '',
-    desks.map((g) => [
-      `<section class="nr-desk" id="desk-${g.id}" aria-labelledby="desk-${g.id}-title">`,
-      `<div class="nr-desk__head"><h2 class="nr-desk__title" id="desk-${g.id}-title">${esc(g.title)}</h2><p class="nr-desk__count">${g.items.length} ${g.items.length === 1 ? 'story' : 'stories'}</p></div>`,
-      `<ol class="nr-cards" data-cols="${columnsFor(g.items.length)}">\n${g.items.map((st) => card(st, g.items.some((x) => x.image))).join('\n')}\n</ol>`,
+       assets/updates.js as two sections, Videos and Notices; hidden, and
+       empty, until there is one */
+    '<section class="upd" id="from-pfa" data-updates="feed" data-split aria-label="From PFA" hidden></section>',
+    front.length ? `<div class="nr-sec nr-sec--front" aria-labelledby="front-title">\n${head('front', 'Top stories', '')}\n<div class="nr-front" id="front" data-count="${front.length}">\n${tile(front[0], 'lead')}${front.length > 1 ? `\n<div class="nr-front__side">\n${side}\n</div>` : ''}\n</div>\n</div>` : '',
+    hasArticles ? [
+      '<section class="nr-sec" id="articles" aria-labelledby="articles-title">',
+      head('articles', 'Articles', plural(nArticles, 'article', 'articles')),
+      articleDesks.map(deskHtml).join('\n'),
+      full.length ? [
+        '<section class="nr-desk" id="in-full" aria-labelledby="in-full-title">',
+        '<div class="nr-desk__head"><h3 class="nr-desk__title" id="in-full-title">Stories in full</h3></div>',
+        full.map(storyHtml).join('\n'),
+        '</section>'
+      ].join('\n') : '',
       '</section>'
-    ].join('\n')).join('\n'),
-    hasCase ? '<div class="nr-desk nr-desk--file" id="case-file"><div class="nr-desk__head"><h2 class="nr-desk__title">Case file</h2><p class="nr-desk__count">Case 001, in full</p></div></div>' : '',
+    ].filter(Boolean).join('\n') : '',
+    /* Cases: with no case story beyond the front page, the section's own
+       heading leads straight into Case 001's file below */
+    caseDesk ? [
+      '<div class="nr-sec" id="case-desk">',
+      head('case-desk', 'Cases', ''),
+      deskHtml({ ...caseDesk, title: 'Case stories' }),
+      '</div>'
+    ].join('\n') : '',
+    hasCase ? (caseDesk
+      ? '<div class="nr-desk nr-desk--file" id="case-file"><div class="nr-desk__head"><h3 class="nr-desk__title">Case file</h3><p class="nr-desk__count">Case 001, in full</p></div></div>'
+      : `<div class="nr-sec nr-sec--file" id="case-file">\n${head('case-file', 'Cases', 'Case 001, in full')}\n</div>`) : '',
     '</section>'
   ].filter(Boolean).join('\n');
   const a = page.indexOf(START);

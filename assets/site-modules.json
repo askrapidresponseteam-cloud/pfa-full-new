@@ -1284,12 +1284,20 @@
   "newsroom": {
    "nrTitle": "top",
    "from-pfa": "top",
+   "front-title": "top",
    "front": "top",
+   "articles": "top",
+   "articles-title": "top",
    "desk-work": "top",
    "desk-work-title": "top",
    "desk-cinekind": "top",
    "desk-cinekind-title": "top",
+   "in-full": "top",
+   "in-full-title": "top",
+   "story-kanpur-puppy-cruelty-arrest": "top",
+   "story-kanpur-puppy-cruelty-arrest-title": "top",
    "case-file": "top",
+   "case-file-title": "top",
    "case-001": "cases"
   },
   "achievements": {

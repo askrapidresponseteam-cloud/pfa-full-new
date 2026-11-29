@@ -18,6 +18,8 @@ const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
 const NOW = Date.parse('2026-11-26T05:00:00Z');
 const FILE = 'https://firebasestorage.googleapis.com/v0/b/pfa-new-website.firebasestorage.app/o/public%2Fupdates%2F2026%2Fabcdef0123456789abcdef01.mp4?alt=media&token=0b7c6a52-9d1e-4f3a-8a59-3c7c2a1b9e10';
 const PIC = FILE.replace('.mp4', '.webp');
+/* a picture of its own for each update (owner, 29 Nov 2026: "cannot have same image for multiple posts whatsoever") */
+const pic = (n) => PIC.replace('abcdef0123456789abcdef01', String(n).padStart(24, '0'));
 
 function call(handler, method, body, headers) {
   return new Promise((resolve) => {
@@ -74,18 +76,18 @@ test('an update is checked: a title, long dashes made hyphens, only our own file
 
 test('the public list: published only, the kept one first, newest next, no names of staff, dated in India', async () => {
   const db = memoryFirestore();
-  await U.save(db, 'a@pfa', { title: 'Older news item', status: 'published', photo: PIC }, NOW - 3 * 864e5);
-  const pin = await U.save(db, 'a@pfa', { title: 'Kept at the top', pinned: true, photo: PIC }, NOW - 2 * 864e5);
+  await U.save(db, 'a@pfa', { title: 'Older news item', status: 'published', photo: pic(1) }, NOW - 3 * 864e5);
+  const pin = await U.save(db, 'a@pfa', { title: 'Kept at the top', pinned: true, photo: pic(2) }, NOW - 2 * 864e5);
   await U.save(db, 'a@pfa', { title: 'A draft for later', status: 'draft' }, NOW - 864e5);
   /* posted at 1 am in India on the 26th: 19:30 UTC on the 25th */
-  await U.save(db, 'a@pfa', { title: 'Newest news item', photo: PIC }, Date.parse('2026-11-25T19:30:00Z'));
+  await U.save(db, 'a@pfa', { title: 'Newest news item', photo: pic(3) }, Date.parse('2026-11-25T19:30:00Z'));
   let list = await U.publicList(db);
   assert.deepEqual(list.map((u) => u.title), ['Kept at the top', 'Newest news item', 'Older news item']);
   assert.equal(list[1].date, '2026-11-26');
   assert.ok(!JSON.stringify(list).includes('a@pfa'));
   /* keeping another at the top lets the first go */
   const other = list.find((u) => u.title === 'Older news item');
-  await U.save(db, 'b@pfa', { id: other.id, title: 'Older news item', pinned: true, photo: PIC }, NOW);
+  await U.save(db, 'b@pfa', { id: other.id, title: 'Older news item', pinned: true, photo: pic(1) }, NOW);
   list = await U.publicList(db);
   assert.equal(list[0].title, 'Older news item');
   assert.equal(list.filter((u) => u.pinned).length, 1);
@@ -286,12 +288,47 @@ test('wiring: routes, panel sections, page holders, rules, policy, and no long d
   assert.match(upd, /p\.unmute\(\); if \(p\.setVolume\) p\.setVolume\(1\); p\.play\(\);/);
   assert.match(upd, /f\.setAttribute\('allow', 'autoplay; encrypted-media/);
   for (const f of ['vercel.json', 'firebase.json']) assert.match(read(f), /script-src [^;]*https:\/\/connect\.facebook\.net/, f);
-  assert.match(upd, /var COVER = 'img\/og-default\.jpg';/);
-  assert.match(upd, /function cover\(u\) \{ return poster\(u\) \|\| COVER; \}/);
-  assert.doesNotMatch(upd, /onerror="this\.remove\(\)"/);
+  /* (29 Nov 2026) and never a stand-in photograph shared between posts: no picture of its own, or one an earlier update shows, is set in type */
+  assert.doesNotMatch(upd, /og-default|COVER/);
+  assert.match(upd, /function onePicEach\(list\)/);
+  assert.match(upd, /LIST = onePicEach\(/);
+  assert.match(read('assets/updates.css'), /\.upd__plate\{position:absolute;inset:0/);
   assert.match(read('assets/admin-updates.js'), /YouTube, Vimeo, Instagram or Facebook link/);
   for (const f of ['lib/site-updates.js', 'lib/update-media.js', 'lib/live-show.js', 'lib/routes/updates.js', 'lib/routes/admin/updates.js', 'lib/routes/live.js', 'lib/routes/admin/live.js',
     'assets/updates.js', 'assets/updates.css', 'assets/live-show.js', 'assets/live.css', 'assets/admin-updates.js', 'assets/admin-live-show.js', 'live.html']) {
     assert.ok(!/[\u2013\u2014\u2212]/.test(read(f)), f + ' carries a long dash');
   }
 });
+
+test('no two updates carry the same picture: the same upload, the same picture uploaded again, or the same film\'s cover', async () => {
+  const db = memoryFirestore();
+  const prints = { [pic(11)]: 'md5-a', [pic(12)]: 'md5-a', [pic(13)]: 'md5-b' };
+  U._setFingerprint(async (url) => prints[url] || '');
+  try {
+    const first = await U.save(db, 'a@pfa', { title: 'Winter feeding drive', photo: pic(11) }, NOW);
+    assert.equal(first.ok, true);
+    const same = await U.save(db, 'a@pfa', { title: 'Another notice', photo: pic(11) }, NOW);
+    assert.equal(same.ok, false);
+    assert.equal(same.samePicture, true);
+    assert.match(same.message, /already on "Winter feeding drive"\. Every update needs a picture of its own/);
+    const again = await U.save(db, 'a@pfa', { title: 'Uploaded twice', photo: pic(12) }, NOW);
+    assert.equal(again.ok, false, 'the same picture under a second address is still the same picture');
+    assert.equal((await U.save(db, 'a@pfa', { title: 'A picture of its own', photo: pic(13) }, NOW)).ok, true);
+    /* editing an update keeps its own picture */
+    assert.equal((await U.save(db, 'a@pfa', { id: first.id, title: 'Winter feeding drive, Delhi', photo: pic(11) }, NOW)).ok, true);
+    /* a drafted second copy is stopped too */
+    assert.equal((await U.save(db, 'a@pfa', { title: 'Draft copy', status: 'draft', photo: pic(11) }, NOW)).ok, false);
+    /* the same YouTube film twice brings the same cover */
+    assert.equal((await U.save(db, 'a@pfa', { title: 'A film', media: { link: 'https://youtu.be/dQw4w9WgXcQ' } }, NOW)).ok, true);
+    const film2 = await U.save(db, 'a@pfa', { title: 'The film again', media: { link: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ' } }, NOW);
+    assert.equal(film2.ok, false);
+    assert.match(film2.message, /film's picture is already on "A film"/);
+    /* given a picture of its own, it may go */
+    assert.equal((await U.save(db, 'a@pfa', { title: 'The film again', photo: pic(14), media: { link: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ' } }, NOW)).ok, true);
+    /* a removed update's picture is free again */
+    await U.remove(db, 'a@pfa', first.id, NOW);
+    assert.equal((await U.save(db, 'a@pfa', { title: 'Reused after removal', photo: pic(11) }, NOW)).ok, true);
+    assert.ok(!JSON.stringify(await U.publicList(db)).includes('md5-'), 'the fingerprint stays off the site');
+  } finally { U._setFingerprint(null); }
+});
+

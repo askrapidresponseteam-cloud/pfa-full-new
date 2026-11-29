@@ -1,3 +1,21 @@
+## v1.657
+
+- **No picture on two posts, anywhere.** Owner, 29 Nov 2026: "cannot have same image for multiple posts whatsoever".
+  - The panel's Updates: an update whose picture another update already has is refused when it is saved, published or drafted, with the other update named: "That picture is already on ... Every update needs a picture of its own: choose another." The same picture uploaded again under a new address is caught too, by its bytes (Storage's own fingerprint of the file), and so is the same YouTube film or live show recording, whose cover would be the same, unless it is given a picture of its own. A removed update's picture is free again.
+  - On the site there is no stand-in photograph any more. An older update with no picture of its own (an Instagram or Vimeo film without a cover, or a notice from before pictures were required) is set in type, its kind and date large on a dark plate; a picture that fails to load leaves that plate. Should two older updates share a picture, it stays with the earlier and the later is set in type. The bell at the top shows the kind's word in place of a picture.
+  - The Newsroom's stories: the build refuses a picture already used by another story or by a story in full, and a story whose photograph fails is set in type instead of falling back to PFA's own photograph, which had put the same picture on every failed story.
+  - test/site-updates.test.js and test/newsroom-front.test.js hold all of it.
+- **The Newsroom in proper sections.** Owner, 29 Nov 2026: "have proper sections within newsroom page.. for articles. videos etc".
+  - Five sections, each under one large heading with its count, and each named in the strap under the masthead, so a tap goes straight to it: Videos, Notices, Top stories, Articles, Cases.
+  - Videos and Notices are the updates written in the panel's Updates section: anything that can be watched (a YouTube, Vimeo, Facebook or Instagram film or reel, or an uploaded film) is under Videos, everything else under Notices. Each shows three, with the rest under its own + More, and each appears, with its link in the strap, only when it has something in it. Links to the old "From PFA" place still land there.
+  - Articles holds every story that is not a case: For the animals and CineKind as smaller headings within it, then Stories in full (the Kanpur story). Cases leads straight into Case 001's file.
+  - test/newsroom-front.test.js holds the sections, their order, their headings and what goes in each.
+- **The Kanpur puppy case, written in full in the Newsroom, with the clipping.** Owner, 29 Nov 2026: "add this to the newsroom, with this supporting image. write like a proper times article".
+  - The story's card (For the animals) now leads to the story in full, set below the desks under a new "In full" section, also linked from the Newsroom's strap: the section, place and date; the headline; the standfirst; the byline (PFA Newsroom, from a report by Vikas Bajpai in print, Kanpur); a KANPUR: dateline and seven paragraphs in the paper's own order of facts, in English, written fresh; a boxed "What the law says" (the Prevention of Cruelty to Animals Act, 1960, Section 11, and the Bharatiya Nyaya Sanhita, 2023, Section 325, up to five years); and Report cruelty and Know the laws.
+  - The newspaper clipping is the story's photograph, beside the copy on a computer (it stays in view while the story is read) and above it on a phone. Tapping it opens it at full size, to be read. img/newsroom-kanpur-puppy-clipping.webp.
+  - scripts/build-newsroom.js takes a "story" for any entry (headline, byline, at least three paragraphs, a photograph on disk with a caption, an optional box and links on this site) and refuses one that is missing any of it. test/newsroom-front.test.js holds the Kanpur story and the refusals.
+  - The site search and the chat assistant carry the story.
+
 ## v1.656
 
 - **Fullscreen works on the Facebook films.** Owner, 29 Nov 2026, of Smt. Maneka Gandhi's film on the NCT animal welfare order in the Newsroom's From PFA: "fullscreen not working".

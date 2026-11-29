@@ -159,27 +159,92 @@ test('a story of PFA work links to the press report it comes from, in a new tab'
 /* Owner, 26 Nov 2026, a newspaper clipping: "add this under news". A story
    reported only in print names the paper where the link would be, and its
    headline links nowhere. */
-test('a story reported in print names it instead of a link, and the Kanpur clipping is on the page', () => {
+test('a story reported in print, written in full: its card leads to the story on this page, with the clipping', () => {
+  /* owner, 29 Nov 2026: "add this to the newsroom, with this supporting
+     image. write like a proper times article" */
   const st = DATA.stories.find((s) => s.slug === 'kanpur-puppy-cruelty-arrest');
-  assert.ok(st && st.desk === 'work' && st.print && !st.link);
+  assert.ok(st && st.desk === 'work' && st.print && !st.link && st.story);
   const d = doc(read('newsroom.html'));
   const h = [...d.querySelectorAll('.nr-card__title')].find((n) => n.textContent === st.title);
   assert.ok(h, 'in the For the animals desk');
-  assert.equal(h.querySelector('a'), null, 'its headline links nowhere');
-  const card = h.closest('.nr-card');
-  assert.equal(card.querySelector('.nr-card__print').textContent, st.print);
-  assert.equal(card.querySelector('.nr-card__more'), null);
-  assert.equal(card.closest('.nr-desk').id, 'desk-work');
+  assert.equal(h.querySelector('a').getAttribute('href'), '#story-kanpur-puppy-cruelty-arrest', 'its headline leads to the story in full');
+  assert.equal(h.closest('.nr-card').querySelector('.nr-card__more').textContent, 'Read the story');
+  assert.equal(h.closest('.nr-desk').id, 'desk-work');
+  const art = d.getElementById('story-kanpur-puppy-cruelty-arrest');
+  assert.ok(art && art.closest('#in-full'), 'set under In full');
+  assert.equal(art.querySelector('.nr-story__title').textContent, st.story.headline);
+  assert.equal(art.querySelector('.nr-story__dek').textContent, st.dek);
+  assert.equal(art.querySelector('.nr-story__by').textContent, st.story.byline);
+  const paras = [...art.querySelectorAll('.nr-story__copy > p:not(.nr-story__next)')];
+  assert.equal(paras.length, st.story.paragraphs.length, 'every paragraph');
+  assert.match(paras[0].textContent, /^KANPUR: A young man/, 'opens on its dateline');
+  const img = art.querySelector('.nr-story__fig img');
+  assert.equal(img.getAttribute('src'), 'img/newsroom-kanpur-puppy-clipping.webp');
+  assert.ok(fs.existsSync(path.join(ROOT, 'img/newsroom-kanpur-puppy-clipping.webp')));
+  assert.equal(img.closest('a').getAttribute('href'), img.getAttribute('src'), 'the clipping opens at full size');
+  assert.ok(art.querySelector('.nr-story__box h5').textContent === 'What the law says');
+  assert.deepEqual([...art.querySelectorAll('.nr-story__next a')].map((a) => a.getAttribute('href')), ['report.html', 'laws.html']);
+  assert.ok(art.closest('#articles'), 'within Articles');
   assert.deepEqual(B.validate({ stories: [st] }), []);
+  /* a story in full that leaves out what a newspaper needs is refused */
+  const bad = JSON.parse(JSON.stringify(st));
+  bad.story.paragraphs = ['One.'];
+  bad.story.figure.src = 'img/not-there.webp';
+  const said = B.validate({ stories: [bad] }).join(' ');
+  assert.match(said, /at least three paragraphs/);
+  assert.match(said, /not on disk/);
 });
 
 /* Owner, 27 Nov 2026: "if no photo, it looks odd. there cannot be any place
    where a photo is needed and it isnt there". Every story carries one, and a
-   photograph that cannot be had gives way to PFA's own. */
-test('every story carries a photograph, and a failed one gives way to PFA\'s own', () => {
+   photograph that cannot be had leaves the story set in type. Owner, 29 Nov
+   2026: "cannot have same image for multiple posts whatsoever": no stand-in
+   photograph shared between stories, and no picture on two of them. */
+test('every story carries a photograph of its own, never one another story has, and a failed one leaves it set in type', () => {
   assert.ok(DATA.stories.every((s) => s.image && s.image.src && s.image.alt), 'every story has a photograph and says what it shows');
+  const pics = DATA.stories.flatMap((s) => [s.image.src].concat(s.story ? [s.story.figure.src] : [])).map((x) => x.toLowerCase());
+  assert.equal(new Set(pics).size, pics.length, 'no picture on two stories');
   const d = doc(read('newsroom.html'));
   assert.equal(d.querySelectorAll('.nr-tile--text, .nr-card__type').length, 0, 'nothing set in type in place of a photograph');
-  for (const img of d.querySelectorAll('.nr img')) assert.match(img.getAttribute('onerror') || '', /this\.src='img\/og-default\.jpg'/);
-  assert.ok(fs.existsSync(path.join(ROOT, 'img/og-default.jpg')));
+  const shown = [...d.querySelectorAll('.nr img')].map((img) => img.getAttribute('src'));
+  assert.equal(new Set(shown).size, shown.length, 'no picture twice in the newsroom');
+  for (const img of d.querySelectorAll('.nr img')) {
+    assert.doesNotMatch(img.getAttribute('onerror') || '', /og-default/, 'no stand-in photograph');
+    assert.match(img.getAttribute('onerror') || '', /setAttribute\('data-noimg',''\)/);
+  }
+  /* the build refuses a second story with the same picture */
+  const one = DATA.stories[1];
+  const twin = { ...JSON.parse(JSON.stringify(DATA.stories[2])), slug: 'a-twin-story', front: undefined, image: { ...one.image } };
+  assert.match(B.validate({ stories: [one, twin] }).join(' '), /is already the picture of .*every story needs a picture of its own/);
 });
+
+/* Owner, 29 Nov 2026: "have proper sections within newsroom page.. for
+   articles. videos etc". */
+test('the newsroom is in sections, each named in the strap: Top stories, Articles, Cases; Videos and Notices from the updates', () => {
+  const html = read('newsroom.html');
+  const d = doc(html);
+  const strap = [...d.querySelectorAll('.nr-desks a')].map((a) => [a.textContent, a.getAttribute('href')]);
+  assert.deepEqual(strap, [['Top stories', '#front'], ['Articles', '#articles'], ['Cases', '#case-file']]);
+  for (const [, href] of strap) assert.ok(d.getElementById(href.slice(1)), `${href} lands`);
+  const heads = [...d.querySelectorAll('.nr-sec__title')].map((h) => h.textContent);
+  assert.deepEqual(heads, ['Top stories', 'Articles', 'Cases']);
+  assert.ok([...d.querySelectorAll('.nr-sec__title')].every((h) => h.tagName === 'H2'), 'a section is an h2');
+  assert.ok([...d.querySelectorAll('.nr-desk__title')].every((h) => h.tagName === 'H3'), 'a desk within it an h3');
+  /* every story that is not a case, and not on the front page, is under Articles */
+  const arts = d.getElementById('articles');
+  const front = new Set(DATA.stories.filter((s) => s.front).map((s) => s.slug));
+  const expect = DATA.stories.filter((s) => s.desk !== 'case' && !front.has(s.slug)).map((s) => s.title).sort();
+  assert.deepEqual([...arts.querySelectorAll('.nr-card__title')].map((n) => n.textContent).sort(), expect);
+  assert.equal(arts.querySelector('.nr-sec__count').textContent, `${expect.length} articles`);
+  assert.ok(d.getElementById('case-file').compareDocumentPosition(d.getElementById('case-001')) & 4, 'Cases leads into Case 001');
+  /* Videos and Notices are drawn by assets/updates.js from the panel's updates */
+  const feed = d.getElementById('from-pfa');
+  assert.ok(feed.hasAttribute('data-split') && feed.hasAttribute('hidden'));
+  assert.ok(feed.compareDocumentPosition(d.getElementById('front')) & 4, 'they come first, under the masthead');
+  const js = read('assets/updates.js');
+  assert.match(js, /part\(list, vids, 'videos', 'Videos', 'video', 'videos'\)/);
+  assert.match(js, /part\(list, notes, 'notices', 'Notices', 'notice', 'notices'\)/);
+  assert.match(js, /playable\(u\) \|\| framed\(u\) \? vids : notes/, 'anything that can be watched is a video');
+  assert.match(js, /all\.closest\('\.upd__part'\)/, '+ More opens only its own section');
+});
+

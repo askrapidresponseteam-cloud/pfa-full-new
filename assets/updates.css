@@ -59,6 +59,13 @@ html.header-on-dark header.site .pfa-bell__count{box-shadow:none}
 .upd__item:target .upd__name,.upd__item.is-target .upd__name{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
 .upd__media{position:relative;display:block;width:100%;aspect-ratio:16/9;padding:0;border:0;background:#1a1a1a;color:#fff;overflow:hidden;cursor:pointer;font:inherit;text-align:left}
 .upd__media--still{cursor:default}
+/* An update with no picture of its own is set in type: its kind and its
+   date on the dark plate, never a stand-in photograph shared with another
+   post (owner, 29 Nov 2026: "cannot have same image for multiple posts
+   whatsoever"). A picture, when there is one, lies over the plate. */
+.upd__plate{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;gap:10px;padding:22px 24px;color:#fff;container-type:inline-size}
+.upd__plate-kind{font-size:11px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.72)}
+.upd__plate-date{font-family:Marcellus,'Marcellus Fallback',Georgia,'Times New Roman',serif;font-size:min(46px,calc((100cqi - 48px) / 6.5));line-height:1;letter-spacing:.01em;white-space:nowrap}
 .upd__media img,.upd__media video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .8s cubic-bezier(.2,.7,.2,1),filter .5s}
 .upd__media:not(.upd__media--still) img,.upd__media:not(.upd__media--still) video{filter:brightness(.82)}
 .upd__media:hover img,.upd__media:hover video,.upd__media:focus-visible img{transform:scale(1.04);filter:none}

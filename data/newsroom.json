@@ -192,7 +192,43 @@
         "src": "https://images.pexels.com/photos/17663165/pexels-photo-17663165.jpeg?auto=compress&cs=tinysrgb&w=1200",
         "alt": "An Indian street puppy sitting on sandy ground"
       },
-      "print": "Reported in print, Kanpur"
+      "print": "Reported in print, Kanpur",
+      "story": {
+        "headline": "Kanpur man jailed after filming cruelty to a puppy for social media likes",
+        "byline": "PFA Newsroom, from a report by Vikas Bajpai in print, Kanpur",
+        "figure": {
+          "src": "img/newsroom-kanpur-puppy-clipping.webp",
+          "alt": "Newspaper report in Hindi on the arrest in Kanpur, with a photograph of the accused standing between two police officers",
+          "caption": "The report as it appeared in print in Kanpur. The photograph shows the accused with the Gujaini police team after his arrest."
+        },
+        "paragraphs": [
+          "A young man who filmed himself being cruel to a puppy and posted the clip online in the hope of likes and views has been arrested and sent to jail, after public anger over the video reached the city's senior police officers.",
+          "The video, which spread quickly on Facebook, showed the man appearing to cut a small puppy with a sharp-edged weapon. It was traced to the Gujaini police station area of the city.",
+          "As the clip circulated, animal lovers turned up in large numbers at the office of Dipendra Nath Chaudhary, Deputy Commissioner of Police (DCP), South, demanding strict action. Mayank Tripathi, who heads the non-governmental organisation (NGO) Umeed Ek Kiran, lodged a written complaint there, saying such inhuman treatment of animals that cannot speak for themselves could not be accepted under any circumstances.",
+          "Acting on the DCP's instructions, Gujaini police registered a case against the accused, identified as Bhupendra, under the Prevention of Cruelty to Animals Act. A police team raided his home, arrested him and produced him in court, which sent him to jail.",
+          "According to the police, the puppy seen in the video is still at the accused's house.",
+          "During questioning, the accused tried to play the matter down, saying he had made the video as a joke to become popular on social media. He apologised, promised never to do anything like it again, and urged others to stay away from such acts.",
+          "The case has renewed concern over the safety of animals and over cruelty staged for attention online. Animal welfare workers said the swift arrest sends a clear message that such cruelty will not go unpunished, but that people must stay alert and speak up when they come across it."
+        ],
+        "aside": {
+          "title": "What the law says",
+          "items": [
+            "The Prevention of Cruelty to Animals Act, 1960 makes it an offence to beat, torture or otherwise treat an animal so as to cause it unnecessary pain or suffering (Section 11).",
+            "Under the Bharatiya Nyaya Sanhita, 2023, killing, poisoning or maiming an animal is punishable with up to five years in prison, a fine, or both (Section 325).",
+            "Filming cruelty is evidence. Keep the video and the link, note the place and the time, and report it to the police and to PFA."
+          ]
+        },
+        "links": [
+          {
+            "href": "report.html",
+            "label": "Report cruelty"
+          },
+          {
+            "href": "laws.html",
+            "label": "Know the laws"
+          }
+        ]
+      }
     }
   ]
 }

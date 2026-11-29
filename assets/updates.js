@@ -55,12 +55,38 @@
      (27 Nov 2026: "there cannot be any place where a photo is needed and it
      isnt there") is shown with PFA's own photograph rather than an empty
      frame. */
-  var COVER = 'img/og-default.jpg';
-  /* a picture that cannot be had gives way to PFA's own, and only then to nothing */
-  var SWAP = "if(!this.dataset.fb){this.dataset.fb=1;this.src='" + COVER + "'}else{this.remove()}";
-  function cover(u) { return poster(u) || COVER; }
+  /* No two posts show the same picture (owner, 29 Nov 2026: "cannot have
+     same image for multiple posts whatsoever"). There is no stand-in
+     photograph any more: an update with no picture of its own, or one whose
+     picture an earlier update already shows, is set in type instead, its
+     kind and date on a plate; a picture that cannot be had leaves the
+     plate. The panel refuses a picture another update already has
+     (lib/site-updates.js); this keeps the page right for anything older. */
+  var SWAP = 'this.remove()';
+  function picKey(u) { return u.photo || (u.media && (u.media.kind === 'youtube' || u.media.kind === 'mux') ? u.media.kind + ':' + u.media.id : ''); }
+  /* the picture stays with the update that had it first, the earliest dated */
+  function onePicEach(list) {
+    var owner = {};
+    list.forEach(function (u, i) {
+      var key = picKey(u);
+      if (!key) return;
+      var o = owner[key];
+      if (o == null || String(u.date || '') < String(list[o].date || '')) owner[key] = i;
+    });
+    return list.map(function (u, i) {
+      var key = picKey(u);
+      if (!key || owner[key] === i) return u;
+      var c = {}; for (var k in u) c[k] = u[k]; c.noPicture = true; return c;
+    });
+  }
+  function plate(u) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(u.date || ''));
+    return '<span class="upd__plate" aria-hidden="true"><span class="upd__plate-kind">' + esc(u.kindLabel || 'News') + '</span>' +
+      (m ? '<span class="upd__plate-date">' + m[3] + ' ' + m[2] + ' ' + m[1] + '</span>' : '') + '</span>';
+  }
   function poster(u) {
     var m = u.media || {};
+    if (u.noPicture) return '';
     if (u.photo) return u.photo;
     if (m.kind === 'youtube') return 'https://i.ytimg.com/vi/' + m.id + '/hqdefault.jpg';
     if (m.kind === 'mux') return 'https://image.mux.com/' + m.id + '/thumbnail.webp?time=8&width=960';
@@ -305,7 +331,7 @@
         '<span class="pfa-bell__go' + (on ? ' pfa-bell__go--play' : '') + '" aria-hidden="true">' + (on ? PLAY : ARROW) + '</span></a></li>';
     }
     BELL.list.slice(0, BELL_MAX).forEach(function (u, i) {
-      var go = playable(u) || framed(u), p = cover(u);
+      var go = playable(u) || framed(u), p = poster(u);
       html += '<li><a class="pfa-bell__row' + (fresh(u) ? ' is-new' : '') + '" href="newsroom.html#u-' + esc(u.id) + '" data-i="' + i + '">' +
         /* the picture, over the kind's word: a picture that fails leaves the word */
         (p ? '<span class="pfa-bell__pic"><span>' + esc(u.kindLabel || 'News') + '</span><img src="' + esc(p) + '" alt="" loading="lazy" decoding="async" onerror="' + SWAP + '"></span>'
@@ -384,7 +410,7 @@
     return String(text || '').split(/\n{2,}/).map(function (p) { return p.trim(); }).filter(Boolean)
       .map(function (p) { return '<p>' + esc(p).replace(/\n/g, '<br>') + '</p>'; });
   }
-  function card(u, i) {
+  function card(u, i, pos) {
     var m = u.media || {}, p = poster(u), media = '';
     var kindWord = m.kind === 'instagram' ? (m.reel ? 'Instagram reel' : 'Instagram post') : m.kind === 'facebook' ? (m.reel ? 'Facebook reel' : 'Facebook film') : m.kind === 'vimeo' ? 'Vimeo film' : 'Film';
     if (m.kind === 'facebook' && /^https:\/\/(www\.facebook\.com|fb\.watch)\//.test(m.url || '')) {
@@ -396,16 +422,14 @@
         '<iframe data-fb="' + esc(FACEBOOK + encodeURIComponent(m.url) + '&show_text=false&allowfullscreen=1') + '"' +
         ' title="' + esc(kindWord + ': ' + u.title) + '" loading="lazy" scrolling="no" allow="autoplay; encrypted-media; picture-in-picture; fullscreen; web-share" allowfullscreen></iframe></div>';
     } else if (playable(u) || framed(u)) {
-      var still = p ? '<img src="' + esc(p) + '" alt="" loading="lazy" decoding="async" onerror="' + SWAP + '">'
-        : m.kind !== 'file' ? '<img src="' + COVER + '" alt="" loading="lazy" decoding="async">'
-        : m.kind === 'file' ? '<video src="' + esc(m.url) + '#t=1" muted playsinline preload="metadata" aria-hidden="true"></video>'
-        : '<span class="upd__type" aria-hidden="true">' + esc(kindWord) + '</span>';
+      var still = plate(u) + (p ? '<img src="' + esc(p) + '" alt="" loading="lazy" decoding="async" onerror="' + SWAP + '">'
+        : m.kind === 'file' && !u.noPicture ? '<video src="' + esc(m.url) + '#t=1" muted playsinline preload="metadata" aria-hidden="true"></video>' : '');
       media = '<button type="button" class="upd__media" data-play="' + i + '" aria-label="' + esc(watchWord(u) + ': ' + u.title) + '">' + still +
         '<span class="upd__play"><span class="upd__chip">' + PLAY + '</span>' + esc(watchWord(u)) + '</span></button>';
-    } else if (u.photo) {
-      media = '<figure class="upd__media upd__media--still" style="margin:0"><img src="' + esc(u.photo) + '" alt="' + esc(u.photoAlt || '') + '" loading="lazy" decoding="async"></figure>';
+    } else if (u.photo && !u.noPicture) {
+      media = '<figure class="upd__media upd__media--still" style="margin:0">' + plate(u) + '<img src="' + esc(u.photo) + '" alt="' + esc(u.photoAlt || '') + '" loading="lazy" decoding="async" onerror="' + SWAP + '"></figure>';
     } else {
-      media = '<figure class="upd__media upd__media--still" style="margin:0"><img src="' + COVER + '" alt="" loading="lazy" decoding="async"></figure>';
+      media = '<figure class="upd__media upd__media--still" style="margin:0">' + plate(u) + '</figure>';
     }
     var ps = paras(u.body);
     var body = ps.length ? '<div class="upd__body">' + ps[0] + (ps.length > 1 ? '<div class="upd__rest" id="upd-rest-' + i + '" hidden>' + ps.slice(1).join('') + '</div>' : '') + '</div>' : '';
@@ -415,7 +439,7 @@
       var ext = /^https?:/.test(u.link);
       acts += '<a class="upd__link" href="' + esc(u.link) + '"' + (ext ? ' target="_blank" rel="noopener"' : '') + '>' + esc(u.linkLabel || (ext ? 'Read the full story' : 'Find out more')) + '</a>';
     }
-    return '<li class="upd__item" id="u-' + esc(u.id) + '"' + (i >= FIRST ? ' data-later hidden' : '') + '>' + media +
+    return '<li class="upd__item" id="u-' + esc(u.id) + '"' + ((pos == null ? i : pos) >= FIRST ? ' data-later hidden' : '') + '>' + media +
       '<p class="upd__meta"><span class="upd__tag" data-kind="' + esc(u.kind) + '">' + esc(u.kindLabel) + '</span><time datetime="' + esc(u.date) + '">' + esc(day(u.date)) + '</time></p>' +
       '<h3 class="upd__name">' + esc(u.title) + '</h3>' + body +
       (acts ? '<div class="upd__acts">' + acts + '</div>' : '') + '</li>';
@@ -431,30 +455,65 @@
       f.src = f.getAttribute('data-fb') + '&width=' + w + '&height=' + h;
     });
   }
+  /* One section of the feed: its heading, the first three, the rest under
+     + More. `idx` are the updates' places in the whole list, so a film
+     still plays from the one player that holds them all. */
+  function part(list, idx, id, title, one, many) {
+    if (!idx.length) return '';
+    var more = idx.length - FIRST;
+    return '<section class="upd__part" id="' + id + '" aria-labelledby="' + id + '-title"><div class="upd__head"><h2 class="upd__title" id="' + id + '-title">' + esc(title) + '</h2>' +
+      '<p class="upd__count">' + idx.length + ' ' + (idx.length === 1 ? one : many) + '</p></div>' +
+      '<ol class="upd__list" data-n="' + Math.min(idx.length, 3) + '">' + idx.map(function (i, k) { return card(list[i], i, k); }).join('') + '</ol>' +
+      (more > 0 ? '<div class="upd__all"><button type="button" class="upd__more" data-all aria-expanded="false"><span class="upd__plus" aria-hidden="true">+</span>' + more + ' more ' + (more === 1 ? one : many) + '</button></div>' : '') +
+      '</section>';
+  }
   function paintFeed(list) {
     if (!feed || !list.length) return;
-    var more = list.length - FIRST;
-    feed.innerHTML = '<div class="upd__head"><h2 class="upd__title" id="from-pfa-title">From PFA</h2>' +
-      '<p class="upd__count">' + list.length + (list.length === 1 ? ' update' : ' updates') + '</p></div>' +
-      '<ol class="upd__list" data-n="' + Math.min(list.length, 3) + '">' + list.map(card).join('') + '</ol>' +
-      (more > 0 ? '<div class="upd__all"><button type="button" class="upd__more" data-all aria-expanded="false"><span class="upd__plus" aria-hidden="true">+</span>' + more + ' more ' + (more === 1 ? 'update' : 'updates') + '</button></div>' : '');
-    feed.setAttribute('aria-labelledby', 'from-pfa-title');
+    var nav = document.querySelector('.nr-desks');
+    if (feed.hasAttribute('data-split')) {
+      /* The Newsroom in sections (owner, 29 Nov 2026: "have proper sections
+         within newsroom page.. for articles. videos etc"): what can be
+         watched under Videos, the rest under Notices, each named in the
+         strap, Videos first */
+      var vids = [], notes = [];
+      list.forEach(function (u, i) { (playable(u) || framed(u) ? vids : notes).push(i); });
+      feed.innerHTML = part(list, vids, 'videos', 'Videos', 'video', 'videos') + part(list, notes, 'notices', 'Notices', 'notice', 'notices');
+      feed.removeAttribute('aria-label');
+      if (nav) {
+        [['notices', 'Notices', notes], ['videos', 'Videos', vids]].forEach(function (x) {
+          if (!x[2].length || nav.querySelector('a[href="#' + x[0] + '"]')) return;
+          var a = document.createElement('a'); a.href = '#' + x[0]; a.textContent = x[1];
+          nav.insertBefore(a, nav.firstChild);
+        });
+      }
+    } else {
+      var more = list.length - FIRST;
+      feed.innerHTML = '<div class="upd__head"><h2 class="upd__title" id="from-pfa-title">From PFA</h2>' +
+        '<p class="upd__count">' + list.length + (list.length === 1 ? ' update' : ' updates') + '</p></div>' +
+        '<ol class="upd__list" data-n="' + Math.min(list.length, 3) + '">' + list.map(function (u, i) { return card(u, i); }).join('') + '</ol>' +
+        (more > 0 ? '<div class="upd__all"><button type="button" class="upd__more" data-all aria-expanded="false"><span class="upd__plus" aria-hidden="true">+</span>' + more + ' more ' + (more === 1 ? 'update' : 'updates') + '</button></div>' : '');
+      feed.setAttribute('aria-labelledby', 'from-pfa-title');
+      if (nav && !nav.querySelector('a[href="#from-pfa"]')) {
+        var a = document.createElement('a'); a.href = '#from-pfa'; a.textContent = 'From PFA';
+        nav.insertBefore(a, nav.firstChild);
+      }
+    }
     feed.hidden = false;
     sizeFb();
-    var nav = document.querySelector('.nr-desks');
-    if (nav && !nav.querySelector('a[href="#from-pfa"]')) {
-      var a = document.createElement('a'); a.href = '#from-pfa'; a.textContent = 'From PFA';
-      nav.insertBefore(a, nav.firstChild);
-    }
+    /* arrived at a section the script has only now drawn */
+    var at = /^#(videos|notices|from-pfa)$/.exec(location.hash || '');
+    var to = at && document.getElementById(at[1]);
+    if (to) setTimeout(function () { try { to.scrollIntoView({ block: 'start' }); } catch (e) { to.scrollIntoView(); } }, 60);
     feed.addEventListener('click', function (e) {
       var b = e.target.closest('[data-play]');
       if (b) { play(list[+b.getAttribute('data-play')], b); return; }
       var all = e.target.closest('[data-all]');
       if (all) {
-        feed.querySelectorAll('[data-later]').forEach(function (li) { li.hidden = false; });
+        var scope = all.closest('.upd__part') || feed;
+        scope.querySelectorAll('[data-later]').forEach(function (li) { li.hidden = false; });
         sizeFb();
         all.parentNode.hidden = true;
-        var next = feed.querySelectorAll('.upd__item')[FIRST];
+        var next = scope.querySelectorAll('.upd__item')[FIRST];
         var focus = next && next.querySelector('button, a');
         if (focus) focus.focus();
         return;
@@ -484,7 +543,7 @@
   var api = '/api/updates';
   fetch(api, { credentials: 'omit' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
     if (!d) return;
-    LIST = Array.isArray(d.updates) ? d.updates.filter(function (u) { return u && u.id && u.title; }) : [];
+    LIST = onePicEach(Array.isArray(d.updates) ? d.updates.filter(function (u) { return u && u.id && u.title; }) : []);
     paintBell(LIST, d.live || null);
     paintFeed(LIST);
   }).catch(function () { /* the page stays as it was */ });

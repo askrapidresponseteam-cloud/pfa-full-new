@@ -289,7 +289,22 @@ input,button{font-family:inherit;font-size:inherit;color:inherit}
 .nr-desk__head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:6px 16px;margin:0 0 18px;padding-top:14px;border-top:1px solid var(--nr-ink)}
 .nr-desk__title{margin:0;font-family:var(--nr-display);font-weight:400;text-transform:uppercase;font-size:clamp(28px,2.8vw,42px);line-height:1}
 .nr-desk__count{margin:0;font-size:12px;letter-spacing:.07em;text-transform:uppercase;color:var(--nr-muted);font-variant-numeric:tabular-nums}
-.nr-desk--file{padding-bottom:6px}
+.nr-desk--file,.nr-sec--file{padding-bottom:6px}
+/* The page's sections (29 Nov 2026, owner: "have proper sections within
+   newsroom page.. for articles. videos etc"): Videos, Notices, Top stories,
+   Articles, Cases, each under the same heading, named in the strap. A
+   desk inside a section is a smaller heading under it. */
+.nr-sec{padding:clamp(44px,5.5vw,80px) 0 0;scroll-margin-top:calc(var(--ann) + var(--nav))}
+.nr-sec__head,.nr .upd__part > .upd__head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:6px 16px;margin:0 var(--nr-gutter) 0;padding:14px 0 12px;border-top:3px solid var(--nr-ink);border-bottom:0}
+.nr .upd__part > .upd__head{margin:0}
+.nr-sec__title,.nr .upd__part .upd__title{margin:0;font-family:var(--nr-display);font-weight:400;text-transform:uppercase;font-size:clamp(32px,3.6vw,54px);line-height:1;letter-spacing:.01em}
+.nr-sec__count,.nr .upd__part .upd__count{margin:0;font-size:12px;font-weight:400;letter-spacing:.07em;text-transform:uppercase;color:var(--nr-muted);font-variant-numeric:tabular-nums}
+.nr-sec--front .nr-sec__head{margin-bottom:10px}
+.nr-sec .nr-desk{padding-top:clamp(22px,2.6vw,36px)}
+.nr-sec .nr-desk__title{font-size:clamp(20px,1.9vw,26px)}
+.nr .upd__part{scroll-margin-top:calc(var(--ann) + var(--nav))}
+.nr .upd__part + .upd__part{margin-top:clamp(44px,5.5vw,80px)}
+#from-pfa{padding-top:clamp(36px,4.5vw,64px);padding-bottom:0}
 /* A desk fills its row (20 Oct 2026). auto-fill kept every column that would
    fit even with nothing to put in it: four stories in five columns at a
    1440px measure, 292px of nothing on the right, and CineKind's two stories
@@ -371,6 +386,34 @@ input,button{font-family:inherit;font-size:inherit;color:inherit}
   .nr-desks::-webkit-scrollbar{display:none}
   .nr-desks a{flex:0 0 auto;white-space:nowrap}
 }
+/* A story in full (29 Nov 2026, the Kanpur report): set as a newspaper
+   sets one. One column for the copy, at a reading measure; the photograph
+   beside it on a wide screen, above it on a phone. */
+.nr-story{display:grid;grid-template-columns:minmax(0,1fr);gap:0 clamp(32px,4vw,64px);padding:8px 0 clamp(40px,5vw,64px);scroll-margin-top:calc(var(--ann) + var(--nav) + 16px)}
+.nr-story__kicker{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:0;font-size:12px;letter-spacing:.07em;text-transform:uppercase;color:var(--nr-muted)}
+.nr-story__title{margin:16px 0 0;max-width:24ch;font-family:var(--nr-body);font-weight:700;font-size:clamp(28px,3.4vw,46px);line-height:1.08;letter-spacing:-.01em;text-wrap:balance}
+.nr-story__dek{margin:16px 0 0;max-width:60ch;font-family:Georgia,'Times New Roman',serif;font-size:clamp(18px,1.5vw,21px);line-height:1.45;color:#333}
+.nr-story__by{margin:18px 0 0;padding:10px 0 0;border-top:1px solid var(--line);font-size:13px;line-height:1.5;color:var(--nr-muted)}
+.nr-story__fig{margin:26px 0 0}
+.nr-story__fig img{width:100%;height:auto;border:1px solid var(--line)}
+.nr-story__fig figcaption{margin:10px 0 0;font-size:13px;line-height:1.5;color:var(--nr-muted)}
+.nr-story__copy{margin:26px 0 0;max-width:66ch;font-family:Georgia,'Times New Roman',serif;font-size:18px;line-height:1.65;color:#1b1b1b}
+.nr-story__copy > p{margin:0 0 1.05em}
+.nr-story__dateline{font-family:var(--nr-body);font-weight:700;font-size:15px;letter-spacing:.04em}
+.nr-story__box{margin:30px 0;padding:18px 0 4px;border-top:2px solid var(--nr-ink);border-bottom:1px solid var(--line);font-family:var(--nr-body)}
+.nr-story__box h5{margin:0 0 10px;font-size:13px;font-weight:700;letter-spacing:.1em;text-transform:uppercase}
+.nr-story__box li{margin:0 0 14px;font-size:15px;line-height:1.55;color:#2b2b2b}
+.nr-story__next{display:flex;flex-wrap:wrap;gap:12px;margin:8px 0 0;font-family:var(--nr-body)}
+.nr-story__next .btn{min-height:44px}
+.nr-story__top{margin:28px 0 0;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.nr-story__top a{text-decoration:underline;text-underline-offset:4px}
+@media (min-width:1000px){
+  .nr-story{grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);grid-template-areas:"kick fig" "title fig" "dek fig" "by fig" "copy fig" "top top"}
+  .nr-story__kicker{grid-area:kick}.nr-story__title{grid-area:title}.nr-story__dek{grid-area:dek}.nr-story__by{grid-area:by}
+  .nr-story__copy{grid-area:copy}.nr-story__top{grid-area:top}
+  .nr-story__fig{grid-area:fig;margin:0;align-self:start;position:sticky;top:calc(var(--ann) + var(--nav) + 24px)}
+}
+@media (max-width:560px){.nr-story__copy{font-size:17px}.nr-story__next .btn{flex:1 1 100%}}
 </style>
 <link rel="stylesheet" href="pfa-search.css">
 <script src="pfa-search.js" defer></script>
@@ -668,50 +711,55 @@ if (root.document && root.document.head) apply(read());
 <div class="nr-mast">
 <p class="eyebrow pfa-kicker">Our work</p>
 <h1 class="pfa-title nr-title" id="nrTitle">Newsroom</h1>
-<div class="nr-strap"><nav class="nr-desks" aria-label="Newsroom sections"><a href="#front">Front page</a><a href="#desk-work">For the animals</a><a href="#desk-cinekind">CineKind</a><a href="#case-file">Case file</a></nav><p class="nr-count">11 stories on the record</p></div>
+<div class="nr-strap"><nav class="nr-desks" aria-label="Newsroom sections"><a href="#front">Top stories</a><a href="#articles">Articles</a><a href="#case-file">Cases</a></nav><p class="nr-count">11 stories on the record</p></div>
 </div>
-<section class="upd" id="from-pfa" data-updates="feed" aria-label="From PFA" hidden></section>
+<section class="upd" id="from-pfa" data-updates="feed" data-split aria-label="From PFA" hidden></section>
+<div class="nr-sec nr-sec--front" aria-labelledby="front-title">
+<div class="nr-sec__head"><h2 class="nr-sec__title" id="front-title">Top stories</h2></div>
 <div class="nr-front" id="front" data-count="4">
-<article class="nr-tile nr-tile--lead nr-tile--photo" data-tile><figure class="nr-tile__img" data-shot><img src="img/cinekind-landing.webp" alt="The CineKind trophy" fetchpriority="high" decoding="async" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src='img/og-default.jpg';return}var t=this.closest('[data-tile]');if(t)t.setAttribute('data-noimg','');var f=this.closest('[data-shot]');if(f)f.remove()"></figure><div class="nr-tile__body"><span class="nr-tag" data-desk="cinekind">CineKind</span><h2 class="nr-tile__title"><a class="nr-tile__link" href="cinekind.html#honours-2026">CineKind 2026: eleven honours presented in Mumbai</a></h2><p class="nr-tile__meta"><span>Mumbai</span><time datetime="2026-10-04">4 October 2026</time></p></div></article>
+<article class="nr-tile nr-tile--lead nr-tile--photo" data-tile><figure class="nr-tile__img" data-shot><img src="img/cinekind-landing.webp" alt="The CineKind trophy" fetchpriority="high" decoding="async" onerror="var t=this.closest('[data-tile]');if(t)t.setAttribute('data-noimg','');var f=this.closest('[data-shot]');if(f)f.remove()"></figure><div class="nr-tile__body"><span class="nr-tag" data-desk="cinekind">CineKind</span><h2 class="nr-tile__title"><a class="nr-tile__link" href="cinekind.html#honours-2026">CineKind 2026: eleven honours presented in Mumbai</a></h2><p class="nr-tile__meta"><span>Mumbai</span><time datetime="2026-10-04">4 October 2026</time></p></div></article>
 <div class="nr-front__side">
-<article class="nr-tile nr-tile--small nr-tile--photo" data-tile><figure class="nr-tile__img" data-shot><img src="img/case-001-protest.webp" alt="The protest at the gates: rows of people on the campus steps holding placards for the dogs" loading="lazy" decoding="async" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src='img/og-default.jpg';return}var t=this.closest('[data-tile]');if(t)t.setAttribute('data-noimg','');var f=this.closest('[data-shot]');if(f)f.remove()"></figure><div class="nr-tile__body"><span class="nr-tag" data-desk="case">Case 001</span><h3 class="nr-tile__title"><a class="nr-tile__link" href="#case-001">Removed for a VIP visit. Returned by a city.</a></h3><p class="nr-tile__meta"><span>Chandigarh</span><time datetime="2026-08-08">8 August 2026</time><span>Resolved</span></p></div></article>
-<article class="nr-tile nr-tile--small nr-tile--photo" data-tile><figure class="nr-tile__img" data-shot><img src="https://images.pexels.com/photos/9560352/pexels-photo-9560352.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1200" alt="An Indian cobra, alert, in the wild" loading="lazy" decoding="async" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src='img/og-default.jpg';return}var t=this.closest('[data-tile]');if(t)t.setAttribute('data-noimg','');var f=this.closest('[data-shot]');if(f)f.remove()"></figure><div class="nr-tile__body"><span class="nr-tag" data-desk="work">Wildlife</span><h3 class="nr-tile__title"><a class="nr-tile__link" href="https://www.etvbharat.com/en/bharat/pfa-rescued-treated-and-released-over-52000-wild-animals-awareness-key-to-protecting-bengalurus-urban-wildlife-enn26080702977" target="_blank" rel="noopener noreferrer external">52401 wild animals rescued, treated and released in Bengaluru</a></h3><p class="nr-tile__meta"><span>Bengaluru</span><time datetime="2026-08-07">7 August 2026</time></p></div></article>
-<article class="nr-tile nr-tile--wide nr-tile--photo" data-tile><figure class="nr-tile__img" data-shot><img src="img/achievements/rec-029.webp" alt="Gauri Maulekhi of PFA Uttarakhand with rescued horses at the sanctuary in Uttarakhand" loading="lazy" decoding="async" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src='img/og-default.jpg';return}var t=this.closest('[data-tile]');if(t)t.setAttribute('data-noimg','');var f=this.closest('[data-shot]');if(f)f.remove()"></figure><div class="nr-tile__body"><span class="nr-tag" data-desk="work">Rescue</span><h3 class="nr-tile__title"><a class="nr-tile__link" href="https://pioneeredge.in/four-donkeys-rescued-from-construction-site-in-doon/" target="_blank" rel="noopener noreferrer external">Four young donkeys rescued from a Dehradun building site</a></h3><p class="nr-tile__meta"><span>Dehradun</span><time datetime="2026-06-07">7 June 2026</time></p></div></article>
+<article class="nr-tile nr-tile--small nr-tile--photo" data-tile><figure class="nr-tile__img" data-shot><img src="img/case-001-protest.webp" alt="The protest at the gates: rows of people on the campus steps holding placards for the dogs" loading="lazy" decoding="async" onerror="var t=this.closest('[data-tile]');if(t)t.setAttribute('data-noimg','');var f=this.closest('[data-shot]');if(f)f.remove()"></figure><div class="nr-tile__body"><span class="nr-tag" data-desk="case">Case 001</span><h3 class="nr-tile__title"><a class="nr-tile__link" href="#case-001">Removed for a VIP visit. Returned by a city.</a></h3><p class="nr-tile__meta"><span>Chandigarh</span><time datetime="2026-08-08">8 August 2026</time><span>Resolved</span></p></div></article>
+<article class="nr-tile nr-tile--small nr-tile--photo" data-tile><figure class="nr-tile__img" data-shot><img src="https://images.pexels.com/photos/9560352/pexels-photo-9560352.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1200" alt="An Indian cobra, alert, in the wild" loading="lazy" decoding="async" onerror="var t=this.closest('[data-tile]');if(t)t.setAttribute('data-noimg','');var f=this.closest('[data-shot]');if(f)f.remove()"></figure><div class="nr-tile__body"><span class="nr-tag" data-desk="work">Wildlife</span><h3 class="nr-tile__title"><a class="nr-tile__link" href="https://www.etvbharat.com/en/bharat/pfa-rescued-treated-and-released-over-52000-wild-animals-awareness-key-to-protecting-bengalurus-urban-wildlife-enn26080702977" target="_blank" rel="noopener noreferrer external">52401 wild animals rescued, treated and released in Bengaluru</a></h3><p class="nr-tile__meta"><span>Bengaluru</span><time datetime="2026-08-07">7 August 2026</time></p></div></article>
+<article class="nr-tile nr-tile--wide nr-tile--photo" data-tile><figure class="nr-tile__img" data-shot><img src="img/achievements/rec-029.webp" alt="Gauri Maulekhi of PFA Uttarakhand with rescued horses at the sanctuary in Uttarakhand" loading="lazy" decoding="async" onerror="var t=this.closest('[data-tile]');if(t)t.setAttribute('data-noimg','');var f=this.closest('[data-shot]');if(f)f.remove()"></figure><div class="nr-tile__body"><span class="nr-tag" data-desk="work">Rescue</span><h3 class="nr-tile__title"><a class="nr-tile__link" href="https://pioneeredge.in/four-donkeys-rescued-from-construction-site-in-doon/" target="_blank" rel="noopener noreferrer external">Four young donkeys rescued from a Dehradun building site</a></h3><p class="nr-tile__meta"><span>Dehradun</span><time datetime="2026-06-07">7 June 2026</time></p></div></article>
 </div>
 </div>
+</div>
+<section class="nr-sec" id="articles" aria-labelledby="articles-title">
+<div class="nr-sec__head"><h2 class="nr-sec__title" id="articles-title">Articles</h2><p class="nr-sec__count">7 articles</p></div>
 <section class="nr-desk" id="desk-work" aria-labelledby="desk-work-title">
-<div class="nr-desk__head"><h2 class="nr-desk__title" id="desk-work-title">For the animals</h2><p class="nr-desk__count">5 stories</p></div>
+<div class="nr-desk__head"><h3 class="nr-desk__title" id="desk-work-title">For the animals</h3><p class="nr-desk__count">5 stories</p></div>
 <ol class="nr-cards" data-cols="3">
 <li class="nr-card nr-card--photo" data-tile>
-<figure class="nr-card__img" data-shot><img src="https://images.pexels.com/photos/17663165/pexels-photo-17663165.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1200" alt="An Indian street puppy sitting on sandy ground" loading="lazy" decoding="async" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src='img/og-default.jpg';return}var t=this.closest('[data-tile]');if(t)t.setAttribute('data-noimg','');var f=this.closest('[data-shot]');if(f)f.remove()"></figure>
+<figure class="nr-card__img" data-shot><img src="https://images.pexels.com/photos/17663165/pexels-photo-17663165.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1200" alt="An Indian street puppy sitting on sandy ground" loading="lazy" decoding="async" onerror="var t=this.closest('[data-tile]');if(t)t.setAttribute('data-noimg','');var f=this.closest('[data-shot]');if(f)f.remove()"></figure>
 <p class="nr-card__from"><span class="nr-tag" data-desk="work">Justice</span><span>Gujaini, Kanpur</span></p>
-<h3 class="nr-card__title">Jailed in Kanpur for filming cruelty to a puppy for likes</h3>
+<h3 class="nr-card__title"><a href="#story-kanpur-puppy-cruelty-arrest">Jailed in Kanpur for filming cruelty to a puppy for likes</a></h3>
 <p class="nr-card__dek">A video on Facebook showed a young man in Kanpur’s Gujaini area appearing to cut a puppy with a sharp blade, made for likes. On a complaint by the NGO Umeed Ek Kiran, police booked him under the animal cruelty law, arrested him and he was sent to jail.</p>
-<p class="nr-card__meta"><time datetime="2026-11-26">26 November 2026</time><span class="nr-card__print">Reported in print, Kanpur</span></p>
+<p class="nr-card__meta"><time datetime="2026-11-26">26 November 2026</time><span class="nr-card__more">Read the story</span></p>
 </li>
 <li class="nr-card nr-card--photo" data-tile>
-<figure class="nr-card__img" data-shot><img src="img/achievements/rec-021.webp" alt="Sows housed in a group, resting and moving freely on straw" loading="lazy" decoding="async" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src='img/og-default.jpg';return}var t=this.closest('[data-tile]');if(t)t.setAttribute('data-noimg','');var f=this.closest('[data-shot]');if(f)f.remove()"></figure>
+<figure class="nr-card__img" data-shot><img src="img/achievements/rec-021.webp" alt="Sows housed in a group, resting and moving freely on straw" loading="lazy" decoding="async" onerror="var t=this.closest('[data-tile]');if(t)t.setAttribute('data-noimg','');var f=this.closest('[data-shot]');if(f)f.remove()"></figure>
 <p class="nr-card__from"><span class="nr-tag" data-desk="work">Welfare</span><span>PFA Public Policy Foundation</span></p>
 <h3 class="nr-card__title"><a href="https://garhwalpost.in/uttarakhand-pioneers-scientific-high-welfare-pig-farming-with-model-demonstration-unit/" target="_blank" rel="noopener noreferrer external">A high-welfare pig housing model opens in Rishikesh</a></h3>
 <p class="nr-card__dek">Built by the People for Animals Public Policy Foundation with Uttarakhand’s Animal Husbandry Department at Pashulok, the unit shows group housing and cage-free farrowing with room to nest, so that pigs can move freely and live healthier, calmer lives.</p>
 <p class="nr-card__meta"><time datetime="2026-06-27">27 June 2026</time><span class="nr-card__more">Read in Garhwal Post</span></p>
 </li>
 <li class="nr-card nr-card--photo" data-tile>
-<figure class="nr-card__img" data-shot><img src="https://images.pexels.com/photos/17292797/pexels-photo-17292797.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1200" alt="A freshwater turtle basking on a rock" loading="lazy" decoding="async" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src='img/og-default.jpg';return}var t=this.closest('[data-tile]');if(t)t.setAttribute('data-noimg','');var f=this.closest('[data-shot]');if(f)f.remove()"></figure>
+<figure class="nr-card__img" data-shot><img src="https://images.pexels.com/photos/17292797/pexels-photo-17292797.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1200" alt="A freshwater turtle basking on a rock" loading="lazy" decoding="async" onerror="var t=this.closest('[data-tile]');if(t)t.setAttribute('data-noimg','');var f=this.closest('[data-shot]');if(f)f.remove()"></figure>
 <p class="nr-card__from"><span class="nr-tag" data-desk="work">Wildlife</span><span>People for Animals, Chandigarh</span></p>
 <h3 class="nr-card__title"><a href="https://www.tribuneindia.com/news/chandigarh/city-man-caught-with-protected-species-of-turtle/" target="_blank" rel="noopener noreferrer external">A protected Indian roofed turtle saved from sale in Chandigarh</a></h3>
 <p class="nr-card__dek">On a People for Animals complaint, police and the Forest and Wildlife Department stopped the sale of an Indian roofed turtle, a Schedule I species, registered an FIR under the Wildlife (Protection) Act and placed the turtle in the Department’s care.</p>
 <p class="nr-card__meta"><time datetime="2026-02-18">18 February 2026</time><span class="nr-card__more">Read in The Tribune</span></p>
 </li>
 <li class="nr-card nr-card--photo" data-tile>
-<figure class="nr-card__img" data-shot><img src="https://images.pexels.com/photos/7004498/pexels-photo-7004498.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1200" alt="A pigeon landing on an outstretched hand in an Indian street" loading="lazy" decoding="async" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src='img/og-default.jpg';return}var t=this.closest('[data-tile]');if(t)t.setAttribute('data-noimg','');var f=this.closest('[data-shot]');if(f)f.remove()"></figure>
+<figure class="nr-card__img" data-shot><img src="https://images.pexels.com/photos/7004498/pexels-photo-7004498.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1200" alt="A pigeon landing on an outstretched hand in an Indian street" loading="lazy" decoding="async" onerror="var t=this.closest('[data-tile]');if(t)t.setAttribute('data-noimg','');var f=this.closest('[data-shot]');if(f)f.remove()"></figure>
 <p class="nr-card__from"><span class="nr-tag" data-desk="work">Birds</span><span>PFA Wildlife Hospital, Bengaluru</span></p>
 <h3 class="nr-card__title"><a href="https://thebetterindia.com/wildlife/people-for-animals-wildlife-hospital-bengaluru-treating-and-rescue-rehabilitation-of-birds-manjha-related-kite-injuries-10995687" target="_blank" rel="noopener noreferrer external">Birds hurt by kite string, flying again within days</a></h3>
 <p class="nr-card__dek">Over Sankranti, PFA’s wildlife hospital in Bengaluru treated birds cut by manja. A feather bank covering 32 species lets its vets replace damaged flight feathers, so a bird that once needed months to recover can fly again in days.</p>
 <p class="nr-card__meta"><time datetime="2026-01-13">13 January 2026</time><span class="nr-card__more">Read in The Better India</span></p>
 </li>
 <li class="nr-card nr-card--photo" data-tile>
-<figure class="nr-card__img" data-shot><img src="img/achievements/rec-011.webp" alt="A Humane Society International/India rescuer embraces a buffalo saved from the Gadhimai sacrifice" loading="lazy" decoding="async" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src='img/og-default.jpg';return}var t=this.closest('[data-tile]');if(t)t.setAttribute('data-noimg','');var f=this.closest('[data-shot]');if(f)f.remove()"></figure>
+<figure class="nr-card__img" data-shot><img src="img/achievements/rec-011.webp" alt="A Humane Society International/India rescuer embraces a buffalo saved from the Gadhimai sacrifice" loading="lazy" decoding="async" onerror="var t=this.closest('[data-tile]');if(t)t.setAttribute('data-noimg','');var f=this.closest('[data-shot]');if(f)f.remove()"></figure>
 <p class="nr-card__from"><span class="nr-tag" data-desk="work">Rescue</span><span>PFA and HSI/India</span></p>
 <h3 class="nr-card__title"><a href="https://www.humaneworld.org/en/news/nearly-400-animals-rescued-hsiindia-and" target="_blank" rel="noopener noreferrer external">Over 400 animals saved from the Gadhimai sacrifice given lifelong homes</a></h3>
 <p class="nr-card__dek">With the Sashastra Seema Bal and the Bihar government, PFA and Humane Society International/India stopped animals being taken across the border for the festival. 347 goats and 74 buffaloes were rehomed, including at PFA Uttarakhand’s Happy Home Sanctuary.</p>
@@ -720,17 +768,17 @@ if (root.document && root.document.head) apply(read());
 </ol>
 </section>
 <section class="nr-desk" id="desk-cinekind" aria-labelledby="desk-cinekind-title">
-<div class="nr-desk__head"><h2 class="nr-desk__title" id="desk-cinekind-title">CineKind</h2><p class="nr-desk__count">2 stories</p></div>
+<div class="nr-desk__head"><h3 class="nr-desk__title" id="desk-cinekind-title">CineKind</h3><p class="nr-desk__count">2 stories</p></div>
 <ol class="nr-cards" data-cols="2">
 <li class="nr-card nr-card--photo" data-tile>
-<figure class="nr-card__img" data-shot><img src="media/cinekind-2026/reels/the-hall.jpg" alt="Guests at CineKind 2026 at The Leela, Mumbai" loading="lazy" decoding="async" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src='img/og-default.jpg';return}var t=this.closest('[data-tile]');if(t)t.setAttribute('data-noimg','');var f=this.closest('[data-shot]');if(f)f.remove()"></figure>
+<figure class="nr-card__img" data-shot><img src="media/cinekind-2026/reels/the-hall.jpg" alt="Guests at CineKind 2026 at The Leela, Mumbai" loading="lazy" decoding="async" onerror="var t=this.closest('[data-tile]');if(t)t.setAttribute('data-noimg','');var f=this.closest('[data-shot]');if(f)f.remove()"></figure>
 <p class="nr-card__from"><span class="nr-tag" data-desk="cinekind">CineKind</span><span>Mumbai</span></p>
 <h3 class="nr-card__title"><a href="cinekind.html">CineKind’s second edition announced in Mumbai</a></h3>
 <p class="nr-card__dek">Smt. Maneka Gandhi, with the Film Federation of India's Abhay Sinha and Sandeep Marwah, announced the 2026 honours and called on cinema to become a voice for animals, since what audiences watch on screen shapes how they treat them.</p>
 <p class="nr-card__meta"><time datetime="2026-09-11">11 September 2026</time><span class="nr-card__more">About CineKind</span></p>
 </li>
 <li class="nr-card nr-card--photo" data-tile>
-<figure class="nr-card__img" data-shot><img src="media/cinekind-2025/nitin.webp" alt="Nitin Vemupati, honoured with S. A. Chandrasekhar for Kooran" loading="lazy" decoding="async" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src='img/og-default.jpg';return}var t=this.closest('[data-tile]');if(t)t.setAttribute('data-noimg','');var f=this.closest('[data-shot]');if(f)f.remove()"></figure>
+<figure class="nr-card__img" data-shot><img src="media/cinekind-2025/nitin.webp" alt="Nitin Vemupati, honoured with S. A. Chandrasekhar for Kooran" loading="lazy" decoding="async" onerror="var t=this.closest('[data-tile]');if(t)t.setAttribute('data-noimg','');var f=this.closest('[data-shot]');if(f)f.remove()"></figure>
 <p class="nr-card__from"><span class="nr-tag" data-desk="cinekind">CineKind</span><span>Kolkata</span></p>
 <h3 class="nr-card__title"><a href="cinekind.html#cinekind-2025">Ten honours at CineKind’s first edition</a></h3>
 <p class="nr-card__dek">Presented by the Film Federation of India with People for Animals, in Kolkata on 20 December 2025.</p>
@@ -738,7 +786,32 @@ if (root.document && root.document.head) apply(read());
 </li>
 </ol>
 </section>
-<div class="nr-desk nr-desk--file" id="case-file"><div class="nr-desk__head"><h2 class="nr-desk__title">Case file</h2><p class="nr-desk__count">Case 001, in full</p></div></div>
+<section class="nr-desk" id="in-full" aria-labelledby="in-full-title">
+<div class="nr-desk__head"><h3 class="nr-desk__title" id="in-full-title">Stories in full</h3></div>
+<article class="nr-story" id="story-kanpur-puppy-cruelty-arrest" aria-labelledby="story-kanpur-puppy-cruelty-arrest-title">
+<p class="nr-story__kicker"><span class="nr-tag" data-desk="work">Justice</span><span>Kanpur</span><time datetime="2026-11-26">26 November 2026</time></p>
+<h4 class="nr-story__title" id="story-kanpur-puppy-cruelty-arrest-title">Kanpur man jailed after filming cruelty to a puppy for social media likes</h4>
+<p class="nr-story__dek">A video on Facebook showed a young man in Kanpur’s Gujaini area appearing to cut a puppy with a sharp blade, made for likes. On a complaint by the NGO Umeed Ek Kiran, police booked him under the animal cruelty law, arrested him and he was sent to jail.</p>
+<p class="nr-story__by">PFA Newsroom, from a report by Vikas Bajpai in print, Kanpur</p>
+<figure class="nr-story__fig"><a href="img/newsroom-kanpur-puppy-clipping.webp" target="_blank" rel="noopener"><img src="img/newsroom-kanpur-puppy-clipping.webp" alt="Newspaper report in Hindi on the arrest in Kanpur, with a photograph of the accused standing between two police officers" loading="lazy" decoding="async" onerror="var t=this.closest('[data-tile]');if(t)t.setAttribute('data-noimg','');var f=this.closest('[data-shot]');if(f)f.remove()"></a><figcaption>The report as it appeared in print in Kanpur. The photograph shows the accused with the Gujaini police team after his arrest. Tap it to read it at full size.</figcaption></figure>
+<div class="nr-story__copy">
+<p><span class="nr-story__dateline">KANPUR:</span> A young man who filmed himself being cruel to a puppy and posted the clip online in the hope of likes and views has been arrested and sent to jail, after public anger over the video reached the city's senior police officers.</p>
+<p>The video, which spread quickly on Facebook, showed the man appearing to cut a small puppy with a sharp-edged weapon. It was traced to the Gujaini police station area of the city.</p>
+<p>As the clip circulated, animal lovers turned up in large numbers at the office of Dipendra Nath Chaudhary, Deputy Commissioner of Police (DCP), South, demanding strict action. Mayank Tripathi, who heads the non-governmental organisation (NGO) Umeed Ek Kiran, lodged a written complaint there, saying such inhuman treatment of animals that cannot speak for themselves could not be accepted under any circumstances.</p>
+<p>Acting on the DCP's instructions, Gujaini police registered a case against the accused, identified as Bhupendra, under the Prevention of Cruelty to Animals Act. A police team raided his home, arrested him and produced him in court, which sent him to jail.</p>
+<p>According to the police, the puppy seen in the video is still at the accused's house.</p>
+<p>During questioning, the accused tried to play the matter down, saying he had made the video as a joke to become popular on social media. He apologised, promised never to do anything like it again, and urged others to stay away from such acts.</p>
+<p>The case has renewed concern over the safety of animals and over cruelty staged for attention online. Animal welfare workers said the swift arrest sends a clear message that such cruelty will not go unpunished, but that people must stay alert and speak up when they come across it.</p>
+<aside class="nr-story__box" aria-label="What the law says"><h5>What the law says</h5><ul><li>The Prevention of Cruelty to Animals Act, 1960 makes it an offence to beat, torture or otherwise treat an animal so as to cause it unnecessary pain or suffering (Section 11).</li><li>Under the Bharatiya Nyaya Sanhita, 2023, killing, poisoning or maiming an animal is punishable with up to five years in prison, a fine, or both (Section 325).</li><li>Filming cruelty is evidence. Keep the video and the link, note the place and the time, and report it to the police and to PFA.</li></ul></aside>
+<p class="nr-story__next"><a class="btn" href="report.html">Report cruelty</a><a class="btn btn--light" href="laws.html">Know the laws</a></p>
+</div>
+<p class="nr-story__top"><a href="#top">Back to the Newsroom</a></p>
+</article>
+</section>
+</section>
+<div class="nr-sec nr-sec--file" id="case-file">
+<div class="nr-sec__head"><h2 class="nr-sec__title" id="case-file-title">Cases</h2><p class="nr-sec__count">Case 001, in full</p></div>
+</div>
 </section>
 <!-- newsroom:end -->
 
