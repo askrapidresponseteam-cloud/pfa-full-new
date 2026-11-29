@@ -212,8 +212,12 @@
         if (f.getAttribute('data-sound')) return;
         f.setAttribute('data-sound', '1');
         var allow = f.getAttribute('allow') || '';
-        if (/autoplay/.test(allow)) return;
-        f.setAttribute('allow', 'autoplay; encrypted-media; picture-in-picture; fullscreen; web-share' + (allow ? '; ' + allow : ''));
+        /* Facebook's own frame says autoplay but not fullscreen, so its
+           fullscreen button did nothing (owner, 29 Nov 2026: "fullscreen
+           not working"). Both are added, whatever it came with. */
+        if (/autoplay/.test(allow) && /fullscreen/.test(allow) && f.hasAttribute('allowfullscreen')) return;
+        var want = ['autoplay', 'encrypted-media', 'picture-in-picture', 'fullscreen', 'web-share'].filter(function (x) { return allow.indexOf(x) < 0; });
+        f.setAttribute('allow', want.join('; ') + (allow ? '; ' + allow : ''));
         f.setAttribute('allowfullscreen', '');
         var src = f.getAttribute('src');
         if (src) f.setAttribute('src', src);

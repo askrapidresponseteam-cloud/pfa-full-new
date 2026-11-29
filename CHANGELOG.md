@@ -1,3 +1,10 @@
+## v1.656
+
+- **Fullscreen works on the Facebook films.** Owner, 29 Nov 2026, of Smt. Maneka Gandhi's film on the NCT animal welfare order in the Newsroom's From PFA: "fullscreen not working".
+  - The site's Permissions-Policy (the header that says which embedded players may do what) let only YouTube and Vimeo go fullscreen, so the browser refused the Facebook player's button. Facebook, Instagram, Google Drive and YouTube's no-cookie player are now allowed too, on Firebase and on Vercel.
+  - Facebook's own frame asks to autoplay but not to go fullscreen, and updates.js left any frame that already asked for autoplay as it was. It now adds fullscreen whatever the frame came with.
+  - test/video-fullscreen.test.js holds both.
+
 ## v1.655
 
 - **The email in gandhim's inbox: their address and mobile easy to take, and no need to take them.** Owner, 28 Nov 2026: "admins who receive email on gandhim say they cannot copy paste the email ID easily from the form.. can you make that process simpler. though one doesnt actually have to copy them".
