@@ -1283,9 +1283,10 @@
   },
   "newsroom": {
    "nrTitle": "top",
-   "from-pfa": "top",
    "front-title": "top",
    "front": "top",
+   "latest": "top",
+   "from-pfa": "top",
    "articles": "top",
    "articles-title": "top",
    "desk-work": "top",

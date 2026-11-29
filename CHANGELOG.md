@@ -1,5 +1,21 @@
+## v1.658
+
+- **The Kanpur story's box, in the owner's words.** Owner, 29 Nov 2026: the third point of "What the law says" now reads "Stop the cruelty. Don't stand by and film..." in place of "Filming cruelty is evidence...": intervene if it is safe, get others to help, call the police at once, and keep the original video, the link, the place and the time for the police and PFA.
+
 ## v1.657
 
+- **A real photograph for every update, found on the web, never one another post shows.** Owner, 29 Nov 2026: "fetch relevant images from the internet/google. never have same images or black/blanks".
+  - An update put up without a picture (before the panel asked for one, or a Facebook, Instagram or Vimeo film that brings no cover) now gets a photograph from Wikimedia Commons, the free media library behind Wikipedia, found by the server: the animal the update names, in India ("calf" finds a cow on an Indian street, "kite" a black kite, "turtle" an Indian roofed turtle), and an Indian street dog when it names none. Photographs only (no maps, logos, drawings or small files), only under a free licence, and the photographer and licence are named under the picture.
+  - A photograph another update already shows is passed over for the next one, so no two posts carry the same picture. Found once and kept on the update; a search that finds nothing is tried again an hour later. Only the deployed site looks; tests and a laptop never do.
+  - The site's Content-Security-Policy (which picture hosts a browser may load) allows upload.wikimedia.org.
+  - test/auto-picture.test.js.
+- **The Newsroom laid out like a news reader.** Owner, 29 Nov 2026, a Google News screenshot: "can it be arranged neatly like this".
+  - White boxes on a light grey ground, in one column of 1180px at most, the masthead's words on the same measure.
+  - Top stories: one box, the lead story (photograph, headline, summary, date) with the other front-page stories beside it as rows, each with its photograph small at the right, and "See all articles" under them. Beside it on a computer, Latest from PFA: the five newest updates from the panel as short rows, a film marked with a play button, each opening its update below (one kept under + More is shown first). On a phone, where the same updates follow straight after, that box is left out.
+  - Videos and Notices follow, each under a plain heading with its count, their updates in one white box.
+  - Articles: a box for each desk, side by side (For the animals, CineKind), each a list of rows (source, headline, date, photograph small at the right), three at first and the rest under + More. Stories in full in its own box under them.
+  - Cases: the heading, then Case 001's file on the same measure, on white.
+  - Photographs in the rows are whole, never cropped, on a light grey square.
 - **No picture on two posts, anywhere.** Owner, 29 Nov 2026: "cannot have same image for multiple posts whatsoever".
   - The panel's Updates: an update whose picture another update already has is refused when it is saved, published or drafted, with the other update named: "That picture is already on ... Every update needs a picture of its own: choose another." The same picture uploaded again under a new address is caught too, by its bytes (Storage's own fingerprint of the file), and so is the same YouTube film or live show recording, whose cover would be the same, unless it is given a picture of its own. A removed update's picture is free again.
   - On the site there is no stand-in photograph any more. An older update with no picture of its own (an Instagram or Vimeo film without a cover, or a notice from before pictures were required) is set in type, its kind and date large on a dark plate; a picture that fails to load leaves that plate. Should two older updates share a picture, it stays with the earlier and the later is set in type. The bell at the top shows the kind's word in place of a picture.

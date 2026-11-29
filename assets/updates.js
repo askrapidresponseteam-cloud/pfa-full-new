@@ -20,6 +20,7 @@
   'use strict';
   var bell = document.querySelector('[data-updates="bell"]');
   var feed = document.querySelector('[data-updates="feed"]');
+  var latest = document.querySelector('[data-updates="latest"]');
   if (!bell && !feed) return;
 
   var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -439,7 +440,9 @@
       var ext = /^https?:/.test(u.link);
       acts += '<a class="upd__link" href="' + esc(u.link) + '"' + (ext ? ' target="_blank" rel="noopener"' : '') + '>' + esc(u.linkLabel || (ext ? 'Read the full story' : 'Find out more')) + '</a>';
     }
-    return '<li class="upd__item" id="u-' + esc(u.id) + '"' + ((pos == null ? i : pos) >= FIRST ? ' data-later hidden' : '') + '>' + media +
+    /* a photograph found on Wikimedia Commons names its photographer and licence (lib/auto-picture.js) */
+    var credit = u.photoCredit && !u.noPicture && m.kind !== 'facebook' ? '<p class="upd__credit">' + esc(u.photoCredit) + '</p>' : '';
+    return '<li class="upd__item" id="u-' + esc(u.id) + '"' + ((pos == null ? i : pos) >= FIRST ? ' data-later hidden' : '') + '>' + media + credit +
       '<p class="upd__meta"><span class="upd__tag" data-kind="' + esc(u.kind) + '">' + esc(u.kindLabel) + '</span><time datetime="' + esc(u.date) + '">' + esc(day(u.date)) + '</time></p>' +
       '<h3 class="upd__name">' + esc(u.title) + '</h3>' + body +
       (acts ? '<div class="upd__acts">' + acts + '</div>' : '') + '</li>';
@@ -480,10 +483,12 @@
       feed.innerHTML = part(list, vids, 'videos', 'Videos', 'video', 'videos') + part(list, notes, 'notices', 'Notices', 'notice', 'notices');
       feed.removeAttribute('aria-label');
       if (nav) {
+        /* named in the strap in the page's own order: after Top stories, which comes first */
+        var after = nav.querySelector('a[href="#front"]');
         [['notices', 'Notices', notes], ['videos', 'Videos', vids]].forEach(function (x) {
           if (!x[2].length || nav.querySelector('a[href="#' + x[0] + '"]')) return;
           var a = document.createElement('a'); a.href = '#' + x[0]; a.textContent = x[1];
-          nav.insertBefore(a, nav.firstChild);
+          nav.insertBefore(a, after ? after.nextSibling : nav.firstChild);
         });
       }
     } else {
@@ -546,7 +551,36 @@
     LIST = onePicEach(Array.isArray(d.updates) ? d.updates.filter(function (u) { return u && u.id && u.title; }) : []);
     paintBell(LIST, d.live || null);
     paintFeed(LIST);
+    paintLatest(LIST);
   }).catch(function () { /* the page stays as it was */ });
+
+  /* The Newsroom's narrow box beside Top stories (29 Nov 2026, owner: "can
+     it be arranged neatly like this", of Google News): the latest from PFA
+     as short rows, each opening its update below, a film played there */
+  function paintLatest(list) {
+    if (!latest || !list.length) return;
+    var rows = list.slice(0, 5).map(function (u) {
+      var go = playable(u) || framed(u), p = poster(u);
+      return '<li><a href="#u-' + esc(u.id) + '" data-latest="' + esc(u.id) + '"><span><span class="upd__tag" data-kind="' + esc(u.kind) + '">' + esc(u.kindLabel || 'News') + '</span>' +
+        '<span class="nr-latest__title">' + esc(u.title) + '</span><span class="nr-latest__when">' + esc(day(u.date)) + (go ? ' · ' + esc(watchWord(u)) : '') + '</span></span>' +
+        '<span class="nr-latest__pic" aria-hidden="true">' + esc(u.kindLabel || 'News') + (p ? '<img src="' + esc(p) + '" alt="" loading="lazy" decoding="async" onerror="' + SWAP + '">' : '') +
+        (go ? '<span class="nr-latest__play">' + PLAY + '</span>' : '') + '</span></a></li>';
+    }).join('');
+    latest.innerHTML = '<h2 class="nr-box__title" id="latest-title">Latest from PFA</h2><ol class="nr-latest">' + rows + '</ol>';
+    latest.hidden = false;
+    latest.addEventListener('click', function (e) {
+      var a = e.target.closest('[data-latest]');
+      if (!a) return;
+      var li = document.getElementById('u-' + a.getAttribute('data-latest'));
+      if (!li) return;
+      e.preventDefault();
+      /* an update kept under + More is shown first */
+      if (li.hidden) { li.hidden = false; sizeFb(); }
+      try { li.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (x) { li.scrollIntoView(); }
+      li.classList.add('is-target');
+      var f = li.querySelector('button, a'); if (f) try { f.focus({ preventScroll: true }); } catch (x) { f.focus(); }
+    });
+  }
 
   window.PFA_UPDATES = { play: function (id) { var u = LIST.filter(function (x) { return x.id === id; })[0]; if (u) play(u); } };
 })();

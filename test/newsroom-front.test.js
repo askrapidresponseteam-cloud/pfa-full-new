@@ -49,7 +49,9 @@ test('the front page carries the stories marked for it, in order, a photograph o
     }
   });
   assert.ok(tiles[0].classList.contains('nr-tile--lead'), 'the first is the lead');
-  assert.ok(tiles[3].classList.contains('nr-tile--wide'), 'with four, the last runs wide');
+  /* (29 Nov 2026, laid out like Google News) the others beside it as rows, each with its picture small */
+  assert.ok(tiles.slice(1).every((t) => t.classList.contains('nr-tile--small') && t.closest('.nr-front__side')), 'the rest are rows beside the lead');
+  assert.ok(tiles[0].closest('.nr-box--top').querySelector('.nr-box__title').textContent === 'Top stories');
 });
 
 test('the desks hold every story not on the front page, newest first, and nothing twice', () => {
@@ -226,9 +228,10 @@ test('the newsroom is in sections, each named in the strap: Top stories, Article
   const strap = [...d.querySelectorAll('.nr-desks a')].map((a) => [a.textContent, a.getAttribute('href')]);
   assert.deepEqual(strap, [['Top stories', '#front'], ['Articles', '#articles'], ['Cases', '#case-file']]);
   for (const [, href] of strap) assert.ok(d.getElementById(href.slice(1)), `${href} lands`);
-  const heads = [...d.querySelectorAll('.nr-sec__title')].map((h) => h.textContent);
+  const heads = [...d.querySelectorAll('.nr-box__title, .nr-sec__title')].map((h) => h.textContent);
   assert.deepEqual(heads, ['Top stories', 'Articles', 'Cases']);
-  assert.ok([...d.querySelectorAll('.nr-sec__title')].every((h) => h.tagName === 'H2'), 'a section is an h2');
+  assert.ok(d.querySelector('.nr-front').closest('.nr-row').querySelector('#latest[data-updates="latest"][hidden]'), 'the latest from PFA beside Top stories, drawn when there is any');
+  assert.ok([...d.querySelectorAll('.nr-sec__title, .nr-box__title')].every((h) => h.tagName === 'H2'), 'a section is an h2');
   assert.ok([...d.querySelectorAll('.nr-desk__title')].every((h) => h.tagName === 'H3'), 'a desk within it an h3');
   /* every story that is not a case, and not on the front page, is under Articles */
   const arts = d.getElementById('articles');
@@ -240,11 +243,25 @@ test('the newsroom is in sections, each named in the strap: Top stories, Article
   /* Videos and Notices are drawn by assets/updates.js from the panel's updates */
   const feed = d.getElementById('from-pfa');
   assert.ok(feed.hasAttribute('data-split') && feed.hasAttribute('hidden'));
-  assert.ok(feed.compareDocumentPosition(d.getElementById('front')) & 4, 'they come first, under the masthead');
+  assert.ok(d.getElementById('front').compareDocumentPosition(feed) & 4, 'they come after Top stories');
+  assert.ok(feed.compareDocumentPosition(d.getElementById('articles')) & 4, 'and before Articles');
   const js = read('assets/updates.js');
   assert.match(js, /part\(list, vids, 'videos', 'Videos', 'video', 'videos'\)/);
   assert.match(js, /part\(list, notes, 'notices', 'Notices', 'notice', 'notices'\)/);
   assert.match(js, /playable\(u\) \|\| framed\(u\) \? vids : notes/, 'anything that can be watched is a video');
   assert.match(js, /all\.closest\('\.upd__part'\)/, '+ More opens only its own section');
+  assert.match(js, /function paintLatest\(list\)/);
+  assert.match(js, /nav\.insertBefore\(a, after \? after\.nextSibling : nav\.firstChild\)/, 'Videos and Notices named after Top stories, in the page\'s order');
+  /* a desk's box: three rows, the rest under + More */
+  const work = d.getElementById('desk-work');
+  assert.equal(work.querySelectorAll(':scope > .nr-cards > .nr-card').length, Math.min(3, work.querySelectorAll('.nr-card').length));
+  const more = work.querySelector('details.nr-more');
+  if (work.querySelectorAll('.nr-card').length > 3) assert.equal(more.querySelector("summary").textContent, `${work.querySelectorAll(".nr-card").length - 3} more`);
+  /* every row's photograph sits at its right, small and whole */
+  for (const c of d.querySelectorAll('.nr-card')) {
+    const fig = c.querySelector('.nr-card__img');
+    if (fig) assert.equal(c.lastElementChild, fig);
+  }
+  assert.match(html, /\.nr-card__img img\{display:block;width:100%;height:100%;object-fit:contain\}/, 'never cropped');
 });
 

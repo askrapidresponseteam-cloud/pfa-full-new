@@ -178,63 +178,72 @@ const rel = (st) => (/^https:\/\//.test(linkOf(st).href) ? ' target="_blank" rel
    print, the headline alone */
 const headline = (st, cls) => (st.print && !st.story ? esc(st.title) : `<a${cls ? ` class="${cls}"` : ''} href="${esc(linkOf(st).href)}"${rel(st)}>${esc(st.title)}</a>`);
 
-/* A story's date, set once (20 Oct 2026). The cards and tiles used to print
-   it twice: the large numerals for the eye, marked aria-hidden, and again in
-   small type at the foot as the <time>. Now the large numerals are the
-   <time>, carrying the full date for a screen reader, and the foot carries
-   only the source. A story with a photograph has no large numerals, so its
-   date stays at the foot. */
-function dateOf(d, iso, cls) {
-  return `<time class="${cls}" datetime="${esc(iso)}"><span aria-hidden="true">${dmy(d)}</span><span class="nr-vh">${esc(long(d))}</span></time>`;
-}
+/* The page is laid out the way a news reader is (owner, 29 Nov 2026, a
+   Google News screenshot: "can it be arranged neatly like this"): white
+   boxes on a grey ground, Top stories with the lead story and the other
+   front-page stories beside it, the latest from PFA in a narrower box to
+   its right, then each desk as a box of short rows, three at first and the
+   rest under + More. A row is the source, the headline and the date, with
+   the photograph small at the right, whole, never cropped. */
+const tagOf = (st) => `<span class="nr-tag" data-desk="${esc(st.desk)}">${esc(st.tag || DESKS[st.desk].tag)}</span>`;
+const thumb = (st, cls, eager) => `<figure class="${cls}" data-shot><img src="${esc(st.image.src)}" alt="${esc(st.image.alt)}" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async" ${ONERROR}></figure>`;
 
-/* The columns a desk is set in on a wide screen. Up to four stories share the
-   row between them, so a desk never sits on the left with empty columns
-   beside it (owner, 20 Oct 2026: "why is it at the left"). Beyond four, three
-   or four columns, whichever leaves the last row fuller, preferring four. */
-function columnsFor(n) {
-  if (n <= 4) return Math.max(1, n);
-  const empty = (c) => (c - (n % c)) % c;
-  return empty(3) < empty(4) ? 3 : 4;
-}
-
-function tile(st, size) {
+function lead(st) {
   const d = parseDate(st.date);
-  const H = size === 'lead' ? 'h2' : 'h3';
-  const tag = `<span class="nr-tag" data-desk="${esc(st.desk)}">${esc(st.tag || DESKS[st.desk].tag)}</span>`;
-  const when = st.image ? `<time datetime="${esc(st.date)}">${esc(long(d))}</time>` : '';
-  const meta = `<p class="nr-tile__meta"><span>${esc(st.image ? st.place : (st.from || st.place))}</span>${when}${st.status ? `<span>${esc(st.status)}</span>` : ''}</p>`;
-  const title = `<${H} class="nr-tile__title">${headline(st, 'nr-tile__link')}</${H}>`;
-  if (st.image) {
-    const loading = size === 'lead' ? 'fetchpriority="high"' : 'loading="lazy"';
-    return `<article class="nr-tile nr-tile--${size} nr-tile--photo" data-tile><figure class="nr-tile__img" data-shot><img src="${esc(st.image.src)}" alt="${esc(st.image.alt)}" ${loading} decoding="async" ${ONERROR}></figure><div class="nr-tile__body">${tag}${title}${meta}</div></article>`;
-  }
-  return `<article class="nr-tile nr-tile--${size} nr-tile--text" data-tile>${dateOf(d, st.date, 'nr-tile__date')}<div class="nr-tile__body">${tag}${title}${meta}</div></article>`;
-}
-
-/* In a desk that carries any photograph, a story without one has its date
-   set as type in the same frame a photograph takes. The cards in a row share
-   their row heights, so a plain date beside a photograph left a hole the
-   photograph's height under it (CineKind, 20 Oct 2026). Set in type, never
-   given a stand-in picture. */
-function card(st, typeset) {
-  const d = parseDate(st.date);
-  const framed = Boolean(st.image) || typeset;
-  const top = st.image
-    ? `<figure class="nr-card__img" data-shot><img src="${esc(st.image.src)}" alt="${esc(st.image.alt)}" loading="lazy" decoding="async" ${ONERROR}></figure>`
-    : typeset
-      ? `<div class="nr-card__img nr-card__type">${dateOf(d, st.date, 'nr-card__date')}</div>`
-      : dateOf(d, st.date, 'nr-card__date');
-  const when = st.image ? `<time datetime="${esc(st.date)}">${esc(long(d))}</time>` : '';
   return [
-    `<li class="nr-card${framed ? ' nr-card--photo' : ''}" data-tile>`,
-    top,
-    `<p class="nr-card__from"><span class="nr-tag" data-desk="${esc(st.desk)}">${esc(st.tag || DESKS[st.desk].tag)}</span><span>${esc(st.from || st.place)}</span></p>`,
-    `<h3 class="nr-card__title">${headline(st)}</h3>`,
-    `<p class="nr-card__dek">${esc(st.dek)}</p>`,
-    `<p class="nr-card__meta">${when}${st.print && !st.story ? `<span class="nr-card__print">${esc(st.print)}</span>` : `<span class="nr-card__more">${esc(linkOf(st).label)}</span>`}</p>`,
+    '<article class="nr-tile nr-tile--lead" data-tile>',
+    st.image ? thumb(st, 'nr-tile__img', true) : '',
+    '<div class="nr-tile__body">',
+    `<p class="nr-src">${tagOf(st)}<span>${esc(st.from || st.place)}</span></p>`,
+    `<h3 class="nr-tile__title">${headline(st, 'nr-tile__link')}</h3>`,
+    `<p class="nr-tile__dek">${esc(st.dek)}</p>`,
+    `<p class="nr-tile__meta"><time datetime="${esc(st.date)}">${esc(long(d))}</time>${st.status ? `<span>${esc(st.status)}</span>` : ''}</p>`,
+    '</div>',
+    '</article>'
+  ].join('\n');
+}
+
+function related(st) {
+  const d = parseDate(st.date);
+  return [
+    '<li class="nr-tile nr-tile--small" data-tile>',
+    '<div class="nr-tile__body">',
+    `<p class="nr-src">${tagOf(st)}<span>${esc(st.place)}</span></p>`,
+    `<h3 class="nr-tile__title">${headline(st, 'nr-tile__link')}</h3>`,
+    `<p class="nr-tile__meta"><time datetime="${esc(st.date)}">${esc(long(d))}</time>${st.status ? `<span>${esc(st.status)}</span>` : ''}</p>`,
+    '</div>',
+    st.image ? thumb(st, 'nr-tile__img') : '',
     '</li>'
   ].join('\n');
+}
+
+function card(st) {
+  const d = parseDate(st.date);
+  return [
+    `<li class="nr-card" data-tile>`,
+    '<div class="nr-card__text">',
+    `<p class="nr-card__from">${tagOf(st)}<span>${esc(st.from || st.place)}</span></p>`,
+    `<h3 class="nr-card__title">${headline(st)}</h3>`,
+    `<p class="nr-card__dek">${esc(st.dek)}</p>`,
+    `<p class="nr-card__meta"><time datetime="${esc(st.date)}">${esc(long(d))}</time>${st.print && !st.story ? `<span class="nr-card__print">${esc(st.print)}</span>` : `<span class="nr-card__more">${esc(linkOf(st).label)}</span>`}</p>`,
+    '</div>',
+    st.image ? thumb(st, 'nr-card__img') : '',
+    '</li>'
+  ].join('\n');
+}
+
+/* a desk's box: three rows, and the rest under + More */
+const SHOWN = 3;
+function deskBox(g, title) {
+  const first = g.items.slice(0, SHOWN);
+  const rest = g.items.slice(SHOWN);
+  return [
+    `<section class="nr-box nr-desk" id="desk-${g.id}" aria-labelledby="desk-${g.id}-title">`,
+    `<div class="nr-desk__head"><h3 class="nr-desk__title" id="desk-${g.id}-title">${esc(title || g.title)}</h3><p class="nr-desk__count">${g.items.length} ${g.items.length === 1 ? 'story' : 'stories'}</p></div>`,
+    `<ol class="nr-cards">\n${first.map(card).join('\n')}\n</ol>`,
+    rest.length ? `<details class="nr-more"><summary><span class="nr-plus" aria-hidden="true"></span>${rest.length} more</summary>\n<ol class="nr-cards">\n${rest.map(card).join('\n')}\n</ol>\n</details>` : '',
+    '</section>'
+  ].filter(Boolean).join('\n');
 }
 
 /* A story in full, as a newspaper sets one: the section and the dateline,
@@ -268,30 +277,22 @@ function render(page, data) {
   const rest = stories.filter((s) => !onFront.has(s.slug));
   const desks = GROUPS.map((g) => ({ ...g, items: rest.filter((s) => DESKS[s.desk].group === g.id) })).filter((g) => g.items.length);
   const hasCase = page.includes('id="case-001"');
-  /* The page in sections, each named in the strap (owner, 29 Nov 2026:
-     "have proper sections within newsroom page.. for articles. videos
-     etc"): Videos and Notices, the updates PFA writes in the panel, painted
-     by assets/updates.js only when there are some; Top stories; Articles,
-     with its desks and the stories written in full; and Cases. */
+  /* The sections (owner, 29 Nov 2026: "have proper sections within
+     newsroom page.. for articles. videos etc"): Top stories, with the
+     latest from PFA beside it; Videos and Notices, the updates written in
+     the panel, drawn by assets/updates.js only when there are some;
+     Articles, a box for each desk and the stories written in full; and
+     Cases. */
   const articleDesks = desks.filter((g) => g.id !== 'cases');
   const caseDesk = desks.find((g) => g.id === 'cases');
   const full = stories.filter((s) => s.story);
-  const nArticles = articleDesks.reduce((n, g) => n + g.items.length, 0) + full.filter((s) => !articleDesks.some((g) => g.items.includes(s))).length;
+  const nArticles = articleDesks.reduce((n, g) => n + g.items.length, 0);
   const hasArticles = articleDesks.length > 0 || full.length > 0;
-  const hasCases = Boolean(caseDesk) || hasCase;
   const links = [front.length ? '<a href="#front">Top stories</a>' : '']
     .concat(hasArticles ? ['<a href="#articles">Articles</a>'] : [])
-    .concat(hasCases ? [`<a href="#${caseDesk ? 'case-desk' : 'case-file'}">Cases</a>`] : [])
+    .concat(caseDesk || hasCase ? [`<a href="#${caseDesk ? 'case-desk' : 'case-file'}">Cases</a>`] : [])
     .filter(Boolean).join('');
   const head = (id, title, count) => `<div class="nr-sec__head"><h2 class="nr-sec__title" id="${id}-title">${esc(title)}</h2>${count ? `<p class="nr-sec__count">${esc(count)}</p>` : ''}</div>`;
-  const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
-  const deskHtml = (g) => [
-    `<section class="nr-desk" id="desk-${g.id}" aria-labelledby="desk-${g.id}-title">`,
-    `<div class="nr-desk__head"><h3 class="nr-desk__title" id="desk-${g.id}-title">${esc(g.title)}</h3><p class="nr-desk__count">${plural(g.items.length, 'story', 'stories')}</p></div>`,
-    `<ol class="nr-cards" data-cols="${columnsFor(g.items.length)}">\n${g.items.map((st) => card(st, g.items.some((x) => x.image))).join('\n')}\n</ol>`,
-    '</section>'
-  ].join('\n');
-  const side = front.slice(1).map((s, i) => tile(s, front.length === 4 && i === 2 ? 'wide' : 'small')).join('\n');
   const block = [
     '<section class="nr" id="top" aria-labelledby="nrTitle">',
     '<div class="nr-mast">',
@@ -300,17 +301,32 @@ function render(page, data) {
     '<h1 class="pfa-title nr-title" id="nrTitle">Newsroom</h1>',
     `<div class="nr-strap"><nav class="nr-desks" aria-label="Newsroom sections">${links}</nav><p class="nr-count">${stories.length} ${stories.length === 1 ? 'story' : 'stories'} on the record</p></div>`,
     '</div>',
+    '<div class="nr-wrap">',
+    front.length ? [
+      '<div class="nr-row">',
+      '<section class="nr-box nr-box--top" aria-labelledby="front-title">',
+      '<h2 class="nr-box__title" id="front-title">Top stories</h2>',
+      `<div class="nr-front" id="front" data-count="${front.length}">`,
+      lead(front[0]),
+      front.length > 1 ? `<ol class="nr-front__side">\n${front.slice(1).map(related).join('\n')}\n</ol>` : '',
+      '</div>',
+      hasArticles ? '<p class="nr-box__foot"><a class="nr-pill" href="#articles">See all articles</a></p>' : '',
+      '</section>',
+      /* the latest from PFA, put in by assets/updates.js; with none, Top
+         stories takes the whole row */
+      '<aside class="nr-box nr-box--side" id="latest" data-updates="latest" aria-labelledby="latest-title" hidden></aside>',
+      '</div>'
+    ].filter(Boolean).join('\n') : '',
     /* "From PFA" (26 Nov 2026): updates written in the panel, put in by
        assets/updates.js as two sections, Videos and Notices; hidden, and
        empty, until there is one */
     '<section class="upd" id="from-pfa" data-updates="feed" data-split aria-label="From PFA" hidden></section>',
-    front.length ? `<div class="nr-sec nr-sec--front" aria-labelledby="front-title">\n${head('front', 'Top stories', '')}\n<div class="nr-front" id="front" data-count="${front.length}">\n${tile(front[0], 'lead')}${front.length > 1 ? `\n<div class="nr-front__side">\n${side}\n</div>` : ''}\n</div>\n</div>` : '',
     hasArticles ? [
       '<section class="nr-sec" id="articles" aria-labelledby="articles-title">',
-      head('articles', 'Articles', plural(nArticles, 'article', 'articles')),
-      articleDesks.map(deskHtml).join('\n'),
+      head('articles', 'Articles', `${nArticles} ${nArticles === 1 ? 'article' : 'articles'}`),
+      articleDesks.length ? `<div class="nr-topics" data-n="${articleDesks.length}">\n${articleDesks.map((g) => deskBox(g)).join('\n')}\n</div>` : '',
       full.length ? [
-        '<section class="nr-desk" id="in-full" aria-labelledby="in-full-title">',
+        '<section class="nr-box nr-desk nr-full" id="in-full" aria-labelledby="in-full-title">',
         '<div class="nr-desk__head"><h3 class="nr-desk__title" id="in-full-title">Stories in full</h3></div>',
         full.map(storyHtml).join('\n'),
         '</section>'
@@ -319,15 +335,11 @@ function render(page, data) {
     ].filter(Boolean).join('\n') : '',
     /* Cases: with no case story beyond the front page, the section's own
        heading leads straight into Case 001's file below */
-    caseDesk ? [
-      '<div class="nr-sec" id="case-desk">',
-      head('case-desk', 'Cases', ''),
-      deskHtml({ ...caseDesk, title: 'Case stories' }),
-      '</div>'
-    ].join('\n') : '',
+    caseDesk ? `<div class="nr-sec" id="case-desk">\n${head('case-desk', 'Cases', '')}\n<div class="nr-topics" data-n="1">\n${deskBox(caseDesk, 'Case stories')}\n</div>\n</div>` : '',
     hasCase ? (caseDesk
-      ? '<div class="nr-desk nr-desk--file" id="case-file"><div class="nr-desk__head"><h3 class="nr-desk__title">Case file</h3><p class="nr-desk__count">Case 001, in full</p></div></div>'
+      ? '<div class="nr-sec nr-sec--file" id="case-file"><div class="nr-sec__head"><h2 class="nr-sec__title">Case file</h2><p class="nr-sec__count">Case 001, in full</p></div></div>'
       : `<div class="nr-sec nr-sec--file" id="case-file">\n${head('case-file', 'Cases', 'Case 001, in full')}\n</div>`) : '',
+    '</div>',
     '</section>'
   ].filter(Boolean).join('\n');
   const a = page.indexOf(START);
@@ -362,4 +374,4 @@ function main() {
 if (require.main === module) main();
 
 module.exports = {
-  columnsFor, DESKS, GROUPS, validate, render, parseDate, newestFirst };
+  DESKS, GROUPS, validate, render, parseDate, newestFirst };

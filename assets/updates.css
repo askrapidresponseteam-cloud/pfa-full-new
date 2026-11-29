@@ -59,6 +59,7 @@ html.header-on-dark header.site .pfa-bell__count{box-shadow:none}
 .upd__item:target .upd__name,.upd__item.is-target .upd__name{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
 .upd__media{position:relative;display:block;width:100%;aspect-ratio:16/9;padding:0;border:0;background:#1a1a1a;color:#fff;overflow:hidden;cursor:pointer;font:inherit;text-align:left}
 .upd__media--still{cursor:default}
+.upd__credit{margin:-6px 0 0;font-size:11px;line-height:1.4;color:#6b6b6b;overflow-wrap:anywhere}
 /* An update with no picture of its own is set in type: its kind and its
    date on the dark plate, never a stand-in photograph shared with another
    post (owner, 29 Nov 2026: "cannot have same image for multiple posts

@@ -217,11 +217,12 @@ test('CineKind: on a phone the honours cards carry the award and name under the 
 });
 
 test('Newsroom: on a phone a photograph tile shows the photograph whole, then its headline', () => {
+  /* (29 Nov 2026, laid out like a news reader) the photograph sits above its
+     words, never under them, whole, at every width */
   const html = read('newsroom.html');
-  const at = html.indexOf('.nr-tile--photo .nr-tile__img{position:relative;inset:auto;aspect-ratio:4/3}');
-  assert.ok(at > 0);
-  assert.ok(html.lastIndexOf('@media (max-width:900px){', at) > at - 200, 'to 900px wide');
-  assert.match(html, /\.nr-tile--photo \.nr-tile__body\{padding:16px 18px 20px;background:none\}/);
+  assert.match(html, /\.nr-tile--lead \.nr-tile__img\{aspect-ratio:16\/10\}/);
+  assert.match(html, /\.nr-tile__img img\{display:block;width:100%;height:100%;object-fit:contain;object-position:50% 50%\}/);
+  assert.doesNotMatch(html, /nr-tile--photo/, 'no headline laid over a photograph');
 });
 
 /* ---- marks in the middle ------------------------------------------------------ */
