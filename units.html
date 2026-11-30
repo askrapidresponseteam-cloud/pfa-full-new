@@ -1835,8 +1835,36 @@ if (root.document && root.document.head) apply(read());
      URL serves both, so the picture is fetched once. */
   var photos = {};
   function slug(c){ return String(c || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, ''); }
-  function photoCss(url){ return 'url("' + url + '") center 18% / cover no-repeat #161616'; }
+  /* Never clipped (owner, 30 Nov 2026: "can u ensure photos are not
+     clipped. not even 1 should be clipped"). A photograph was laid over
+     its frame with cover, so whatever did not match the frame's shape was
+     cut away: an ear, a shoulder, the end of a logo's words. Now the frame
+     takes the photograph's own shape (fit, below), and the photograph fills
+     it exactly, every pixel of it shown. A logo with clear parts sits on
+     white, so its black lettering is never lost on a dark ground. */
+  function photoCss(p){ return 'url("' + p.url + '") center / 100% 100% no-repeat #fff'; }
   function art(ix){ return photos[ix] ? photoCss(photos[ix]) : paintCss(ix); }
+  /* the box a photograph of shape ar (width over height) takes inside a
+     space of shape room: as large as fits, centred, the rest the mat's own */
+  function fitBox(ar, room){
+    if (ar >= room) { var h = room / ar * 100; return { w: 100, h: h, x: 0, y: (100 - h) / 2 }; }
+    var w = ar / room * 100; return { w: w, h: 100, x: (100 - w) / 2, y: 0 };
+  }
+  function fitPaint(el, ix){
+    var p = photos[ix];
+    if (!p) { el.style.left = el.style.top = el.style.width = el.style.height = ''; el.style.right = el.style.bottom = ''; return; }
+    var fr = el.parentNode, room = fr && fr.clientHeight ? fr.clientWidth / fr.clientHeight : 0.7;
+    var b = fitBox(p.ar, room);
+    el.style.right = 'auto'; el.style.bottom = 'auto';
+    el.style.left = b.x + '%'; el.style.top = b.y + '%'; el.style.width = b.w + '%'; el.style.height = b.h + '%';
+  }
+  /* a tile in the strip: the same height for every face, its width the photograph's own */
+  function fitTile(el, ix){
+    var p = photos[ix];
+    if (!p) return;
+    el.style.aspectRatio = String(p.ar);
+    el.style.width = Math.min(86, 74.67 * p.ar) + '%';
+  }
   /* Extensions in the order of authority (15 Sep 2026): jpg and png are
      what scripts/fetch-unit-photos.js saves from each unit's own page on
      peopleforanimalsindia.org, so they win; webp is the hand-dropped
@@ -1849,10 +1877,10 @@ if (root.document && root.document.head) apply(read());
     var url = 'media/units/' + s + '.' + PHOTO_EXTS[k];
     var im = new Image();
     im.onload = function(){
-      photos[ix] = url;
+      photos[ix] = { url: url, ar: (im.naturalWidth / im.naturalHeight) || 0.75 };
       var tile = stripEl.children[ix] && stripEl.children[ix].querySelector('.gth__p');
-      if (tile) tile.style.background = photoCss(url);
-      if (at === ix) { var live = artEl.querySelector('.ugal__paint.is-live, .ugal__paint.is-entering'); if (live) { live.style.background = photoCss(url); live.classList.add('is-photo'); } }
+      if (tile) { tile.style.background = photoCss(photos[ix]); fitTile(tile, ix); }
+      if (at === ix) { var live = artEl.querySelector('.ugal__paint.is-live, .ugal__paint.is-entering'); if (live) { live.style.background = photoCss(photos[ix]); live.classList.add('is-photo'); fitPaint(live, ix); } }
     };
     im.onerror = function(){ probeOne(ix, s, k + 1); };
     im.src = url;
@@ -1888,6 +1916,7 @@ if (root.document && root.document.head) apply(read());
     next.style.background = art(ix);
     if (photos[ix]) next.classList.add('is-photo');
     frame.appendChild(next);
+    fitPaint(next, ix);
     if (old) {
       old.classList.remove('is-live');
       old.classList.add('is-leaving');
@@ -1949,11 +1978,13 @@ if (root.document && root.document.head) apply(read());
     b.setAttribute('aria-label', 'PFA ' + r.city + ' unit' + (r.name ? ', ' + r.name : ''));
     var n = document.createElement('span'); n.className = 'gth__n'; n.textContent = pad(ix + 1);
     var p = document.createElement('span'); p.className = 'gth__p'; p.style.background = art(ix);
+    fitTile(p, ix);
     b.appendChild(n); b.appendChild(p);
     b.addEventListener('click', function(){ show(ix); });
     stripEl.appendChild(b);
   });
   probePhotos();
+  window.addEventListener('resize', function(){ [].slice.call(artEl.querySelectorAll('.ugal__paint')).forEach(function(el){ fitPaint(el, at); }); });
   document.addEventListener('keydown', function(e){
     var t = e.target && e.target.tagName;
     if (t === 'INPUT' || t === 'TEXTAREA' || t === 'SELECT') return;

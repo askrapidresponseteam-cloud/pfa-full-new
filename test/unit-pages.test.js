@@ -87,6 +87,10 @@ test('a unit\'s own page is kept as it is: PFA Khamgaon\'s, with its pictures as
   assert.doesNotMatch(html, /[\u2013\u2014]/, 'no long dashes');
   assert.doesNotMatch(html, /data:[a-z]+\/[a-z0-9+-]+;base64,/, 'pictures and the font are files, not inside the page');
   assert.ok(html.length < 80000, `the page itself is light (${html.length} bytes)`);
+  /* on the dark footer, the logo for a dark ground, as on CineKind, never in a white box (owner, 30 Nov 2026) */
+  assert.match(html, /<footer class="footer">[\s\S]*?<img class="logo" src="\/img\/logo-dark\.png"/);
+  assert.match(html, /\.footer \.logo\{background:none;padding:0;/);
+  assert.doesNotMatch(html, /\.footer \.logo\{background:#fff/);
   for (const m of html.matchAll(/(?:src|url\()=?['"]?(\/media\/unit-pages\/khamgaon\/[^'")\s]+)/g)) {
     assert.ok(fs.existsSync(path.join(ROOT, m[1])), `${m[1]} is there`);
   }
@@ -96,4 +100,43 @@ test('a unit\'s own page is kept as it is: PFA Khamgaon\'s, with its pictures as
   assert.match(read('units.html'), /Visit the PFA ' \+ esc\(r\.city\) \+ ' page/);
   /* and every unit's card in the list, too (owner, 29 Nov 2026: "dont see that link at all") */
   assert.match(read('units.html'), /'<a class="u-unit__page" href="' \+ esc\(PAGE_OF\[u\.c\.toLowerCase\(\)\]\) \+ '">Visit the PFA ' \+ esc\(u\.c\) \+ ' page<\/a>'/);
+});
+
+test('PFA\'s own portraits of the units are the ones shown, and the photo fetcher never replaces them', () => {
+  /* owner, 30 Nov 2026: "use this. as it has updated photos" */
+  const list = JSON.parse(read('media/units/from-pfa.json')).slugs;
+  assert.equal(list.length, 75);
+  const slugs = new Set(JSON.parse(read('assets/unit-pages.json')).units.map((u) => u.slug));
+  for (const s of list) {
+    const p = path.join(ROOT, 'media/units', `${s}.jpg`);
+    assert.ok(fs.existsSync(p), `${s}.jpg is there`);
+    const size = fs.statSync(p).size;
+    assert.ok(size > 20000 && size < 400000, `${s}.jpg is a real portrait sized for the web (${size} bytes)`);
+    for (const e of ['png', 'webp', 'jpeg']) assert.ok(!fs.existsSync(path.join(ROOT, 'media/units', `${s}.${e}`)), `no older ${s}.${e} left to fall back to`);
+    assert.ok(slugs.has(s) || ['nagpur-vidarbha'].includes(s), `${s} is a unit`);
+  }
+  const man = JSON.parse(read('media/units/manifest.json'));
+  assert.equal(man.length, 80);
+  for (const r of man.filter((x) => list.includes(x.slug))) assert.equal(r.file, `media/units/${r.slug}.jpg`);
+  const fetcher = read('scripts/fetch-unit-photos.js');
+  assert.match(fetcher, /const kept = \(!FORCE \|\| fromPfa\.has\(s\)\) && here\(s\);/, 'even --force leaves PFA\'s portraits alone');
+});
+
+test('no unit\'s photograph is ever clipped: its frame and its tile take the photograph\'s own shape', () => {
+  /* owner, 30 Nov 2026: "can u ensure photos are not clipped. not even 1 should be clipped" */
+  const html = read('units.html');
+  assert.doesNotMatch(html, /center 18% \/ cover/, 'no photograph laid over its frame with cover');
+  assert.match(html, /function photoCss\(p\)\{ return 'url\("' \+ p\.url \+ '"\) center \/ 100% 100% no-repeat #fff'; \}/);
+  assert.match(html, /photos\[ix\] = \{ url: url, ar: \(im\.naturalWidth \/ im\.naturalHeight\) \|\| 0\.75 \};/);
+  assert.match(html, /fitPaint\(next, ix\);/);
+  assert.match(html, /fitTile\(p, ix\);/);
+  /* the arithmetic: a box of the photograph's own shape, as large as fits, centred */
+  const src = /function fitBox\(ar, room\)\{[\s\S]*?\n  \}/.exec(html)[0];
+  const fitBox = new Function(src + '; return fitBox;')();
+  for (const [ar, room] of [[1, 0.7], [0.75, 0.7], [1.49, 0.7], [0.5, 0.7], [0.7, 0.7]]) {
+    const b = fitBox(ar, room);
+    assert.ok(b.w <= 100.001 && b.h <= 100.001 && b.x >= 0 && b.y >= 0, `${ar} fits inside`);
+    assert.ok(Math.abs((b.w * room) / b.h - ar) < 1e-9, `${ar} keeps its shape`);
+    assert.ok(Math.abs(Math.max(b.w, b.h) - 100) < 1e-9, `${ar} is as large as fits`);
+  }
 });

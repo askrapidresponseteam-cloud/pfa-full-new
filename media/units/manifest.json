@@ -6,7 +6,7 @@
     "page": "https://pf-acurrent.vercel.app/units/details/31.html",
     "source": "https://pf-acurrent.vercel.app/uploads/unit/1663227519.jpg",
     "file": "media/units/guwahati.jpg",
-    "status": "already-here"
+    "status": "from-pfa"
   },
   {
     "slug": "durg-bhilai",
@@ -24,7 +24,7 @@
     "page": "https://pf-acurrent.vercel.app/units/details/27.html",
     "source": "https://pf-acurrent.vercel.app/uploads/unit/1663226788.jpg",
     "file": "media/units/ponda.jpg",
-    "status": "already-here"
+    "status": "from-pfa"
   },
   {
     "slug": "vasco",
@@ -42,7 +42,7 @@
     "page": "https://pf-acurrent.vercel.app/units/details/1.html",
     "source": "https://pf-acurrent.vercel.app/uploads/unit/1659099851.jpg",
     "file": "media/units/ahmedabad.jpg",
-    "status": "already-here"
+    "status": "from-pfa"
   },
   {
     "slug": "charkhi-dadri",
@@ -51,7 +51,7 @@
     "page": "https://pf-acurrent.vercel.app/units/details/125.html",
     "source": "https://pf-acurrent.vercel.app/uploads/unit/1749649456.jpg",
     "file": "media/units/charkhi-dadri.jpg",
-    "status": "already-here"
+    "status": "from-pfa"
   },
   {
     "slug": "faridabad",
@@ -60,7 +60,7 @@
     "page": "https://pf-acurrent.vercel.app/units/details/91.html",
     "source": "https://pf-acurrent.vercel.app/uploads/unit/1670296226.jpeg",
     "file": "media/units/faridabad.jpg",
-    "status": "already-here"
+    "status": "from-pfa"
   },
   {
     "slug": "gurgaon-sadhana",
@@ -69,7 +69,7 @@
     "page": "https://pf-acurrent.vercel.app/units/details/30.html",
     "source": "https://pf-acurrent.vercel.app/uploads/unit/1663227453.jpg",
     "file": "media/units/gurgaon-sadhana.jpg",
-    "status": "already-here"
+    "status": "from-pfa"
   },
   {
     "slug": "shimla",
@@ -78,7 +78,7 @@
     "page": "https://pf-acurrent.vercel.app/units/details/75.html",
     "source": "https://pf-acurrent.vercel.app/uploads/unit/1663312803.jpg",
     "file": "media/units/shimla.jpg",
-    "status": "already-here"
+    "status": "from-pfa"
   },
   {
     "slug": "secunderabad",
@@ -87,7 +87,7 @@
     "page": "https://pf-acurrent.vercel.app/units/details/73.html",
     "source": "https://pf-acurrent.vercel.app/uploads/unit/1663311998.jpg",
     "file": "media/units/secunderabad.jpg",
-    "status": "already-here"
+    "status": "from-pfa"
   },
   {
     "slug": "bangalore",
@@ -105,7 +105,7 @@
     "page": "https://pf-acurrent.vercel.app/units/details/35.html",
     "source": "https://pf-acurrent.vercel.app/uploads/unit/1663228675.jpg",
     "file": "media/units/hubli.jpg",
-    "status": "already-here"
+    "status": "from-pfa"
   },
   {
     "slug": "mysore",
@@ -114,7 +114,7 @@
     "page": "https://pf-acurrent.vercel.app/units/details/59.html",
     "source": "https://pf-acurrent.vercel.app/uploads/unit/1663307759.jpg",
     "file": "media/units/mysore.jpg",
-    "status": "already-here"
+    "status": "from-pfa"
   },
   {
     "slug": "calicut",
@@ -123,7 +123,7 @@
     "page": "https://pf-acurrent.vercel.app/units/details/19.html",
     "source": "https://pf-acurrent.vercel.app/uploads/unit/1663224645.jpg",
     "file": "media/units/calicut.jpg",
-    "status": "already-here"
+    "status": "from-pfa"
   },
   {
     "slug": "kollam",
@@ -132,7 +132,7 @@
     "page": "https://pf-acurrent.vercel.app/units/details/45.html",
     "source": "https://pf-acurrent.vercel.app/uploads/unit/1663253020.jpg",
     "file": "media/units/kollam.jpg",
-    "status": "already-here"
+    "status": "from-pfa"
   },
   {
     "slug": "thrissur",
@@ -141,7 +141,7 @@
     "page": "https://pf-acurrent.vercel.app/units/details/99.html",
     "source": "https://pf-acurrent.vercel.app/uploads/unit/1705368687.jpeg",
     "file": "media/units/thrissur.jpg",
-    "status": "already-here"
+    "status": "from-pfa"
   },
   {
     "slug": "thiruvananthapuram",
@@ -150,7 +150,7 @@
     "page": "https://pf-acurrent.vercel.app/units/details/98.html",
     "source": "https://pf-acurrent.vercel.app/uploads/unit/1696433362.jpeg",
     "file": "media/units/thiruvananthapuram.jpg",
-    "status": "already-here"
+    "status": "from-pfa"
   },
   {
     "slug": "bhopal",
@@ -158,8 +158,8 @@
     "id": 96,
     "page": "https://pf-acurrent.vercel.app/units/details/96.html",
     "source": "https://pf-acurrent.vercel.app/uploads/unit/1674997186.png",
-    "file": "media/units/bhopal.png",
-    "status": "already-here"
+    "file": "media/units/bhopal.jpg",
+    "status": "from-pfa"
   },
   {
     "slug": "dhar",
@@ -168,7 +168,7 @@
     "page": "https://pf-acurrent.vercel.app/units/details/22.html",
     "source": "https://pf-acurrent.vercel.app/uploads/unit/1663225161.jpg",
     "file": "media/units/dhar.jpg",
-    "status": "already-here"
+    "status": "from-pfa"
   },
   {
     "slug": "indore",
@@ -177,7 +177,7 @@
     "page": "https://pf-acurrent.vercel.app/units/details/36.html",
     "source": "https://pf-acurrent.vercel.app/uploads/unit/1663229049.jpg",
     "file": "media/units/indore.jpg",
-    "status": "already-here"
+    "status": "from-pfa"
   },
   {
     "slug": "ahmednagar",
@@ -186,7 +186,7 @@
     "page": "https://pf-acurrent.vercel.app/units/details/3.html",
     "source": "https://pf-acurrent.vercel.app/uploads/unit/1662364583.jpg",
     "file": "media/units/ahmednagar.jpg",
-    "status": "already-here"
+    "status": "from-pfa"
   },
   {
     "slug": "aurangabad",
@@ -195,7 +195,7 @@
     "page": "https://pf-acurrent.vercel.app/units/details/10.html",
     "source": "https://pf-acurrent.vercel.app/uploads/unit/1663140693.jpg",
     "file": "media/units/aurangabad.jpg",
-    "status": "already-here"
+    "status": "from-pfa"
   },
   {
     "slug": "gondia",
@@ -204,7 +204,7 @@
     "page": "https://pf-acurrent.vercel.app/units/details/29.html",
     "source": "https://pf-acurrent.vercel.app/uploads/unit/1663227133.jpg",
     "file": "media/units/gondia.jpg",
-    "status": "already-here"
+    "status": "from-pfa"
   },
   {
     "slug": "khamgaon",
@@ -213,7 +213,7 @@
     "page": "https://pf-acurrent.vercel.app/units/details/42.html",
     "source": "https://pf-acurrent.vercel.app/uploads/unit/1663237258.jpg",
     "file": "media/units/khamgaon.jpg",
-    "status": "already-here"
+    "status": "from-pfa"
   },
   {
     "slug": "kolhapur",
@@ -222,7 +222,7 @@
     "page": "https://pf-acurrent.vercel.app/units/details/43.html",
     "source": "https://pf-acurrent.vercel.app/uploads/unit/1663237480.jpg",
     "file": "media/units/kolhapur.jpg",
-    "status": "already-here"
+    "status": "from-pfa"
   },
   {
     "slug": "latur-i",
@@ -231,7 +231,7 @@
     "page": "https://pf-acurrent.vercel.app/units/details/49.html",
     "source": "https://pf-acurrent.vercel.app/uploads/unit/1663253796.jpg",
     "file": "media/units/latur-i.jpg",
-    "status": "already-here"
+    "status": "from-pfa"
   },
   {
     "slug": "latur-ii",
@@ -240,7 +240,7 @@
     "page": "https://pf-acurrent.vercel.app/units/details/50.html",
     "source": "https://pf-acurrent.vercel.app/uploads/unit/1663253918.jpg",
     "file": "media/units/latur-ii.jpg",
-    "status": "already-here"
+    "status": "from-pfa"
   },
   {
     "slug": "mumbai",
@@ -249,7 +249,7 @@
     "page": "https://pf-acurrent.vercel.app/units/details/58.html",
     "source": "https://pf-acurrent.vercel.app/uploads/unit/1663307471.jpg",
     "file": "media/units/mumbai.jpg",
-    "status": "already-here"
+    "status": "from-pfa"
   },
   {
     "slug": "nagpur-vidarbha",
@@ -258,7 +258,7 @@
     "page": "https://pf-acurrent.vercel.app/units/details/60.html",
     "source": "https://pf-acurrent.vercel.app/uploads/unit/1663307870.jpg",
     "file": "media/units/nagpur-vidarbha.jpg",
-    "status": "already-here"
+    "status": "from-pfa"
   },
   {
     "slug": "nashik",
@@ -267,7 +267,7 @@
     "page": "https://pf-acurrent.vercel.app/units/details/61.html",
     "source": "https://pf-acurrent.vercel.app/uploads/unit/1663308061.jpg",
     "file": "media/units/nashik.jpg",
-    "status": "already-here"
+    "status": "from-pfa"
   },
   {
     "slug": "panchgani",
@@ -276,7 +276,7 @@
     "page": "https://pf-acurrent.vercel.app/units/details/63.html",
     "source": "https://pf-acurrent.vercel.app/uploads/unit/1663308569.jpg",
     "file": "media/units/panchgani.jpg",
-    "status": "already-here"
+    "status": "from-pfa"
   },
   {
     "slug": "parbhani",
@@ -285,7 +285,7 @@
     "page": "https://pf-acurrent.vercel.app/units/details/126.html",
     "source": "https://pf-acurrent.vercel.app/uploads/unit/1749647986.jpg",
     "file": "media/units/parbhani.jpg",
-    "status": "already-here"
+    "status": "from-pfa"
   },
   {
     "slug": "wardha",
@@ -302,8 +302,8 @@
     "id": 88,
     "page": "https://pf-acurrent.vercel.app/units/details/88.html",
     "source": "https://pf-acurrent.vercel.app/uploads/unit/1670295207.png",
-    "file": "media/units/shillong.png",
-    "status": "already-here"
+    "file": "media/units/shillong.jpg",
+    "status": "from-pfa"
   },
   {
     "slug": "bhubaneshwar",
@@ -321,7 +321,7 @@
     "page": "https://pf-acurrent.vercel.app/units/details/41.html",
     "source": "https://pf-acurrent.vercel.app/uploads/unit/1663237167.jpg",
     "file": "media/units/kendrapara.jpg",
-    "status": "already-here"
+    "status": "from-pfa"
   },
   {
     "slug": "malkangiri",
@@ -330,7 +330,7 @@
     "page": "https://pf-acurrent.vercel.app/units/details/54.html",
     "source": "https://pf-acurrent.vercel.app/uploads/unit/1663306793.jpg",
     "file": "media/units/malkangiri.jpg",
-    "status": "already-here"
+    "status": "from-pfa"
   },
   {
     "slug": "sambalpur",
@@ -339,7 +339,7 @@
     "page": "https://pf-acurrent.vercel.app/units/details/69.html",
     "source": "https://pf-acurrent.vercel.app/uploads/unit/1663310881.jpg",
     "file": "media/units/sambalpur.jpg",
-    "status": "already-here"
+    "status": "from-pfa"
   },
   {
     "slug": "talcher",
@@ -348,7 +348,7 @@
     "page": "https://pf-acurrent.vercel.app/units/details/83.html",
     "source": "https://pf-acurrent.vercel.app/uploads/unit/1663335668.jpg",
     "file": "media/units/talcher.jpg",
-    "status": "already-here"
+    "status": "from-pfa"
   },
   {
     "slug": "talcher-ii",
@@ -357,7 +357,7 @@
     "page": "https://pf-acurrent.vercel.app/units/details/84.html",
     "source": "https://pf-acurrent.vercel.app/uploads/unit/1663336619.jpg",
     "file": "media/units/talcher-ii.jpg",
-    "status": "already-here"
+    "status": "from-pfa"
   },
   {
     "slug": "jalandhar",
@@ -366,7 +366,7 @@
     "page": "https://pf-acurrent.vercel.app/units/details/38.html",
     "source": "https://pf-acurrent.vercel.app/uploads/unit/1663229332.jpg",
     "file": "media/units/jalandhar.jpg",
-    "status": "already-here"
+    "status": "from-pfa"
   },
   {
     "slug": "alwar",
@@ -375,7 +375,7 @@
     "page": "https://pf-acurrent.vercel.app/units/details/6.html",
     "source": "https://pf-acurrent.vercel.app/uploads/unit/1663137897.jpg",
     "file": "media/units/alwar.jpg",
-    "status": "already-here"
+    "status": "from-pfa"
   },
   {
     "slug": "bharatpur",
@@ -384,7 +384,7 @@
     "page": "https://pf-acurrent.vercel.app/units/details/15.html",
     "source": "https://pf-acurrent.vercel.app/uploads/unit/1663223238.jpg",
     "file": "media/units/bharatpur.jpg",
-    "status": "already-here"
+    "status": "from-pfa"
   },
   {
     "slug": "bhiwadi",
@@ -393,7 +393,7 @@
     "page": "https://pf-acurrent.vercel.app/units/details/90.html",
     "source": "https://pf-acurrent.vercel.app/uploads/unit/1670295637.jpeg",
     "file": "media/units/bhiwadi.jpg",
-    "status": "already-here"
+    "status": "from-pfa"
   },
   {
     "slug": "hanumangarh",
@@ -402,7 +402,7 @@
     "page": "https://pf-acurrent.vercel.app/units/details/32.html",
     "source": "https://pf-acurrent.vercel.app/uploads/unit/1663227795.jpg",
     "file": "media/units/hanumangarh.jpg",
-    "status": "already-here"
+    "status": "from-pfa"
   },
   {
     "slug": "jaipur",
@@ -411,7 +411,7 @@
     "page": "https://pf-acurrent.vercel.app/units/details/37.html",
     "source": "https://pf-acurrent.vercel.app/uploads/unit/1663229212.jpg",
     "file": "media/units/jaipur.jpg",
-    "status": "already-here"
+    "status": "from-pfa"
   },
   {
     "slug": "kota",
@@ -420,7 +420,7 @@
     "page": "https://pf-acurrent.vercel.app/units/details/46.html",
     "source": "https://pf-acurrent.vercel.app/uploads/unit/1663253168.jpg",
     "file": "media/units/kota.jpg",
-    "status": "already-here"
+    "status": "from-pfa"
   },
   {
     "slug": "pali-marwar",
@@ -429,7 +429,7 @@
     "page": "https://pf-acurrent.vercel.app/units/details/62.html",
     "source": "https://pf-acurrent.vercel.app/uploads/unit/1663308303.jpg",
     "file": "media/units/pali-marwar.jpg",
-    "status": "already-here"
+    "status": "from-pfa"
   },
   {
     "slug": "sirohi",
@@ -438,7 +438,7 @@
     "page": "https://pf-acurrent.vercel.app/units/details/79.html",
     "source": "https://pf-acurrent.vercel.app/uploads/unit/1663313859.jpg",
     "file": "media/units/sirohi.jpg",
-    "status": "already-here"
+    "status": "from-pfa"
   },
   {
     "slug": "sriganganagar",
@@ -447,7 +447,7 @@
     "page": "https://pf-acurrent.vercel.app/units/details/81.html",
     "source": "https://pf-acurrent.vercel.app/uploads/unit/1663314151.jpg",
     "file": "media/units/sriganganagar.jpg",
-    "status": "already-here"
+    "status": "from-pfa"
   },
   {
     "slug": "suratgarh",
@@ -456,7 +456,7 @@
     "page": "https://pf-acurrent.vercel.app/units/details/82.html",
     "source": "https://pf-acurrent.vercel.app/uploads/unit/1663314874.jpg",
     "file": "media/units/suratgarh.jpg",
-    "status": "already-here"
+    "status": "from-pfa"
   },
   {
     "slug": "udaipur",
@@ -465,7 +465,7 @@
     "page": "https://pf-acurrent.vercel.app/units/details/86.html",
     "source": "https://pf-acurrent.vercel.app/uploads/unit/1666247619.jpeg",
     "file": "media/units/udaipur.jpg",
-    "status": "already-here"
+    "status": "from-pfa"
   },
   {
     "slug": "pakyong",
@@ -474,7 +474,7 @@
     "page": "https://pf-acurrent.vercel.app/units/details/76.html",
     "source": "https://pf-acurrent.vercel.app/uploads/unit/1663313076.jpg",
     "file": "media/units/pakyong.jpg",
-    "status": "already-here"
+    "status": "from-pfa"
   },
   {
     "slug": "kumbakonam",
@@ -483,7 +483,7 @@
     "page": "https://pf-acurrent.vercel.app/units/details/48.html",
     "source": "https://pf-acurrent.vercel.app/uploads/unit/1663253635.jpg",
     "file": "media/units/kumbakonam.jpg",
-    "status": "already-here"
+    "status": "from-pfa"
   },
   {
     "slug": "madurai",
@@ -492,7 +492,7 @@
     "page": "https://pf-acurrent.vercel.app/units/details/53.html",
     "source": "https://pf-acurrent.vercel.app/uploads/unit/1663306655.jpg",
     "file": "media/units/madurai.jpg",
-    "status": "already-here"
+    "status": "from-pfa"
   },
   {
     "slug": "sivakasi",
@@ -501,7 +501,7 @@
     "page": "https://pf-acurrent.vercel.app/units/details/80.html",
     "source": "https://pf-acurrent.vercel.app/uploads/unit/1663313961.jpg",
     "file": "media/units/sivakasi.jpg",
-    "status": "already-here"
+    "status": "from-pfa"
   },
   {
     "slug": "tambaram",
@@ -510,7 +510,7 @@
     "page": "https://pf-acurrent.vercel.app/units/details/124.html",
     "source": "https://pf-acurrent.vercel.app/uploads/unit/1749706151.jpg",
     "file": "media/units/tambaram.jpg",
-    "status": "already-here"
+    "status": "from-pfa"
   },
   {
     "slug": "tirupur",
@@ -519,7 +519,7 @@
     "page": "https://pf-acurrent.vercel.app/units/details/127.html",
     "source": "https://pf-acurrent.vercel.app/uploads/unit/1749648341.jpg",
     "file": "media/units/tirupur.jpg",
-    "status": "already-here"
+    "status": "from-pfa"
   },
   {
     "slug": "trichy",
@@ -527,8 +527,8 @@
     "id": 129,
     "page": "https://pf-acurrent.vercel.app/units/details/129.html",
     "source": "https://pf-acurrent.vercel.app/uploads/unit/1755591441.png",
-    "file": "media/units/trichy.png",
-    "status": "already-here"
+    "file": "media/units/trichy.jpg",
+    "status": "from-pfa"
   },
   {
     "slug": "agra",
@@ -537,7 +537,7 @@
     "page": "https://pf-acurrent.vercel.app/units/details/2.html",
     "source": "https://pf-acurrent.vercel.app/uploads/unit/1659099330.jpg",
     "file": "media/units/agra.jpg",
-    "status": "already-here"
+    "status": "from-pfa"
   },
   {
     "slug": "badaun",
@@ -546,7 +546,7 @@
     "page": "https://pf-acurrent.vercel.app/units/details/18.html",
     "source": "https://pf-acurrent.vercel.app/uploads/unit/1663224362.jpg",
     "file": "media/units/badaun.jpg",
-    "status": "already-here"
+    "status": "from-pfa"
   },
   {
     "slug": "firozabad",
@@ -555,7 +555,7 @@
     "page": "https://pf-acurrent.vercel.app/units/details/25.html",
     "source": "https://pf-acurrent.vercel.app/uploads/unit/1663226574.jpg",
     "file": "media/units/firozabad.jpg",
-    "status": "already-here"
+    "status": "from-pfa"
   },
   {
     "slug": "ghaziabad",
@@ -564,7 +564,7 @@
     "page": "https://pf-acurrent.vercel.app/units/details/26.html",
     "source": "https://pf-acurrent.vercel.app/uploads/unit/1663226683.jpg",
     "file": "media/units/ghaziabad.jpg",
-    "status": "already-here"
+    "status": "from-pfa"
   },
   {
     "slug": "kanpur",
@@ -573,7 +573,7 @@
     "page": "https://pf-acurrent.vercel.app/units/details/40.html",
     "source": "https://pf-acurrent.vercel.app/uploads/unit/1663236890.jpg",
     "file": "media/units/kanpur.jpg",
-    "status": "already-here"
+    "status": "from-pfa"
   },
   {
     "slug": "lucknow",
@@ -582,7 +582,7 @@
     "page": "https://pf-acurrent.vercel.app/units/details/51.html",
     "source": "https://pf-acurrent.vercel.app/uploads/unit/1663254064.jpg",
     "file": "media/units/lucknow.jpg",
-    "status": "already-here"
+    "status": "from-pfa"
   },
   {
     "slug": "lucknow-ii",
@@ -591,7 +591,7 @@
     "page": "https://pf-acurrent.vercel.app/units/details/89.html",
     "source": "https://pf-acurrent.vercel.app/uploads/unit/1669709624.jpeg",
     "file": "media/units/lucknow-ii.jpg",
-    "status": "already-here"
+    "status": "from-pfa"
   },
   {
     "slug": "moradabad",
@@ -600,7 +600,7 @@
     "page": "https://pf-acurrent.vercel.app/units/details/56.html",
     "source": "https://pf-acurrent.vercel.app/uploads/unit/1663307089.jpg",
     "file": "media/units/moradabad.jpg",
-    "status": "already-here"
+    "status": "from-pfa"
   },
   {
     "slug": "rohilkhand-bareilly",
@@ -609,7 +609,7 @@
     "page": "https://pf-acurrent.vercel.app/units/details/13.html",
     "source": "https://pf-acurrent.vercel.app/uploads/unit/1663222691.jpg",
     "file": "media/units/rohilkhand-bareilly.jpg",
-    "status": "already-here"
+    "status": "from-pfa"
   },
   {
     "slug": "shahjahanpur-i",
@@ -618,7 +618,7 @@
     "page": "https://pf-acurrent.vercel.app/units/details/97.html",
     "source": "https://pf-acurrent.vercel.app/uploads/unit/1677060411.jpg",
     "file": "media/units/shahjahanpur-i.jpg",
-    "status": "already-here"
+    "status": "from-pfa"
   },
   {
     "slug": "shahjahanpur-ii",
@@ -627,7 +627,7 @@
     "page": "https://pf-acurrent.vercel.app/units/details/74.html",
     "source": "https://pf-acurrent.vercel.app/uploads/unit/1663312237.jpg",
     "file": "media/units/shahjahanpur-ii.jpg",
-    "status": "already-here"
+    "status": "from-pfa"
   },
   {
     "slug": "dehradun",
@@ -636,7 +636,7 @@
     "page": "https://pf-acurrent.vercel.app/units/details/93.html",
     "source": "https://pf-acurrent.vercel.app/uploads/unit/1672123176.jpeg",
     "file": "media/units/dehradun.jpg",
-    "status": "already-here"
+    "status": "from-pfa"
   },
   {
     "slug": "haridwar",
@@ -645,7 +645,7 @@
     "page": "https://pf-acurrent.vercel.app/units/details/33.html",
     "source": "https://pf-acurrent.vercel.app/uploads/unit/1663227960.jpg",
     "file": "media/units/haridwar.jpg",
-    "status": "already-here"
+    "status": "from-pfa"
   },
   {
     "slug": "kotabagh",
@@ -654,7 +654,7 @@
     "page": "https://pf-acurrent.vercel.app/units/details/47.html",
     "source": "https://pf-acurrent.vercel.app/uploads/unit/1663253444.jpg",
     "file": "media/units/kotabagh.jpg",
-    "status": "already-here"
+    "status": "from-pfa"
   },
   {
     "slug": "roorkee",
@@ -663,7 +663,7 @@
     "page": "https://pf-acurrent.vercel.app/units/details/68.html",
     "source": "https://pf-acurrent.vercel.app/uploads/unit/1663310726.jpg",
     "file": "media/units/roorkee.jpg",
-    "status": "already-here"
+    "status": "from-pfa"
   },
   {
     "slug": "alipurduar",
@@ -672,7 +672,7 @@
     "page": "https://pf-acurrent.vercel.app/units/details/5.html",
     "source": "https://pf-acurrent.vercel.app/uploads/unit/1663137565.jpg",
     "file": "media/units/alipurduar.jpg",
-    "status": "already-here"
+    "status": "from-pfa"
   },
   {
     "slug": "hooghly",
@@ -681,7 +681,7 @@
     "page": "https://pf-acurrent.vercel.app/units/details/34.html",
     "source": "https://pf-acurrent.vercel.app/uploads/unit/1663228288.jpg",
     "file": "media/units/hooghly.jpg",
-    "status": "already-here"
+    "status": "from-pfa"
   },
   {
     "slug": "kalimpong",
@@ -690,7 +690,7 @@
     "page": "https://pf-acurrent.vercel.app/units/details/39.html",
     "source": "https://pf-acurrent.vercel.app/uploads/unit/1663236685.jpg",
     "file": "media/units/kalimpong.jpg",
-    "status": "already-here"
+    "status": "from-pfa"
   },
   {
     "slug": "raiganj",
@@ -699,7 +699,7 @@
     "page": "https://pf-acurrent.vercel.app/units/details/65.html",
     "source": "https://pf-acurrent.vercel.app/uploads/unit/1663309740.jpg",
     "file": "media/units/raiganj.jpg",
-    "status": "already-here"
+    "status": "from-pfa"
   },
   {
     "slug": "siliguri",
@@ -708,7 +708,7 @@
     "page": "https://pf-acurrent.vercel.app/units/details/77.html",
     "source": "https://pf-acurrent.vercel.app/uploads/unit/1663313355.jpg",
     "file": "media/units/siliguri.jpg",
-    "status": "already-here"
+    "status": "from-pfa"
   },
   {
     "slug": "uttar-dinajpur",
@@ -717,6 +717,6 @@
     "page": "https://pf-acurrent.vercel.app/units/details/114.html",
     "source": "https://pf-acurrent.vercel.app/uploads/unit/1749703323.jpg",
     "file": "media/units/uttar-dinajpur.jpg",
-    "status": "already-here"
+    "status": "from-pfa"
   }
 ]

@@ -115,6 +115,11 @@ async function main() {
   let before = {};
   try { for (const r of JSON.parse(fs.readFileSync(path.join(OUT, 'manifest.json'), 'utf8'))) before[r.slug] = r; } catch (_) { before = {}; }
   const here = (s) => ['jpg', 'jpeg', 'png', 'webp', 'gif'].map((e) => `${s}.${e}`).find((f) => { const p = path.join(OUT, f); return fs.existsSync(p) && fs.statSync(p).size > 0; });
+  /* the portraits PFA supplied (owner, 30 Nov 2026: "use this. as it has
+     updated photos"), listed in media/units/from-pfa.json, are never
+     replaced from the old site, not even with --force */
+  let fromPfa = new Set();
+  try { fromPfa = new Set(JSON.parse(fs.readFileSync(path.join(OUT, 'from-pfa.json'), 'utf8')).slugs || []); } catch (_) { fromPfa = new Set(); }
   let gone = '';
 
   for (const u of units) {
@@ -122,9 +127,9 @@ async function main() {
     const pageUrl = `${HOST}/units/details/${u.id}.html`;
     let record = { slug: s, city: u.city, id: u.id, page: pageUrl, source: null, file: null, status: null };
     const was = before[s];
-    const kept = !FORCE && here(s);
+    const kept = (!FORCE || fromPfa.has(s)) && here(s);
     if (kept) {
-      manifest.push(Object.assign({}, record, was && was.page ? { page: was.page, source: was.source || null } : {}, { file: `media/units/${kept}`, status: 'already-here' }));
+      manifest.push(Object.assign({}, record, was && was.page ? { page: was.page, source: was.source || null } : {}, { file: `media/units/${kept}`, status: fromPfa.has(s) ? 'from-pfa' : 'already-here' }));
       had += 1;
       continue;
     }

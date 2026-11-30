@@ -1,5 +1,11 @@
 # Photographs of the units
 
+**PFA's own portraits come first (30 Nov 2026).** The 75 portraits PFA
+supplied in its updated units page are here as `<city-slug>.jpg`, up to
+1000 pixels, and listed in `from-pfa.json`. `npm run media:units` never
+replaces them, not even with `--force`. Vasco, Wardha, Bangalore, Durg
+Bhilai and Bhubaneshwar were not in that page and keep their earlier files.
+
 Two ways a photograph gets here, and who wins:
 
 1. `npm run media:units` (scripts/fetch-unit-photos.js) reads every unit's
