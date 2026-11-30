@@ -121,6 +121,26 @@ function build() {
       docs.push({ t: file === 'index.html' ? 'Home' : title, u: file, h: p.h, x: p.x });
     }
   }
+  /* a unit's own page, made by the unit (units/khamgaon.html, owner 30 Nov
+     2026: "everytime an update goes, chat should know of it"): its words,
+     under its own name, like any page of the site. The pages built from the
+     units list say only what the list says, which the chat has already. */
+  const OWN = (html) => require('./build-unit-pages.js').OWN.test(html);
+  const unitDir = path.join(ROOT, 'units');
+  for (const f of (fs.existsSync(unitDir) ? fs.readdirSync(unitDir) : []).filter((x) => x.endsWith('.html')).sort()) {
+    const html = fs.readFileSync(path.join(unitDir, f), 'utf8');
+    if (!OWN(html)) continue;
+    const file = 'units/' + f;
+    const title = plain((/<title>([\s\S]*?)<\/title>/i.exec(html) || [])[1] || file).split(/\s+\|\s+/)[0];
+    const desc = plain((/<meta name="description" content="([^"]*)"/i.exec(html) || [])[1] || '');
+    pages.push({ u: file, t: title, l: '', d: desc });
+    const seen = new Set();
+    for (const p of passages(html)) {
+      if (seen.has(p.x)) continue;
+      seen.add(p.x);
+      docs.push({ t: title, u: file, h: p.h, x: p.x });
+    }
+  }
   for (const d of fromData()) docs.push(d);
   return { generatedFrom: 'the public pages and the data they are drawn from (scripts/build-answer-index.js)', pages, passages: docs };
 }

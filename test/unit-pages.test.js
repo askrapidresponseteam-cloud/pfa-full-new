@@ -140,3 +140,15 @@ test('no unit\'s photograph is ever clipped: its frame and its tile take the pho
     assert.ok(Math.abs(Math.max(b.w, b.h) - 100) < 1e-9, `${ar} is as large as fits`);
   }
 });
+
+test('a unit\'s photograph fills its frame: no mat around it, the frame its own shape', () => {
+  /* owner, 30 Nov 2026: "photos are so small and there is such big border/beige bg.. what is the use" */
+  const html = read('units.html');
+  assert.match(html, /\.ugal__art\.is-photo\{padding:0;background:#fff;width:min\(400px,72vw,calc\(520px \* var\(--ar,\.75\)\)\)\}/);
+  assert.match(html, /\.ugal__art\.is-photo\{width:min\(320px,84vw,calc\(420px \* var\(--ar,\.75\)\)\)\}/);
+  /* the frame is set to the photograph's shape before the photograph is fitted to it */
+  assert.match(html, /fitArt\(ix\);\n    fitPaint\(next, ix\);/);
+  assert.match(html, /artEl\.style\.aspectRatio = String\(p\.ar\)/);
+  /* a tile in the strip: the face nearly fills it */
+  assert.match(html, /el\.style\.width = Math\.min\(92, 92\.4 \* p\.ar\) \+ '%';/);
+});

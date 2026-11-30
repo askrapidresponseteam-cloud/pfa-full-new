@@ -320,6 +320,12 @@ input,button{font-family:inherit;font-size:inherit;color:inherit}
    cascade up with a small stagger. Transforms and opacity only, and the
    site's reduced-motion rule flattens all of it to an instant change. */
 .ugal__frame{position:relative;display:block;width:100%;height:100%}
+/* a photograph is the frame (owner, 30 Nov 2026: "photos are so small and
+   there is such big border/beige bg"): the frame takes the photograph's own
+   shape, with no mat, and the photograph fills it edge to edge. Its height
+   is held near the painted plate's, so a tall portrait and a wide logo sit
+   at much the same size. */
+.ugal__art.is-photo{padding:0;background:#fff;width:min(400px,72vw,calc(520px * var(--ar,.75)))}
 .ugal__paint{position:absolute;inset:0;display:block;border:1px solid #bbb;transition:opacity .42s cubic-bezier(.22,.8,.25,1),transform .56s cubic-bezier(.22,.8,.25,1)}
 .ugal__paint.is-entering{opacity:0;transform:scale(1.055) rotate(-1.4deg)}
 .ugal__paint.is-live{opacity:1;transform:none}
@@ -358,6 +364,7 @@ input,button{font-family:inherit;font-size:inherit;color:inherit}
 @media (max-width:860px){
   .ugal__stage{grid-template-columns:1fr;justify-items:center;text-align:left}
   .ugal__art{width:min(250px,68vw)}
+  .ugal__art.is-photo{width:min(320px,84vw,calc(420px * var(--ar,.75)))}
   .ugal__info{width:100%;max-width:none}
 }
 
@@ -811,7 +818,7 @@ if (root.document && root.document.head) apply(read());
   <a class="pfa-tab" href="shop.html" data-tab="shop"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.6 3.5 3.5 6.3l1.9 4 2-.9v11.1h9.2V9.4l2 .9 1.9-4-5.1-2.8c-.5 1.5-1.8 2.4-3.4 2.4s-2.9-.9-3.4-2.4Z"/></svg><span class="pfa-tab__badge" aria-hidden="true"></span><span class="pfa-tab__label">Shop</span></a>
   <button class="pfa-tab pfa-tab--menu" type="button" data-tab="menu" aria-controls="mnav" aria-expanded="false"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span class="pfa-tab__label">Menu</span></button>
 </nav>
-<script src="assets/chrome.js?v=27dcfd2a8e"></script>
+<script src="assets/chrome.js?v=bda65d0848"></script>
 
 <main>
 
@@ -1850,7 +1857,15 @@ if (root.document && root.document.head) apply(read());
     if (ar >= room) { var h = room / ar * 100; return { w: 100, h: h, x: 0, y: (100 - h) / 2 }; }
     var w = ar / room * 100; return { w: w, h: 100, x: (100 - w) / 2, y: 0 };
   }
+  /* the frame itself: the photograph's shape when there is one, else the plate's mat */
+  function fitArt(ix){
+    var p = photos[ix];
+    artEl.classList.toggle('is-photo', !!p);
+    if (p) { artEl.style.setProperty('--ar', String(p.ar)); artEl.style.aspectRatio = String(p.ar); }
+    else { artEl.style.removeProperty('--ar'); artEl.style.aspectRatio = ''; }
+  }
   function fitPaint(el, ix){
+    if (ix == null) ix = +el.getAttribute('data-ix');
     var p = photos[ix];
     if (!p) { el.style.left = el.style.top = el.style.width = el.style.height = ''; el.style.right = el.style.bottom = ''; return; }
     var fr = el.parentNode, room = fr && fr.clientHeight ? fr.clientWidth / fr.clientHeight : 0.7;
@@ -1863,7 +1878,7 @@ if (root.document && root.document.head) apply(read());
     var p = photos[ix];
     if (!p) return;
     el.style.aspectRatio = String(p.ar);
-    el.style.width = Math.min(86, 74.67 * p.ar) + '%';
+    el.style.width = Math.min(92, 92.4 * p.ar) + '%';
   }
   /* Extensions in the order of authority (15 Sep 2026): jpg and png are
      what scripts/fetch-unit-photos.js saves from each unit's own page on
@@ -1880,7 +1895,7 @@ if (root.document && root.document.head) apply(read());
       photos[ix] = { url: url, ar: (im.naturalWidth / im.naturalHeight) || 0.75 };
       var tile = stripEl.children[ix] && stripEl.children[ix].querySelector('.gth__p');
       if (tile) { tile.style.background = photoCss(photos[ix]); fitTile(tile, ix); }
-      if (at === ix) { var live = artEl.querySelector('.ugal__paint.is-live, .ugal__paint.is-entering'); if (live) { live.style.background = photoCss(photos[ix]); live.classList.add('is-photo'); fitPaint(live, ix); } }
+      if (at === ix) { fitArt(ix); var live = artEl.querySelector('.ugal__paint.is-live, .ugal__paint.is-entering'); if (live) { live.style.background = photoCss(photos[ix]); live.classList.add('is-photo'); fitPaint(live, ix); } }
     };
     im.onerror = function(){ probeOne(ix, s, k + 1); };
     im.src = url;
@@ -1913,11 +1928,14 @@ if (root.document && root.document.head) apply(read());
     var old = frame.querySelector('.ugal__paint.is-live');
     var next = document.createElement('span');
     next.className = 'ugal__paint' + (booted ? ' is-entering' : ' is-live');
+    next.setAttribute('data-ix', String(ix));
     next.style.background = art(ix);
     if (photos[ix]) next.classList.add('is-photo');
     frame.appendChild(next);
+    fitArt(ix);
     fitPaint(next, ix);
     if (old) {
+      fitPaint(old);
       old.classList.remove('is-live');
       old.classList.add('is-leaving');
       setTimeout(function(){ if (old.parentNode) old.parentNode.removeChild(old); }, 600);
@@ -1984,7 +2002,7 @@ if (root.document && root.document.head) apply(read());
     stripEl.appendChild(b);
   });
   probePhotos();
-  window.addEventListener('resize', function(){ [].slice.call(artEl.querySelectorAll('.ugal__paint')).forEach(function(el){ fitPaint(el, at); }); });
+  window.addEventListener('resize', function(){ [].slice.call(artEl.querySelectorAll('.ugal__paint')).forEach(function(el){ fitPaint(el); }); });
   document.addEventListener('keydown', function(e){
     var t = e.target && e.target.tagName;
     if (t === 'INPUT' || t === 'TEXTAREA' || t === 'SELECT') return;

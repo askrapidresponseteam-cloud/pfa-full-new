@@ -255,7 +255,7 @@
   }
   function fbFrame(m, title, w) {
     var f = document.createElement('iframe');
-    f.src = FACEBOOK + encodeURIComponent(m.url) + '&show_text=false&autoplay=1&mute=0&allowfullscreen=1&width=' + w;
+    f.src = FACEBOOK + encodeURIComponent(m.url) + '&show_text=false&autoplay=0&mute=0&allowfullscreen=1&width=' + w;
     f.setAttribute('scrolling', 'no');
     f.title = title; f.setAttribute('allow', 'autoplay; encrypted-media; picture-in-picture; fullscreen'); f.setAttribute('allowfullscreen', '');
     f.className = 'upd-ig__own';
@@ -284,46 +284,40 @@
     var word = box.querySelector('.upd-fbcover__word');
     var ended = false, started = false, waitT = 0;
     function show(say) { cover.hidden = false; word.textContent = say; }
-    /* Never left behind the cover (owner, 29 Nov 2026: "why is this video
-       not playing"). Tested in Chrome on the live site that day: Facebook's
-       player will not start a film with its sound on when asked from our
-       page, only from a press on its own button, and asked to turn the sound
-       on while playing it stops. Started without sound it always plays. So a
-       press on the cover asks it to play as it is (a film already heard
-       resumes with its sound); if it has not begun a moment later it is
-       started without sound, and its own speaker button turns the sound on;
-       and if Facebook does not answer at all, the cover lifts and Facebook's
-       own player is there to press. The cover never stays over a film. */
+    /* With its sound, every time (owner, 30 Nov 2026: "the video should be
+       playing with audio on when opened.. it was working earlier"). Tested
+       in Chrome on the live site that day: Facebook's player plays a film
+       aloud only when the first press lands on its own play button. Asked by
+       the page it will not start a film aloud (with or without autoplay
+       allowed to its frame), and started silent it stops when its sound is
+       turned on. So the film opens on Facebook's own first frame and play
+       button, its sound already on, and that one press plays it aloud, as
+       it did before the cover came (v1.644). Never started silent. Once it
+       has played, the cover lies over "More in Video" whenever it is paused
+       or ends, and a press on the cover plays it on, aloud: a film already
+       heard may be started from the page. If Facebook does not start it
+       then, the cover lifts so its own button is there to press. */
     function lift() { clearTimeout(waitT); cover.hidden = true; }
     function go() {
       var pl = want.player;
-      if (!pl) {
-        want.go = true; word.textContent = 'Starting';
-        clearTimeout(waitT);
-        waitT = setTimeout(function () { if (!want.player) lift(); }, 7000);
-        return;
-      }
+      if (!pl) { lift(); return; }
       started = false;
-      try { if (ended && pl.seek) pl.seek(0); pl.play(); } catch (e) { lift(); return; }
+      try { pl.unmute(); if (ended && pl.seek) pl.seek(0); pl.play(); } catch (e) { lift(); return; }
       ended = false;
       clearTimeout(waitT);
-      waitT = setTimeout(function () {
-        if (started) return;
-        try { pl.mute(); pl.play(); } catch (e) { lift(); return; }
-        waitT = setTimeout(function () { if (!started) lift(); }, 2500);
-      }, 900);
+      waitT = setTimeout(function () { if (!started) lift(); }, 1500);
     }
     cover.addEventListener('click', go);
-    /* it was opened by a press: it starts as soon as Facebook's player is there */
-    go();
+    /* opened: Facebook's own first frame and play button, not the cover */
+    cover.hidden = true;
     want.ready = function (pl) {
       try {
+        /* its sound on before it starts, so the press on its button plays it aloud */
+        pl.unmute();
         pl.subscribe('startedPlaying', function () { started = true; lift(); ended = false; });
         pl.subscribe('paused', function () { if (started) show('Play'); });
         pl.subscribe('finishedPlaying', function () { ended = true; started = false; show('Watch again'); });
-      } catch (e) { lift(); return; }
-      /* opened by a press: start it now */
-      if (want.go) go();
+      } catch (e) { lift(); }
     };
     letPlaySound(box);
     withFb().then(function (FB) {

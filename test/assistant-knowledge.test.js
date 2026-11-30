@@ -223,3 +223,35 @@ test('the Send button and the text box are one height: 46px', () => {
   assert.match(css, /\.pfa-asst__send,\.pfa-asst__clip\{flex:none;box-sizing:border-box;height:46px;min-height:46px;/);
   assert.match(fs.readFileSync(path.join(ROOT, 'assets/assistant.js'), 'utf8'), /input\.style\.height = Math\.max\(46, Math\.min\(140, input\.scrollHeight \+ 2\)\) \+ 'px';/);
 });
+
+/* owner, 30 Nov 2026, a screenshot of "Yes. PFA has a unit in Khamgaon
+   Page:" with calls and emails but no way to the PFA Khamgaon page: "i had
+   told u that everytime an update goes, chat should know of it" */
+test('asked for a unit\'s page, the chat names the town alone and opens the unit\'s own page first', () => {
+  for (const q of ['khamgaon page', 'pfa khamgaon page', 'is there a pfa khamgaon website', 'open the khamgaon page', 'pfa khamgaon']) {
+    const r = chat(q);
+    /* the page itself, or the unit with its page first */
+    assert.match(r.last, /^(Here is the PFA Khamgaon page\.|Yes\. PFA has a unit in Khamgaon:)/, q);
+    assert.doesNotMatch(r.last, /Khamgaon Page:|Khamgaon Website/i, q);
+    assert.equal(r.links[0], 'units/khamgaon.html', `${q}: the page first (${r.links.join(', ')})`);
+    if (/^Yes/.test(r.last)) assert.equal(r.o.messages.flatMap((m) => m.links || [])[0].label, 'Open the PFA Khamgaon page', q);
+  }
+  /* every unit asked about by name gets its page too */
+  const r = chat('pfa ahmedabad');
+  assert.equal(r.links[0], 'units/ahmedabad.html');
+});
+
+test('the chat knows every unit page a unit made itself, word for word: added to the site, known to the chat', () => {
+  const OWN = require('../scripts/build-unit-pages.js').OWN;
+  const own = fs.readdirSync(path.join(ROOT, 'units')).filter((f) => f.endsWith('.html') && OWN.test(fs.readFileSync(path.join(ROOT, 'units', f), 'utf8')));
+  assert.ok(own.includes('khamgaon.html'));
+  const answers = JSON.parse(fs.readFileSync(path.join(ROOT, 'assets/assistant-answers.json'), 'utf8'));
+  for (const f of own) {
+    assert.ok(answers.pages.some((p) => p.u === 'units/' + f), `${f} is one of the chat's pages`);
+    assert.ok(answers.passages.filter((p) => p.u === 'units/' + f).length >= 5, `${f}: its paragraphs are the chat's`);
+  }
+  assert.equal(answers.pages.find((p) => p.u === 'units/khamgaon.html').t, 'PFA Khamgaon');
+  /* and the build fails if the chat's copy is behind the pages */
+  const B = require('../scripts/build-answer-index.js');
+  assert.equal(JSON.stringify(B.build()) + '\n', fs.readFileSync(B.OUT, 'utf8'), 'assets/assistant-answers.json is current');
+});

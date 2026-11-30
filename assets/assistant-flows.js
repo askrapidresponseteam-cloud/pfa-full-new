@@ -121,6 +121,9 @@
     unitsNear: { en: 'PFA units near {place}:', hi: '{place} के पास PFA यूनिट:' },
     /* asked "is there a unit in ..." (22 Nov 2026): yes or no first */
     unitsHere: { en: 'Yes. PFA has a unit in {place}:', hi: 'हाँ। {place} में PFA की यूनिट है:' },
+    /* a unit's own page, offered first (owner, 30 Nov 2026, of "Yes. PFA has
+       a unit in Khamgaon Page:" with no way to the PFA Khamgaon page) */
+    unitPage: { en: 'Open the {title} page', hi: '{title} का पेज खोलें' },
     unitsNone: { en: 'PFA has no unit in {place} itself. The nearest:', hi: '{place} में PFA की यूनिट नहीं है। सबसे पास:' },
     kmAway: { en: 'about {km} km away', hi: 'लगभग {km} किमी दूर' },
     /* the amount: the four, and any other (owner, 22 Nov 2026: "there should be other amount as well") */
@@ -1771,8 +1774,9 @@
         if (!units.length) return out([msg(t('noUnits', lang()), { links: [{ label: t('callHq', lang()), href: 'tel:+911120818191' }, { label: t('allUnits', lang()), href: 'units.html' }], chips: [chip('report', lang())].concat(after) })]);
         var placeSaid = r.place || S.data.place;
         var lead = units[0].here ? t('unitsHere', lang(), { place: placeSaid }) : units.some(function (u) { return u.km; }) ? t('unitsNone', lang(), { place: placeSaid }) : t('unitsNear', lang(), { place: placeSaid });
-        return out([msg(lead, { list: units.map(function (u) { return [u.title, [u.detail || '', u.km ? t('kmAway', lang(), { km: u.km }) : ''].filter(Boolean).join(', ')]; }), links: units.map(function (u) { return u.phone ? { label: (lang() === 'hi' ? 'कॉल करें: ' : 'Call ') + u.title, href: 'tel:' + String(u.phone).split('(')[0].replace(/[^\d+]/g, '') } : null; }).filter(Boolean)
-          .concat(units.filter(function (u) { return u.email; }).slice(0, 2).map(function (u) { return { label: (lang() === 'hi' ? 'ईमेल करें: ' : 'Email ') + u.title, href: 'mailto:' + u.email }; })).concat([{ label: t('allUnits', lang()), href: 'units.html' }]), chips: [chip('report', lang())].concat(after) }), msg(t('urgent', lang()))]);
+        var pagesOf = units.filter(function (u) { return u.here && u.url; }).slice(0, 2).map(function (u) { return { label: t('unitPage', lang(), { title: u.title }), href: u.url }; });
+        return out([msg(lead, { list: units.map(function (u) { return [u.title, [u.detail || '', u.km ? t('kmAway', lang(), { km: u.km }) : ''].filter(Boolean).join(', ')]; }), links: pagesOf.concat(units.map(function (u) { return u.phone ? { label: (lang() === 'hi' ? 'कॉल करें: ' : 'Call ') + u.title, href: 'tel:' + String(u.phone).split('(')[0].replace(/[^\d+]/g, '') } : null; }).filter(Boolean)
+          .concat(units.filter(function (u) { return u.email; }).slice(0, 2).map(function (u) { return { label: (lang() === 'hi' ? 'ईमेल करें: ' : 'Email ') + u.title, href: 'mailto:' + u.email }; })).concat([{ label: t('allUnits', lang()), href: 'units.html' }])), chips: [chip('report', lang())].concat(after) }), msg(t('urgent', lang()))]);
       }
       /* a form sent */
       if (r.ok && r.reference) {
@@ -2309,7 +2313,7 @@
      is the place. In a whole sentence (asked) only a place after "in",
      "at", "near" and the like, or one that is all that is left once the
      question's own words are set aside. */
-  var NOT_PLACE = ' call calling dial ring message whatsapp sms text emergency urgent a an the is are am was do does did done you u ur your yours i me my we us our pfa people for animals animal unit units branch branches office offices centre center centres centers chapter team group contact contacts number numbers phone mobile address addresses email near nearby nearest close closest around here there any some have has had got get find show tell just please pls plz kindly know if what which where who how why when whether yes no yeah yep nope ok okay sure fine thanks thank hi hello hey can could will would should may might want need help me looking search searching for of to in at on from by with and or not dont don t doesn isn aren really actually also too only still yet now today one list all every whole state city town district area village place locality side region vet vets hospital clinic shelter ambulance rescue helpline emergency dog dogs cat cats cow cows injured hurt sick ka ki ke mein main me hai hain kya koi kahan kaha batao bataiye bolo mera meri mere ';
+  var NOT_PLACE = ' call calling dial ring message whatsapp sms text emergency urgent a an the is are am was do does did done you u ur your yours i me my we us our pfa people for animals animal unit units branch branches office offices centre center centres centers chapter team group contact contacts number numbers phone mobile address addresses email near nearby nearest close closest around here there any some have has had got get find show tell just please pls plz kindly know if what which where who how why when whether yes no yeah yep nope ok okay sure fine thanks thank hi hello hey can could will would should may might want need help me looking search searching for of to in at on from by with and or not dont don t doesn isn aren really actually also too only still yet now today one list all every whole state city town district area village place locality side region vet vets hospital clinic shelter ambulance rescue helpline emergency dog dogs cat cats cow cows injured hurt sick ka ki ke mein main me hai hain kya koi kahan kaha batao bataiye bolo mera meri mere page pages webpage website websites site link links url profile details detail info information open visit see go official own ';
   function notPlace(w) { return NOT_PLACE.indexOf(' ' + w + ' ') > -1; }
   /* nothing said but the place and the words of asking for a unit ("do you
      have a unit in ahmedabad", "pfa pune", "contact number of pfa kolkata");

@@ -272,7 +272,8 @@ test('wiring: routes, panel sections, page holders, rules, policy, and no long d
   /* a Facebook film plays on the page, in Facebook's own frame, at once, from the bell too */
   const upd = read('assets/updates.js');
   assert.match(upd, /var FACEBOOK = 'https:\/\/www\.facebook\.com\/plugins\/video\.php\?href=';/);
-  assert.match(upd, /&autoplay=1&mute=0/);
+  /* (30 Nov 2026) never started silent: Facebook's own button starts it, aloud */
+  assert.match(upd, /&autoplay=0&mute=0/);
   assert.match(upd, /if \(playable\(u\) \|\| framed\(u\)\) \{ e\.preventDefault\(\); shutBell\(false\); play\(u, bell\); \}/);
   assert.match(read('assets/updates.css'), /\.pfa-bell__count\{position:absolute/);
   /* in the Newsroom, Facebook's own player at the film's real shape, told its own size (26 Nov 2026) */
@@ -285,8 +286,9 @@ test('wiring: routes, panel sections, page holders, rules, policy, and no long d
   /* never an empty frame: an older update without a picture, or one whose picture fails, shows PFA's own (27 Nov 2026) */
   /* with its sound on (27 Nov 2026): Facebook's player API turns it on once ready, the frame let play sound */
   assert.match(upd, /var FB_SDK = 'https:\/\/connect\.facebook\.net\/en_US\/sdk\.js';/);
-  /* (29 Nov 2026) the page never asks Facebook for sound: Facebook stops a film for that. Played for real in test/facebook-film-plays.test.js */
-  assert.doesNotMatch(upd, /pl\.unmute\(\)/);
+  /* (30 Nov 2026) its sound is on before it starts, and it is never muted by the page. Played for real in test/facebook-film-plays.test.js */
+  assert.match(upd, /pl\.unmute\(\);/);
+  assert.doesNotMatch(upd, /pl\.mute\(\)/);
   assert.match(upd, /f\.setAttribute\('allow', 'autoplay; encrypted-media/);
   for (const f of ['vercel.json', 'firebase.json']) assert.match(read(f), /script-src [^;]*https:\/\/connect\.facebook\.net/, f);
   /* (29 Nov 2026) and never a stand-in photograph shared between posts: no picture of its own, or one an earlier update shows, is set in type */

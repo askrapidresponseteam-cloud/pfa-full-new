@@ -69,7 +69,11 @@ test('the chat\'s index carries every public page by its names, as built', () =>
   assert.deepEqual(IX.pages, built.pages, 'assets/assistant-answers.json is out of date: run node scripts/build-answer-index.js');
   const pub = SEARCH.publicPages().filter((f) => f !== 'index.html'
     && !/<meta name="robots" content="noindex/i.test(fs.readFileSync(path.join(ROOT, f), 'utf8')));
-  assert.deepEqual(IX.pages.map((p) => p.u).sort(), pub.sort(), 'every public page, and only those');
+  /* and every unit page a unit made itself (30 Nov 2026: "everytime an update goes, chat should know of it") */
+  const OWN = require('../scripts/build-unit-pages.js').OWN;
+  const own = fs.readdirSync(path.join(ROOT, 'units')).filter((f) => f.endsWith('.html') && OWN.test(fs.readFileSync(path.join(ROOT, 'units', f), 'utf8'))).map((f) => 'units/' + f);
+  assert.ok(own.includes('units/khamgaon.html'));
+  assert.deepEqual(IX.pages.map((p) => p.u).sort(), pub.concat(own).sort(), 'every public page, and only those');
   for (const p of IX.pages) {
     assert.ok(p.t && !/People for Animals$/.test(p.t), `${p.u} has its own title`);
     assert.ok(p.d, `${p.u} has a description the chat can say`);
