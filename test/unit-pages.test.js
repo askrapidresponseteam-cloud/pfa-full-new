@@ -152,3 +152,45 @@ test('a unit\'s photograph fills its frame: no mat around it, the frame its own 
   /* a tile in the strip: the face nearly fills it */
   assert.match(html, /el\.style\.width = Math\.min\(92, 92\.4 \* p\.ar\) \+ '%';/);
 });
+
+/* owner, 30 Nov 2026, of peopleforanimalsindia.org/units/khamgaon: "this has
+   too much repetitve info like the name ashaa.. the numbers etc.. ensure the
+   page is not having repetitive /redundant info ever". On every page a unit
+   made itself, each fact the reader sees is said once: each phone number,
+   each email, the unit lead, the unit's own name, and no line of text twice. */
+test('a unit\'s own page says each thing once: its numbers, email, lead, name, and every line', () => {
+  const OWN = require('../scripts/build-unit-pages.js').OWN;
+  const units = (() => { const w = {}; new Function('window', read('assets/assistant-units.js'))(w); return w.PFA_ASSIST_UNITS; })();
+  const own = fs.readdirSync(path.join(ROOT, 'units')).filter((f) => f.endsWith('.html') && OWN.test(read('units/' + f)));
+  assert.ok(own.includes('khamgaon.html'));
+  for (const f of own) {
+    const html = read('units/' + f);
+    const body = html.slice(html.indexOf('<body'))
+      .replace(/<script[\s\S]*?<\/script>/gi, ' ').replace(/<style[\s\S]*?<\/style>/gi, ' ')
+      .replace(/<br\s*\/?>/gi, ' ');
+    /* what the eye reads: the text of the page, one piece per element */
+    const pieces = body.split(/<[^>]+>/).map((x) => x.replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim()).filter(Boolean);
+    const text = ' ' + pieces.join(' \n ') + ' ';
+    const count = (needle) => text.split(needle).length - 1;
+    const u = units.find((x) => 'units/' + f === x.u);
+    assert.ok(u, `${f} is a unit in the list`);
+    for (const t of u.t || []) {
+      const d = String(t).replace(/\D/g, '').slice(-10);
+      const shown = d.slice(0, 5) + ' ' + d.slice(5);
+      assert.ok(count(shown) <= 1, `${f}: ${shown} is shown ${count(shown)} times`);
+    }
+    if (u.e) assert.ok(count(u.e) <= 1, `${f}: ${u.e} is shown ${count(u.e)} times`);
+    const lead = String(u.p).replace(/^(Mr|Ms|Mrs|Dr|Shri|Smt|Prof)\.?\s+/i, '');
+    assert.ok(count(lead) <= 1, `${f}: ${lead} is named ${count(lead)} times`);
+    /* the unit's own name, when its address carries one ("Ashha - The Hope") */
+    const name = String(u.a || '').split(',')[0].trim();
+    if (name && !/\d/.test(name) && !/^PFA\b/i.test(name)) assert.ok(count(name) <= 1, `${f}: "${name}" is said ${count(name)} times`);
+    /* and no line of the page twice */
+    const seen = new Map();
+    for (const x of pieces) if (x.length >= 12) seen.set(x, (seen.get(x) || 0) + 1);
+    const twice = [...seen].filter(([, n]) => n > 1).map(([x]) => x);
+    assert.deepEqual(twice, [], `${f}: said more than once`);
+    /* the numbers are reached from one place: the call */
+    assert.match(html, /<section class="wrap appeal" id="call"/);
+  }
+});
