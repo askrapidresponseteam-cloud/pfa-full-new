@@ -65,14 +65,16 @@ test('no other signature is left: the old caregiver card one gone, the certifica
 test('the collection: signatures and choices from before are retired, never drawn or chosen; one added after is used', async () => {
   const db = memoryFirestore();
   const col = db.collection(V.COLLECTION);
+  /* a real picture, ink on nothing: one with a ground is never drawn (v1.671) */
+  const CLEAN = fs.readFileSync(path.join(__dirname, '..', 'assets', 'certificates', 'signature.png'));
   const before = '2026-11-22T08:00:00.000Z';
   const after = '2026-11-27T08:00:00.000Z';
   await col.doc('sig-with-name').set({ name: 'With name', addedAt: before, box: {} });
   await col.doc('sig-clean-navy').set({ name: 'Clean, navy', addedAt: after, box: {} });
   await col.doc('use-letter').set({ id: 'with-name', name: 'With name', colour: '#0e33a6', png: Buffer.from('old').toString('base64'), w: 10, h: 3, updatedAt: before });
-  await col.doc('use-card').set({ id: 'clean-navy', name: 'Clean, navy', colour: '#193b84', png: Buffer.from('new').toString('base64'), w: 10, h: 3, updatedAt: after });
+  await col.doc('use-card').set({ id: 'clean-navy', name: 'Clean, navy', colour: '#193b84', png: CLEAN.toString('base64'), w: 504, h: 146, updatedAt: after });
   assert.equal(await V.pictureFor(db, 'letter'), null, 'the old choice is not drawn: the clean built-in is');
-  assert.equal((await V.pictureFor(db, 'card')).png.toString(), 'new');
+  assert.ok((await V.pictureFor(db, 'card')).png.equals(CLEAN));
   const list = await V.list(db);
   assert.deepEqual(list.signatures.map((s) => s.name), ['Clean, navy']);
   assert.equal(list.retired, 1);

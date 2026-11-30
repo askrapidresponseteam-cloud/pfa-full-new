@@ -252,8 +252,8 @@ test('the faces: clean, each thing said once', () => {
   D.render(box, { ...base, kind: 'caregiver', name: 'Ravi', id: 'PFA-CCT-AB2CD3EF', sig: { x: -20, y: 6 } }, {});
   assert.deepEqual([box.style.getPropertyValue('--sx'), box.style.getPropertyValue('--sy')], ['-20', '6']);
   const css = read('assets/digital-card.css');
-  assert.match(css, /\.dc__sign img\{[^}]*transform:translate\(calc\(var\(--sx,0\) \* 100cqw \/ 856\),calc\(var\(--sy,0\) \* 100cqw \/ 856\)\)\}/, 'in tenths of a millimetre of a bank card 85.6 mm wide');
-  assert.match(css, /\.dc__sign img\{height:calc\(max\(30px,10cqw\) \* var\(--ss,1\) \* var\(--sfit,1\)\);transform:translate\(calc\(var\(--sx,0\) \* 100cqw \/ 540\)/, 'and 54 mm wide upright, at the size the panel set');
+  assert.match(css, /\.dc__sign img\{[^}]*transform:translate\(calc\(var\(--sx,0\) \* 100cqw \/ 856\),calc\(var\(--sy,0\) \* 100cqw \/ 856\)\) scale\(calc\(var\(--ss,1\) \* var\(--sfit,1\)\)\)\}/, 'in tenths of a millimetre of a bank card 85.6 mm wide, at the size the panel set');
+  assert.match(css, /\.dc__sign img\{height:max\(30px,10cqw\);transform:translate\(calc\(var\(--sx,0\) \* 100cqw \/ 540\),calc\(var\(--sy,0\) \* 100cqw \/ 540\)\) scale\(calc\(var\(--ss,1\) \* var\(--sfit,1\)\)\)\}/, 'and 54 mm wide upright');
   assert.match(css, /@media print\{\.dc__stage,\.dc__acts,\.dc__hint\{display:none!important\}\.dc__noprint\{display:block/, 'the card itself does not print');
   assert.match(read('card.html'), /D\.render\(box, Object\.assign\(\{\}, d, \{ url: d\.url \|\| here \}\)/, 'the QR code opens the card\'s own address, as PFA issued it');
   assert.doesNotMatch(css, /repeating-radial-gradient/, 'a clean ground, no pattern');
@@ -397,8 +397,11 @@ test('signature size and position under Preview card; on a small screen it steps
   const js = read('assets/digital-card.js');
   assert.match(js, /box\._pfaFit = fitAll;/);
   assert.match(js, /var least = Math\.max\(0\.5, floor \|\| 0\);/);
-  assert.match(js, /shrinkSign\(back, crowd, ownSize\(back\)\);/);
-  assert.equal((read('assets/digital-card.css').match(/var\(--ss,1\) \* var\(--sfit,1\)/g) || []).length, 4);
+  assert.match(js, /shrinkSign\(back, signCrowd, ownSize\(back\)\);/);
+  /* the size is a scale from the signature's foot, never its height in the
+     layout (v1.671: the words do not move with it); the narrow back takes
+     the wide one's */
+  assert.equal((read('assets/digital-card.css').match(/scale\(calc\(var\(--ss,1\) \* var\(--sfit,1\)\)\)/g) || []).length, 3);
 });
 
 test('the registers: a Digital card part under Open on Members and Caregivers lines, with Preview card and Issue digital card', () => {

@@ -23,15 +23,31 @@ function seeded() {
   const db = memoryFirestore();
   return db.collection(V.COLLECTION).doc('settings').set({ check: V.newCheck(PASS) }).then(() => db);
 }
-/* a PNG of a given size: header only is enough for the checks */
-function png(w, h) {
+/* a real PNG of a given size, as a browser's canvas saves a signature:
+   see-through, with a stroke of ink across the middle. `ground` paints a
+   solid background behind it; `colour: 2` saves it without transparency. */
+function png(w, h, o) {
+  const opt = o || {};
+  const withAlpha = opt.colour !== 2;
+  const bpp = withAlpha ? 4 : 3;
   const sig = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
   const ihdr = Buffer.alloc(25);
   ihdr.writeUInt32BE(13, 0); ihdr.write('IHDR', 4, 'latin1'); ihdr.writeUInt32BE(w, 8); ihdr.writeUInt32BE(h, 12);
-  ihdr[16] = 8; ihdr[17] = 6;
-  const idat = zlib.deflateSync(Buffer.alloc(10));
+  ihdr[16] = 8; ihdr[17] = withAlpha ? 6 : 2;
+  const raw = Buffer.alloc((w * bpp + 1) * h, opt.ground && !opt.ink0 ? 255 : 0);
+  for (let y = 0; y < h; y += 1) raw[y * (w * bpp + 1)] = 0;
+  if (!opt.empty) {
+    const y = Math.floor(h / 2);
+    for (let x = Math.floor(w * 0.2); x < Math.floor(w * 0.8); x += 1) {
+      const at = y * (w * bpp + 1) + 1 + x * bpp;
+      raw[at] = 0x19; raw[at + 1] = 0x3b; raw[at + 2] = 0x84; if (withAlpha) raw[at + 3] = 255;
+    }
+  }
+  if (opt.edge) raw[1 + 3] = 255;   // one inked pixel in the corner
+  const idat = zlib.deflateSync(raw);
   const chunk = Buffer.alloc(12 + idat.length); chunk.writeUInt32BE(idat.length, 0); chunk.write('IDAT', 4, 'latin1'); idat.copy(chunk, 8);
-  return Buffer.concat([sig, ihdr, chunk]);
+  const end = Buffer.alloc(12); end.write('IEND', 4, 'latin1');
+  return Buffer.concat([sig, ihdr, chunk, end]);
 }
 const dataUrl = (b) => 'data:image/png;base64,' + b.toString('base64');
 

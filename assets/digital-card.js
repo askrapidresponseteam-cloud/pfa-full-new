@@ -177,13 +177,23 @@
         return Math.max(top.getBoundingClientRect().bottom + gap - name.getBoundingClientRect().top,
           grid.getBoundingClientRect().bottom - (foot.getBoundingClientRect().top - gap));
       }
+      /* how far the details run into the signature as it is drawn */
+      function signOver() {
+        var gap = front.getBoundingClientRect().width * 0.012;
+        return grid.getBoundingClientRect().bottom - (signTop(front, foot) - gap);
+      }
       var f = 1;
       var best = 1;
       var least = Infinity;
       front.style.setProperty('--fit', '1');
-      /* a signature set large steps back to the card's own size first */
+      /* The words are fitted to the card alone, never to the signature
+         (owner, 30 Nov 2026: "when sign is moved, the text also moves now..
+         which should not be the case"): the signature takes the room of its
+         own size whatever the panel set, so `over` does not change with it.
+         It is the signature that gives way: set large, it steps back to the
+         card's own size first where it would run into the details. */
       front.style.setProperty('--sfit', '1');
-      shrinkSign(front, over, ownSize(front));
+      shrinkSign(front, signOver, ownSize(front));
       /* a smaller name only where it makes room: on a very narrow screen
          the lines that keep their size can sit close to the foot, and the
          name is never shrunk for nothing (16 Nov 2026: a 320 px phone had
@@ -197,7 +207,17 @@
       }
       front.style.setProperty('--fit', String(best));
       /* a signature set large still clear of the details, on a small screen */
-      shrinkSign(front, over);
+      shrinkSign(front, signOver);
+    }
+    /* The top of the signature as drawn at its size, where the card first
+       puts it (a move up or down in the panel is the panel's own choice and
+       is not counted): its foot stays on the line over the name, so its top
+       is its height above that. Without a signature, the top of `fallback`. */
+    function signTop(face, fallback) {
+      var img = face.querySelector('.dc__sign img, .dcm__sign img');
+      var under = img && img.nextElementSibling;
+      if (!img || !under) return fallback.getBoundingClientRect().top;
+      return under.getBoundingClientRect().top - img.getBoundingClientRect().height;
     }
     /* the signature steps down on this screen only, never below half, until
        nothing runs into it; the size the panel set stands where there is room */
@@ -230,15 +250,21 @@
         return Math.max(msg.getBoundingClientRect().bottom - (foot.getBoundingClientRect().top - gap),
           side && side !== msg ? side.getBoundingClientRect().bottom - (line.getBoundingClientRect().top - gap) : -1);
       }
+      /* the same, against the signature as it is drawn */
+      function signCrowd() {
+        var gap = back.getBoundingClientRect().width * 0.012;
+        return msg.getBoundingClientRect().bottom - (signTop(back, foot) - gap);
+      }
       back.style.setProperty('--bfit', '1');
+      /* the message is fitted to the card alone; the signature gives way */
       back.style.setProperty('--sfit', '1');
-      shrinkSign(back, crowd, ownSize(back));
+      shrinkSign(back, signCrowd, ownSize(back));
       for (var i = 0; i < 4; i += 1) {
         if (crowd() <= 0) break;
         f = Math.round(f * 95) / 100;
         back.style.setProperty('--bfit', String(f));
       }
-      shrinkSign(back, crowd);
+      shrinkSign(back, signCrowd);
     }
     function fitAll() { fit(); fitBack(); }
     /* the panel moves the signature on a card already drawn, then fits again */
