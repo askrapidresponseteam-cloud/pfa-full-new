@@ -127,8 +127,8 @@ button{font:inherit;color:inherit}
 .gres h4{margin:0;padding:11px 14px 5px;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:400}
 .gres .gr{display:flex;gap:12px;align-items:baseline;width:100%;text-align:left;padding:9px 14px;border:0;background:none;font:inherit;font-size:13px;cursor:pointer;color:var(--ink)}
 .gres .gr[aria-selected="true"],.gres .gr:hover{background:#f1f1f1}
-.gr .t{font-weight:600;white-space:nowrap;flex:0 0 auto;max-width:62%;overflow:hidden;text-overflow:ellipsis}
-.gr .l{color:var(--muted);flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gr .t{font-weight:600;flex:0 1 auto;max-width:62%;min-width:0;overflow-wrap:anywhere}
+.gr .l{color:var(--muted);flex:1 1 0;min-width:0;overflow-wrap:anywhere}
 .gr .s{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);white-space:nowrap;flex:0 0 auto}
 .gres .gnote{padding:12px 14px;color:var(--muted);font-size:12px;margin:0}
 .gres .gnear{color:var(--ink);border-bottom:1px solid var(--line)}
@@ -3766,7 +3766,7 @@ window.addEventListener('unhandledrejection', function (event) {
      shown here only. Nothing on this page reads or writes the current
      members, and nothing else in the panel reads this list. */
 
-  var om = { data: null, shown: 50, open: '' };
+  var om = { data: null, shown: 50, open: '', want: '' };
 
   function omText(m) {
     return [m.name].concat(m.aka || [], m.mobiles || [], (m.mobiles || []).map(function (x) { return x.replace(/\s/g, ''); }),
@@ -4203,7 +4203,10 @@ window.addEventListener('unhandledrejection', function (event) {
     var node = $('[data-pane="oldmembers"]');
     node.innerHTML = '<div class="loading">Reading the old list…</div>';
     api('/api/admin/old-members').then(function (d) {
-      om.data = d; om.shown = 50; om.open = typeof keepOpen === 'string' ? keepOpen : '';
+      /* asked for from the search box: that person, open, in view */
+      var wanted = om.want || '';
+      om.want = '';
+      om.data = d; om.shown = 50; om.open = typeof keepOpen === 'string' ? keepOpen : wanted;
       var apart = '<p class="om-apart"><b>From the old website.</b> These people are not in the current members register, hold no card here, and are counted nowhere else in this panel.</p>';
       if (d.empty) {
         node.innerHTML = apart + (d.canImport ? omLoader(true)
@@ -4230,6 +4233,15 @@ window.addEventListener('unhandledrejection', function (event) {
         + '<div class="more"><button class="ghost" type="button" id="omMore" hidden>Show more</button></div>'
         + omPairs(d.review) + omHistory(d.history) + omSource(d) + (d.canImport ? omLoader(false) : '');
       omTable();
+      if (wanted) {
+        var at = $$('#omRows .om-row').filter(function (tr) { return tr.getAttribute('data-om') === wanted; })[0];
+        if (at) {
+          try { at.scrollIntoView({ block: 'center' }); } catch (_) { at.scrollIntoView(); }
+          if (d.canNote) omLoadNotes(wanted);
+        } else {
+          say($('#paneNote'), 'That person is not on the list any more. It may have been joined with another row.', 'bad');
+        }
+      }
     }).catch(function (e) { fail(node, e); });
   }
 
@@ -4304,7 +4316,7 @@ window.addEventListener('unhandledrejection', function (event) {
   });
 
   var gs = { seq: 0, rows: [], at: -1, timer: null, server: [], client: [], q: '', site: null, siteAsked: false, busy: false };
-  var GS_GROUPS = [['case', 'Cases'], ['payment', 'Payments'], ['card', 'Colony cards'], ['email', 'Emails'],
+  var GS_GROUPS = [['oldmember', 'Old site members'], ['case', 'Cases'], ['payment', 'Payments'], ['card', 'Colony cards'], ['email', 'Emails'],
     ['person', 'People'], ['audit', 'Audit log'], ['page', 'Website: pages and sections'], ['panel', 'In the panel']];
   var GS_PANEL = [
     { title: 'Overview', line: 'What is waiting, what arrived', tab: 'overview', words: 'dashboard home today waiting numbers' },
@@ -4438,8 +4450,13 @@ window.addEventListener('unhandledrejection', function (event) {
     var html = [];
     /* spelling forgiven, and said so, as a search engine says it */
     if (!gs.busy && gs.near && gs.server.length) html.push('<p class="gnote gnear">No exact match for \u201c' + esc(gs.q) + '\u201d. Showing close spellings.</p>');
-    ((window.PFAPeople && window.PFAPeople.groups) || GS_GROUPS).forEach(function (g) {
-      var rows = all.filter(function (r) { return (r.group || r.type) === g[0]; });
+    var gsGroups = ((window.PFAPeople && window.PFAPeople.groups) || GS_GROUPS).slice();
+    /* a result of a kind with no heading here is shown all the same, last */
+    var gsNamed = {};
+    gsGroups.forEach(function (g) { gsNamed[g[0]] = 1; });
+    if (all.some(function (r) { return !gsNamed[r.group || r.type]; })) gsGroups.push(['', 'Other records']);
+    gsGroups.forEach(function (g) {
+      var rows = all.filter(function (r) { return g[0] ? (r.group || r.type) === g[0] : !gsNamed[r.group || r.type]; });
       if (!rows.length) return;
       html.push('<h4>' + esc(g[1]) + '</h4>');
       rows.forEach(function (r) {
@@ -4492,6 +4509,14 @@ window.addEventListener('unhandledrejection', function (event) {
     $('#gq').blur();
     if (window.PFAPeople && window.PFAPeople.open(r)) return undefined;
     if (r.type === 'case') return showCase(r.id);
+    /* a person on the old website's list: their own section, their row open */
+    if (r.type === 'oldmember') {
+      var omHad = loaded.oldmembers;
+      om.want = r.id;
+      show('oldmembers');
+      if (omHad) oldMembers();   // already loaded: read again, so they open as they are now
+      return undefined;
+    }
     if (r.type === 'payment') {
       show('payments');
       if ($('#payQ')) $('#payQ').value = r.id;

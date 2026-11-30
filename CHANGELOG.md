@@ -1,3 +1,18 @@
+## v1.670
+
+- **The search box finds the old website's members.** Owner, 30 Nov 2026, with "a anusha" typed: "why is global search not perfect.. a anushka is a old site member.. but is not reflecting. do a thorough implementation". The box at the top of the panel never read the old list at all, so with A Anusha on the Old site members page behind it, it said "No exact match" and offered Anushka Das, one letter away. Now:
+  - A person on the old list is found by every way the list knows them: the name and its other spellings, each mobile however it is typed (73586 06601, +91, the last digits), each email, each membership number with or without its list ("4788", "TN 4788", "PUD 001", "pud-001"), the address, the plan, an old order number and the notes. A number typed alone puts its holder first; "a jancy" finds A. Jancy.
+  - They show under a heading of their own, Old site members, each line beginning "Old website", with the number, list and mobile. A result opens the Old site members section with that person's row open, in view, with their notes.
+  - Still kept apart: the old list stays in its own collection and its own section, nothing of it is copied into the search's index or the members register, and only someone whose account carries Old site members is shown these people. The search reads the list at most once a minute, and again at once after the list is changed by hand or a newer copy is loaded.
+- **As typed, before any close spelling, across everything.** "Close spellings" used to be decided by the cases, payments and cards alone, so a guess could be shown while an intern, a shelter or (now) an old site member matched exactly. A letter is forgiven only when nothing of any kind matches what was typed, and then it is forgiven everywhere, the old list too ("prasana" finds A Prasanna).
+- **A one-letter first word no longer hides people.** For "a anusha" the search asked the records for "a", which thousands carry, took the newest 300 and stopped at the first match, so an older record of the same name was never seen. It now asks for the longest word typed, and when a question comes back full it asks the next word too.
+- **Nothing in a result is cut off.** A long name or line in the results used to end in three dots on a computer. Both now wrap onto the next line, as on a phone. A result of a kind the panel has no heading for is shown under Other records instead of being left out.
+- test/search-old-members.test.js: the real search and old-members routes and the real panel, eight tests; six of them fail on v1.669.
+
+## v1.669
+
+- **A new portrait for PFA Sirohi.** Owner, 30 Nov 2026: "Mr. Babu Jaju photo here", the studio portrait of Mr. Babu Jaju holding two peahens. It replaces the earlier photograph in his profile on Our units and in the strip, saved for the web at 662 by 1000 pixels (126 KB). Shown whole at its own shape, filling its frame, on a computer and a phone. Sirohi stays on the list of PFA's own portraits, so the photo fetcher the deploy runs never replaces it.
+
 ## v1.668
 
 - **PFA Khamgaon's page says each thing once.** Owner, 30 Nov 2026: "this has too much repetitve info like the name ashaa.. the numbers etc.. ensure the page is not having repetitive /redundant info ever". The page named Ashha - The Hope five times, gave 94231 18333 five times, the second number three times and Ms. Sunita Ailani four times. Now each has one home:

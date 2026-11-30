@@ -6,7 +6,8 @@
    same day: "these are not employees, they are people who applied"), by the post they
    applied for, each opening their full application. And the search's
    results by who someone is (Members, Caregivers, Interns given an ID,
-   Volunteers, then those who applied, Shelters, then the rest), with what an intern or a shelter
+   Volunteers, then those who applied, Shelters, the old website's members
+   under their own heading, then the rest), with what an intern or a shelter
    opens to. admin.html calls PFAPeople.pane('employees'), asks
    PFAPeople.open(result) first when a search result is chosen, and paints
    the results in PFAPeople.groups' order. */
@@ -113,7 +114,7 @@
   /* ---- the search's people ------------------------------------------------ */
 
   var GROUPS = [['member', 'Members'], ['caregiver', 'Caregivers'], ['intern', 'Interns'], ['volunteer', 'Volunteers'], ['internapplicant', 'Internship applicants'], ['jobapplicant', 'Job applicants'], ['shelter', 'Shelters'],
-    ['case', 'Other cases'], ['payment', 'Payments'], ['card', 'Colony cards'], ['email', 'Emails'], ['person', 'Panel admins'], ['audit', 'Audit log'], ['page', 'Website: pages and sections'], ['panel', 'In the panel']];
+    ['oldmember', 'Old site members'], ['case', 'Other cases'], ['payment', 'Payments'], ['card', 'Colony cards'], ['email', 'Emails'], ['person', 'Panel admins'], ['audit', 'Audit log'], ['page', 'Website: pages and sections'], ['panel', 'In the panel']];
 
   /* what an intern or a shelter opens to; anything else is the panel's own */
   function open(r) {

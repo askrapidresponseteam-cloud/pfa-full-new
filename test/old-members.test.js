@@ -319,7 +319,7 @@ test('kept apart: only its own route touches the collection, and the browser can
   const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).forEach((e) => { const f = path.join(d, e.name); if (e.isDirectory()) walk(f); else if (f.endsWith('.js')) files.push(f); });
   walk(path.join(ROOT, 'lib'));
   const users = files.filter((f) => /oldSiteMembers/.test(fs.readFileSync(f, 'utf8'))).map((f) => path.relative(ROOT, f));
-  assert.deepEqual(users, [path.join('lib', 'routes', 'admin', 'old-members.js')], 'no count, search or register reads the old list or its changes');
+  assert.deepEqual(users, [path.join('lib', 'routes', 'admin', 'old-members.js')], 'no count or register reads the old list or its changes; the search box goes through this route\'s people() (test/search-old-members.test.js)');
   assert.doesNotMatch(fs.readFileSync(path.join(ROOT, 'lib/routes/admin/old-members.js'), 'utf8'), /collection\('members'\)|collection\("members"\)/);
   const rules = fs.readFileSync(path.join(ROOT, 'firestore.rules'), 'utf8');
   for (const c of ['oldSiteMembers', 'oldSiteMembersChanges', 'oldSiteMembersProposals']) assert.match(rules, new RegExp(`match /${c}/\\{id\\}\\s*\\{ allow read, write: if false; \\}`), c);
