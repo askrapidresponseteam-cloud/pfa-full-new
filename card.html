@@ -282,7 +282,7 @@ input,button{font-family:inherit;font-size:inherit;color:inherit}
      hairlines. Loads after chrome.css so the theme wins ties; carries no
      markup changes of its own. -->
 <link rel="stylesheet" href="assets/pfa-theme.css">
-<link rel="stylesheet" href="assets/digital-card.css?v=e7af42ecd3">
+<link rel="stylesheet" href="assets/digital-card.css?v=c9181ba3dc">
 <style>
 /* The card's own page, the way a premium card app shows a card (owner, 1 Dec
    2026: "Create premium, CRED-style pages to display these cards flawlessly
@@ -320,11 +320,13 @@ input,button{font-family:inherit;font-size:inherit;color:inherit}
 .cx__line b{color:var(--cx-text);font-weight:600}
 .cx__line[data-state="bad"]{color:var(--cx-bad)}
 /* the card, in its own light */
-.cx__card{position:relative;min-width:0;margin:clamp(4px,2vw,12px) 0 0;perspective:1400px}
+.cx__card{position:relative;min-width:0;margin:clamp(4px,2vw,12px) 0 0}
 .cx__card::before{content:"";position:absolute;left:8%;right:8%;top:14%;bottom:-6%;border-radius:50%;background:var(--cx-glow,rgba(255,255,255,.16));filter:blur(46px);pointer-events:none}
-.cx__tilt{position:relative;transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .5s cubic-bezier(.2,.75,.2,1);will-change:transform}
-.cx__card[data-live] .cx__tilt{transition:transform .08s linear}
-.cx .dc{animation:cxRise .7s cubic-bezier(.2,.75,.2,1) both}
+/* nothing above the card is transformed on a phone: the lean is for a mouse
+   only, so a touch screen draws the card's own turn and nothing else */
+.cx__tilt{position:relative}
+@media (hover:hover) and (pointer:fine){.cx__card{perspective:1400px}.cx__tilt{transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .5s cubic-bezier(.2,.75,.2,1)}.cx__card[data-live] .cx__tilt{transition:transform .08s linear}}
+.cx .dc{animation:cxRise .7s cubic-bezier(.2,.75,.2,1) backwards}
 .cx .dc[data-kind="caregiver"] .dc__face{box-shadow:0 34px 60px -26px rgba(0,0,0,.85),0 0 0 1px rgba(255,255,255,.55)}
 .cx .dc[data-kind="member"] .dc__face{box-shadow:0 34px 60px -24px rgba(0,0,0,.9),inset 0 0 0 1px rgba(255,255,255,.16)}
 .cx .dc__noprint{display:none}

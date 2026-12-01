@@ -1,3 +1,11 @@
+## v1.677
+
+- **The back of a card is clean on a phone.** Owner, 1 Dec 2026, of the sample membership card on an iPhone, where the back showed the front through it, mirrored (the photograph, the name and the logo over the back's own words): "on laptop front and back looks perfect. but on mobile back is fucked up. FIX". The card relied on the browser to stop drawing the face that is turned away. Every browser on an iPhone (they all use Apple's WebKit engine) stops doing that once anything above the card is itself transformed or animated, which the new premium page did. Two changes:
+  - The far side is now put out of sight outright as the turn passes edge-on, for every card everywhere it is drawn (assets/digital-card.css), so no browser has to cull it.
+  - On the card's page nothing above the card is transformed on a touch screen: the lean toward the pointer is for a mouse only, and the entrance leaves nothing on the card once it has played.
+- Checked in Chrome with face culling switched off, which reproduces the iPhone fault: the front, the back and the turn back again each show one side only; the downloads of both sides are unchanged. An iPhone browser is not available on the build machine, so the final check is on the phone.
+- test/card-photo-frame.test.js holds it.
+
 ## v1.676
 
 - **Every certificate of appreciation email is blind copied to the forms inbox.** Owner, 1 Dec 2026: "let all Your PFA certificate of appreciation - PFA-LET-QKD66R43 be bcc to gandhim email id going fwd". Each "Your PFA certificate of appreciation - PFA-LET-..." email from the Letter studio now carries a blind copy (BCC, blind carbon copy: a copy the donor cannot see) to the forms inbox, gandhim@exmpls.sansad.in, or whatever PFA_SUBMISSIONS_INBOX names on the server. It is added where every email leaves (lib/caregiver-mail.js), so it holds for one sent by hand, a batch from the Donors list, a Resend, and the letters that go by themselves. The donor sees only their own address. Other letters from the studio, and the certificates from the Certificates page, are not copied. Emails already sent are not sent again.

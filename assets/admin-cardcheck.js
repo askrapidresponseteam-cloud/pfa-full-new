@@ -340,6 +340,7 @@
     + '.dc__turn,.dc__back{transform:none!important;transition:none!important}'
     + '.dc__face{backface-visibility:visible!important;-webkit-backface-visibility:visible!important;box-shadow:none!important}'
     + '.dc__face::after{display:none!important}'
+    + '.dc__face{transition:none!important}'
     + '.dc[data-side="front"] .dc__back,.dc[data-side="back"] .dc__front{display:none!important}'
     + '.dc__acts,.dc__hint,.dc__noprint{display:none!important}';
   /* one side of a drawn card, as a PNG blob */

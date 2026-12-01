@@ -227,3 +227,22 @@ test('the card\'s own page: one dark stage built for a phone, the card in its tr
   assert.doesNotMatch(page.slice(page.indexOf('<section class="cx"'), page.indexOf('</main>')), /[\u2013\u2014\u2192]/);
   assert.doesNotMatch(page, /pfa-new-website\.web\.app/, 'the panel\'s address is never on a public page');
 });
+
+test('the far side of a card is hidden outright as it turns, not left to the browser (the back on an iPhone showed the front through it)', () => {
+  const css = fs.readFileSync(path.join(ROOT, 'assets/digital-card.css'), 'utf8');
+  assert.match(css, /\.dc:not\(\[data-side="back"\]\) \.dc__back,\.dc\[data-side="back"\] \.dc__front\{visibility:hidden\}/);
+  assert.match(css, /\.dc__face\{transition:visibility 0s linear \.12s\}/, 'as the turn passes edge-on');
+  assert.match(css, /prefers-reduced-motion:reduce\)\{\s*\.dc__turn\{transition:none\}\s*\.dc__face\{transition:none\}/);
+  /* the turn's easing really is a quarter turn at about that moment */
+  const bez = (t, a, b) => 3 * (1 - t) ** 2 * t * a + 3 * (1 - t) * t * t * b + t ** 3;
+  let lo = 0; let hi = 1;
+  for (let i = 0; i < 50; i += 1) { const m = (lo + hi) / 2; if (bez(m, 0.75, 1) < 0.5) lo = m; else hi = m; }
+  assert.ok(Math.abs(bez(lo, 0.2, 0.2) * 0.85 - 0.12) < 0.01);
+  assert.match(css, /\.dc__turn\{position:absolute;inset:0;transform-style:preserve-3d;transition:transform \.85s cubic-bezier\(\.2,\.75,\.2,1\)\}/);
+  /* and on the card's page nothing above the card is transformed on a touch screen */
+  const page = fs.readFileSync(path.join(ROOT, 'card.html'), 'utf8');
+  assert.match(page, /\.cx__tilt\{position:relative\}\n@media \(hover:hover\) and \(pointer:fine\)\{\.cx__card\{perspective:1400px\}\.cx__tilt\{transform:/);
+  assert.doesNotMatch(page, /will-change/);
+  assert.match(page, /\.cx \.dc\{animation:cxRise [^}]*backwards\}/, 'the entrance leaves nothing on the card once it has played');
+  assert.match(fs.readFileSync(path.join(ROOT, 'assets/admin-cardcheck.js'), 'utf8'), /\.dc__face\{transition:none!important\}/, 'a download is drawn at once');
+});

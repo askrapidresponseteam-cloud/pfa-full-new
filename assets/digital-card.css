@@ -30,6 +30,15 @@
 .dc__stage:focus-visible .dc__face{box-shadow:0 0 0 3px #fff,0 0 0 6px #111,0 30px 60px -28px rgba(0,0,0,.55)}
 .dc__turn{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .85s cubic-bezier(.2,.75,.2,1)}
 .dc[data-side="back"] .dc__turn{transform:rotateY(180deg)}
+/* The far side is put out of sight outright, not left to the browser to
+   cull (owner, 1 Dec 2026, of the back on an iPhone showing the front
+   through it, mirrored: "on mobile back is fucked up. FIX"). Every browser
+   on an iPhone stops hiding a turned face once anything above the card is
+   itself transformed or animated, so the front showed through the back.
+   Each face now goes hidden as the turn passes edge-on (0.12s into the
+   0.85s turn, where its easing crosses a quarter turn), in every browser. */
+.dc__face{transition:visibility 0s linear .12s}
+.dc:not([data-side="back"]) .dc__back,.dc[data-side="back"] .dc__front{visibility:hidden}
 .dc__face{position:absolute;inset:0;border-radius:4.2cqw;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;color:var(--ink);
   background:
     radial-gradient(90% 70% at 0% 0%,var(--sheen),transparent 60%),
@@ -211,6 +220,7 @@
 
 @media (prefers-reduced-motion:reduce){
   .dc__turn{transition:none}
+  .dc__face{transition:none}
   .dc__face::after{animation:none;display:none}
 }
 /* a digital card is for the screen (owner, 15 Nov 2026: "not to be
