@@ -521,10 +521,18 @@ test('the panel, Letter studio: the letter in the form, made out to each donor; 
     assert.equal(shown.recipient, named(out.donors, 'Asha Rao').addressBlock, 'her address alone, as the letter names her');
     assert.deepEqual([shown.email, shown.amount, shown.donation, shown.gifts], ['asha@example.com', '₹7500', 'PFA-DON-AAAA1002', ['PFA-DON-AAAA1002', 'PFA-DON-AAAA1001']]);
     assert.deepEqual(shown.layout, { sigY: 0 }, 'the signature and seal where the form has them');
+    /* owner, 1 Dec 2026: "how come date is 21nov for all.. the date has to be
+       date when the donation came in" */
+    assert.equal(form.date, '2026-12-01');
+    assert.equal(shown.date, '2026-11-28', 'dated the day her latest gift came in, not the day in the form');
+    assert.match(rowOf('Asha Rao').textContent, /Thanked for \u20b97500, dated 28 Nov 2026/);
+    assert.match(rowOf('Imran Khan').textContent, /dated 21 Nov 2026/, 'each donor their own day, in India');
+    assert.match(dlg.querySelector('[data-cdm-line]').textContent, /Dated 28 Nov 2026/);
     assert.equal(posted.filter((b) => b.action === 'issue').length, 0);
     dlg.querySelector('[data-cdm="send"]').click();
     await settle(); await settle();
     assert.deepEqual(posted.filter((b) => b.action === 'issue').map((b) => b.letter.name), ['Asha Rao', 'Imran Khan']);
+    assert.deepEqual(posted.filter((b) => b.action === 'issue').map((b) => b.letter.date), ['2026-11-28', '2026-11-21'], 'issued with each donor\'s own date');
     assert.deepEqual(posted.filter((b) => b.action === 'email').map((b) => [b.number, b.email]), [['PFA-LET-BBBBBBB1', 'asha@example.com']], 'emailed with its own reference; never the one without an email');
     assert.equal(dlg.querySelector('.rgm-sub').textContent, '2 of 2 went through.');
     dlg.querySelector('[data-cdm="cancel"]').click();
@@ -533,7 +541,21 @@ test('the panel, Letter studio: the letter in the form, made out to each donor; 
   } finally { w.close(); }
 
   const studio = read('assets/admin-letters.js');
+  /* in the studio itself too: a donor filled in, a person picked with a donation, a donation chosen from theirs */
+  assert.match(studio, /dateFrom\(d\.date\);\s*setAmount\(d\.amount\);/);
+  assert.match(studio, /if \(d\) dateFrom\(istDay\(d\.at\)\);/);
+  assert.match(studio, /if \(chosen\) \{ dateFrom\(istDay\(chosen\.at\)\); return setAmount\(chosen\.money\); \}/);
+  assert.match(studio, /new Date\(ms \+ 330 \* 60000\)\.toISOString\(\)\.slice\(0, 10\)/, 'the day in India');
   assert.match(studio, /<section class="cd ls-donors" data-cd-slot="letter" aria-label="Donors" hidden><\/section><div class="ls">/, 'the donors come before the form');
   assert.match(studio, /var on = Boolean\(field\('kind'\)\) && field\('kind'\)\.value === 'appreciation';/, 'only with the certificate of appreciation');
   assert.match(read('admin.html'), /<script src="assets\/admin-donors\.js"><\/script>[\s\S]*<script src="assets\/admin-letters\.js"><\/script>/);
+});
+
+test('the time of a donation reaches the studio as a plain time, whatever way the record kept it', async () => {
+  const { Timestamp } = require('firebase-admin/firestore');
+  await db.collection('submissions').doc('PFA-DON-AAAA2001').set({ kind: 'PFA-DON', fields: { name: 'A' }, payment: { amount: 100, currency: 'inr', paidAt: '2026-11-20T20:00:00.000Z' } });
+  await db.collection('submissions').doc('PFA-DON-AAAA2002').set({ kind: 'PFA-DON', fields: { name: 'A' }, payment: { amount: 200, currency: 'inr' }, receivedAtMs: Date.parse('2026-11-25T06:00:00.000Z') });
+  await db.collection('submissions').doc('PFA-DON-AAAA2003').set({ kind: 'PFA-DON', fields: { name: 'A' }, payment: { amount: 300, currency: 'inr' }, createdAt: Timestamp.fromMillis(Date.parse('2026-11-27T06:00:00.000Z')) });
+  const list = await L.donationsOf(db, { records: ['PFA-DON-AAAA2001', 'PFA-DON-AAAA2002', 'PFA-DON-AAAA2003'].map((id) => ({ id, category: 'donor' })) });
+  assert.deepEqual(list.map((g) => [g.reference, g.at]), [['PFA-DON-AAAA2003', '2026-11-27T06:00:00.000Z'], ['PFA-DON-AAAA2002', '2026-11-25T06:00:00.000Z'], ['PFA-DON-AAAA2001', '2026-11-20T20:00:00.000Z']], 'the latest first');
 });

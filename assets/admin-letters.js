@@ -245,6 +245,7 @@
     who();
     var d = (p.donations || [])[0];
     S.donation = d ? d.reference : '';
+    if (d) dateFrom(istDay(d.at));
     amountBox();
     setAmount(d ? d.money : '');
   }
@@ -255,6 +256,18 @@
   function needsAmount() {
     var text = ['body', 'subject', 'closing'].map(function (n) { var el = field(n); return el ? el.value : ''; }).join(' ');
     return text.indexOf('[Amount]') !== -1 || (S.shownAmount && text.indexOf(S.shownAmount) !== -1);
+  }
+  /* The letter is dated the day the donation came in (owner, 1 Dec 2026: "the
+     date has to be date when the donation came in"): whenever a donation is
+     what the letter thanks, its day in India goes into Date on the letter.
+     With no donation chosen the date is left as it is, to set by hand. */
+  function istDay(at) {
+    var ms = at && typeof at === 'object' ? Number(at._seconds || at.seconds || 0) * 1000 : Date.parse(String(at || ''));
+    return ms > 0 && isFinite(ms) ? new Date(ms + 330 * 60000).toISOString().slice(0, 10) : '';
+  }
+  function dateFrom(day) {
+    var el = field('date');
+    if (el && /^\d{4}-\d{2}-\d{2}$/.test(String(day || ''))) el.value = day;
   }
   function longDay(iso) { var d = new Date(iso || ''); return isNaN(d.getTime()) ? '' : d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }); }
   function amountBox() {
@@ -354,6 +367,7 @@
     if (d.thanks && d.thanks.length) {
       S.gifts = { name: d.name, refs: d.thanks };
       S.donation = d.thanks.length > 1 ? '' : d.thanks[0];
+      dateFrom(d.date);
       setAmount(d.amount);
       amountBox();
       keepDraft();
@@ -521,8 +535,9 @@
       S.donation = t.value;
       S.gifts = null;
       var chosen = ((S.person && S.person.donations) || []).filter(function (d) { return d.reference === t.value; })[0];
-      if (chosen) return setAmount(chosen.money);
-      if (t.value === 'all') return setAmount($('[data-ls-amount]').getAttribute('data-total'));
+      if (chosen) { dateFrom(istDay(chosen.at)); return setAmount(chosen.money); }
+      /* all of them: the day the latest came in */
+      if (t.value === 'all') { dateFrom(istDay((((S.person && S.person.donations) || [])[0] || {}).at)); return setAmount($('[data-ls-amount]').getAttribute('data-total')); }
       var typed = $('[data-ls-money]'); if (typed) typed.focus();
       return undefined;
     }

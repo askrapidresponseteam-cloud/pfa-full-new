@@ -1,3 +1,12 @@
+## v1.673
+
+- **A letter of thanks is dated the day the donation came in.** Owner, 1 Dec 2026, of the Letter studio's preview showing 21 November for every donor: "how come date is 21nov for all.. the date has to be date when the donation came in". Every letter made from the Donors list took its date from the form's Date on the letter, which still held the day of an earlier draft. Now:
+  - From the Donors list (Preview, Issue and send, and a batch), each letter carries its own donor's day: the day their donation came in, in India; for several gifts thanked together, the day the latest came in. The form's date is not used. The row says it ("Thanked for ₹100, dated 28 Nov 2026") and so does the preview.
+  - Fill in the form puts that day into Date on the letter with the donor.
+  - In the studio itself, picking a person who has a donation, or choosing one of their donations from the list, sets Date on the letter to that donation's day (All of them: the latest). With no donation chosen the date stays as it is, to set by hand.
+  - The certificate on the Certificates page already printed the gift's day; unchanged.
+- test/certificate-donors.test.js holds it: a form dated 1 December makes letters dated 28 and 21 November for two donors.
+
 ## v1.672
 
 - **The donors are on both pages, ready to thank.** Owner, 1 Dec 2026, of Certificates with Donor appreciation chosen: "can you improve the UI so that this page also lists the donors, and automatically fills the required details so that send can be made simpler, either 1 by 1 or by batch. preview letter also should be there"; then, of the Letter studio's certificate of appreciation: "this as well". Both now open on **Donors**, above the form: Certificates when Donor appreciation is chosen, the Letter studio when the kind of letter is Certificate of appreciation.

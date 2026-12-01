@@ -10,7 +10,8 @@
    One list, in two places, each thanking in its own way:
      Certificates, Donor appreciation    the designed certificate, drawn here
      Letter studio, Certificate of       the letter on PFA's letterhead, made
-       appreciation                       by the server, as it stands in the form
+       appreciation                       by the server, as it stands in the form,
+                                          dated the day the donation came in
 
    It opens on the donors: everyone with a paid donation on record, once
    each, those not yet thanked first (lib/certificate-donors.js). Each row
@@ -512,6 +513,10 @@
     });
     v.recipient = named ? (d.addressBlock || '') : (d.recipient || d.name);
     if (!v.recipient) v.recipient = named ? '' : d.name;
+    /* dated the day their donation came in, in India (owner, 1 Dec 2026: "how
+       come date is 21nov for all.. the date has to be date when the donation
+       came in"): the latest of the gifts it thanks, never the form's date */
+    if (d.date) v.date = d.date;
     v.email = d.email || '';
     v.person = { id: '', name: d.name, email: d.email || '', mobile: d.mobile || '' };
     v.name = d.name;
@@ -531,10 +536,10 @@
   var letters = make({
     id: 'letter', url: '/api/admin/letters?donors=1', thing: 'letter', things: 'letters', Thing: 'Letter',
     column: 'In the letter', amountTick: '', where: 'Letters issued', mailAttr: 'data-ls-mail',
-    note: 'The letter is the one in the form below, made out to each donor. Its reference is given when it is issued.',
-    line: function (d) { return letterSays() ? 'Thanked for ' + d.amount : 'The letter does not say an amount'; },
+    note: 'The letter is the one in the form below, made out to each donor and dated the day their donation came in. Its reference is given when it is issued.',
+    line: function (d) { return (letterSays() ? 'Thanked for ' + d.amount : 'The letter does not say an amount') + (d.date ? ', dated ' + day(d.date) : ''); },
     blocked: function () { return ''; },
-    caption: function (d) { return (letterSays() ? d.amount + ' · ' : '') + (d.addressBlock ? d.addressBlock.split('\n').join(', ') : 'No address on record'); },
+    caption: function (d) { return (letterSays() ? d.amount + ' · ' : '') + (d.date ? 'Dated ' + day(d.date) + ' · ' : '') + (d.addressBlock ? d.addressBlock.split('\n').join(', ') : 'No address on record'); },
     leftHtml: '<div class="cdm-pages" aria-label="The letter as it will go"><p class="cdm-none">Making the letter…</p></div>',
     left: function (box, d, withAmount, still) {
       var holder = box.querySelector('.cdm-pages');

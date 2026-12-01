@@ -318,7 +318,7 @@ test('a donor found in the People directory comes with their paid donations, new
   assert.deepEqual([rec.amount, rec.donation], ['₹2500', 'PFA-DON-2026-00044']);
   assert.equal(issued.statusCode, 200);
   const js = read('assets/admin-letters.js');
-  assert.match(js, /var d = \(p\.donations \|\| \[\]\)\[0\];\n    S\.donation = d \? d\.reference : '';\n    amountBox\(\);\n    setAmount\(d \? d\.money : ''\);/, 'their newest donation, chosen for them');
+  assert.match(js, /var d = \(p\.donations \|\| \[\]\)\[0\];\n {4}S\.donation = d \? d\.reference : '';\n {4}if \(d\) dateFrom\(istDay\(d\.at\)\);\n {4}amountBox\(\);\n {4}setAmount\(d \? d\.money : ''\);/, 'their newest donation, chosen for them, and the letter dated the day it came in (v1.673)');
   assert.match(js, /if \(t\.hasAttribute\('data-ls-money'\)\) return setAmount\(moneyTyped\(t\.value\)\);/, 'a typed amount goes in when it is finished, not a keystroke at a time');
 });
 
