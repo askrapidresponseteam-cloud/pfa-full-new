@@ -1,3 +1,8 @@
+## v1.676
+
+- **Every certificate of appreciation email is blind copied to the forms inbox.** Owner, 1 Dec 2026: "let all Your PFA certificate of appreciation - PFA-LET-QKD66R43 be bcc to gandhim email id going fwd". Each "Your PFA certificate of appreciation - PFA-LET-..." email from the Letter studio now carries a blind copy (BCC, blind carbon copy: a copy the donor cannot see) to the forms inbox, gandhim@exmpls.sansad.in, or whatever PFA_SUBMISSIONS_INBOX names on the server. It is added where every email leaves (lib/caregiver-mail.js), so it holds for one sent by hand, a batch from the Donors list, a Resend, and the letters that go by themselves. The donor sees only their own address. Other letters from the studio, and the certificates from the Certificates page, are not copied. Emails already sent are not sent again.
+- test/letter-blind-copy.test.js holds it.
+
 ## v1.675
 
 - **The signature sits where the panel set it on every card, the sample included.** Owner, 1 Dec 2026, of the sample membership card: "Apply the signature position configured in the admin panel to all cards, including the sample link". The sample link was the one place that drew the signature at its starting place and size. The card's address now gives a sample the same setting it gives a real card (one rule, lib/routes/digital-card.js), so the signature's place and size from the panel show on the card online, in Check the cards, in the card studios, in the registers' preview, in the downloads and on the sample.
