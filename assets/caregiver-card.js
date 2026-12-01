@@ -146,6 +146,63 @@
     return { x: ph.x + ph.edge, y: ph.y + ph.edge, w: ph.w - ph.edge * 2, h: ph.h - ph.edge * 2 };
   }
 
+  /* Where a photograph of this shape goes on the card: the whole of the
+     room kept for it (no border inside it), in the photograph's own
+     proportions, against the right edge, centred in its height. */
+  function photoRoom() { return { x: 612, y: 132, w: 192, h: 256 }; }   // NEW.photo
+  function photoFrame(image) {
+    var ph = photoRoom();
+    /* the photograph itself: white bands it was sent in are not part of it */
+    var box = photoBox(image);
+    var fit = fitWhole({ naturalWidth: (image.naturalWidth || image.width) * box.w, naturalHeight: (image.naturalHeight || image.height) * box.h }, ph);
+    return { x: ph.x + ph.w - fit.w, y: fit.y, w: fit.w, h: fit.h, from: box };
+  }
+
+  /* photo-box:start (the same in assets/digital-card.js, member-card.js and caregiver-card.js)
+     The photograph without the white bands it was sent in. The page a member
+     sends a photograph from saves it upright on a white ground, so a square
+     or wide photograph arrives with a white band above and below it (or to
+     either side). Those bands are not the photograph: the card shows what
+     is between them. Only plain white, edge to edge, the same depth on both
+     opposite sides (as that page centres it), is ever set aside; a single
+     row of the picture goes with it so no white line is left. Anything else
+     is the photograph, whole. Answers the part to show, as shares of the
+     picture, and its shape (width over height). */
+  function photoBox(image) {
+    var iw = (image && (image.naturalWidth || image.width)) || 0;
+    var ih = (image && (image.naturalHeight || image.height)) || 0;
+    var whole = { x: 0, y: 0, w: 1, h: 1, par: iw > 0 && ih > 0 ? iw / ih : 0.75 };
+    if (!(iw > 0 && ih > 0)) return whole;
+    try {
+      var k = Math.min(1, 240 / Math.max(iw, ih));
+      var w = Math.max(1, Math.round(iw * k));
+      var h = Math.max(1, Math.round(ih * k));
+      var c = document.createElement('canvas');
+      c.width = w; c.height = h;
+      var g = c.getContext && c.getContext('2d', { willReadFrequently: true });
+      if (!g || !g.getImageData) return whole;
+      g.drawImage(image, 0, 0, w, h);
+      var px = g.getImageData(0, 0, w, h).data;
+      var white = function (x, y) { var i = (y * w + x) * 4; return px[i + 3] < 8 || (px[i] > 244 && px[i + 1] > 244 && px[i + 2] > 244); };
+      var row = function (y) { for (var x = 0; x < w; x += 1) if (!white(x, y)) return false; return true; };
+      var col = function (x) { for (var y = 0; y < h; y += 1) if (!white(x, y)) return false; return true; };
+      var top = 0; while (top < h && row(top)) top += 1;
+      if (top >= h) return whole;
+      var bottom = 0; while (bottom < h - top && row(h - 1 - bottom)) bottom += 1;
+      var left = 0; while (left < w && col(left)) left += 1;
+      var right = 0; while (right < w - left && col(w - 1 - right)) right += 1;
+      /* a band on both sides, each at least a fiftieth of the picture, the two alike */
+      var pair = function (a, b, n) { var least = Math.max(2, n / 50); return Math.min(a, b) >= least && Math.abs(a - b) <= least ? (Math.max(a, b) + 1) / n : 0; };
+      var fy = pair(top, bottom, h);
+      var fx = pair(left, right, w);
+      if (fy > 0.45 || fx > 0.45) return whole;
+      return { x: fx, y: fy, w: 1 - 2 * fx, h: 1 - 2 * fy, par: (iw * (1 - 2 * fx)) / (ih * (1 - 2 * fy)) };
+    } catch (_) {
+      return whole;
+    }
+  }
+  /* photo-box:end */
+
   /* The largest the whole picture can be inside a box, in its own
      proportions, centred: where it goes, in the box's units. */
   function fitWhole(image, b) {
@@ -334,24 +391,37 @@
       ctx.fillText(cell[2], P.v(NEW.pad + cell[0]), P.v(c.y + c.gap));
     });
 
-    /* the photograph, whole, never cropped, in a white frame; a portrait in
-       soft navy where there is none yet (17 Nov 2026), never printed so */
+    /* The frame is the photograph (owner, 1 Dec 2026: "photo should fill. but
+       ensure it is not overzoomed and underzoomed ... same applies for catc
+       cards as well. no white borders etc"): its own shape, as large as fits
+       the room kept for it, against the right edge and centred in its height,
+       and the photograph fills it exactly. Whole, never cropped (24 Oct
+       2026), and no white frame or mat round it. Where there is none yet, a
+       portrait in soft navy (17 Nov 2026), never printed so. */
     var ph = NEW.photo;
-    ctx.save();
-    ctx.shadowColor = 'rgba(11,31,58,0.28)'; ctx.shadowBlur = P.v(14); ctx.shadowOffsetY = P.v(6);
-    rounded(ctx, P.v(ph.x), P.v(ph.y), P.v(ph.w), P.v(ph.h), P.v(ph.r));
-    ctx.fillStyle = '#ffffff'; ctx.fill();
-    ctx.restore();
     var well = photoWell();
     if (data.photoImage) {
-      /* inside the frame's straight edges, clear of its rounded corners, so
-         the whole picture shows: never cut (owner, 24 Oct 2026) */
+      var fit = photoFrame(data.photoImage);
+      /* a soft shadow under it, then the photograph itself, corner to
+         corner: not even its corners are rounded off in print */
+      ctx.save();
+      ctx.shadowColor = 'rgba(11,31,58,0.28)'; ctx.shadowBlur = P.v(14); ctx.shadowOffsetY = P.v(6);
+      ctx.fillStyle = '#bfd4ee'; ctx.fillRect(P.v(fit.x), P.v(fit.y), P.v(fit.w), P.v(fit.h));
+      ctx.restore();
       ctx.save();
       ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
-      var fit = fitWhole(data.photoImage, well);
-      ctx.drawImage(data.photoImage, P.v(fit.x), P.v(fit.y), P.v(fit.w), P.v(fit.h));
+      var pw = data.photoImage.naturalWidth || data.photoImage.width;
+      var pH = data.photoImage.naturalHeight || data.photoImage.height;
+      ctx.drawImage(data.photoImage, fit.from.x * pw, fit.from.y * pH, fit.from.w * pw, fit.from.h * pH, P.v(fit.x), P.v(fit.y), P.v(fit.w), P.v(fit.h));
       ctx.restore();
-    } else sitter(ctx, P, well, ph);
+    } else {
+      ctx.save();
+      ctx.shadowColor = 'rgba(11,31,58,0.28)'; ctx.shadowBlur = P.v(14); ctx.shadowOffsetY = P.v(6);
+      rounded(ctx, P.v(well.x), P.v(well.y), P.v(well.w), P.v(well.h), P.v(ph.r - ph.edge / 2));
+      ctx.fillStyle = '#eef4fc'; ctx.fill();
+      ctx.restore();
+      sitter(ctx, P, well, ph);
+    }
 
     /* the signatory: the signature on its line, the name and the role */
     var sg = NEW.sign;
@@ -837,7 +907,10 @@
   window.PFACaregiverCard = {
     CARD: CARD,
     REF: REF,
-    photoFit: function (image) { return fitWhole(image, photoWell()); },
+    photoFit: function (image) { return photoFrame(image); },
+    photoFrame: photoFrame,
+    photoRoom: photoRoom,
+    photoBox: photoBox,
     photoWell: photoWell,
     PHOTO_ASPECT: PHOTO_ASPECT,
     _buildPdf: buildPdf,

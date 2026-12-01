@@ -10,8 +10,8 @@
    transparent bg", "color of the card has to be chosen keeping the
    contrast in mind"); every word is in deep ink, at a contrast of 7 to 1
    or more on every part of the card (test/digital-cards.test.js).
-   Wide, it is a card the shape of a bank card; on a phone it stands upright,
-   so nothing on it is ever small. Marcellus names the card and the holder;
+   It is a card the shape of a bank card at every width, a phone included,
+   as the membership card is. Marcellus names the card and the holder;
    DM Sans carries everything read. Drawn by assets/digital-card.js. */
 @font-face{font-family:"PFA DC Marcellus";src:url("../fonts/marcellus-latin.woff2") format("woff2");font-weight:400;font-display:swap}
 @font-face{font-family:"PFA DC Sans";src:url("../fonts/dm-sans-latin-400.woff2") format("woff2");font-weight:400;font-display:swap}
@@ -62,8 +62,16 @@
    against the card's title, whatever the card's size (owner, 23 Nov 2026:
    "ensure that the photo border is not too close to title above- in any
    situation"); the row gap keeps it clear of the title */
-.dc__photo{grid-column:2;grid-row:2;align-self:stretch;justify-self:end;aspect-ratio:3/4;height:100%;width:auto;max-width:100%;border-radius:2.4cqw;overflow:hidden;background:rgba(255,255,255,.6);border:max(2px,.45cqw) solid #fff;box-shadow:0 0 0 1px rgba(11,31,58,.14),0 10px 24px -12px rgba(0,0,0,.4)}
-.dc__photo img{display:block;width:100%;height:100%;object-fit:cover}
+.dc__photo{grid-column:2;grid-row:2;align-self:stretch;justify-self:end;aspect-ratio:3/4;height:100%;width:auto;max-width:100%;container-type:size;display:grid;place-items:center end}
+/* The frame is the photograph (owner, 1 Dec 2026, of a square photograph
+   standing between two white bands in the upright frame: "photo should
+   fill. but ensure it is not overzoomed and underzoomed ... no white borders
+   etc"). The room above is the most the photograph may take; inside it the
+   frame takes the photograph's own shape (--par, its width over its height,
+   set by assets/digital-card.js once it has loaded), as large as fits, and
+   the photograph fills that frame exactly: nothing of it cut away, nothing
+   added round it, no mat and no white edge. */
+.dc__photo>img,.dc__photo>.dc__nophoto{display:block;width:min(100cqw,calc(100cqh * var(--par,.75)));height:auto;aspect-ratio:var(--par,.75);object-fit:cover;border-radius:9cqw;overflow:hidden;box-shadow:0 0 0 1px rgba(11,31,58,.14),0 10px 24px -12px rgba(0,0,0,.4)}
 .dc__photo i{display:grid;place-items:center;height:100%;font-style:normal;font-size:max(10px,1.8cqw);letter-spacing:.2em;color:var(--soft)}
 .dc__foot{grid-column:1 / -1;display:flex;align-items:flex-end;justify-content:space-between;gap:3cqw;margin-top:2.4cqw}
 .dc__sign{min-width:0}
@@ -78,6 +86,7 @@
 .dc__ok svg{width:max(11px,2cqw);height:max(11px,2cqw);flex:none;color:#fff}
 .dc__ok svg path{stroke:#0f6b35}
 .dc__ok[data-state="expired"],.dc__ok[data-state="withdrawn"]{background:#9b1c1c}
+.dc__ok[data-state="sample"]{background:#1f2a37}
 .dc__ok[data-state="expired"] svg path,.dc__ok[data-state="withdrawn"] svg path{stroke:#9b1c1c}
 
 /* ---- the back ---- */
@@ -95,39 +104,32 @@
 .dc__void{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
 .dc__void span{transform:rotate(-12deg);padding:1.2cqw 3cqw;border:max(3px,.6cqw) solid #b91c1c;border-radius:1.4cqw;color:#b91c1c;background:rgba(255,255,255,.88);font-family:var(--dc-sans);font-weight:600;font-size:max(18px,5.4cqw);letter-spacing:.16em}
 
-/* ---- upright, on a phone: the same card, nothing on it small ---- */
+/* ---- narrow, on a phone: the same card, the same shape ----
+   The colony caregiver card is the shape of a bank card at every width,
+   85.6 by 54, exactly as the membership card is (owner, 1 Dec 2026, of this
+   card standing upright on a narrow screen: "this can never be the dimension
+   ... colony caregiver card also should be ditto like member card in terms
+   of dimensions"). Narrow, it is the wide card made smaller: the same
+   places, every size in step with the card's width, with floors only low
+   enough to keep the smallest lines readable. */
 @container (max-width:519px){
-  .dc__stage{aspect-ratio:54/85.6}
-  .dc__face{border-radius:6cqw}
-  .dc__front{grid-template-columns:minmax(0,1fr) 34cqw;grid-template-rows:auto minmax(0,1fr) auto;column-gap:5cqw;padding:7cqw 7cqw 6cqw}
-  .dc__top{grid-column:1;grid-row:1;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:4cqw}
-  .dc__logo{width:30cqw}
-  .dc__title{text-align:left}
-  .dc__title b{font-size:max(16px,5.6cqw);line-height:1.15}
-  .dc__title span{font-size:max(10px,2.8cqw)}
-  .dc__front{row-gap:0}
-  .dc__photo{grid-column:2;grid-row:1;align-self:start;justify-self:auto;width:34cqw;height:auto;max-width:none;border-radius:4cqw}
-  .dc__body{grid-column:1 / -1;grid-row:2;align-self:center;padding-top:4cqw}
-  .dc__lab{font-size:max(10px,3cqw)}
-  .dc__name{font-size:calc(max(22px,8.6cqw) * var(--fit,1))}
-  .dc__place{font-size:max(12px,calc(4cqw * var(--fit,1)));margin-top:1.6cqw}
-  .dc__grid{gap:3.6cqw 5cqw;margin-top:6cqw}
-  .dc__val{font-size:max(14px,4.4cqw)}
-  .dc[data-kind="caregiver"] .dc__val--id{white-space:nowrap;font-size:max(12px,3.9cqw);letter-spacing:-.01em}
-  .dc__foot{grid-row:3;margin-top:3cqw}
-  .dc__sign img{height:max(30px,10cqw);transform:translate(calc(var(--sx,0) * 100cqw / 540),calc(var(--sy,0) * 100cqw / 540)) scale(calc(var(--ss,1) * var(--sfit,1)))}
-  .dc__sign b{font-size:max(13px,3.8cqw)}
-  .dc__sign span{font-size:max(10px,2.7cqw)}
-  .dc__ok{font-size:max(10px,2.8cqw);padding:1.6cqw 3cqw}
-  .dc__ok svg{width:max(12px,3.2cqw);height:max(12px,3.2cqw)}
-  .dc__rest{grid-template-columns:minmax(0,1fr);justify-items:start;gap:6cqw;padding:7cqw 7cqw 0}
-  .dc__qr{width:44%;padding:2.4cqw;border-radius:3.2cqw}
-  .dc__check b{font-size:max(17px,5.6cqw)}
-  .dc__check p{font-size:max(13px,3.8cqw)}
-  .dc__return{padding:0 7cqw 7cqw}
-  .dc__return p{font-size:max(11px,3.1cqw)}
-  .dc__return p + p{margin-top:1cqw}
-  .dc__void span{font-size:max(20px,8cqw)}
+  .dc__title b{font-size:4.1cqw}
+  .dc__title span{font-size:max(6.5px,1.9cqw)}
+  .dc__lab{font-size:max(6.5px,1.75cqw)}
+  .dc__name{font-size:calc(6cqw * var(--fit,1))}
+  .dc__place{font-size:max(8px,calc(2.6cqw * var(--fit,1)))}
+  .dc__val{font-size:max(8.5px,2.8cqw)}
+  .dc__photo i{font-size:1.8cqw}
+  .dc__sign img{height:6.4cqw}
+  .dc__sign b{font-size:max(8px,2.3cqw)}
+  .dc__sign span{font-size:max(6px,1.6cqw)}
+  .dc__ok{font-size:max(6.5px,1.75cqw)}
+  .dc__ok svg{width:max(8px,2cqw);height:max(8px,2cqw)}
+  .dc__check b{font-size:max(10px,3.2cqw)}
+  .dc__check p{font-size:max(7.5px,2.2cqw)}
+  .dc__return p{font-size:max(6.5px,1.75cqw)}
+  .dc__void span{font-size:5.4cqw;border-width:.6cqw}
+}
 }
 
 /* ---- the membership card: the owner's template (15 Nov 2026: "PFA-
@@ -149,9 +151,11 @@
 .dcm--photo .dcm__details{max-width:58%}
 /* the member's photograph: framed on the right, below the tier and clear
    of the foot, with a hairline edge and a soft shadow (16 Nov 2026) */
-.dcm__photo{position:absolute;right:6%;top:25.5%;width:24.6%;aspect-ratio:3/4;margin:0;border-radius:2.2cqw;overflow:hidden;background:#111213;box-shadow:0 1.4cqw 3.6cqw -1cqw rgba(0,0,0,.65);z-index:2}
-.dcm__photo::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px rgba(255,255,255,.22);pointer-events:none}
-.dcm__photo img{display:block;width:100%;height:100%;object-fit:contain;background:#ffffff}
+.dcm__photo{position:absolute;right:6%;top:25.5%;width:28cqw;height:32.8cqw;margin:0;z-index:2;container-type:size;display:grid;place-items:center end}
+/* the frame is the photograph here too: its own shape, as large as fits the
+   room (a little wider than an upright one needs, for a square or a wide
+   photograph), a hairline edge and a soft shadow, and nothing white */
+.dcm__photo>img{display:block;width:min(100cqw,calc(100cqh * var(--par,.75)));height:auto;aspect-ratio:var(--par,.75);object-fit:cover;border-radius:7.8cqw;box-shadow:0 0 0 1px rgba(255,255,255,.22),0 5cqw 13cqw -3.6cqw rgba(0,0,0,.65)}
 .dcm__label{font-size:max(8px,1.3cqw);letter-spacing:.36cqw;text-transform:uppercase;color:#969da5}
 .dcm__name{font-size:calc(max(17px,4.4cqw) * var(--fit,1));line-height:1.12;margin:1.4cqw 0 2.2cqw;overflow-wrap:anywhere}
 .dcm__role{font-size:max(8px,1.3cqw);letter-spacing:.26cqw;text-transform:uppercase;color:#b4b9bf}
@@ -217,7 +221,7 @@
 /* No photograph yet: a portrait in the card's own colours, so the frame is
    never empty (owner, 17 Nov 2026). The colony caregiver card's in soft
    navy on its light ground; the membership card's in warm grey on black. */
-.dc__nophoto{display:grid;place-items:end center;height:100%;background:linear-gradient(180deg,#eef4fc 0%,#d9e6f6 100%)}
+.dc__photo>.dc__nophoto{display:grid;place-items:end center;background:linear-gradient(180deg,#eef4fc 0%,#d9e6f6 100%)}
 .dc__nophoto .dc__sitter{width:78%;height:auto;fill:#9fb4cf}
-.dcm__photo--none{display:grid;place-items:end center;background:linear-gradient(180deg,#26272a 0%,#16171a 100%)}
+.dcm__photo--none{width:24.6cqw;container-type:normal;place-items:end center;border-radius:2.2cqw;overflow:hidden;background:linear-gradient(180deg,#26272a 0%,#16171a 100%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.22),0 1.4cqw 3.6cqw -1cqw rgba(0,0,0,.65)}
 .dcm__photo--none .dc__sitter{width:78%;height:auto;fill:#4a4c52}

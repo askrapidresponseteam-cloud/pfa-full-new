@@ -162,7 +162,7 @@ test('a foreign contribution receipt and a utilization certificate: the signing 
 test('the cards online: the signature\'s size is a scale from its foot, never room taken from the words', () => {
   const css = read('assets/digital-card.css');
   const rules = css.match(/\.dcm?__sign img\{[^}]*\}/g) || [];
-  assert.equal(rules.length, 4, 'the caregiver card wide and upright, the membership card wide and narrow');
+  assert.equal(rules.length, 4, 'the caregiver card and the membership card, each wide and narrow');
   for (const rule of rules) {
     assert.doesNotMatch(rule, /height:[^;}]*var\(--(ss|sfit|sx|sy)/, `its room in the card is its own size: ${rule.slice(0, 60)}`);
     assert.doesNotMatch(rule, /margin[^;}]*var\(--|padding[^;}]*var\(--|(^|[;{])(top|left|bottom|right):[^;}]*var\(--/, 'and it is never moved by anything that pushes its neighbours');

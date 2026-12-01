@@ -1130,11 +1130,7 @@
    "modules": [
     {
      "id": "top",
-     "label": "Card."
-    },
-    {
-     "id": "card",
-     "label": "Card"
+     "label": "Your card"
     }
    ]
   },
@@ -2159,14 +2155,19 @@
    "trIdShown": "card"
   },
   "card": {
+   "dcvPill": "top",
    "dcvKind": "top",
    "dcvTitle": "top",
    "dcvLine": "top",
+   "card": "top",
+   "dcvWait": "top",
+   "dcvCard": "top",
+   "dcvSides": "top",
+   "dcvTiles": "top",
    "dcvActs": "top",
-   "dcvCard": "card",
-   "dcvMore": "card",
-   "dcvFacts": "card",
-   "dcvOther": "card"
+   "dcvMore": "top",
+   "dcvFacts": "top",
+   "dcvSeal": "top"
   },
   "certificate": {
    "cvTitle": "top",

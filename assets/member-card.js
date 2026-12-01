@@ -278,30 +278,96 @@
     ctx.fillRect(L.pad, L.rule.y, REF.w - 2 * L.pad, 1.2);
   }
 
+  /* Where a photograph of this shape goes: the room is the upright frame's
+     own height and, for a square or wide photograph, up to 240 across (the
+     name keeps clear of it: nameW); the same room as the card online
+     (assets/digital-card.css, .dcm__photo). */
+  function photoFrame(photo) {
+    var R = L.photo;
+    var room = { w: 240, h: R.h, right: R.x + R.w, y: R.y };
+    /* the photograph itself: white bands it was sent in are not part of it */
+    var box = photoBox(photo);
+    var iw = (photo.naturalWidth || photo.width) * box.w;
+    var ih = (photo.naturalHeight || photo.height) * box.h;
+    var k = Math.min(room.w / iw, room.h / ih);
+    var w = iw * k;
+    var h = ih * k;
+    return { x: room.right - w, y: room.y + (room.h - h) / 2, w: w, h: h, r: R.r, from: box };
+  }
+
+  /* photo-box:start (the same in assets/digital-card.js, member-card.js and caregiver-card.js)
+     The photograph without the white bands it was sent in. The page a member
+     sends a photograph from saves it upright on a white ground, so a square
+     or wide photograph arrives with a white band above and below it (or to
+     either side). Those bands are not the photograph: the card shows what
+     is between them. Only plain white, edge to edge, the same depth on both
+     opposite sides (as that page centres it), is ever set aside; a single
+     row of the picture goes with it so no white line is left. Anything else
+     is the photograph, whole. Answers the part to show, as shares of the
+     picture, and its shape (width over height). */
+  function photoBox(image) {
+    var iw = (image && (image.naturalWidth || image.width)) || 0;
+    var ih = (image && (image.naturalHeight || image.height)) || 0;
+    var whole = { x: 0, y: 0, w: 1, h: 1, par: iw > 0 && ih > 0 ? iw / ih : 0.75 };
+    if (!(iw > 0 && ih > 0)) return whole;
+    try {
+      var k = Math.min(1, 240 / Math.max(iw, ih));
+      var w = Math.max(1, Math.round(iw * k));
+      var h = Math.max(1, Math.round(ih * k));
+      var c = document.createElement('canvas');
+      c.width = w; c.height = h;
+      var g = c.getContext && c.getContext('2d', { willReadFrequently: true });
+      if (!g || !g.getImageData) return whole;
+      g.drawImage(image, 0, 0, w, h);
+      var px = g.getImageData(0, 0, w, h).data;
+      var white = function (x, y) { var i = (y * w + x) * 4; return px[i + 3] < 8 || (px[i] > 244 && px[i + 1] > 244 && px[i + 2] > 244); };
+      var row = function (y) { for (var x = 0; x < w; x += 1) if (!white(x, y)) return false; return true; };
+      var col = function (x) { for (var y = 0; y < h; y += 1) if (!white(x, y)) return false; return true; };
+      var top = 0; while (top < h && row(top)) top += 1;
+      if (top >= h) return whole;
+      var bottom = 0; while (bottom < h - top && row(h - 1 - bottom)) bottom += 1;
+      var left = 0; while (left < w && col(left)) left += 1;
+      var right = 0; while (right < w - left && col(w - 1 - right)) right += 1;
+      /* a band on both sides, each at least a fiftieth of the picture, the two alike */
+      var pair = function (a, b, n) { var least = Math.max(2, n / 50); return Math.min(a, b) >= least && Math.abs(a - b) <= least ? (Math.max(a, b) + 1) / n : 0; };
+      var fy = pair(top, bottom, h);
+      var fx = pair(left, right, w);
+      if (fy > 0.45 || fx > 0.45) return whole;
+      return { x: fx, y: fy, w: 1 - 2 * fx, h: 1 - 2 * fy, par: (iw * (1 - 2 * fx)) / (ih * (1 - 2 * fy)) };
+    } catch (_) {
+      return whole;
+    }
+  }
+  /* photo-box:end */
+
   function front(ctx, card, photo) {
     ground(ctx);
     var withPhoto = Boolean(photo && photo.width);
     var nameW = withPhoto ? L.photo.nameW : L.left.w;
     if (withPhoto) {
-      var P = L.photo;
+      /* The frame is the photograph (owner, 1 Dec 2026: "photo should fill.
+         but ensure it is not overzoomed and underzoomed ... no white borders
+         etc"): its own shape, as large as fits the room kept for it, against
+         the right edge and centred in that room's height, and the photograph
+         fills it exactly. Nothing of it is cut away (29 Oct 2026) and nothing
+         is added round it: no white ground, no bands. */
+      var P = photoFrame(photo);
       ctx.save();
       ctx.shadowColor = 'rgba(0,0,0,0.6)';
       ctx.shadowBlur = 26;
       ctx.shadowOffsetY = 10;
       roundRect(ctx, P.x, P.y, P.w, P.h, P.r);
-      ctx.fillStyle = '#ffffff';
+      ctx.fillStyle = '#111213';
       ctx.fill();
       ctx.restore();
       ctx.save();
       roundRect(ctx, P.x, P.y, P.w, P.h, P.r);
       ctx.clip();
-      /* the whole photograph, never cut to fit (29 Oct 2026) */
-      var scale = Math.min(P.w / photo.width, P.h / photo.height);
-      var pw = photo.width * scale;
-      var ph = photo.height * scale;
       ctx.imageSmoothingEnabled = true;
       ctx.imageSmoothingQuality = 'high';
-      ctx.drawImage(photo, P.x + (P.w - pw) / 2, P.y + (P.h - ph) / 2, pw, ph);
+      var pw = photo.naturalWidth || photo.width;
+      var ph = photo.naturalHeight || photo.height;
+      ctx.drawImage(photo, P.from.x * pw, P.from.y * ph, P.from.w * pw, P.from.h * ph, P.x, P.y, P.w, P.h);
       ctx.restore();
       ctx.save();
       ctx.strokeStyle = 'rgba(255,255,255,0.22)';
@@ -469,7 +535,7 @@
   window.PFAMemberCard = {
     ready: ready, draw: draw, pngOf: pngOf, printCards: printCards, loadPhoto: loadPhoto,
     fitsName: fitsName, suggestName: suggestName, shortDate: shortDate,
-    setSignature: setSignature, signatureAt: signatureAt, SIG_RANGE: SIG_RANGE, SIG_DEFAULT: SIG_DEFAULT,
+    setSignature: setSignature, signatureAt: signatureAt, SIG_RANGE: SIG_RANGE, SIG_DEFAULT: SIG_DEFAULT, photoFrame: photoFrame, photoBox: photoBox,
     redraw: function () {
       Array.prototype.forEach.call(document.querySelectorAll('canvas'), function (c) {
         if (c._pfaMember && document.body.contains(c)) draw.apply(null, [c].concat(c._pfaMember));

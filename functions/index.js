@@ -131,6 +131,16 @@ exports.caregiverEmailWorker = onSchedule(
     } catch (error) {
       console.error('unit weekly reports failed', String(error && error.message).slice(0, 300));
     }
+    /* letters of thanks to donors, when the panel has set them to go by
+       themselves: every week, every month or once (lib/donor-letters-auto.js) */
+    try {
+      const AUTO = require('./lib/donor-letters-auto.js');
+      const { getDb } = require('./lib/firebase.js');
+      const ran = await AUTO.runIfDue(getDb());
+      if (ran.due) console.log('donor letters, sent by themselves', JSON.stringify(ran));
+    } catch (error) {
+      console.error('donor letters not sent by themselves', String(error && error.message).slice(0, 300));
+    }
     try {
       const WATCH = require('./lib/reply-watch.js');
       const { getDb } = require('./lib/firebase.js');

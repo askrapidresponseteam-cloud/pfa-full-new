@@ -81,6 +81,15 @@
     '.cd-empty{margin:0;padding:18px 14px;border:1px solid var(--line);font-size:13px;color:var(--muted)}',
     '.cd-empty b{display:block;color:var(--ink);font-weight:600;margin-bottom:2px}',
     '.cdm .rgm-cards{align-items:start}',
+    '.cd-auto{margin:0}.cd-autobox{display:grid;gap:10px;margin:10px 0 4px;padding:14px;border:1px solid var(--line)}',
+    '.cd-autosay,.cd-autonote{margin:0;font-size:13px;line-height:1.5}.cd-autonote{color:var(--muted)}',
+    '.cd-autoset{align-items:flex-end}',
+    '.cd-f{display:grid;gap:4px;font-size:12px;color:var(--muted)}',
+    '.cd-f input{height:40px;padding:0 10px;border:1px solid var(--line);background:var(--paper);font:inherit;font-size:13px;color:var(--ink);max-width:100%}',
+    '.cd-f input:focus-visible{outline:none;border-color:var(--ink)}',
+    '.cd-autoset .press{display:inline-flex;width:auto;align-items:center;min-height:40px;padding:0 22px}.cd-autoset .press:disabled{opacity:.45;cursor:default}',
+    '.cd-autobox .say{margin:0}.cd-autobox .say:empty{display:none}',
+    '.cd-autobad{margin:0}.cd-autobad ul{margin:8px 0 0;padding:0 0 0 18px;font-size:13px;line-height:1.5}.cd-autobad li{overflow-wrap:anywhere}',
     '.cd-trail{margin:0}.cd-trail .wrap{margin:10px 0}.cd-trail td{vertical-align:top}',
     '.cdm-pages{padding:10px;background:#e9edf0;max-height:560px;overflow:auto}.cdm-pages canvas{display:block;width:100%;height:auto;background:#fff;margin:0 0 10px}.cdm-pages canvas:last-child{margin-bottom:0}',
     '.cdm-nav{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:10px 0 0}',
@@ -113,7 +122,7 @@
      will carry, how it is shown first, and how one donor is issued and sent. */
   function make(host) {
   var IN = '[data-cd-slot="' + host.id + '"]';
-  var cd = { slot: null, donors: null, trail: [], trailOpen: false, loading: false, failed: '', q: '', show: 'due', amount: true, chosen: {}, shown: PAGE };
+  var cd = { slot: null, donors: null, trail: [], trailOpen: false, loading: false, failed: '', q: '', show: 'due', amount: true, chosen: {}, shown: PAGE, auto: null, autoOpen: false, autoDraft: null, autoSaid: null, autoBusy: false };
 
   function lineOf(d) { return host.line(d, cd.amount); }
   function can(d) { return d.status === 'due' && !host.blocked(d); }
@@ -137,6 +146,8 @@
       cd.loading = false;
       cd.donors = r.donors || [];
       cd.trail = r.trail || [];
+      cd.auto = r.auto || null;
+      if (!cd.autoBusy) cd.autoDraft = null;
       var still = {};
       cd.donors.forEach(function (d) { if (cd.chosen[d.key] && can(d)) still[d.key] = true; });
       cd.chosen = still;
@@ -208,9 +219,72 @@
           + (rows.length > shown.length ? '<div class="cd-more"><button class="ghost" type="button" data-cd="more">Show ' + Math.min(PAGE, rows.length - shown.length) + ' more of ' + rows.length + '</button></div>' : '')
         : '<p class="cd-empty"><b>' + (cd.q ? 'No donor matches' : cd.show === 'due' ? 'Everyone has been thanked' : 'Nobody here yet') + '</b>' + (cd.q ? 'Try part of a name, an email or a phone number.' : cd.show === 'due' ? 'A donor comes back here when they give again.' : 'Choose To thank to see who is waiting.') + '</p>')
       + '<div class="cd-bar"><button class="press" type="button" data-cd="batch"' + (n ? '' : ' disabled') + '>' + (n ? 'Preview and send to ' + n + ' chosen' : 'Tick donors to send together') + '</button><p class="say" data-cd-say role="status" aria-live="polite">' + (cd.said ? esc(cd.said.text) : '') + '</p></div>'
+      + autoFold()
       + trail();
     if (cd.said) { var s = slot.querySelector('[data-cd-say]'); if (s && cd.said.tone) s.setAttribute('data-tone', cd.said.tone); }
     if (keepFocus === 'q') { var box = slot.querySelector('[data-cd="q"]'); if (box) { box.focus(); try { box.setSelectionRange(caret, caret); } catch (_) { /* a search box that will not take it */ } } }
+  }
+
+  /* ---- sent by themselves: every week, every month, or once on a date -------
+     (owner, 1 Dec 2026: "have option to send this automatically through admin
+     site. like weekly for all donors or monthly or chose specific date and
+     time"). Only where the server can make the thing itself (host.auto). */
+  var WEEK = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  function autoNow() {
+    if (!cd.autoDraft) {
+      var a = cd.auto || {};
+      cd.autoDraft = { mode: a.mode || 'off', weekday: a.weekday == null ? 1 : a.weekday, day: a.day || 1, date: a.date || '', time: a.time || '10:00' };
+    }
+    return cd.autoDraft;
+  }
+  function autoFold() {
+    if (!host.auto || !cd.auto) return '';
+    var a = cd.auto; var f = autoNow();
+    var opt = function (value, label, now) { return '<option value="' + value + '"' + (String(value) === String(now) ? ' selected' : '') + '>' + label + '</option>'; };
+    var last = a.last;
+    var failed = (last && last.failed) || [];
+    var state = a.mode === 'off' ? 'Nothing is sent by itself.'
+      : a.words + ', India time.' + (a.going ? ' A run is going on now.' : a.next ? ' Next: ' + when(a.next) + '.' : '') + (a.subject ? ' The letter: ' + a.subject + '.' : '') + (a.setBy ? ' Set by ' + a.setBy + '.' : '');
+    var ran = last ? 'Last run, ' + when(last.at) + ': ' + (last.sent + last.queued) + ' sent'
+      + (last.queued ? ' (' + last.queued + ' still in the queue)' : '')
+      + (last.noEmail ? ', ' + last.noEmail + ' with no email left to thank by hand' : '')
+      + (failed.length ? ', ' + failed.length + ' not sent' : '') + '.' : '';
+    return '<details class="fold cd-auto" data-cd-auto' + (cd.autoOpen ? ' open' : '') + '><summary>Send automatically (' + esc(a.mode === 'off' ? 'Off' : a.words) + ')</summary>'
+      + '<div class="cd-autobox">'
+      + '<p class="cd-autosay">' + esc(state) + (ran ? '<br>' + esc(ran) : '') + '</p>'
+      + (failed.length ? '<details class="fold cd-autobad"><summary>Not sent in the last run (' + failed.length + ')</summary><ul>' + failed.map(function (x) { return '<li><b>' + esc(x.name) + '</b> ' + esc(x.why) + '</li>'; }).join('') + '</ul></details>' : '')
+      + '<div class="cd-tools cd-autoset">'
+      + '<label class="cd-f"><span>When</span><select data-cd="auto-mode">' + opt('off', 'Off', f.mode) + opt('weekly', 'Every week', f.mode) + opt('monthly', 'Every month', f.mode) + opt('once', 'Once, on a date', f.mode) + '</select></label>'
+      + (f.mode === 'weekly' ? '<label class="cd-f"><span>Day</span><select data-cd="auto-weekday">' + WEEK.map(function (w, i) { return opt(i, w, f.weekday); }).join('') + '</select></label>' : '')
+      + (f.mode === 'monthly' ? '<label class="cd-f"><span>Day of the month</span><select data-cd="auto-day">' + Array.apply(null, Array(28)).map(function (_, i) { return opt(i + 1, i + 1, f.day); }).join('') + '</select></label>' : '')
+      + (f.mode === 'once' ? '<label class="cd-f"><span>Date</span><input type="date" data-cd="auto-date" value="' + esc(f.date) + '"></label>' : '')
+      + (f.mode !== 'off' ? '<label class="cd-f"><span>Time, India</span><input type="time" data-cd="auto-time" value="' + esc(f.time) + '"></label>' : '')
+      + '<button class="press" type="button" data-cd="auto-save"' + (cd.autoBusy ? ' disabled' : '') + '>' + (cd.autoBusy ? 'Saving…' : 'Save') + '</button>'
+      + '</div>'
+      + (f.mode !== 'off' ? '<p class="cd-autonote">' + esc(host.auto.note) + '</p>' : '')
+      + '<p class="say" data-cd-autosay role="status" aria-live="polite"' + (cd.autoSaid ? ' data-tone="' + cd.autoSaid.tone + '"' : '') + '>' + (cd.autoSaid ? esc(cd.autoSaid.text) : '') + '</p>'
+      + '</div></details>';
+  }
+  function autoSave() {
+    if (cd.autoBusy) return;
+    var f = autoNow();
+    var body = { action: 'auto', mode: f.mode, weekday: Number(f.weekday), day: Number(f.day), date: f.date, time: f.time };
+    if (f.mode !== 'off') {
+      if (f.mode === 'once' && !f.date) { cd.autoSaid = { text: 'Choose the date.', tone: 'bad' }; paint(); return; }
+      if (!f.time) { cd.autoSaid = { text: 'Choose the time of day.', tone: 'bad' }; paint(); return; }
+      body.letter = host.auto.letter();
+      if (!body.letter) { cd.autoSaid = { text: 'The letter could not be read from the form. Open the form below and try again.', tone: 'bad' }; paint(); return; }
+    }
+    cd.autoBusy = true; cd.autoSaid = null; paint();
+    api(host.auto.url, { method: 'POST', body: body }).then(function (r) {
+      cd.autoBusy = false; cd.auto = r.auto; cd.autoDraft = null;
+      cd.autoSaid = { text: r.auto.mode === 'off' ? 'Saved. Nothing is sent by itself now.' : 'Saved. ' + r.auto.words + (r.auto.next ? '. The first goes ' + when(r.auto.next) + '.' : '.'), tone: 'good' };
+      paint();
+    }).catch(function (err) {
+      cd.autoBusy = false;
+      cd.autoSaid = { text: (err && err.message) || 'It could not be saved just now.', tone: 'bad' };
+      paint();
+    });
   }
 
   /* who it has been sent to: every email, the latest first */
@@ -235,7 +309,7 @@
     a.download = 'pfa-donor-' + host.things + '-sent-' + new Date().toISOString().slice(0, 10) + '.csv';
     document.body.appendChild(a); a.click(); a.remove();
   }
-  document.addEventListener('toggle', function (e) { if (e.target && e.target.matches && e.target.matches(IN + ' [data-cd-trail]')) cd.trailOpen = e.target.open; }, true);
+  document.addEventListener('toggle', function (e) { if (e.target && e.target.matches && e.target.matches(IN + ' [data-cd-trail]')) cd.trailOpen = e.target.open; if (e.target && e.target.matches && e.target.matches(IN + ' [data-cd-auto]')) cd.autoOpen = e.target.open; }, true);
 
   function find(node) {
     var tr = node.closest ? node.closest('tr[data-cd-key]') : null;
@@ -253,6 +327,11 @@
     if (!t || !t.getAttribute || !t.closest || !t.closest(IN)) return;
     var what = t.getAttribute('data-cd');
     if (what === 'show') { cd.show = t.value; cd.shown = PAGE; paint(); }
+    if (what && what.indexOf('auto-') === 0) {
+      var f = autoNow(); var key = what.slice(5);
+      f[key] = t.value; cd.autoSaid = null;
+      if (key === 'mode') paint();
+    }
     if (what === 'amount') { cd.amount = t.checked; paint(); }
     if (what === 'pick') { var d = find(t); if (d && can(d)) { if (t.checked) cd.chosen[d.key] = true; else delete cd.chosen[d.key]; cd.said = null; paint(); } }
     if (what === 'all') {
@@ -268,6 +347,7 @@
     if (what === 'again') { load(); return; }
     if (what === 'more') { cd.shown += PAGE; paint(); return; }
     if (what === 'csv') { csv(); return; }
+    if (what === 'auto-save') { autoSave(); return; }
     if (what === 'batch') { var list = chosen(); if (list.length) openDialog(list); return; }
     var d = find(b);
     if (!d) return;
@@ -553,6 +633,24 @@
     },
     draftKey: function (d) { var l = letterFor(d); return l.subject + '|' + l.date; },
     draft: function (d) { return api('/api/admin/letters', { method: 'POST', body: { action: 'mail-draft', letter: letterFor(d) } }); },
+    /* the letter as the form has it now, with [Name] and [Amount] where each
+       donor's go: what is kept and sent when a time comes */
+    auto: {
+      url: '/api/admin/letters',
+      note: 'Sends the letter in the form below, as it stands when you save, to every donor under To thank who has an email. Each letter is dated the day the donation came in and appears under Letters issued and in Who it has been sent to. Save again after changing the letter.',
+      letter: function () {
+        var studio = LS();
+        if (!studio) return null;
+        var v = studio.values(); var now = studio.shown();
+        ['subject', 'salutation', 'body', 'closing'].forEach(function (k) {
+          var t = String(v[k] || '');
+          if (now.name) t = t.split(now.name).join('[Name]');
+          if (now.amount) t = t.split(now.amount).join('[Amount]');
+          v[k] = t;
+        });
+        return { subject: v.subject, salutation: v.salutation, body: v.body, closing: v.closing, signed: v.signed, sealed: v.sealed, signName: v.signName, layout: v.layout };
+      }
+    },
     fill: function (d) { if (LS()) LS().choose(d); },
     added: function (rows) { if (LS()) LS().added(rows); },
     sendOne: function (d) {

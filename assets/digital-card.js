@@ -63,7 +63,7 @@
       + photo
       + '<div class="dcm__details"><div class="dcm__label">Member</div><div class="dcm__name">' + esc(d.name) + '</div>' + (place ? '<div class="dcm__role">' + esc(place) + '</div>' : '') + '</div>'
       + '<div class="dcm__footer"><span>' + esc(number) + '</span>' + (since ? '<span>Member since&nbsp;&nbsp;' + since[1] + '</span>' : '') + '</div>'
-      + (st.s === 'valid' ? '' : '<div class="dc__void"><span>' + esc(st.word.toUpperCase()) + '</span></div>')
+      + (st.s === 'valid' || st.s === 'sample' ? '' : '<div class="dc__void"><span>' + esc(st.word.toUpperCase()) + '</span></div>')
       + '</section>'
       + '<section class="dc__face dc__back" aria-label="Back">'
       + '<div class="dcm__brand">' + logo + '</div>'
@@ -82,7 +82,7 @@
 
   function state(d) {
     var s = d.standing || 'valid';
-    return { s: s, word: s === 'valid' ? 'Verified' : s === 'expired' ? 'Expired' : 'Revoked' };
+    return { s: s, word: s === 'valid' ? 'Verified' : s === 'sample' ? 'Sample' : s === 'expired' ? 'Expired' : 'Revoked' };
   }
 
   function render(box, data, opts) {
@@ -123,8 +123,8 @@
       + '<div class="dc__grid">' + cells.map(function (c, i) { return '<div><span class="dc__lab">' + esc(c[0]) + '</span><span class="dc__val' + (i === 0 ? ' dc__val--id' : '') + '">' + esc(c[1]) + '</span></div>'; }).join('') + '</div></div>'
       + '<div class="dc__photo">' + photo + '</div>'
       + '<div class="dc__foot"><div class="dc__sign"><img src="' + esc(base) + 'api/signature?for=card&amp;builtin=svg" alt="Signature of Smt. Maneka Sanjay Gandhi" width="1512" height="438"><b>Smt. Maneka Sanjay Gandhi</b><span>Chairperson, People for Animals</span></div>'
-      + '<span class="dc__ok" data-state="' + esc(st.s) + '">' + (st.s === 'valid' ? CHECK : CROSS) + esc(st.word) + '</span></div>'
-      + (st.s === 'valid' ? '' : '<div class="dc__void"><span>' + esc(st.word.toUpperCase()) + '</span></div>')
+      + '<span class="dc__ok" data-state="' + esc(st.s) + '">' + (st.s === 'valid' ? CHECK : st.s === 'sample' ? '' : CROSS) + esc(st.word) + '</span></div>'
+      + (st.s === 'valid' || st.s === 'sample' ? '' : '<div class="dc__void"><span>' + esc(st.word.toUpperCase()) + '</span></div>')
       + '</section>'
       + '<section class="dc__face dc__back" aria-label="Back">'
       + '<div class="dc__rest"><div class="dc__qr">' + qr(d.url) + '</div>'
@@ -266,6 +266,16 @@
       }
       shrinkSign(back, signCrowd);
     }
+    /* the frame takes the photograph's own shape once it has loaded (the
+       room for it is in assets/digital-card.css): width over height */
+    Array.prototype.forEach.call(box.querySelectorAll('.dc__photo > img, .dcm__photo > img'), function (img) {
+      var shape = function () {
+        /* of the photograph itself: white bands it was sent in are not part of it (photoBox) */
+        if (img.naturalWidth > 0 && img.naturalHeight > 0) img.parentNode.style.setProperty('--par', String(Math.round(photoBox(img).par * 10000) / 10000));
+      };
+      img.addEventListener('load', shape);
+      shape();
+    });
     function fitAll() { fit(); fitBack(); }
     /* the panel moves the signature on a card already drawn, then fits again */
     box._pfaFit = fitAll;
@@ -278,5 +288,50 @@
     return { flip: flip, show: show };
   }
 
-  root.PFADigitalCard = { render: render, longDate: longDate, qr: qr };
+  /* photo-box:start (the same in assets/digital-card.js, member-card.js and caregiver-card.js)
+     The photograph without the white bands it was sent in. The page a member
+     sends a photograph from saves it upright on a white ground, so a square
+     or wide photograph arrives with a white band above and below it (or to
+     either side). Those bands are not the photograph: the card shows what
+     is between them. Only plain white, edge to edge, the same depth on both
+     opposite sides (as that page centres it), is ever set aside; a single
+     row of the picture goes with it so no white line is left. Anything else
+     is the photograph, whole. Answers the part to show, as shares of the
+     picture, and its shape (width over height). */
+  function photoBox(image) {
+    var iw = (image && (image.naturalWidth || image.width)) || 0;
+    var ih = (image && (image.naturalHeight || image.height)) || 0;
+    var whole = { x: 0, y: 0, w: 1, h: 1, par: iw > 0 && ih > 0 ? iw / ih : 0.75 };
+    if (!(iw > 0 && ih > 0)) return whole;
+    try {
+      var k = Math.min(1, 240 / Math.max(iw, ih));
+      var w = Math.max(1, Math.round(iw * k));
+      var h = Math.max(1, Math.round(ih * k));
+      var c = document.createElement('canvas');
+      c.width = w; c.height = h;
+      var g = c.getContext && c.getContext('2d', { willReadFrequently: true });
+      if (!g || !g.getImageData) return whole;
+      g.drawImage(image, 0, 0, w, h);
+      var px = g.getImageData(0, 0, w, h).data;
+      var white = function (x, y) { var i = (y * w + x) * 4; return px[i + 3] < 8 || (px[i] > 244 && px[i + 1] > 244 && px[i + 2] > 244); };
+      var row = function (y) { for (var x = 0; x < w; x += 1) if (!white(x, y)) return false; return true; };
+      var col = function (x) { for (var y = 0; y < h; y += 1) if (!white(x, y)) return false; return true; };
+      var top = 0; while (top < h && row(top)) top += 1;
+      if (top >= h) return whole;
+      var bottom = 0; while (bottom < h - top && row(h - 1 - bottom)) bottom += 1;
+      var left = 0; while (left < w && col(left)) left += 1;
+      var right = 0; while (right < w - left && col(w - 1 - right)) right += 1;
+      /* a band on both sides, each at least a fiftieth of the picture, the two alike */
+      var pair = function (a, b, n) { var least = Math.max(2, n / 50); return Math.min(a, b) >= least && Math.abs(a - b) <= least ? (Math.max(a, b) + 1) / n : 0; };
+      var fy = pair(top, bottom, h);
+      var fx = pair(left, right, w);
+      if (fy > 0.45 || fx > 0.45) return whole;
+      return { x: fx, y: fy, w: 1 - 2 * fx, h: 1 - 2 * fy, par: (iw * (1 - 2 * fx)) / (ih * (1 - 2 * fy)) };
+    } catch (_) {
+      return whole;
+    }
+  }
+  /* photo-box:end */
+
+  root.PFADigitalCard = { render: render, longDate: longDate, qr: qr, photoBox: photoBox };
 }(typeof window !== 'undefined' ? window : this));

@@ -282,22 +282,91 @@ input,button{font-family:inherit;font-size:inherit;color:inherit}
      hairlines. Loads after chrome.css so the theme wins ties; carries no
      markup changes of its own. -->
 <link rel="stylesheet" href="assets/pfa-theme.css">
-<link rel="stylesheet" href="assets/digital-card.css?v=edf91836d2">
+<link rel="stylesheet" href="assets/digital-card.css?v=e7af42ecd3">
 <style>
-.dcv-hero .hero__in{max-width:760px}
-.dcv-line{margin:18px 0 0;font-size:16px;line-height:1.6;color:#333;max-width:62ch}
-.dcv-line[data-state="bad"]{color:#b3261e}
-.dcv-line b{color:#111}
-.dcv-band{padding-top:clamp(28px,4vw,56px)}
-.dcv-card[hidden],.dcv-more[hidden],.dcv-other[hidden],.dcv-acts[hidden]{display:none}
-.dcv-acts{display:flex;flex-wrap:wrap;gap:10px;margin:26px 0 0}
-.dcv-more{max-width:680px;margin:34px auto 0;border-top:1px solid var(--line);padding-top:14px}
-.dcv-more>summary{cursor:pointer;list-style:none;display:inline-flex;align-items:center;gap:12px;min-height:40px;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
-.dcv-more>summary::-webkit-details-marker{display:none}
-.dcv-more>summary::before{content:"";flex:none;width:12px;height:12px;background:linear-gradient(currentColor,currentColor) center/12px 2px no-repeat,linear-gradient(currentColor,currentColor) center/2px 12px no-repeat;transition:transform .2s}
-.dcv-more[open]>summary::before{transform:rotate(45deg)}
-.dcv-note{margin:14px 0 0;font-size:13px;line-height:1.6;color:var(--muted)}
-.dcv-other{margin:30px 0 0;text-align:center}
+/* The card's own page, the way a premium card app shows a card (owner, 1 Dec
+   2026: "Create premium, CRED-style pages to display these cards flawlessly
+   on all mobile screen sizes when users open their unique, verified URLs
+   after issuance"). One dark stage under the site's header: whether PFA
+   stands behind the card, whose it is, the card itself in its true shape at
+   every width, a Front and Back switch, two facts, and the rest under a
+   plus. This page alone stands on a dark ground, at the owner's asking; the
+   rest of the site keeps its paper. Built for a phone first: one column,
+   nothing wider than the screen, every word wraps. */
+.cx{--cx-bg:#0e0f11;--cx-up:#17191c;--cx-text:#f3f1ec;--cx-soft:#a9adb3;--cx-dim:#7d828a;--cx-gold:#e2c58f;--cx-good:#54d28a;--cx-bad:#ff8a7a;
+  position:relative;overflow:hidden;color:var(--cx-text);
+  background:radial-gradient(120% 60% at 50% 0%,#1d2024 0%,#0e0f11 62%) #0e0f11;
+  min-height:100svh;padding:calc(var(--ann) + var(--nav) + clamp(22px,5vw,44px)) max(18px,env(safe-area-inset-left)) clamp(40px,8vw,72px) max(18px,env(safe-area-inset-right))}
+.cx[data-state="bad"]:not([data-kind]){min-height:0}
+.cx[data-kind="caregiver"]{--cx-glow:rgba(120,180,255,.34)}
+.cx[data-kind="member"]{--cx-glow:rgba(226,197,143,.26)}
+.cx__in{position:relative;width:100%;max-width:520px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(18px,4.6vw,26px)}
+.cx [hidden]{display:none!important}
+.cx a:hover{opacity:1}
+/* who stands behind it */
+.cx__pill{justify-self:start;display:inline-flex;align-items:center;gap:9px;min-height:34px;padding:6px 14px 6px 10px;border-radius:999px;background:var(--cx-up);
+  box-shadow:-4px -4px 10px rgba(255,255,255,.035),6px 6px 14px rgba(0,0,0,.55),inset 0 0 0 1px rgba(255,255,255,.05);
+  font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--cx-soft)}
+.cx__pill i{flex:none;display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#2a2d31;color:#0e0f11}
+.cx__pill svg{width:12px;height:12px}
+.cx__pill[data-state="good"]{color:var(--cx-good)}.cx__pill[data-state="good"] i{background:var(--cx-good)}
+.cx__pill[data-state="sample"]{color:var(--cx-gold)}.cx__pill[data-state="sample"] i{background:var(--cx-gold)}.cx__pill[data-state="sample"] svg{display:none}
+.cx__pill[data-state="bad"]{color:var(--cx-bad)}.cx__pill[data-state="bad"] i{background:var(--cx-bad)}
+.cx__pill[data-state="wait"] i{animation:cxPulse 1.2s ease-in-out infinite}
+.cx__head{display:grid;gap:10px;min-width:0}
+.cx__kind{margin:0;font-size:11px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--cx-gold)}
+.cx__name{margin:0;font-family:var(--display);font-weight:400;font-size:clamp(30px,9.4vw,52px);line-height:1.06;letter-spacing:.005em;color:var(--cx-text);overflow-wrap:anywhere;text-wrap:balance}
+.cx__line{margin:0;font-size:15px;line-height:1.6;color:var(--cx-soft);overflow-wrap:anywhere}
+.cx__line b{color:var(--cx-text);font-weight:600}
+.cx__line[data-state="bad"]{color:var(--cx-bad)}
+/* the card, in its own light */
+.cx__card{position:relative;min-width:0;margin:clamp(4px,2vw,12px) 0 0;perspective:1400px}
+.cx__card::before{content:"";position:absolute;left:8%;right:8%;top:14%;bottom:-6%;border-radius:50%;background:var(--cx-glow,rgba(255,255,255,.16));filter:blur(46px);pointer-events:none}
+.cx__tilt{position:relative;transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .5s cubic-bezier(.2,.75,.2,1);will-change:transform}
+.cx__card[data-live] .cx__tilt{transition:transform .08s linear}
+.cx .dc{animation:cxRise .7s cubic-bezier(.2,.75,.2,1) both}
+.cx .dc[data-kind="caregiver"] .dc__face{box-shadow:0 34px 60px -26px rgba(0,0,0,.85),0 0 0 1px rgba(255,255,255,.55)}
+.cx .dc[data-kind="member"] .dc__face{box-shadow:0 34px 60px -24px rgba(0,0,0,.9),inset 0 0 0 1px rgba(255,255,255,.16)}
+.cx .dc__noprint{display:none}
+/* while it is fetched: the card's own shape, waiting */
+.cx__wait{aspect-ratio:85.6/54;border-radius:4.7% / 7.4%;background:linear-gradient(110deg,#17191c 30%,#22252a 50%,#17191c 70%) 0 0/220% 100%;box-shadow:inset 0 0 0 1px rgba(255,255,255,.05);animation:cxWait 1.4s linear infinite}
+/* Front and Back, one switch */
+.cx__sides{justify-self:center;display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:5px;border-radius:999px;background:#0a0b0c;box-shadow:inset 3px 3px 8px rgba(0,0,0,.7),inset -2px -2px 6px rgba(255,255,255,.04)}
+.cx__sides button{min-width:104px;min-height:44px;padding:0 20px;border:0;border-radius:999px;background:transparent;color:var(--cx-dim);font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;cursor:pointer;transition:color .2s,background .2s,box-shadow .2s;-webkit-tap-highlight-color:transparent}
+.cx__sides button[aria-pressed="true"]{background:var(--cx-up);color:var(--cx-text);box-shadow:-3px -3px 8px rgba(255,255,255,.04),4px 4px 10px rgba(0,0,0,.6),inset 0 0 0 1px rgba(255,255,255,.06)}
+/* two facts, then the rest under a plus */
+.cx__tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.cx__tile{min-width:0;display:grid;gap:6px;align-content:start;padding:16px;border-radius:18px;background:var(--cx-up);box-shadow:-5px -5px 12px rgba(255,255,255,.03),7px 7px 16px rgba(0,0,0,.55),inset 0 0 0 1px rgba(255,255,255,.04)}
+.cx__tile span{font-size:10px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--cx-dim)}
+.cx__tile b{font-size:clamp(15px,4.4vw,18px);font-weight:600;line-height:1.3;color:var(--cx-text);overflow-wrap:anywhere}
+.cx__tile b[data-state="bad"]{color:var(--cx-bad)}
+.cx__acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.cx__btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:54px;padding:10px 16px;border:0;border-radius:16px;background:var(--cx-up);color:var(--cx-text);
+  box-shadow:-5px -5px 12px rgba(255,255,255,.035),7px 7px 16px rgba(0,0,0,.6),inset 0 0 0 1px rgba(255,255,255,.05);
+  font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;text-align:center;line-height:1.3;cursor:pointer;transition:transform .12s,box-shadow .12s;-webkit-tap-highlight-color:transparent}
+.cx__btn svg{flex:none;width:17px;height:17px}
+.cx__btn:active{transform:scale(.98);box-shadow:inset 4px 4px 10px rgba(0,0,0,.65),inset -3px -3px 8px rgba(255,255,255,.03)}
+.cx__btn--gold{background:linear-gradient(135deg,#f0d9a8,#c9a565);color:#17130a;box-shadow:-5px -5px 12px rgba(255,255,255,.03),7px 7px 18px rgba(0,0,0,.6)}
+.cx__btn--wide{grid-column:1 / -1}
+.cx :focus-visible{outline:2px solid var(--cx-gold);outline-offset:3px}
+.cx__more{border-radius:18px;background:var(--cx-up);box-shadow:-5px -5px 12px rgba(255,255,255,.03),7px 7px 16px rgba(0,0,0,.55),inset 0 0 0 1px rgba(255,255,255,.04)}
+.cx__more>summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:56px;padding:0 18px;font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--cx-text)}
+.cx__more>summary::-webkit-details-marker{display:none}
+.cx__more>summary::after{content:"";flex:none;width:13px;height:13px;background:linear-gradient(currentColor,currentColor) center/13px 2px no-repeat,linear-gradient(currentColor,currentColor) center/2px 13px no-repeat;transition:transform .2s}
+.cx__more[open]>summary::after{transform:rotate(45deg)}
+.cx__facts{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px 18px;margin:0;padding:2px 18px 0;font-size:14px;line-height:1.5}
+.cx__facts dt{color:var(--cx-dim)}
+.cx__facts dd{margin:0;color:var(--cx-text);text-align:right;overflow-wrap:anywhere}
+.cx__note{margin:0;padding:14px 18px 18px;font-size:13px;line-height:1.65;color:var(--cx-soft)}
+.cx__note a{color:var(--cx-text);text-decoration:underline;text-underline-offset:3px}
+.cx__seal{margin:0;text-align:center;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--cx-dim);line-height:1.7}
+@keyframes cxRise{from{opacity:0;transform:translateY(22px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes cxWait{to{background-position:-220% 0}}
+@keyframes cxPulse{50%{opacity:.35}}
+@media (max-width:339px){.cx__acts{grid-template-columns:minmax(0,1fr)}.cx__sides button{min-width:88px;padding:0 14px}}
+@media (min-width:900px){.cx__in{max-width:560px}}
+@media (prefers-reduced-motion:reduce){.cx .dc,.cx__wait,.cx__pill i{animation:none}.cx__tilt{transition:none;transform:none}}
+@media print{.cx{background:#fff;color:#111;min-height:0}.cx__card::before,.cx__sides,.cx__acts{display:none}}
 </style>
 </head>
 <body>
@@ -571,26 +640,35 @@ if (root.document && root.document.head) apply(read());
        the holder when it issues the card online. The card is drawn by
        assets/digital-card.js from what /api/digital-card says PFA issued, so
        what is shown is always the record. A card no longer valid says so. -->
-  <section class="hero dcv-hero" id="top">
-    <div class="hero__in">
-      <p class="eyebrow pfa-kicker" id="dcvKind">Card</p>
-      <h1 class="pfa-title display" id="dcvTitle">Card.</h1>
-      <p class="dcv-line" id="dcvLine" role="status" aria-live="polite">Opening the card...</p>
-      <div class="dcv-acts" id="dcvActs" hidden>
-        <button class="btn" type="button" id="dcvCopy">Copy link</button>
-        <a class="btn btn--light" href="verify-certificate.html">Check another card</a>
+  <section class="cx" id="top" data-state="wait">
+    <div class="cx__in">
+      <p class="cx__pill" id="dcvPill" data-state="wait"><i><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7"/></svg></i><span id="dcvPillText">Checking</span></p>
+      <div class="cx__head">
+        <p class="cx__kind" id="dcvKind">Card</p>
+        <h1 class="cx__name" id="dcvTitle">Your card</h1>
+        <p class="cx__line" id="dcvLine" role="status" aria-live="polite">Opening the card...</p>
       </div>
+      <div class="cx__card" id="card">
+        <div class="cx__wait" id="dcvWait" aria-hidden="true"></div>
+        <div class="cx__tilt"><div id="dcvCard" hidden></div></div>
+      </div>
+      <div class="cx__sides" id="dcvSides" role="group" aria-label="Side of the card" hidden>
+        <button type="button" data-side="front" aria-pressed="true">Front</button>
+        <button type="button" data-side="back" aria-pressed="false">Back</button>
+      </div>
+      <div class="cx__tiles" id="dcvTiles" hidden></div>
+      <div class="cx__acts" id="dcvActs" hidden>
+        <button class="cx__btn cx__btn--gold" type="button" id="dcvShare"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13V3M6.5 6.2L10 2.8l3.5 3.4M4 10.5V16a1 1 0 001 1h10a1 1 0 001-1v-5.5"/></svg><span>Share</span></button>
+        <button class="cx__btn" type="button" id="dcvCopy"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="2"/><path d="M13 7V5a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2"/></svg><span>Copy link</span></button>
+      </div>
+      <details class="cx__more" id="dcvMore" hidden>
+        <summary>About this card</summary>
+        <dl class="cx__facts" id="dcvFacts"></dl>
+        <p class="cx__note">People for Animals issued this card, and this page shows it as PFA keeps it: the name, the number and its standing come from PFA's own register. Nothing else about the holder is shown. It is a digital card, for display on screen only, and is not to be printed. To ask PFA about it, <a href="ask.html">write to us</a> with its number.</p>
+      </details>
+      <a class="cx__btn cx__btn--wide" id="dcvOther" href="verify-certificate.html" hidden>Check a card or certificate</a>
+      <p class="cx__seal" id="dcvSeal" hidden>Shown from the register of People for Animals</p>
     </div>
-  </section>
-
-  <section class="band dcv-band" id="card">
-    <div class="dcv-card" id="dcvCard" hidden></div>
-    <details class="dcv-more" id="dcvMore" hidden>
-      <summary>About this card</summary>
-      <dl class="cfacts" id="dcvFacts"></dl>
-      <p class="dcv-note">People for Animals issued this card, and this page shows it as PFA keeps it: the name, the number and its standing come from PFA's own register. Nothing else about the holder is shown. To ask PFA about it, <a href="ask.html">write to us</a> with its number.</p>
-    </details>
-    <p class="dcv-other" id="dcvOther" hidden><a class="btn btn--light" href="verify-certificate.html">Check a card or certificate</a></p>
   </section>
 </main>
 
@@ -701,7 +779,7 @@ if (root.document && root.document.head) apply(read());
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="assets/qr.js?v=8b56d1c371"></script>
-<script src="assets/digital-card.js?v=e233681a20"></script>
+<script src="assets/digital-card.js?v=4cc335737c"></script>
 <script>
 (function(){
   'use strict';
@@ -709,47 +787,98 @@ if (root.document && root.document.head) apply(read());
   var D = window.PFADigitalCard;
   var ID = /^PFA-(CCT-[A-Z0-9]{8}|MBR-[A-HJ-NP-Z2-9]{8})$/;
   var line = $('#dcvLine');
+  var stageBox = $('#top');
   function esc(v){ return String(v == null ? '' : v).replace(/[&<>"]/g, function(c){ return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function tell(html, state){ line.innerHTML = html; line.setAttribute('data-state', state || ''); }
-  function lost(html){ tell(html, 'bad'); $('#dcvOther').hidden = false; }
+  var MARK = { bad: 'M4.5 4.5l7 7M11.5 4.5l-7 7', good: 'M3.5 8.5l3 3 6-7' };
+  function pill(text, state){ $('#dcvPillText').textContent = text; if (MARK[state]) $('#dcvPill path').setAttribute('d', MARK[state]); $('#dcvPill').setAttribute('data-state', state); stageBox.setAttribute('data-state', state); }
+  function settled(){ $('#dcvWait').hidden = true; }
+  function lost(html, title){ settled(); pill('Not found', 'bad'); $('#dcvTitle').textContent = title || 'No card here'; tell(html, 'bad'); $('#dcvOther').hidden = false; }
 
   var given = (new URLSearchParams(window.location.search)).get('id') || '';
   var id = String(given).replace(/\s+/g, '').toUpperCase();
-  if (!ID.test(id)) { lost(id ? 'That is not a PFA card address. They look like card?id=PFA-CCT-XXXXXXXX or card?id=PFA-MBR-XXXXXXXX.' : 'Open the link from the email PFA sent with the card, or check a card by its number.'); return; }
-  var here = window.location.origin + window.location.pathname.replace(/\.html$/, '') + '?id=' + encodeURIComponent(id);
+  /* a sample of the card, from the link a super administrator shares: the
+     design made out to nobody, marked Sample, never Verified */
+  var sampleKey = String((new URLSearchParams(window.location.search)).get('sample') || '').replace(/\s+/g, '').toUpperCase();
+  var sampleKind = (new URLSearchParams(window.location.search)).get('kind') === 'member' ? 'member' : 'caregiver';
+  var isSample = /^[A-HJ-NP-Z2-9]{16}$/.test(sampleKey);
+  if (!isSample && !ID.test(id)) { lost(id ? 'That is not a PFA card address. They look like card?id=PFA-CCT-XXXXXXXX or card?id=PFA-MBR-XXXXXXXX.' : 'Open the link from the email PFA sent with the card, or check a card by its number.'); return; }
+  var here = window.location.origin + window.location.pathname.replace(/\.html$/, '') + (isSample ? '?sample=' + sampleKey + '&kind=' + sampleKind : '?id=' + encodeURIComponent(id));
+  var what = 'card'; var whose = '';
 
-  fetch('/api/digital-card?id=' + encodeURIComponent(id), { headers: { Accept: 'application/json' } }).then(function(r){
+  var ask = isSample ? fetch('/api/digital-card?sample=' + sampleKey + '&kind=' + sampleKind, { headers: { Accept: 'application/json' } }) : fetch('/api/digital-card?id=' + encodeURIComponent(id), { headers: { Accept: 'application/json' } });
+  ask.then(function(r){
     return r.json().then(function(d){ return { status: r.status, d: d }; }, function(){ return { status: r.status, d: {} }; });
   }).then(function(x){
+    if (x.status === 404 && isSample) { lost('This sample link is no longer in use. Ask People for Animals for the new one.', 'No sample here'); return; }
     if (x.status === 404) { lost('PFA has not issued a card online with this number. Check the link against the email it came in.'); return; }
-    if (x.status !== 200 || !x.d.found) { tell(esc(x.d.message || 'The card could not be opened just now. Try again in a moment.'), 'bad'); return; }
+    if (x.status !== 200 || !x.d.found) { settled(); pill('Not opened', 'bad'); tell(esc(x.d.message || 'The card could not be opened just now. Try again in a moment.'), 'bad'); return; }
     var d = x.d;
-    var what = d.kind === 'member' ? 'membership card' : 'colony caregiver card';
+    what = d.kind === 'member' ? 'membership card' : 'colony caregiver card';
+    whose = d.name;
+    stageBox.setAttribute('data-kind', d.kind === 'member' ? 'member' : 'caregiver');
     $('#dcvKind').textContent = d.kind === 'member' ? 'Membership card' : 'Colony caregiver card';
-    $('#dcvTitle').textContent = d.name;
-    document.title = d.name + ', ' + what + ' | People for Animals';
+    $('#dcvTitle').textContent = d.sample ? (d.kind === 'member' ? 'The membership card' : 'The colony caregiver card') : d.name;
+    document.title = (d.sample ? 'Sample ' + what : d.name + ', ' + what) + ' | People for Animals';
     var until = d.lifetime ? 'for life' : (d.validUntil ? 'until ' + D.longDate(d.validUntil) : '');
-    if (d.standing === 'valid') tell('<b>Verified.</b> People for Animals issued this ' + what + ' to <b>' + esc(d.name) + '</b>. It is valid ' + esc(until) + '.');
-    else if (d.standing === 'expired') tell('People for Animals issued this ' + what + ' to <b>' + esc(d.name) + '</b>, but it expired on ' + esc(D.longDate(d.validUntil)) + '.', 'bad');
-    else tell('People for Animals revoked this ' + what + (d.withdrawnOn ? ' on ' + esc(D.longDate(d.withdrawnOn)) : '') + '. It is no longer valid.', 'bad');
+    if (d.sample) { pill('Sample', 'sample'); tell('A sample of the ' + what + ' People for Animals issues, to show how it looks. It is made out to nobody and is not a real card.'); }
+    else if (d.standing === 'valid') { pill('Verified', 'good'); tell('<b>Verified.</b> People for Animals issued this ' + what + ' to <b>' + esc(d.name) + '</b>. It is valid ' + esc(until) + '.'); }
+    else if (d.standing === 'expired') { pill('Expired', 'bad'); tell('People for Animals issued this ' + what + ' to <b>' + esc(d.name) + '</b>, but it expired on ' + esc(D.longDate(d.validUntil)) + '.', 'bad'); }
+    else { pill('Revoked', 'bad'); tell('People for Animals revoked this ' + what + (d.withdrawnOn ? ' on ' + esc(D.longDate(d.withdrawnOn)) : '') + '. It is no longer valid.', 'bad'); }
     var box = $('#dcvCard');
+    settled();
     box.hidden = false;
-    D.render(box, Object.assign({}, d, { url: d.url || here }), { root: '', photo: d.photo ? '/api/digital-card?id=' + encodeURIComponent(id) + '&photo=1' : '' });
+    D.render(box, Object.assign({}, d, { url: d.url || here }), { root: '', controls: false, photo: d.photo && !d.sample ? '/api/digital-card?id=' + encodeURIComponent(id) + '&photo=1' : '' });
+    var validWords = d.sample ? (d.lifetime ? 'For life' : 'Three years from issue') : d.standing === 'valid' ? (d.lifetime ? 'For life' : 'Until ' + D.longDate(d.validUntil)) : d.standing === 'expired' ? 'Expired on ' + D.longDate(d.validUntil) : 'Revoked';
+    $('#dcvTiles').innerHTML = '<div class="cx__tile"><span>Card number</span><b>' + esc(d.sample ? 'Given on issue' : d.number) + '</b></div>'
+      + '<div class="cx__tile"><span>Valid</span><b' + (d.standing === 'valid' || d.sample ? '' : ' data-state="bad"') + '>' + esc(validWords) + '</b></div>';
     $('#dcvFacts').innerHTML = '<dt>Card</dt><dd>' + esc(d.kindLabel) + '</dd>'
       + '<dt>Number</dt><dd>' + esc(d.number) + '</dd>'
       + (d.tier ? '<dt>Membership</dt><dd>' + esc(d.tier) + '</dd>' : '')
       + (d.issuedOn ? '<dt>Issued on</dt><dd>' + esc(D.longDate(d.issuedOn)) + '</dd>' : '')
-      + '<dt>Valid</dt><dd>' + esc(d.standing === 'valid' ? (d.lifetime ? 'For life' : 'Until ' + D.longDate(d.validUntil)) : d.standing === 'expired' ? 'Expired on ' + D.longDate(d.validUntil) : 'Revoked') + '</dd>'
+      + '<dt>Valid</dt><dd>' + esc(validWords) + '</dd>'
       + '<dt>Issued by</dt><dd>People for Animals</dd>';
-    $('#dcvMore').hidden = false;
-    $('#dcvActs').hidden = false;
-  }).catch(function(){ tell('The card could not be opened just now. Check your connection and try again.', 'bad'); });
+    (d.sample ? ['#dcvSides', '#dcvTiles', '#dcvActs'] : ['#dcvSides', '#dcvTiles', '#dcvMore', '#dcvActs', '#dcvSeal']).forEach(function(k){ $(k).hidden = false; });
+    sides(box);
+    tilt();
+  }).catch(function(){ settled(); pill('Not opened', 'bad'); tell('The card could not be opened just now. Check your connection and try again.', 'bad'); });
 
+  /* Front and Back: the switch and a tap on the card are one thing */
+  function sides(box){
+    var buttons = Array.prototype.slice.call(document.querySelectorAll('#dcvSides button'));
+    var stage = box.querySelector('.dc__stage');
+    var mark = function(){ var now = box.getAttribute('data-side') === 'back' ? 'back' : 'front'; buttons.forEach(function(b){ b.setAttribute('aria-pressed', String(b.getAttribute('data-side') === now)); }); };
+    buttons.forEach(function(b){ b.addEventListener('click', function(){ var now = box.getAttribute('data-side') === 'back' ? 'back' : 'front'; if (b.getAttribute('data-side') !== now && stage) stage.click(); }); });
+    if (window.MutationObserver) new MutationObserver(mark).observe(box, { attributes: true, attributeFilter: ['data-side'] });
+    mark();
+  }
+  /* with a mouse, the card leans a little toward the pointer; never on touch,
+     and never for someone who has asked for less motion */
+  function tilt(){
+    var card = $('#card');
+    if (!window.matchMedia || !window.matchMedia('(hover:hover) and (pointer:fine)').matches || window.matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+    var lean = card.querySelector('.cx__tilt');
+    card.addEventListener('pointermove', function(e){
+      var r = card.getBoundingClientRect();
+      var x = (e.clientX - r.left) / r.width - .5; var y = (e.clientY - r.top) / r.height - .5;
+      card.setAttribute('data-live', '');
+      lean.style.setProperty('--ry', (x * 7).toFixed(2) + 'deg'); lean.style.setProperty('--rx', (-y * 7).toFixed(2) + 'deg');
+    });
+    card.addEventListener('pointerleave', function(){ card.removeAttribute('data-live'); lean.style.setProperty('--ry', '0deg'); lean.style.setProperty('--rx', '0deg'); });
+  }
+
+  function said(button, text){ var span = button.querySelector('span'); var was = span.textContent; span.textContent = text; setTimeout(function(){ span.textContent = was; }, 2200); }
   var copy = $('#dcvCopy');
-  copy.addEventListener('click', function(){
-    var done = function(){ copy.textContent = 'Link copied'; setTimeout(function(){ copy.textContent = 'Copy link'; }, 2200); };
+  function copyLink(button){
+    var done = function(){ said(button, 'Link copied'); };
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(here).then(done, function(){ window.prompt('Copy this link', here); });
     else window.prompt('Copy this link', here);
+  }
+  copy.addEventListener('click', function(){ copyLink(copy); });
+  var share = $('#dcvShare');
+  share.addEventListener('click', function(){
+    if (navigator.share) navigator.share({ title: (whose ? whose + ', ' : '') + what + ' | People for Animals', url: here }).catch(function(){ /* closed without sharing */ });
+    else copyLink(share);
   });
 })();
 </script>

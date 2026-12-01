@@ -46,11 +46,15 @@
     '.ccx{position:fixed;inset:0;z-index:90;background:var(--paper,#fff);display:flex;flex-direction:column;overflow:hidden}',
     '.ccx[hidden]{display:none}',
     '.ccx__bar{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;padding:16px clamp(16px,3vw,40px);border-bottom:1px solid var(--line)}',
-    '.ccx__bar h2{margin:0;font-family:var(--display,Marcellus,serif);font-weight:400;font-size:26px;flex:1 1 auto}',
+    '.ccx__bar h2{margin:0;font-family:var(--display,Marcellus,serif);font-weight:400;font-size:26px;flex:1 1 240px}',
     '.ccx__views{display:flex;gap:0;border:1px solid var(--ink)}',
     '.ccx__views button{min-height:52px;padding:0 22px;border:0;background:transparent;font:inherit;font-size:16px;font-weight:600;cursor:pointer;color:var(--ink)}',
     '.ccx__views button[aria-pressed="true"]{background:var(--ink);color:#fff}',
     '.ccx__shut{min-height:52px;padding:0 24px;font-size:16px}',
+    '.ccx__shut[hidden],.ccx__sample[hidden]{display:none}',
+    '.ccx__sample{display:grid;gap:10px;padding:16px clamp(16px,3vw,40px);border-bottom:1px solid var(--line);font-size:15px;line-height:1.5}',
+    '.ccx__sample p{margin:0;max-width:80ch}.ccx__samplelink a{text-decoration:underline;overflow-wrap:anywhere}',
+    '.ccx__sample .ccx__pic{display:flex;flex-wrap:wrap;gap:10px}.ccx__sample .ccx__say:empty{display:none}',
     '.ccx__body{flex:1 1 auto;overflow:auto;padding:clamp(16px,3vw,40px)}',
     '.ccx__count{margin:0 0 16px;font-size:18px;color:var(--muted)}.ccx__count b{color:var(--ink)}',
     '.ccx__one{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px 44px;align-items:start;max-width:1200px}',
@@ -129,6 +133,44 @@
   var S = { kind: 'member', items: [], at: 0, view: 'one', changed: null, cache: {}, busy: false };
   var root = null;
 
+  /* ---- a sample card to share, for a super administrator only --------------
+     (owner, 1 Dec 2026: "super admin should have a link to share - sample
+     card- with whoever. only super admin"). The server gives the links to a
+     super administrator and refuses everyone else, so for them the button
+     never shows. */
+  var SAMPLE = { links: null, open: false, said: '' };
+  function sampleLoad() {
+    A.api('/api/admin/digital-cards?sample=1').then(function (r) {
+      SAMPLE.links = r.links || null;
+      var b = root && root.querySelector('[data-ccx="sample"]');
+      if (b && SAMPLE.links) b.hidden = false;
+    }).catch(function () { /* not a super administrator: nothing is shown */ });
+  }
+  function samplePaint() {
+    var box = root.querySelector('[data-ccx-sample]');
+    if (!SAMPLE.open || !SAMPLE.links) { box.hidden = true; box.innerHTML = ''; return; }
+    var url = SAMPLE.links[S.kind === 'caregiver' ? 'caregiver' : 'member'];
+    box.hidden = false;
+    box.innerHTML = '<p><b>Sample ' + (S.kind === 'caregiver' ? 'colony caregiver card' : 'membership card') + ', to share with anyone.</b> The real design on its own page, made out to Your Name and marked Sample. No one\'s details are in it. Only a super administrator sees this link.</p>'
+      + '<p class="ccx__samplelink"><a href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">' + esc(url.replace(/^https?:\/\//, '')) + '</a></p>'
+      + '<p class="ccx__pic"><button type="button" class="ghost" data-ccx="sample-copy">Copy link</button><button type="button" class="ghost" data-ccx="sample-new">Make a new link</button></p>'
+      + '<p class="ccx__say" role="status" aria-live="polite">' + esc(SAMPLE.said) + '</p>';
+  }
+  function sampleDo(what) {
+    if (what === 'sample') { SAMPLE.open = !SAMPLE.open; SAMPLE.said = ''; samplePaint(); return; }
+    var url = SAMPLE.links[S.kind === 'caregiver' ? 'caregiver' : 'member'];
+    if (what === 'sample-copy') {
+      var done = function () { SAMPLE.said = 'Link copied.'; samplePaint(); };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(done, function () { window.prompt('Copy this link', url); });
+      else window.prompt('Copy this link', url);
+      return;
+    }
+    if (SAMPLE.said.indexOf('Press Make a new link again') !== 0) { SAMPLE.said = 'Press Make a new link again to be sure: the link shared so far will stop opening.'; samplePaint(); return; }
+    A.api('/api/admin/digital-cards', { method: 'POST', body: { action: 'sample-renew' } }).then(function (r) {
+      SAMPLE.links = r.links; SAMPLE.said = 'New link made. The old one no longer opens.'; samplePaint();
+    }).catch(function (e) { SAMPLE.said = (e && e.message) || 'A new link could not be made just now.'; samplePaint(); });
+  }
+
   function shell() {
     if (root) return root;
     root = document.createElement('div');
@@ -139,9 +181,12 @@
     root.setAttribute('aria-labelledby', 'ccxTitle');
     root.innerHTML = '<div class="ccx__bar"><h2 id="ccxTitle">Check the cards</h2>'
       + '<div class="ccx__views" role="group" aria-label="How to look at them"><button type="button" data-ccx-view="one" aria-pressed="true">One by one</button><button type="button" data-ccx-view="all" aria-pressed="false">All at once</button></div>'
+      + '<button type="button" class="ghost ccx__shut" data-ccx="sample" hidden>Sample card link</button>'
       + '<button type="button" class="ghost ccx__shut" data-ccx="close">Close</button></div>'
+      + '<div class="ccx__sample" data-ccx-sample hidden></div>'
       + '<div class="ccx__body" data-ccx-body></div>';
     document.body.appendChild(root);
+    sampleLoad();
     root.addEventListener('click', onClick);
     root.addEventListener('submit', function (e) { e.preventDefault(); saveAndNext(); });
     root.addEventListener('input', function (e) { if (e.target && e.target.closest('.ccx__fix')) livePreview(); });
@@ -183,6 +228,119 @@
     });
   }
 
+  /* ---- the card as a picture ------------------------------------------------
+     Owner, 1 Dec 2026: "the card front and back should be downloadable. same
+     applies for catc cards as well. no white borders etc".
+
+     What is saved is the card on this screen, as its holder sees it: the
+     same markup and the same stylesheet, with its fonts, its logo, the
+     signature and the photograph carried inside the picture, drawn flat (one
+     side, not turning, no shadow under it) at 600 dots to the inch across a
+     card 85.6 mm wide: 2022 pixels. A PNG, see-through outside the card's
+     rounded corners, so there is no white edge round it wherever it is
+     placed. Made in this browser; nothing is sent anywhere. */
+  var PX = { w: 856, dpi: 600, mm: 85.6 };
+  var sheet = null;
+  function asDataUrl(url) {
+    return fetch(url, { credentials: 'same-origin' }).then(function (r) {
+      if (!r.ok) throw new Error('A part of the card could not be read.');
+      return r.blob();
+    }).then(function (blob) {
+      return new Promise(function (ok, no) {
+        var fr = new FileReader();
+        fr.onload = function () { ok(String(fr.result)); };
+        fr.onerror = function () { no(new Error('A part of the card could not be read.')); };
+        fr.readAsDataURL(blob);
+      });
+    });
+  }
+  /* the card's stylesheet, its fonts inside it */
+  function cardSheet() {
+    if (sheet) return sheet;
+    var href = new URL('assets/digital-card.css', document.baseURI).href;
+    sheet = fetch(href).then(function (r) { if (!r.ok) throw new Error('The design of the card could not be read.'); return r.text(); }).then(function (css) {
+      var urls = [];
+      css.replace(/url\((["']?)([^"')]+)\1\)/g, function (m, q, u) { if (!/^data:/.test(u) && urls.indexOf(u) === -1) urls.push(u); return m; });
+      return Promise.all(urls.map(function (u) { return asDataUrl(new URL(u, href).href).catch(function () { return ''; }); })).then(function (datas) {
+        urls.forEach(function (u, i) { if (datas[i]) css = css.split(u).join(datas[i]); });
+        return css;
+      });
+    });
+    sheet.catch(function () { sheet = null; });
+    return sheet;
+  }
+  var FLAT = '.dc{max-width:none!important;width:' + PX.w + 'px!important;margin:0!important}'
+    + '.dc__stage{perspective:none!important;cursor:default}'
+    + '.dc__turn,.dc__back{transform:none!important;transition:none!important}'
+    + '.dc__face{backface-visibility:visible!important;-webkit-backface-visibility:visible!important;box-shadow:none!important}'
+    + '.dc__face::after{display:none!important}'
+    + '.dc[data-side="front"] .dc__back,.dc[data-side="back"] .dc__front{display:none!important}'
+    + '.dc__acts,.dc__hint,.dc__noprint{display:none!important}';
+  /* one side of a drawn card, as a PNG blob */
+  function picture(box, side) {
+    var copy = box.cloneNode(true);
+    copy.setAttribute('data-side', side);
+    copy.removeAttribute('data-ccx-card');
+    var imgs = Array.prototype.slice.call(copy.querySelectorAll('img'));
+    var inside = Promise.all(imgs.map(function (img) {
+      var src = img.getAttribute('src') || '';
+      if (!src || /^data:/.test(src)) return null;
+      return asDataUrl(new URL(src, document.baseURI).href).then(function (d) { img.setAttribute('src', d); });
+    }));
+    return Promise.all([cardSheet(), inside]).then(function (x) {
+      var stage = box.querySelector('.dc__stage');
+      var r = stage ? stage.getBoundingClientRect() : { width: 85.6, height: 54 };
+      var h = Math.round(PX.w * ((r.width > 0 && r.height > 0) ? r.height / r.width : 54 / 85.6));
+      var holder = document.createElementNS('http://www.w3.org/1999/xhtml', 'div');
+      holder.setAttribute('style', 'width:' + PX.w + 'px;height:' + h + 'px;margin:0;padding:0');
+      var st = document.createElementNS('http://www.w3.org/1999/xhtml', 'style');
+      st.appendChild(document.createTextNode(x[0] + FLAT));
+      holder.appendChild(st);
+      holder.appendChild(copy);
+      var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + PX.w + '" height="' + h + '" viewBox="0 0 ' + PX.w + ' ' + h + '"><foreignObject x="0" y="0" width="' + PX.w + '" height="' + h + '">'
+        + new window.XMLSerializer().serializeToString(holder) + '</foreignObject></svg>';
+      var k = (PX.mm / 25.4) * PX.dpi / PX.w;
+      var paint = function () {
+        return new Promise(function (ok, no) {
+          var im = new Image();
+          im.onload = function () {
+            var c = document.createElement('canvas');
+            c.width = Math.round(PX.w * k); c.height = Math.round(h * k);
+            var ctx = c.getContext('2d');
+            ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+            ctx.drawImage(im, 0, 0, c.width, c.height);
+            ok(c);
+          };
+          im.onerror = function () { no(new Error('The card could not be made into a picture in this browser.')); };
+          im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+        });
+      };
+      /* drawn twice: the first pass lets the browser take in the fonts and pictures */
+      return paint().then(function () { return new Promise(function (ok) { setTimeout(ok, 250); }); }).then(paint);
+    }).then(function (c) {
+      return new Promise(function (ok, no) {
+        try { c.toBlob(function (blob) { if (blob) ok(blob); else no(new Error('The picture could not be saved.')); }, 'image/png'); } catch (e) { no(new Error('The picture could not be saved in this browser.')); }
+      });
+    });
+  }
+  function download(side, button) {
+    var box = root.querySelector('[data-ccx-card]');
+    var item = S.items[S.at];
+    if (!box || !item || !box.querySelector('.dc__stage')) { say('The card is still being drawn. Try again in a moment.', 'bad'); return; }
+    var words = button.textContent;
+    button.disabled = true; button.textContent = 'Making the picture…';
+    picture(box, side).then(function (blob) {
+      var stem = String(item.number || item.ref || 'card').replace(/[^A-Za-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'card';
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'PFA-' + (S.kind === 'member' ? 'membership' : 'caregiver') + '-card-' + stem + '-' + side + '.png';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+      say('Saved: the ' + side + ' of the card, as a picture (PNG, 2022 pixels across).', 'good');
+    }).catch(function (e) { say((e && e.message) || 'The picture could not be made just now.', 'bad'); })
+      .then(function () { button.disabled = false; button.textContent = words; });
+  }
+
   /* ---- one by one ---- */
   function one() {
     var body = root.querySelector('[data-ccx-body]');
@@ -191,6 +349,9 @@
     var notYet = !item.issued;
     body.innerHTML = '<p class="ccx__count">Card <b>' + (S.at + 1) + '</b> of ' + S.items.length + '</p>'
       + '<div class="ccx__one"><div class="ccx__card"><div class="dc" data-ccx-card><div class="ccx__wait">Drawing the card…</div></div><p class="ccx__tip">This is the card as its holder sees it. Tap it to see the back.</p>'
+      /* the card itself, each side as a picture (owner, 1 Dec 2026: "the card
+         front and back should be downloadable") */
+      + '<p class="ccx__pic ccx__dl"><button type="button" class="ghost" data-ccx="dl-front">Download the front</button><button type="button" class="ghost" data-ccx="dl-back">Download the back</button></p>'
       /* the signature's size and place, for every card of this kind (17 Nov 2026) */
       + (window.PFADigitalCards && window.PFADigitalCards.sigFold ? '<div class="ccx__sig">' + window.PFADigitalCards.sigFold(K[S.kind].api, 'ccx') + '</div>' : '') + '</div>'
       + '<form class="ccx__fix" novalidate>'
@@ -536,11 +697,13 @@
     if (b.hasAttribute('data-ccx-change')) { S.at = Number(b.getAttribute('data-ccx-change')) || 0; S.view = 'one'; paint(); return; }
     var what = b.getAttribute('data-ccx');
     if (what === 'close') return close();
+    if (what === 'sample' || what === 'sample-copy' || what === 'sample-new') return sampleDo(what);
     if (what === 'prev') return move(-1);
     if (what === 'next') return move(1);
     if (what === 'issue') return issueNow();
     if (what === 'issue-all') return issueAll(b);
     if (what === 'photo') { root.querySelector('[data-ccx-file]').click(); return; }
+    if (what === 'dl-front' || what === 'dl-back') { download(what === 'dl-front' ? 'front' : 'back', b); return; }
     if (what === 'ask') return askFor([S.items[S.at]], b);
     if (what === 'ask-all') return askFor(S.items.filter(function (x) { return askable(x) && noPhoto(x); }), b);
     if (what === 'case') { var ref = (S.items[S.at] || {}).ref; close(); if (ref && A.showCase) A.showCase(ref); return; }
@@ -552,6 +715,7 @@
   function open(o) {
     shell();
     S.kind = o.kind === 'caregiver' ? 'caregiver' : 'member';
+    if (root) samplePaint();
     S.items = (o.items || []).slice();
     S.at = Math.max(0, Math.min(S.items.length - 1, Number(o.start) || 0));
     S.view = o.view === 'all' ? 'all' : 'one';
@@ -623,5 +787,5 @@
     }, function (err) { b.disabled = false; tell((err && err.message) || 'That could not be done just now.', 'bad'); });
   });
 
-  window.PFACardCheck = { open: open, close: close, inPlaceOf: inPlaceOf, onClose: function (f) { S.closed = f; } };
+  window.PFACardCheck = { open: open, close: close, inPlaceOf: inPlaceOf, picture: picture, onClose: function (f) { S.closed = f; } };
 })();

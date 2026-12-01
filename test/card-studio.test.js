@@ -40,7 +40,8 @@ function renderer() {
 
 test('the photograph is fitted whole inside its box, in its own proportions, and centred', () => {
   const C = renderer();
-  const well = C.photoWell();
+  /* the room kept for it: all of it, no white border inside (v1.674) */
+  const well = C.photoRoom();
   const close = (a, b) => Math.abs(a - b) < 1e-6;
   for (const [w, h, why] of [[1200, 800, 'a landscape photograph'], [600, 1200, 'a tall one'], [900, 900, 'a square one'], [3000, 4000, 'a phone camera\'s'], [40, 30, 'a tiny one']]) {
     const fit = C.photoFit({ naturalWidth: w, naturalHeight: h });
@@ -48,14 +49,14 @@ test('the photograph is fitted whole inside its box, in its own proportions, and
     assert.ok(fit.x + fit.w <= well.x + well.w + 1e-9 && fit.y + fit.h <= well.y + well.h + 1e-9, `${why}: nothing outside it, so nothing is cut`);
     assert.ok(close(fit.w / fit.h, w / h), `${why}: its own proportions`);
     assert.ok(close(fit.w, well.w) || close(fit.h, well.h), `${why}: as large as the box allows`);
-    assert.ok(close(fit.x - well.x, well.x + well.w - fit.x - fit.w) && close(fit.y - well.y, well.y + well.h - fit.y - fit.h), `${why}: centred`);
+    assert.ok(close(fit.x + fit.w, well.x + well.w) && close(fit.y - well.y, well.y + well.h - fit.y - fit.h), `${why}: against the right edge, centred in the height`);
   }
-  /* and the box sits inside the photograph's border, clear of it */
-  assert.ok(well.w < 192 && well.h < 256, 'inside the white frame of the new-style card (17 Nov 2026)');
+  /* the room is all of the old frame: there is no white border inside it now (v1.674) */
+  assert.ok(well.w === 192 && well.h === 256, 'the whole room, with no white frame taken out of it');
   const source = fs.readFileSync(path.join(ROOT, 'assets', 'caregiver-card.js'), 'utf8');
   const front = source.slice(source.indexOf('function drawFront('), source.indexOf('function drawBack('));
   assert.doesNotMatch(front, /coverDraw|\.clip\(\)/, 'the front never crops: no cover fit, no clipping of the photograph');
-  assert.match(front, /fitWhole\(data\.photoImage, well\)/);
+  assert.match(front, /var fit = photoFrame\(data\.photoImage\);/);
 });
 
 test('A4 paper: each face at 85.6 x 54 mm, inside the template\'s 15 mm margins, nothing overlapping', () => {

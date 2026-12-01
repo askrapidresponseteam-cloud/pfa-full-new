@@ -452,7 +452,8 @@ test('the printed membership card: the owner\'s black template, in Marcellus, no
   assert.doesNotMatch(js, /Cinzel|'PHOTO'|brushed silver/i);
   /* the member's photograph on the right, framed, the name kept clear of it (16 Nov 2026) */
   assert.match(js, /photo: \{ x: 594, y: 138, w: 211, h: 281, r: 12, nameW: 503 \}/);
-  assert.match(js, /var scale = Math\.min\(P\.w \/ photo\.width, P\.h \/ photo\.height\);/, 'the whole photograph, never cut');
+  assert.match(js, /var k = Math\.min\(room\.w \/ iw, room\.h \/ ih\);/, 'the whole photograph, never cut: the frame takes its shape (v1.674)');
+  assert.doesNotMatch(js.slice(js.indexOf('function front('), js.indexOf('function back(')), /fillStyle = '#ffffff'/, 'and no white behind it');
   assert.match(js, /var nameW = withPhoto \? L\.photo\.nameW : L\.left\.w;/);
   assert.match(js, /'A voice for the voiceless\.'/);
   assert.match(js, /'If found, please return it to a PFA centre\.'/);

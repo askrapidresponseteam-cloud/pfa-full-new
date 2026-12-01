@@ -27,7 +27,8 @@ test('the photograph never comes up against the card\'s title', () => {
   const css = read('assets/digital-card.css');
   assert.match(css, /\.dc__front\{[^}]*row-gap:2\.8cqw/);
   assert.match(css, /\.dc__photo\{grid-column:2;grid-row:2;align-self:stretch;justify-self:end;aspect-ratio:3\/4;height:100%;width:auto;max-width:100%;/, 'as tall as its row, no taller');
-  assert.match(css, /\.dc__front\{row-gap:0\}\n\s+\.dc__photo\{grid-column:2;grid-row:1;align-self:start;justify-self:auto;width:34cqw;height:auto;max-width:none;/, 'upright, beside the title as before');
+  /* narrow, the card keeps its shape and its places (v1.674): the photograph stays in its row */
+  assert.doesNotMatch(css, /\.dc__photo\{grid-column:2;grid-row:1;/);
 });
 
 test('the section is Certificates and letters', () => {
