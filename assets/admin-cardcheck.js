@@ -55,6 +55,14 @@
     '.ccx__sample{display:grid;gap:10px;padding:16px clamp(16px,3vw,40px);border-bottom:1px solid var(--line);font-size:15px;line-height:1.5}',
     '.ccx__sample p{margin:0;max-width:80ch}.ccx__samplelink a{text-decoration:underline;overflow-wrap:anywhere}',
     '.ccx__sample .ccx__pic{display:flex;flex-wrap:wrap;gap:10px}.ccx__sample .ccx__say:empty{display:none}',
+    '.ccx__samplegrid{display:grid;grid-template-columns:minmax(0,440px) minmax(0,1fr);gap:20px 32px;align-items:start;margin:6px 0 0}',
+    '.ccx__samplecard{min-width:0}',
+    '.ccx__sampleform{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 16px;min-width:0;max-width:640px}',
+    '.ccx__sampleform label{display:grid;gap:6px;font-size:14px;font-weight:600;min-width:0}.ccx__sampleform label:first-child,.ccx__sampleform .ccx__pic{grid-column:1 / -1}',
+    '.ccx__sampleform input{height:48px;padding:0 12px;border:1px solid var(--ink);border-radius:0;font:inherit;font-size:16px;font-weight:400;color:var(--ink);background:#fff;min-width:0;width:100%;box-sizing:border-box}',
+    '.ccx__sampleform .press{min-height:52px;padding:0 24px;font-size:16px;width:auto}.ccx__sampleform .press:disabled{opacity:.45}',
+    '.ccx__sample .ccx__say[data-tone="bad"]{color:#a3251f}.ccx__sample .ccx__say[data-tone="good"]{color:#1f6b3a}',
+    '@media (max-width:860px){.ccx__samplegrid{grid-template-columns:minmax(0,1fr)}}@media (max-width:480px){.ccx__sampleform{grid-template-columns:minmax(0,1fr)}}',
     '.ccx__body{flex:1 1 auto;overflow:auto;padding:clamp(16px,3vw,40px)}',
     '.ccx__count{margin:0 0 16px;font-size:18px;color:var(--muted)}.ccx__count b{color:var(--ink)}',
     '.ccx__one{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px 44px;align-items:start;max-width:1200px}',
@@ -85,6 +93,7 @@
     '.ccx__who button{min-height:48px;padding:0 20px;font-size:16px;width:auto;margin:0;flex:none}',
     '.ccx__wait{display:grid;place-items:center;aspect-ratio:85.6/54;border:1px dashed var(--line);color:var(--muted);font-size:15px}',
     '@media (max-width:860px){.ccx__one{grid-template-columns:minmax(0,1fr)}.ccx__bar h2{font-size:21px;flex:1 1 0;min-width:0}.ccx__shut{order:2}.ccx__views{order:3;flex:1 1 100%}.ccx__views button{flex:1 1 50%}}',
+    '@media (max-width:560px){.ccx__bar h2{flex:1 1 100%}.ccx__bar .ccx__shut{flex:1 1 auto}}',
     /* Members and Caregivers read alike (17 Nov 2026: "why is the members
        section so diff from colony caregiver"): the same four parts, each
        opening with the register's own control, the register's buttons, and
@@ -138,37 +147,94 @@
      card- with whoever. only super admin"). The server gives the links to a
      super administrator and refuses everyone else, so for them the button
      never shows. */
-  var SAMPLE = { links: null, open: false, said: '' };
+  var SAMPLE = { links: null, cards: null, open: false, said: '', tone: '', form: null, busy: false };
+  var SFIELDS = { member: [['name', 'Name'], ['number', 'Card number'], ['tier', 'Membership'], ['district', 'District'], ['state', 'State']], caregiver: [['name', 'Name'], ['number', 'Card number'], ['district', 'District'], ['state', 'State'], ['validUntil', 'Valid until']] };
+  function sampleKind() { return S.kind === 'caregiver' ? 'caregiver' : 'member'; }
+  function sampleTake(r) { SAMPLE.links = r.links || null; SAMPLE.cards = r.cards || null; SAMPLE.form = null; }
   function sampleLoad() {
     A.api('/api/admin/digital-cards?sample=1').then(function (r) {
-      SAMPLE.links = r.links || null;
+      sampleTake(r);
       var b = root && root.querySelector('[data-ccx="sample"]');
       if (b && SAMPLE.links) b.hidden = false;
     }).catch(function () { /* not a super administrator: nothing is shown */ });
   }
+  /* what is being written for this kind of sample, saved or not */
+  function sampleForm() {
+    var kind = sampleKind();
+    if (!SAMPLE.form || SAMPLE.form.kind !== kind) {
+      var c = (SAMPLE.cards && SAMPLE.cards[kind]) || {};
+      SAMPLE.form = { kind: kind, name: c.name || '', number: c.number || '', tier: c.tier || '', district: c.district || '', state: c.state || '', validUntil: c.validUntil || '', photo: c.photoUrl || '', newPhoto: '', removePhoto: false };
+    }
+    return SAMPLE.form;
+  }
+  function sampleCard() {
+    var f = sampleForm(); var kind = f.kind;
+    var until = f.validUntil;
+    if (kind === 'caregiver' && !until) { var t = new Date(Date.now() + 330 * 60000); until = (t.getUTCFullYear() + 3) + t.toISOString().slice(4, 10); }
+    return { kind: kind, name: f.name || ' ', number: f.number, district: f.district, state: f.state, tier: kind === 'member' ? f.tier : '', validUntil: kind === 'member' ? '' : until, lifetime: kind === 'member', issuedOn: new Date().toISOString().slice(0, 10), standing: 'sample', valid: false, url: SAMPLE.links[kind] };
+  }
+  function sampleDraw() {
+    var box = root.querySelector('[data-ccx-samplecard]');
+    var f = sampleForm();
+    if (box) draw(box, sampleCard(), f.removePhoto ? '' : (f.newPhoto || f.photo)).catch(function () { /* the card's script did not load: the form still saves */ });
+  }
+  function sampleSay(text, tone) { SAMPLE.said = text; SAMPLE.tone = tone || ''; var p = root.querySelector('[data-ccx-samplesay]'); if (p) { p.textContent = text; p.setAttribute('data-tone', SAMPLE.tone); } }
   function samplePaint() {
     var box = root.querySelector('[data-ccx-sample]');
     if (!SAMPLE.open || !SAMPLE.links) { box.hidden = true; box.innerHTML = ''; return; }
-    var url = SAMPLE.links[S.kind === 'caregiver' ? 'caregiver' : 'member'];
+    var kind = sampleKind();
+    var f = sampleForm();
+    var url = SAMPLE.links[kind];
+    var has = !f.removePhoto && (f.newPhoto || f.photo);
     box.hidden = false;
-    box.innerHTML = '<p><b>Sample ' + (S.kind === 'caregiver' ? 'colony caregiver card' : 'membership card') + ', to share with anyone.</b> The real design on its own page, made out to Your Name and marked Sample. No one\'s details are in it. Only a super administrator sees this link.</p>'
+    box.innerHTML = '<p><b>Sample ' + (kind === 'caregiver' ? 'colony caregiver card' : 'membership card') + ', to share with anyone.</b> The real design on its own page, marked Sample and never Verified. Only a super administrator sees this.</p>'
       + '<p class="ccx__samplelink"><a href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">' + esc(url.replace(/^https?:\/\//, '')) + '</a></p>'
       + '<p class="ccx__pic"><button type="button" class="ghost" data-ccx="sample-copy">Copy link</button><button type="button" class="ghost" data-ccx="sample-new">Make a new link</button></p>'
-      + '<p class="ccx__say" role="status" aria-live="polite">' + esc(SAMPLE.said) + '</p>';
+      + '<div class="ccx__samplegrid"><div class="ccx__samplecard" data-ccx-samplecard></div>'
+      + '<div class="ccx__sampleform">'
+      + SFIELDS[kind].map(function (x) { return '<label><span>' + x[1] + (x[0] === 'validUntil' ? ' (empty: three years from today)' : '') + '</span><input ' + (x[0] === 'validUntil' ? 'type="date"' : 'type="text" maxlength="' + (x[0] === 'name' ? 80 : 60) + '"') + ' data-ccx-samplefield="' + x[0] + '" value="' + esc(f[x[0]]) + '"></label>'; }).join('')
+      + '<p class="ccx__pic"><button type="button" class="ghost" data-ccx="sample-photo">' + (has ? 'Change the photograph' : 'Add a photograph') + '</button>'
+      + (has ? '<button type="button" class="ghost" data-ccx="sample-nophoto">Remove the photograph</button>' : '')
+      + '<input type="file" accept="image/png,image/jpeg,image/webp" data-ccx-samplefile hidden></p>'
+      + '<p class="ccx__pic"><button type="button" class="press" data-ccx="sample-save"' + (SAMPLE.busy ? ' disabled' : '') + '>Save the sample</button><button type="button" class="ghost" data-ccx="sample-reset">Put back to Your Name</button></p>'
+      + '</div></div>'
+      + '<p class="ccx__say" data-ccx-samplesay role="status" aria-live="polite" data-tone="' + esc(SAMPLE.tone) + '">' + esc(SAMPLE.said) + '</p>';
+    sampleDraw();
+  }
+  function samplePhoto(file) {
+    if (!file) return;
+    if (!/^image\/(png|jpeg|webp)$/.test(file.type) || file.size > 12e6) { sampleSay('Choose a JPG, PNG or WebP picture.', 'bad'); return; }
+    jpegOf(file).then(function (url) { var f = sampleForm(); f.newPhoto = url; f.removePhoto = false; SAMPLE.said = 'The photograph shows on the sample when you save.'; SAMPLE.tone = ''; samplePaint(); },
+      function (e) { sampleSay((e && e.message) || 'That file could not be opened as a picture.', 'bad'); });
   }
   function sampleDo(what) {
-    if (what === 'sample') { SAMPLE.open = !SAMPLE.open; SAMPLE.said = ''; samplePaint(); return; }
-    var url = SAMPLE.links[S.kind === 'caregiver' ? 'caregiver' : 'member'];
+    if (what === 'sample') { SAMPLE.open = !SAMPLE.open; SAMPLE.said = ''; SAMPLE.tone = ''; samplePaint(); return; }
+    var kind = sampleKind();
+    var url = SAMPLE.links[kind];
+    var f = sampleForm();
     if (what === 'sample-copy') {
-      var done = function () { SAMPLE.said = 'Link copied.'; samplePaint(); };
+      var done = function () { sampleSay('Link copied.', 'good'); };
       if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(done, function () { window.prompt('Copy this link', url); });
       else window.prompt('Copy this link', url);
       return;
     }
-    if (SAMPLE.said.indexOf('Press Make a new link again') !== 0) { SAMPLE.said = 'Press Make a new link again to be sure: the link shared so far will stop opening.'; samplePaint(); return; }
-    A.api('/api/admin/digital-cards', { method: 'POST', body: { action: 'sample-renew' } }).then(function (r) {
-      SAMPLE.links = r.links; SAMPLE.said = 'New link made. The old one no longer opens.'; samplePaint();
-    }).catch(function (e) { SAMPLE.said = (e && e.message) || 'A new link could not be made just now.'; samplePaint(); });
+    if (what === 'sample-photo') { root.querySelector('[data-ccx-samplefile]').click(); return; }
+    if (what === 'sample-nophoto') { f.newPhoto = ''; f.removePhoto = true; SAMPLE.said = 'The photograph comes off the sample when you save.'; SAMPLE.tone = ''; samplePaint(); return; }
+    if (SAMPLE.busy) return;
+    var sent = function (body, good) {
+      SAMPLE.busy = true; sampleSay('Saving…');
+      A.api('/api/admin/digital-cards', { method: 'POST', body: body }).then(function (r) {
+        SAMPLE.busy = false; sampleTake(r); SAMPLE.said = good; SAMPLE.tone = 'good'; samplePaint();
+      }).catch(function (e) { SAMPLE.busy = false; SAMPLE.said = (e && e.message) || 'It could not be saved just now.'; SAMPLE.tone = 'bad'; samplePaint(); });
+    };
+    if (what === 'sample-save') {
+      if (!f.name.trim()) { sampleSay('Write the name to show on the sample.', 'bad'); return; }
+      sent({ action: 'sample-save', kind: kind, name: f.name, number: f.number, tier: f.tier, district: f.district, state: f.state, validUntil: f.validUntil, photo: f.newPhoto || '', removePhoto: f.removePhoto }, 'Saved. The link shows it now.');
+      return;
+    }
+    if (what === 'sample-reset') { sent({ action: 'sample-reset', kind: kind }, 'Put back to Your Name, with no photograph.'); return; }
+    if (SAMPLE.said.indexOf('Press Make a new link again') !== 0) { sampleSay('Press Make a new link again to be sure: the link shared so far will stop opening.'); return; }
+    sent({ action: 'sample-renew' }, 'New link made. The old one no longer opens.');
   }
 
   function shell() {
@@ -189,8 +255,8 @@
     sampleLoad();
     root.addEventListener('click', onClick);
     root.addEventListener('submit', function (e) { e.preventDefault(); saveAndNext(); });
-    root.addEventListener('input', function (e) { if (e.target && e.target.closest('.ccx__fix')) livePreview(); });
-    root.addEventListener('change', function (e) { if (e.target && e.target.hasAttribute('data-ccx-file')) { var f = e.target.files && e.target.files[0]; e.target.value = ''; pickedPhoto(f); } });
+    root.addEventListener('input', function (e) { if (e.target && e.target.closest('.ccx__fix')) livePreview(); var sf = e.target && e.target.getAttribute && e.target.getAttribute('data-ccx-samplefield'); if (sf) { sampleForm()[sf] = e.target.value; sampleDraw(); } });
+    root.addEventListener('change', function (e) { if (e.target && e.target.hasAttribute('data-ccx-samplefile')) { var sp = e.target.files && e.target.files[0]; e.target.value = ''; samplePhoto(sp); return; } if (e.target && e.target.hasAttribute('data-ccx-file')) { var f = e.target.files && e.target.files[0]; e.target.value = ''; pickedPhoto(f); } });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && root && !root.hidden) close(); });
     return root;
   }
@@ -697,7 +763,7 @@
     if (b.hasAttribute('data-ccx-change')) { S.at = Number(b.getAttribute('data-ccx-change')) || 0; S.view = 'one'; paint(); return; }
     var what = b.getAttribute('data-ccx');
     if (what === 'close') return close();
-    if (what === 'sample' || what === 'sample-copy' || what === 'sample-new') return sampleDo(what);
+    if (what && what.indexOf('sample') === 0) return sampleDo(what);
     if (what === 'prev') return move(-1);
     if (what === 'next') return move(1);
     if (what === 'issue') return issueNow();

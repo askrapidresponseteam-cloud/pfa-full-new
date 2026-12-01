@@ -1,3 +1,13 @@
+## v1.675
+
+- **The signature sits where the panel set it on every card, the sample included.** Owner, 1 Dec 2026, of the sample membership card: "Apply the signature position configured in the admin panel to all cards, including the sample link". The sample link was the one place that drew the signature at its starting place and size. The card's address now gives a sample the same setting it gives a real card (one rule, lib/routes/digital-card.js), so the signature's place and size from the panel show on the card online, in Check the cards, in the card studios, in the registers' preview, in the downloads and on the sample.
+- **A super administrator can write the sample card.** Owner, 1 Dec 2026: "Allow the super admin to add a photo and edit the name and other details on the sample card. (both caregiver and membership)". Sample card link in Check the cards now opens the sample for the kind being checked, with the card drawn beside its form:
+  - Name, Card number, District and State for both; Membership for the membership card; Valid until for the colony caregiver card (left empty, it shows three years from today). The card beside the form changes as you type.
+  - Add a photograph, Change the photograph, Remove the photograph. The photograph fills its frame by the same rule as every card.
+  - Save the sample puts it on the link at once (the link does not change). Put back to Your Name clears it. Make a new link keeps what the sample says.
+  - Each kind of card has its own sample. It is still marked Sample on the page and on the card, never Verified, and is not in the register. Only a super administrator can see or change it, and each change is in the audit log.
+- test/sample-card.test.js holds it.
+
 ## v1.674
 
 - **The photograph fills its frame on every card, with no white round it.** Owner, 1 Dec 2026, of Check the cards: "photo should fill. but ensure it is not overzoomed and underzoomed. and the card front and back should be downloadable. same applies for catc cards as well. no white borders etc". The frame now takes the shape of the photograph, so the whole picture is shown at its natural size: nothing is zoomed in (no head or shoulder is cut) and nothing is shrunk into a white box. White bands that the upload editor had baked into a picture (equal on both sides) are set aside, so they no longer show as borders. The same rule on the membership card and the colony caregiver card (CATC, the Community Animal Trained Caregiver card), on screen, in the print file and in the download.

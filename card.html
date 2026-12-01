@@ -818,19 +818,19 @@ if (root.document && root.document.head) apply(read());
     whose = d.name;
     stageBox.setAttribute('data-kind', d.kind === 'member' ? 'member' : 'caregiver');
     $('#dcvKind').textContent = d.kind === 'member' ? 'Membership card' : 'Colony caregiver card';
-    $('#dcvTitle').textContent = d.sample ? (d.kind === 'member' ? 'The membership card' : 'The colony caregiver card') : d.name;
+    $('#dcvTitle').textContent = d.sample && !d.named ? (d.kind === 'member' ? 'The membership card' : 'The colony caregiver card') : d.name;
     document.title = (d.sample ? 'Sample ' + what : d.name + ', ' + what) + ' | People for Animals';
     var until = d.lifetime ? 'for life' : (d.validUntil ? 'until ' + D.longDate(d.validUntil) : '');
-    if (d.sample) { pill('Sample', 'sample'); tell('A sample of the ' + what + ' People for Animals issues, to show how it looks. It is made out to nobody and is not a real card.'); }
+    if (d.sample) { pill('Sample', 'sample'); tell('A sample of the ' + what + ' People for Animals issues, to show how it looks. It is not a real card, and it is not in PFA\'s register.'); }
     else if (d.standing === 'valid') { pill('Verified', 'good'); tell('<b>Verified.</b> People for Animals issued this ' + what + ' to <b>' + esc(d.name) + '</b>. It is valid ' + esc(until) + '.'); }
     else if (d.standing === 'expired') { pill('Expired', 'bad'); tell('People for Animals issued this ' + what + ' to <b>' + esc(d.name) + '</b>, but it expired on ' + esc(D.longDate(d.validUntil)) + '.', 'bad'); }
     else { pill('Revoked', 'bad'); tell('People for Animals revoked this ' + what + (d.withdrawnOn ? ' on ' + esc(D.longDate(d.withdrawnOn)) : '') + '. It is no longer valid.', 'bad'); }
     var box = $('#dcvCard');
     settled();
     box.hidden = false;
-    D.render(box, Object.assign({}, d, { url: d.url || here }), { root: '', controls: false, photo: d.photo && !d.sample ? '/api/digital-card?id=' + encodeURIComponent(id) + '&photo=1' : '' });
-    var validWords = d.sample ? (d.lifetime ? 'For life' : 'Three years from issue') : d.standing === 'valid' ? (d.lifetime ? 'For life' : 'Until ' + D.longDate(d.validUntil)) : d.standing === 'expired' ? 'Expired on ' + D.longDate(d.validUntil) : 'Revoked';
-    $('#dcvTiles').innerHTML = '<div class="cx__tile"><span>Card number</span><b>' + esc(d.sample ? 'Given on issue' : d.number) + '</b></div>'
+    D.render(box, Object.assign({}, d, { url: d.url || here }), { root: '', controls: false, photo: !d.photo ? '' : d.sample ? '/api/digital-card?sample=' + sampleKey + '&kind=' + sampleKind + '&photo=1' : '/api/digital-card?id=' + encodeURIComponent(id) + '&photo=1' });
+    var validWords = d.standing === 'valid' || d.sample ? (d.lifetime ? 'For life' : 'Until ' + D.longDate(d.validUntil)) : d.standing === 'expired' ? 'Expired on ' + D.longDate(d.validUntil) : 'Revoked';
+    $('#dcvTiles').innerHTML = '<div class="cx__tile"><span>Card number</span><b>' + esc(d.number) + '</b></div>'
       + '<div class="cx__tile"><span>Valid</span><b' + (d.standing === 'valid' || d.sample ? '' : ' data-state="bad"') + '>' + esc(validWords) + '</b></div>';
     $('#dcvFacts').innerHTML = '<dt>Card</dt><dd>' + esc(d.kindLabel) + '</dd>'
       + '<dt>Number</dt><dd>' + esc(d.number) + '</dd>'

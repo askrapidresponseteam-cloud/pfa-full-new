@@ -280,8 +280,8 @@ test('the signature on a card online: its own place, set in the panel, saved, lo
   assert.deepEqual([all.memberOnline.x, all.memberOnline.y, all.member.x, all.member.y], [14, -8, 0, 0], 'the printed card keeps its own');
   assert.equal(L.checkCard({ card: 'caregiverOnline', x: 861, y: 0 }).ok, false);
   const route = read('lib/routes/digital-card.js');
-  assert.match(route, /view\.kind === 'member' \? 'memberOnline' : 'caregiverOnline'/);
-  assert.match(route, /view\.sig = \{ x: Number\(sig\.x\) \|\| 0, y: Number\(sig\.y\) \|\| 0, s: Number\(sig\.s\) \|\| 100 \};/);
+  assert.match(route, /kind === 'member' \? 'memberOnline' : 'caregiverOnline'/);
+  assert.match(route, /return \{ x: Number\(sig\.x\) \|\| 0, y: Number\(sig\.y\) \|\| 0, s: Number\(sig\.s\) \|\| 100 \};[\s\S]*view\.sig = await sigOf\(getDb\(\), view\.kind\);/);
   const panel = read('assets/admin-digital-cards.js');
   assert.match(panel, /\(pre === 'dgs' \? 'Signature position online' : 'Signature size and position'\)/, 'apart from the printed card\'s Signature position');
   assert.match(panel, /A\.api\('\/api\/admin\/card-signature', \{ method: 'POST', body: \{ card: SIG\[kind\], x: l\.x, y: l\.y, s: l\.s \|\| 100 \} \}\)/);
