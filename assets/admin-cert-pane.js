@@ -78,6 +78,9 @@
     if (ct.current) return ct.current;
     var d = { kind: ct.kind, colour: colourNow(), name: val('#ctName'), issuedOn: val('#ctOn'), email: val('#ctEmail'), number: '' };
     if (ct.kind === 'internship') { d.startDate = val('#ctFrom'); d.endDate = val('#ctTo'); } else { d.line = val('#ctLine'); d.date = val('#ctDate'); }
+    /* a donor filled in from the Donors list: the gifts this certificate
+       thanks go with it, for as long as the name is still theirs */
+    if (ct.kind === 'donor' && ct.gifts && ct.gifts.name === d.name.trim().toLowerCase()) d.gifts = ct.gifts.refs;
     return d;
   }
   function draw() {
@@ -92,6 +95,9 @@
     var node = $('[data-pane="certificates"]');
     if (!node) return undefined;
     return api('/api/admin/certificates').then(function (d) {
+      /* read afresh (the page opened, Refresh, an email sent): the donors and who was sent what, too */
+      if (window.PFACertDonors && ct.opened) window.PFACertDonors.stale();
+      ct.opened = true;
       ct.rows = d.certificates || [];
       ct.today = d.today || '';
       ct.layout = d.layout || null;
@@ -145,6 +151,8 @@
     var title = c ? spec(c.kind || 'internship') : null;
     node.innerHTML = '<div class="ct">'
       + purpose(c)
+      /* the donors, to thank one by one or together (assets/admin-donors.js, 1 Dec 2026) */
+      + (!c && ct.kind === 'donor' ? '<section class="cd" data-cd-slot="cert" aria-label="Donors"></section>' : '')
       + fields(c)
       + (c
         ? '<div class="ct-issued"><p><b>' + esc(c.number) + '</b> \u00b7 ' + esc(c.name) + ' \u00b7 ' + esc(title.label) + (c.revoked ? ' \u00b7 <span class="flag" data-s="failed">Withdrawn</span>' : '') + '<br><span class="note">Issued ' + esc(dayOf(c.issuedAt || c.issuedOn)) + (c.issuedBy ? ' by ' + esc(c.issuedBy) : '') + '. This is the certificate exactly as issued.</span></p>'
@@ -156,10 +164,11 @@
       + '<div data-sv-slot></div>'
       + '<figure class="ct-preview"><canvas id="ctCanvas" width="1120" height="792" aria-label="The certificate as it will print"></canvas>'
       + '<figcaption>' + (c ? 'Downloads as an A4 landscape PDF, or a PNG at print quality.' : 'Drawn as you type. The certificate number is given when you issue it, and is kept so the certificate can be checked.') + '</figcaption></figure>'
-      + list()
+      + '<div data-ct-list>' + list() + '</div>'
       + '</div>';
     if (said && !c) say($('[data-pane="certificates"] [data-ct-say]'), said.text, said.tone);
     placeVault();
+    if (window.PFACertDonors) window.PFACertDonors.mount($('[data-pane="certificates"] [data-cd-slot]'));
     if (C()) C().load().then(draw, function () { draw(); });
     draw();
   }
@@ -199,6 +208,7 @@
     var keep = { name: val('#ctName'), issuedOn: val('#ctOn'), email: val('#ctEmail') };
     ct.kind = e.target.value;
     ct.colour = '';
+    ct.gifts = null;
     render();
     ['name', 'issuedOn', 'email'].forEach(function (k) { var el = $({ name: '#ctName', issuedOn: '#ctOn', email: '#ctEmail' }[k]); if (el && keep[k]) el.value = keep[k]; });
     draw();
@@ -228,6 +238,8 @@
       api('/api/admin/certificates', { method: 'POST', body: body }).then(function (r) {
         ct.current = r.certificate;
         ct.rows.unshift(r.certificate);
+        ct.gifts = null;
+        if (window.PFACertDonors) window.PFACertDonors.stale();
         render();
       }).catch(function (err) {
         b.disabled = false;
@@ -248,6 +260,7 @@
     if (what === 'new') {
       var was = ct.current;
       ct.current = null;
+      ct.gifts = null;
       if (was) { ct.kind = was.kind || 'internship'; ct.colour = was.colour === spec(ct.kind).colour ? '' : (was.colour || ''); }
       render();
       var n = $('#ctName'); if (n) { n.value = ''; n.focus(); }
@@ -268,6 +281,7 @@
         ct.withdrawing = '';
         ct.rows = ct.rows.map(function (x) { return x.number === number ? r.certificate : x; });
         if (ct.current && ct.current.number === number) ct.current = r.certificate;
+        if (window.PFACertDonors) window.PFACertDonors.stale();
         render();
         var d3 = $('[data-pane="certificates"] details.ct-list'); if (d3) d3.open = true;
       }).catch(function (err) {
@@ -287,10 +301,36 @@
     var p = ct.seed;
     ct.seed = null;
     if (!p) return;
-    [['#ctName', p.name], ['#ctEmail', p.email], ['#ctFrom', p.startDate], ['#ctTo', p.endDate]].forEach(function (x) { var el = $(x[0]); if (el && x[1]) el.value = x[1]; });
+    [['#ctName', p.name], ['#ctEmail', p.email], ['#ctFrom', p.startDate], ['#ctTo', p.endDate], ['#ctLine', p.line], ['#ctDate', p.date]].forEach(function (x) { var el = $(x[0]); if (el && x[1] != null && (x[1] || p.exact)) el.value = x[1]; });
+    ct.gifts = p.gifts && p.gifts.length ? { name: String(p.name || '').trim().toLowerCase(), refs: p.gifts } : null;
     draw();
     var n = $('#ctName'); if (n) n.focus();
   }
+  /* A donor from the Donors list, into the form as it stands (the colour and
+     the day of issue kept), to change by hand and issue. */
+  function fill(p) {
+    if (ct.current || ct.kind !== 'donor') return;
+    ct.seed = Object.assign({ exact: true }, p);
+    seed();
+    var f = $('[data-pane="certificates"] .ct-fields');
+    if (f) f.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+  /* certificates issued from the Donors list join the list of issued ones */
+  function added(rows) {
+    (rows || []).forEach(function (r) {
+      var i = -1;
+      ct.rows.forEach(function (x, k) { if (x.number === r.number) i = k; });
+      if (i === -1) ct.rows.unshift(r); else ct.rows[i] = r;
+    });
+    var holder = $('[data-pane="certificates"] [data-ct-list]');
+    if (!holder) return;
+    var old = holder.querySelector('details.ct-list');
+    var was = Boolean(old && old.open);
+    holder.innerHTML = list();
+    var now = holder.querySelector('details.ct-list');
+    if (now) now.open = was;
+  }
 
-  window.PFACertPane = { open: open, prefill: prefill, rows: function () { return ct.rows; }, data: data, draw: draw };
+  window.PFACertPane = { open: open, prefill: prefill, rows: function () { return ct.rows; }, data: data, draw: draw,
+    fill: fill, added: added, colour: colourNow, issuedOn: function () { return val('#ctOn') || ct.today; }, today: function () { return ct.today; } };
 }());

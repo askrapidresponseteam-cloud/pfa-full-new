@@ -212,7 +212,7 @@ test('wiring: the studio\'s three choices, the editor in its own file and in the
   const studio = read('assets/admin-letters.js');
   assert.match(studio, /\['fc-receipt', 'Foreign contribution receipt'\], \['fc-uc', 'Utilization certificate'\]/);
   assert.match(studio, /sc\.src = 'assets\/admin-fcdocs\.js'/);
-  assert.match(studio, /window\.PFALetters = \{ pane: render, draw: draw \}/);
+  assert.match(studio, /window\.PFALetters = \{ pane: render, draw: draw, drawInto: drawInto,/);
   const ed = read('assets/admin-fcdocs.js');
   assert.match(ed, /window\.PFAFcDocs = \{ show: show \}/);
   assert.match(ed, /data-fc="tpl-save"/);

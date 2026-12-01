@@ -35,6 +35,7 @@
     '.ls-modes button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--ink);font-weight:600}',
     '.ls-modes button:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}',
     '.ls{display:grid;grid-template-columns:minmax(300px,400px) minmax(0,1fr);gap:28px;align-items:start}',
+    '.ls-donors{margin:0 0 26px;max-width:1080px}',
     '@media (max-width:1100px){.ls{grid-template-columns:minmax(0,1fr)}}',
     '.ls-form{display:grid;gap:14px;min-width:0}',
     '.ls-form label{display:grid;gap:6px;font-size:12px;color:var(--muted)}',
@@ -113,11 +114,13 @@
       S.letters = d.letters || [];
       S.places = Object.assign(placesDefault(), stored(PLACES) || {});
       var draft = stored(DRAFT);
-      node.innerHTML = modes('letters') + '<div class="ls"><div class="ls-form" data-ls-form></div><div class="ls-view" data-ls-view aria-label="The letter as it will be issued"><p class="ls-viewbar"><span>The letter, as it will be issued</span><span data-ls-pages></span></p><div data-ls-pagesbox></div></div></div>'
+      /* the donors, for the certificate of appreciation (assets/admin-donors.js, 1 Dec 2026) */
+      node.innerHTML = modes('letters') + '<section class="cd ls-donors" data-cd-slot="letter" aria-label="Donors" hidden></section><div class="ls"><div class="ls-form" data-ls-form></div><div class="ls-view" data-ls-view aria-label="The letter as it will be issued"><p class="ls-viewbar"><span>The letter, as it will be issued</span><span data-ls-pages></span></p><div data-ls-pagesbox></div></div></div>'
         + '<div class="ls-list"><h3>Letters issued</h3><div data-ls-list></div></div>';
       form(draft);
       list();
       preview(true);
+      donorsShown();
     }).catch(function (e) { A.fail(node, e); });
   }
 
@@ -162,6 +165,16 @@
     issueBox();
   }
 
+  /* the donors show with the certificate of appreciation, the letter that thanks a gift */
+  function donorsShown() {
+    var slot = $('[data-pane="letters"] [data-cd-slot="letter"]');
+    var D = window.PFADonors && window.PFADonors.letters;
+    if (!slot || !D) return;
+    var on = Boolean(field('kind')) && field('kind').value === 'appreciation';
+    if (slot.hidden === !on && on) { D.repaint(); return; }
+    slot.hidden = !on;
+    if (on) D.mount(slot);
+  }
   function field(name) { return $('[data-ls-form] [name="' + name + '"]'); }
   function values() {
     var get = function (n) { var el = field(n); return el ? el.value : ''; };
@@ -171,7 +184,9 @@
       kind: get('kind'), date: get('date'), recipient: get('recipient'), subject: get('subject'), salutation: get('salutation'),
       body: get('body'), closing: get('closing'), signed: field('signed').checked, sealed: field('sealed').checked, signName: get('signName'), layout: layout,
       email: get('email').trim(), person: S.person ? { id: S.person.id, name: S.person.name, email: S.person.email, mobile: S.person.mobile } : null,
-      amount: S.shownAmount, donation: S.donation === 'all' ? '' : S.donation
+      amount: S.shownAmount, donation: S.donation === 'all' ? '' : S.donation,
+      /* a donor put in from the Donors list: every gift this letter thanks */
+      gifts: S.person && S.gifts && S.gifts.name === S.person.name ? S.gifts.refs : undefined
     };
   }
   function keepDraft() { var v = values(); v.person = S.person; v.shownName = S.shownName; v.shownAmount = S.shownAmount; store(DRAFT, v); store(PLACES, v.layout); }
@@ -216,6 +231,7 @@
   function addressFor(p) { return namesThem(S.shownName) ? (p.addressBlock || '') : (p.recipient || p.name); }
   function pick(p) {
     S.person = p;
+    S.gifts = null;
     field('recipient').value = addressFor(p);
     field('email').value = p.email || '';
     /* their name where the letter says [Name], or where the last one chosen was */
@@ -289,8 +305,9 @@
     return lib;
   }
   function bytesOf(b64) { var s = atob(b64); var u = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u; }
-  function draw(b64) {
-    var holder = $('[data-ls-pagesbox]');
+  function draw(b64) { return drawInto($('[data-ls-pagesbox]'), b64, $('[data-ls-pages]')); }
+  /* a PDF's pages into any holder (the Donors list's preview uses it too) */
+  function drawInto(holder, b64, count) {
     return pdfjs().then(function (p) { return p.getDocument({ data: bytesOf(b64) }).promise; }).then(function (doc) {
       var width = Math.min(794, holder.clientWidth || 794);
       var ratio = Math.min(3, Math.max(1, window.devicePixelRatio || 1));
@@ -310,7 +327,7 @@
         }(i));
       }
       /* swapped in whole, so the page does not jump while it draws */
-      return chain.then(function () { holder.replaceChildren.apply(holder, made); $('[data-ls-pages]').textContent = doc.numPages + (doc.numPages === 1 ? ' page' : ' pages'); });
+      return chain.then(function () { holder.replaceChildren.apply(holder, made); if (count) count.textContent = doc.numPages + (doc.numPages === 1 ? ' page' : ' pages'); });
     });
   }
   function preview(now) {
@@ -329,7 +346,30 @@
       });
     }, now ? 0 : 600);
   }
-  function changed() { keepDraft(); S.issued = null; issueBox(); preview(false); }
+  function changed() { keepDraft(); S.issued = null; issueBox(); preview(false); donorsShown(); }
+  /* A donor from the Donors list into the form: their name, address and
+     email, and the sum of the gifts not yet thanked, to change and issue. */
+  function choose(d) {
+    pick(d);
+    if (d.thanks && d.thanks.length) {
+      S.gifts = { name: d.name, refs: d.thanks };
+      S.donation = d.thanks.length > 1 ? '' : d.thanks[0];
+      setAmount(d.amount);
+      amountBox();
+      keepDraft();
+    }
+    var box = $('[data-ls-who]');
+    if (box) box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+  /* letters issued from the Donors list join the list of those issued */
+  function added(rows) {
+    (rows || []).forEach(function (r) {
+      var at = -1;
+      S.letters.forEach(function (l, i) { if (l.number === r.number) at = i; });
+      if (at === -1) S.letters.unshift(r); else S.letters[at] = r;
+    });
+    list();
+  }
 
   /* ---- issuing ------------------------------------------------------------- */
   function issueBox() {
@@ -363,6 +403,7 @@
       issueBox();
       list();
       draw(d.pdf);
+      if (window.PFADonors) window.PFADonors.letters.stale();
     }).catch(function (e) {
       btn.disabled = false; btn.removeAttribute('data-sure'); btn.textContent = 'Issue the letter';
       say($('[data-ls-say]'), e.message, 'bad');
@@ -425,6 +466,7 @@
     say($('[data-lsm-say]', dlg), 'Sending...', '');
     api('/api/admin/letters', { method: 'POST', body: { action: 'email', number: M.number, email: M.to } }).then(function (d) {
       S.letters = S.letters.map(function (l) { return l.number === d.letter.number ? d.letter : l; });
+      if (window.PFADonors) window.PFADonors.letters.stale();
       if (S.issued && S.issued.number === d.letter.number) S.issued = d.letter;
       list();
       closeMail();
@@ -452,6 +494,7 @@
     btn.disabled = true;
     api('/api/admin/letters', { method: 'POST', body: { action: 'withdraw', number: number, reason: reason } }).then(function (d) {
       S.letters = S.letters.map(function (l) { return l.number === number ? d.letter : l; });
+      if (window.PFADonors) window.PFADonors.letters.stale();
       list();
       say($('[data-ls-say]'), number + ' is withdrawn.', 'good');
     }).catch(function (e) { btn.disabled = false; say($('[data-ls-say]'), e.message, 'bad'); });
@@ -476,6 +519,7 @@
     if (t.hasAttribute('data-ls-money')) return setAmount(moneyTyped(t.value));
     if (t.hasAttribute('data-ls-donation')) {
       S.donation = t.value;
+      S.gifts = null;
       var chosen = ((S.person && S.person.donations) || []).filter(function (d) { return d.reference === t.value; })[0];
       if (chosen) return setAmount(chosen.money);
       if (t.value === 'all') return setAmount($('[data-ls-amount]').getAttribute('data-total'));
@@ -510,9 +554,9 @@
     if (b.hasAttribute('data-ls-mail')) return mail(b.getAttribute('data-ls-mail'));
     if (b.hasAttribute('data-ls-off')) return withdraw(b.getAttribute('data-ls-off'), b);
     var what = b.getAttribute('data-ls');
-    if (what === 'change') { S.person = null; who(); var f = $('[data-ls-find]'); if (f) f.focus(); keepDraft(); return; }
+    if (what === 'change') { S.person = null; S.gifts = null; who(); var f = $('[data-ls-find]'); if (f) f.focus(); keepDraft(); return; }
     if (what === 'issue') return issue(b);
-    if (what === 'new') { S.issued = null; S.person = null; S.shownName = ''; S.shownAmount = ''; S.donation = ''; store(DRAFT, null); form(null); preview(true); return; }
+    if (what === 'new') { S.issued = null; S.person = null; S.gifts = null; S.shownName = ''; S.shownAmount = ''; S.donation = ''; store(DRAFT, null); form(null); preview(true); donorsShown(); return; }
     if (what === 'places') {
       var d = placesDefault();
       Object.keys(d).forEach(function (k) { var el = field(k); if (el) { el.value = d[k]; var out = $('[data-ls-out="' + k + '"]'); if (out) out.textContent = d[k] + ' ' + S.setup.layout[k].unit; } });
@@ -529,5 +573,5 @@
     }
   });
 
-  window.PFALetters = { pane: render, draw: draw };
+  window.PFALetters = { pane: render, draw: draw, drawInto: drawInto, values: values, shown: function () { return { name: S.shownName || '', amount: S.shownAmount || '' }; }, choose: choose, added: added };
 }());

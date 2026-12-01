@@ -38,7 +38,7 @@
   function open(cert) {
     state = { cert: cert, token: '', to: cert.email || '' };
     dlg.innerHTML = '<div class="rgm-head"><h3>Check the email before it goes</h3>'
-      + '<p class="rgm-sub">' + esc(cert.number) + ' · ' + esc(cert.name) + ', ' + esc(long(cert.startDate)) + ' to ' + esc(long(cert.endDate)) + '. The certificate goes as an A4 PDF, and the email links to the public check.</p></div>'
+      + '<p class="rgm-sub">' + esc(cert.number) + ' · ' + esc(cert.name) + ', ' + esc((cert.kind || 'internship') === 'internship' ? long(cert.startDate) + ' to ' + long(cert.endDate) : (cert.line || (window.PFACertificate ? window.PFACertificate.lineOf(cert) : ''))) + '. The certificate goes as an A4 PDF, and the email links to the public check.</p></div>'
       + '<div class="rgm-cards">'
       + '<article class="rgm-card"><p class="rgm-to"><b>The certificate, attached</b><span>PFA-' + esc(cert.kind || 'internship') + '-certificate-' + esc(cert.number) + '.pdf</span></p><canvas class="ctm-cert" width="1120" height="792" aria-label="The certificate as it will be attached"></canvas></article>'
       + '<article class="rgm-card"><p class="rgm-to"><label for="ctmTo"><b>To</b></label><input id="ctmTo" class="ctm-to" type="email" maxlength="254" autocomplete="off" value="' + esc(state.to) + '" placeholder="Their email"></p><p class="rgm-subj" data-ctm-subj></p><iframe class="rgm-frame" sandbox="" title="The email" data-ctm-frame></iframe><p class="rgm-why" data-ctm-why hidden></p></article>'
