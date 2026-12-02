@@ -490,7 +490,12 @@
     } else if (playable(u) || framed(u)) {
       var still = plate(u) + (p ? '<img src="' + esc(p) + '" alt="" loading="lazy" decoding="async" onerror="' + SWAP + '">'
         : m.kind === 'file' && !u.noPicture ? '<video src="' + esc(m.url) + '#t=1" muted playsinline preload="metadata" aria-hidden="true"></video>' : '');
-      media = '<button type="button" class="upd__media" data-play="' + i + '" aria-label="' + esc(watchWord(u) + ': ' + u.title) + '">' + still +
+      /* a reel stands tall wherever it is from, Instagram as Facebook, so
+         two reels side by side are the same shape with their words beside
+         them (owner, 2 Dec 2026, of an Instagram reel shown wide with its
+         words under it next to a Facebook reel shown tall with its words
+         beside it: "why is 1 up and 1 down..NCTs order is the standard") */
+      media = '<button type="button" class="upd__media' + (m.reel ? ' upd__media--tall' : '') + '" data-play="' + i + '" aria-label="' + esc(watchWord(u) + ': ' + u.title) + '">' + still +
         '<span class="upd__play"><span class="upd__chip">' + PLAY + '</span>' + esc(watchWord(u)) + '</span></button>';
     } else if (u.photo && !u.noPicture) {
       media = '<figure class="upd__media upd__media--still" style="margin:0">' + plate(u) + '<img src="' + esc(u.photo) + '" alt="' + esc(u.photoAlt || '') + '" loading="lazy" decoding="async" onerror="' + SWAP + '"></figure>';

@@ -1,3 +1,8 @@
+## v1.678
+
+- **Videos in the Newsroom share one layout.** Owner, 2 Dec 2026, of two reels side by side, one wide with its words under it and one tall with its words beside it: "why is 1 up and 1 down..NCTs order is the standard". Only a Facebook reel was drawn tall; an Instagram reel was drawn wide like a film, so the two cards came out in different shapes. Now every reel stands tall wherever it is from, and in Videos every card is the same: the film on the left, its tag, date, title and words beside it, two to a row. A wide film lies wide but keeps its words beside it too. An odd one at the end takes the whole row, so no half row is left empty. On a phone they stay one under another, as before.
+- test/site-updates.test.js holds it.
+
 ## v1.677
 
 - **The back of a card is clean on a phone.** Owner, 1 Dec 2026, of the sample membership card on an iPhone, where the back showed the front through it, mirrored (the photograph, the name and the logo over the back's own words): "on laptop front and back looks perfect. but on mobile back is fucked up. FIX". The card relied on the browser to stop drawing the face that is turned away. Every browser on an iPhone (they all use Apple's WebKit engine) stops doing that once anything above the card is itself transformed or animated, which the new premium page did. Two changes:

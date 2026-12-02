@@ -351,3 +351,12 @@ test('a Facebook film is covered by its own picture whenever it is not playing, 
   assert.match(css, /\.upd-fbcover\{position:absolute;inset:0;z-index:2;/);
   assert.match(css, /\.upd-fbwrap > \.upd-fbcover\{bottom:64px;/, 'Facebook\'s own controls along the foot stay free');
 });
+
+test('videos in the Newsroom share one layout: every reel stands tall, and the film sits beside its words (owner, 2 Dec 2026: "why is 1 up and 1 down..NCTs order is the standard")', () => {
+  const js = fs.readFileSync(path.join(__dirname, '..', 'assets/updates.js'), 'utf8');
+  const css = fs.readFileSync(path.join(__dirname, '..', 'assets/updates.css'), 'utf8');
+  assert.match(js, /class="upd__media' \+ \(m\.reel \? ' upd__media--tall' : ''\) \+ '" data-play="/, 'an Instagram reel is tall, as a Facebook reel is');
+  assert.match(css, /#videos \.upd__list:not\(\[data-n="1"\]\)\{grid-template-columns:repeat\(2,minmax\(0,1fr\)\)\}/, 'two to a row');
+  assert.match(css, /#videos \.upd__list:not\(\[data-n="1"\]\) \.upd__item:has\(> \.upd__media\) > :not\(\.upd__media\)\{grid-column:2\}/, 'the words beside the film, never under it');
+  assert.match(css, /#videos \.upd__list:not\(\[data-n="1"\]\) \.upd__item:not\(\[hidden\]\):last-child:nth-child\(odd\)\{grid-column:1 \/ -1\}/, 'an odd one out leaves no half row empty');
+});

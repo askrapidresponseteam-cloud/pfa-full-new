@@ -108,6 +108,17 @@ html.header-on-dark header.site .pfa-bell__count{box-shadow:none}
   .upd__list[data-n="1"] .upd__item > .upd__media:not(.upd__media--tall){width:100%}
   .upd__list:not([data-n="1"]) .upd__item:not(:has(> .upd__media--tall)) > *{grid-column:auto}
   .upd__item > .upd__acts{margin-top:4px}
+  /* Videos, two or more: one standard for every one of them, the film on the
+     left and its words beside it, two to a row (owner, 2 Dec 2026: "why is 1
+     up and 1 down..NCTs order is the standard"). A reel stands tall, a wide
+     film lies wide; neither puts its words underneath. An odd one out at the
+     end takes the whole row, so no half of it is left empty. */
+  #videos .upd__list:not([data-n="1"]){grid-template-columns:repeat(2,minmax(0,1fr))}
+  #videos .upd__list:not([data-n="1"]) .upd__item:has(> .upd__media){grid-column:auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-auto-rows:min-content;column-gap:clamp(18px,2.2vw,28px);row-gap:12px;align-content:start}
+  #videos .upd__list:not([data-n="1"]) .upd__item:has(> .upd__media--tall){grid-template-columns:min(270px,44%) minmax(0,1fr)}
+  #videos .upd__list:not([data-n="1"]) .upd__item:has(> .upd__media) > .upd__media{grid-column:1;grid-row:1 / span 6;align-self:start;width:100%}
+  #videos .upd__list:not([data-n="1"]) .upd__item:has(> .upd__media) > :not(.upd__media){grid-column:2}
+  #videos .upd__list:not([data-n="1"]) .upd__item:not([hidden]):last-child:nth-child(odd){grid-column:1 / -1}
 }
 .upd__type{position:absolute;inset:0;display:grid;place-items:center;font-size:12px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.6)}
 .upd__meta{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:0;font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#5a5a5a}
