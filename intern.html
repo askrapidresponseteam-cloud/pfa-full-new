@@ -699,6 +699,9 @@ if (root.document && root.document.head) apply(read());
         </div>
       </div>
 
+      <!-- the timesheet and the examination (2 Dec 2026): assets/intern-work.js -->
+      <div class="tile" id="dbWork" hidden></div>
+
       <nav class="weeks" id="dbWeeks" aria-label="Weeks"></nav>
       <div class="wkhead"><h2 id="dbWkTitle"></h2><p id="dbWkSum"></p></div>
       <div class="tasks" id="dbTasks"></div>
@@ -748,6 +751,8 @@ if (root.document && root.document.head) apply(read());
     </div>
 
     <div class="qz" id="ipQuiz" hidden></div>
+    <div id="ipSheet" hidden></div>
+    <div id="ipExam" hidden></div>
   </section>
 </main>
 
@@ -859,6 +864,7 @@ if (root.document && root.document.head) apply(read());
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="assets/intern-quiz.js"></script>
+<script src="assets/intern-work.js"></script>
 <script src="assets/law-quiz-sample.js"></script>
 <script src="assets/india-districts.js"></script>
 <script src="assets/intern-shelter.js"></script>
@@ -880,7 +886,7 @@ if (root.document && root.document.head) apply(read());
   function tell(text, bad) { say.textContent = text || ''; say.setAttribute('data-state', bad ? 'bad' : ''); }
   function esc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function view(id) {
-    ['#ipLoading', '#ipSignin', '#ipOnce', '#ipDash', '#ipQuiz'].forEach(function (s) { $(s).hidden = s !== id; });
+    ['#ipLoading', '#ipSignin', '#ipOnce', '#ipDash', '#ipQuiz', '#ipSheet', '#ipExam'].forEach(function (s) { $(s).hidden = s !== id; });
   }
   function api(path, opts) {
     var o = opts || {};
@@ -1002,6 +1008,7 @@ if (root.document && root.document.head) apply(read());
     $('#ipWho').hidden = false;
     $('#ipWho').textContent = data.intern.name + ' · ' + data.intern.internId + (b ? ' · ' + b.name : '');
     $('#dbId').textContent = 'Signed in as ' + data.intern.internId;
+    if (window.PFAInternWork) window.PFAInternWork.card();
     if (!b) { tell('Your batch is not set up yet. PFA has been told.'); return; }
     var n = b.weeks.length;
     if (!week) week = Math.min(Math.max(b.week || 1, 1), n);
@@ -1239,6 +1246,7 @@ if (root.document && root.document.head) apply(read());
 
   var root = window;
   if (root.PFAShelter) root.PFAShelter.init({ api: api, esc: esc, done: function (d, text) { data = d; draw(); tell(text); } });
+  if (root.PFAInternWork) root.PFAInternWork.init({ api: api, esc: esc, when: when, view: view, reload: load });
   if (root.PFAQuiz) root.PFAQuiz.init({
     api: api, esc: esc, when: when, view: view, reload: load,
     data: function () { return data; },

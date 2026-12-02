@@ -131,6 +131,15 @@ exports.caregiverEmailWorker = onSchedule(
     } catch (error) {
       console.error('unit weekly reports failed', String(error && error.message).slice(0, 300));
     }
+    /* intern timesheets: the report to the forms inbox, reminders to interns,
+       and examination attempts whose time ran out (lib/intern-work-mail.js) */
+    try {
+      const { getDb } = require('./lib/firebase.js');
+      const did = await require('./lib/intern-work-mail.js').tick(getDb());
+      if (did.reports || did.exam) console.log('intern work', JSON.stringify(did));
+    } catch (error) {
+      console.error('intern work tick failed', String(error && error.message).slice(0, 300));
+    }
     /* letters of thanks to donors, when the panel has set them to go by
        themselves: every week, every month or once (lib/donor-letters-auto.js) */
     try {

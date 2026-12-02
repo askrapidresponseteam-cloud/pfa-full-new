@@ -67,6 +67,7 @@ const PANEL_PAGES = ['admin.html'];
    is not in this list, so adding a <script> to the panel cannot quietly ship
    a panel that half loads. */
 const PANEL_ASSETS = [
+  'assets/admin-intern-work.js',
   'assets/card-fields.js',
   'assets/card-print.js',
   'assets/caregiver-card.js',

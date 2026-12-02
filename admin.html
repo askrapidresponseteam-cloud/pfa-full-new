@@ -5024,8 +5024,11 @@ window.addEventListener('unhandledrejection', function (event) {
     out.push('<details class="fold"' + (ip.editing ? ' open' : '') + '><summary>' + (bs.length ? 'A new batch, or edit one' : 'A new batch') + '</summary>' + (bs.length ? '<div class="ip-bar"><label for="ipBatch">Batch to edit</label><select id="ipBatch">' + bs.map(function (b) {
       return '<option value="' + esc(b.batchId) + '"' + (b.batchId === ip.batch ? ' selected' : '') + '>' + esc(b.name) + ' · from ' + esc(b.startDate) + ' · ' + b.interns + ' interns' + (b.status === 'closed' ? ' · closed' : '') + '</option>';
     }).join('') + '</select></div>' : '') + ipBatchForm() + '</details>');
+    var W = window.PFAInternWorkAdmin;
+    if (W) out.push(W.slot());
     out.push('</div>');
     node.innerHTML = out.join('');
+    if (W) W.after(node);
     if (said) say($('[data-ip-say]'), said.text, said.tone);
   }
   function ipReviewRow(w) {
@@ -6283,6 +6286,7 @@ window.addEventListener('unhandledrejection', function (event) {
 <script src="assets/admin-cardcheck.js"></script>
 <script src="assets/admin-intern-time.js"></script>
 <script src="assets/admin-intern-list.js"></script>
+<script src="assets/admin-intern-work.js"></script>
 <script src="assets/admin-case-nav.js"></script>
 <script src="assets/admin-analytics.js"></script>
 <script src="assets/admin-certificates.js"></script>
