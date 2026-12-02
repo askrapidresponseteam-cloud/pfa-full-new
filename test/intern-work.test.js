@@ -457,3 +457,30 @@ test('the panel: the dashboard is an asset, mounted in the Internship section an
   assert.doesNotMatch(js, /AI-proof|cheat-proof/i);
   assert.doesNotMatch(js + read('assets/intern-work.js'), /[\u2013\u2014\u2192]/);
 });
+
+test('an intern who is done cannot sign in: closed with the certificate, by hand, and reopened by a super administrator only', async () => {
+  const S = require('../lib/intern-store');
+  const read = (rel) => require('fs').readFileSync(require('path').join(__dirname, '..', rel), 'utf8');
+  const src = read('lib/intern-store.js');
+  /* the two sign-ins and the session check all turn a finished intern away */
+  assert.match(src, /if \(d\.status === 'completed'\) throw fail\('COMPLETED', DONE_SAY, 403\)/);
+  assert.match(src, /x\.d\.status === 'completed' && fits\(x\)\)\) throw fail\('COMPLETED', DONE_SAY, 403\)/);
+  assert.match(src, /intern\.status !== 'active' \|\| Number\(intern\.keyVersion\) !== Number\(s\.keyVersion\)\) return null/);
+  const docs = { 'PFA-IN-ASHA22': { status: 'active', keyVersion: 3, log: [] } };
+  const db = { collection: () => ({ doc: (id) => ({ id }) }), runTransaction: (fn) => fn({ get: async (ref) => ({ exists: Boolean(docs[ref.id]), data: () => docs[ref.id] }), set: (ref, patch) => { docs[ref.id] = Object.assign({}, docs[ref.id], patch); } }) };
+  const a = await S.finish(db, 'PFA-IN-ASHA22', 'Super', Date.parse('2026-12-02T10:00:00Z'), 'certificate issued');
+  assert.equal(a.changed, true);
+  assert.equal(docs['PFA-IN-ASHA22'].status, 'completed');
+  assert.equal(docs['PFA-IN-ASHA22'].keyVersion, 4, 'every open session ends');
+  assert.equal((await S.finish(db, 'PFA-IN-ASHA22', 'Super')).changed, false, 'once');
+  assert.equal((await S.reopen(db, 'PFA-IN-ASHA22', 'Super')).status, 'active');
+  docs.X = { status: 'revoked' };
+  assert.equal((await S.finish(db, 'X', 'Super')).changed, false, 'a withdrawn intern stays withdrawn');
+  assert.equal((await S.reopen(db, 'X', 'Super')).changed, false);
+  assert.match(read('lib/routes/admin/intern-work.js'), /action === 'access'\) \{\s+if \(who\.role !== 'super'\) return sendJson\(response, 403/);
+  assert.match(read('lib/intern-completion.js'), /S\.finish\(db, internId[\s\S]*S\.finish\(db, intern\.internId/);
+  assert.match(read('lib/intern-certificate.js'), /S\.finish\(db, internId, AUTOMATIC\.name/);
+  const js = read('assets/admin-intern-work.js');
+  assert.match(js, /data-aw="login-create"/);
+  assert.match(js, /action: 'issue', name: n\('name'\)/);
+});

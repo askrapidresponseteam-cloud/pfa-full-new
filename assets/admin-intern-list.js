@@ -66,7 +66,7 @@
     var w = r.week || b.week || 0;
     return w < 1 ? 'starts ' + day(b.startDate) : w > n ? 'ended' : 'week ' + w + ' of ' + n;
   }
-  function statusWord(s) { return s === 'invited' ? 'Link sent, no key yet' : s === 'active' ? 'Active' : s === 'revoked' ? 'Withdrawn' : s; }
+  function statusWord(s) { return s === 'invited' ? 'Link sent, no key yet' : s === 'active' ? 'Active' : s === 'revoked' ? 'Withdrawn' : s === 'completed' ? 'Done, sign-in closed' : s; }
 
   function shown() {
     var q = f.q.trim().toLowerCase();

@@ -189,16 +189,21 @@
     var d = st.sheets;
     if (!d) return loading();
     var sup = d.role === 'super';
-    return '<p>From each intern\'s submitted timesheets: the day they began, their last day, and their hours.' + (sup ? ' Issue the completion certificate and letter from here; the dates can be corrected first.' : ' A super administrator issues the completion certificate and letter.') + '</p><div class="aw__rows">'
+    return '<p>From each intern\'s submitted timesheets: the day they began, their last day, and their hours.' + (sup ? ' Issue the completion certificate and letter from here; the dates can be corrected first.' : ' A super administrator issues the completion certificate and letter.') + ' Issuing either one closes that intern\'s sign-in.</p>'
+      + '<details class="fold"' + (st.done.newLogin ? ' open' : '') + '><summary>Create an intern login</summary><div class="aw__pane" style="margin-top:10px"><p class="note">For someone who did not apply on the website. Someone who applies there gets a login by themselves. They sign in with these three details, and are emailed how.</p>'
+      + '<div class="aw__grid"><label>Full name<input type="text" maxlength="120" data-aw-n="name" autocomplete="off"></label><label>Email<input type="email" maxlength="160" data-aw-n="email" autocomplete="off"></label><label>Mobile, 10 digits<input type="tel" maxlength="10" inputmode="numeric" data-aw-n="mobile" autocomplete="off"></label><label>Date of birth<input type="date" data-aw-n="dob"></label></div>'
+      + '<div class="aw__acts"><button type="button" class="press" data-aw="login-create">Create the login</button></div></div></details>'
+      + '<div class="aw__rows">'
       + d.people.map(function (p) {
         var open = st.open === 'p|' + p.internId;
         var line = p.days ? esc(p.firstDay + ' to ' + p.lastDay + ', ' + plural(p.days, 'day', 'days')) : 'No timesheet submitted';
-        var out = '<button type="button" class="aw__row" data-aw="person-open" data-id="' + esc(p.internId) + '"' + (open ? ' data-open' : '') + '><b>' + esc(p.name + ' (' + p.internId + ')') + '</b><span class="x">' + line + (p.certificateNumber ? ' · certificate ' + esc(p.certificateNumber) : '') + (p.completionLetter ? ' · letter ' + esc(p.completionLetter) : '') + '</span><em>' + esc(hours(p.approved + p.submitted)) + '</em></button>';
+        var out = '<button type="button" class="aw__row" data-aw="person-open" data-id="' + esc(p.internId) + '"' + (open ? ' data-open' : '') + '><b>' + esc(p.name + ' (' + p.internId + ')') + '</b><span class="x">' + line + (p.certificateNumber ? ' · certificate ' + esc(p.certificateNumber) : '') + (p.completionLetter ? ' · letter ' + esc(p.completionLetter) : '') + ' ' + chip(p.status === 'completed' ? 'retired' : p.status === 'active' ? 'approved' : 'draft', p.status === 'completed' ? 'Done, sign-in closed' : p.status === 'active' ? 'Can sign in' : p.status === 'revoked' ? 'Withdrawn' : 'Not signed in yet') + '</span><em>' + esc(hours(p.approved + p.submitted)) + '</em></button>';
         if (open) {
           out += '<div class="aw__pane"><p>Approved ' + esc(hours(p.approved)) + ', submitted and waiting ' + esc(hours(p.submitted)) + ', in drafts ' + esc(hours(p.draft)) + '. ' + esc(p.email) + '</p>';
           if (sup) out += '<div class="aw__grid"><label>Internship began<input type="date" data-aw-c="startDate" value="' + esc(p.firstDay) + '"></label><label>Internship ended<input type="date" data-aw-c="endDate" value="' + esc(p.lastDay) + '"></label></div><div class="aw__acts">'
             + '<button type="button" class="press" data-aw="completion" data-what="certificate" data-id="' + esc(p.internId) + '"' + (p.certificateNumber ? ' disabled' : '') + '>' + (p.certificateNumber ? 'Certificate issued' : 'Issue the completion certificate') + '</button>'
-            + '<button type="button" class="ghost" data-aw="completion" data-what="letter" data-id="' + esc(p.internId) + '"' + (p.completionLetter ? ' disabled' : '') + '>' + (p.completionLetter ? 'Letter issued' : 'Issue the completion letter') + '</button></div><p class="note">Each is emailed to the intern, can be checked online with its number, and is in the audit log.</p>';
+            + '<button type="button" class="ghost" data-aw="completion" data-what="letter" data-id="' + esc(p.internId) + '"' + (p.completionLetter ? ' disabled' : '') + '>' + (p.completionLetter ? 'Letter issued' : 'Issue the completion letter') + '</button></div><p class="note">Each is emailed to the intern, can be checked online with its number, and is in the audit log.</p>'
+            + '<div class="aw__acts">' + (p.status === 'completed' ? '<button type="button" class="ghost" data-aw="access" data-to="open" data-id="' + esc(p.internId) + '">Reopen sign-in</button>' : p.status === 'active' || p.status === 'invited' ? '<button type="button" class="ghost" data-aw="access" data-to="close" data-id="' + esc(p.internId) + '">End the internship and close sign-in</button>' : '') + '</div>';
           out += '</div>';
         }
         return out;
@@ -374,7 +379,22 @@
       if (st.done.ask !== kind + b.getAttribute('data-id')) { st.done.ask = kind + b.getAttribute('data-id'); say('Press again to issue the ' + kind + ' for ' + val('[data-aw-c="startDate"]') + ' to ' + val('[data-aw-c="endDate"]') + '. It is emailed to the intern at once.'); return; }
       st.done.ask = ''; say('Issuing...');
       post({ action: 'completion', what: kind, internId: b.getAttribute('data-id'), startDate: val('[data-aw-c="startDate"]'), endDate: val('[data-aw-c="endDate"]') }).then(function (r) {
-        st.said = { text: r.already ? 'This intern already has ' + (kind === 'certificate' ? 'certificate ' : 'letter ') + r.number + '. Nothing new was issued.' : (kind === 'certificate' ? 'Certificate ' : 'Letter ') + r.number + ' issued' + (r.emailed ? ' and emailed to ' + r.email + '.' : '. It was not emailed' + (r.why ? ': ' + r.why : '') + '.'), tone: 'good' };
+        st.said = { text: r.already ? 'This intern already has ' + (kind === 'certificate' ? 'certificate ' : 'letter ') + r.number + '. Nothing new was issued.' : (kind === 'certificate' ? 'Certificate ' : 'Letter ') + r.number + ' issued' + (r.emailed ? ' and emailed to ' + r.email + '.' : '. It was not emailed' + (r.why ? ': ' + r.why : '') + '.') + (r.closed ? ' Their sign-in is now closed.' : ''), tone: 'good' };
+        return load('hours', true);
+      }).catch(fail);
+      return;
+    }
+    if (what === 'access') {
+      var way = b.getAttribute('data-to');
+      post({ action: 'access', internId: b.getAttribute('data-id'), to: way }).then(function () { st.said = { text: way === 'open' ? 'Sign-in reopened.' : 'The internship is ended. This intern can no longer sign in; their record and work are kept.', tone: 'good' }; return load('hours', true); }).catch(fail);
+      return;
+    }
+    if (what === 'login-create') {
+      var n = function (k) { return String(val('[data-aw-n="' + k + '"]')).trim(); };
+      st.done.newLogin = true; say('Creating the login...');
+      A.api('/api/admin/internship', { method: 'POST', body: { action: 'issue', name: n('name'), email: n('email'), mobile: n('mobile'), dob: n('dob') } }).then(function (r) {
+        st.done.newLogin = false;
+        st.said = { text: 'Login created: ' + r.internId + '. ' + (r.mailed === 'not-sent' ? 'The email could not be sent; tell them to sign in with their email, mobile number and date of birth.' : 'They have been emailed how to sign in.'), tone: 'good' };
         return load('hours', true);
       }).catch(fail);
       return;

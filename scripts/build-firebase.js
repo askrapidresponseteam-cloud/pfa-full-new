@@ -68,6 +68,7 @@ const PANEL_PAGES = ['admin.html'];
    a panel that half loads. */
 const PANEL_ASSETS = [
   'assets/admin-intern-work.js',
+  'assets/admin-intern-onsite.js',
   'assets/card-fields.js',
   'assets/card-print.js',
   'assets/caregiver-card.js',

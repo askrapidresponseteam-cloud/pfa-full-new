@@ -98,7 +98,7 @@ test('the panel by people: Members, Caregivers, Volunteers, Internship, Job appl
   const html = read('admin.html');
   assert.match(html, /<div class="pane" data-pane="employees" role="region" aria-label="Job applicants"><\/div>/);
   assert.match(html, /data-tab="employees">Job applicants<\/button>/);
-  assert.match(html, /data-tab="internship">Internship</);
+  assert.match(html, /data-tab="internship">Online internship</);
   assert.doesNotMatch(html, />Employees</, 'nobody who only applied is called an employee');
   assert.match(html, /if \(tab === 'employees'\) return window\.PFAPeople && window\.PFAPeople\.pane\(\);/);
   assert.match(html, /var gsGroups = \(\(window\.PFAPeople && window\.PFAPeople\.groups\) \|\| GS_GROUPS\)\.slice\(\);/);

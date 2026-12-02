@@ -122,7 +122,7 @@ test('the panel: a Certificates section that draws, issues, downloads and withdr
      certificates under internship is not sensible"): every kind, not under
      Internship; an intern's record opens it with their details filled in */
   assert.match(html, /<button class="tab" type="button" data-tab="certificates">Certificates and letters<\/button>/);
-  assert.match(html, /internship:\s+\{ title: 'Internship',\s+module: 'internship',\s+needs: 'internship', panes: \['internship', 'interns', 'shelters'\] \}/);
+  assert.match(html, /internship:\s+\{ title: 'Online internship',\s+module: 'internship',\s+needs: 'internship', panes: \['internship', 'interns', 'shelters'\] \}/);
   assert.match(read('lib/admin-modules.js'), /key: 'certificates', label: 'Certificates and letters'/);
   assert.match(read('assets/admin-internship.js'), /data-ix-cert>Issue the certificate<\/button>/);
   assert.match(read('assets/admin-internship.js'), /window\.PFACertPane\.prefill\(\{ kind: 'internship', name: who\.name, email: who\.email, startDate: who\.startsOn \|\| '', endDate: who\.endsOn \|\| '' \}\);\s+A\.show\('certificates'\);/);

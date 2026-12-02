@@ -773,7 +773,8 @@ body label :is(small,.opt){font-size:inherit;line-height:inherit;vertical-align:
       <button class="tab" type="button" data-tab="membership">Members<span class="pip" id="pipMembers" hidden>0</span></button>
       <button class="tab" type="button" data-tab="caregivers">Caregivers<span class="pip" id="pipApps" hidden>0</span></button>
       <button class="tab" type="button" data-tab="volunteers">Volunteers</button>
-      <button class="tab" type="button" data-tab="internship">Internship<span class="pip" id="pipIntern" hidden>0</span></button>
+      <button class="tab" type="button" data-tab="internship">Online internship<span class="pip" id="pipIntern" hidden>0</span></button>
+      <button class="tab" type="button" data-tab="onsite">On-site internship</button>
       <button class="tab" type="button" data-tab="employees">Job applicants</button>
       <button class="tab" type="button" data-tab="directory">People directory</button>
       <button class="tab" type="button" data-tab="unitportals">Unit portals</button>
@@ -904,7 +905,8 @@ body label :is(small,.opt){font-size:inherit;line-height:inherit;vertical-align:
     <div class="pane" data-pane="shop" role="region" aria-label="Shop orders"><div class="loading">Reading the orders&#8230;</div></div>
     <!-- The internship portal (1 Nov 2026): review proof, batches and their
          interns, issuing Intern IDs, the plan. Filled by internshipPane(). -->
-    <div class="pane" data-pane="internship" role="region" aria-label="Internship"><div class="loading">Reading the internship&#8230;</div></div>
+    <div class="pane" data-pane="onsite" role="region" aria-label="On-site internship"></div>
+    <div class="pane" data-pane="internship" role="region" aria-label="Online internship"><div class="loading">Reading the internship&#8230;</div></div>
     <!-- every intern and the shelter directory (3 Nov 2026): assets/admin-internship.js -->
     <div class="pane" data-pane="interns" role="region" aria-label="Interns"><div class="loading">Reading the interns&#8230;</div></div>
     <div class="pane" data-pane="shelters" role="region" aria-label="Shelter directory"><div class="loading">Reading the shelter directory&#8230;</div></div>
@@ -1404,7 +1406,8 @@ window.addEventListener('unhandledrejection', function (event) {
     memsheet:    { title: 'Membership register', module: 'membership', needs: 'membership' },
     payments:    { title: 'Payments & donations', module: 'payments', needs: 'payments', panes: ['payments', 'donations'] },
     shop:        { title: 'Shop orders',   module: 'shop',        needs: 'shop' },
-    internship:  { title: 'Internship',    module: 'internship',  needs: 'internship', panes: ['internship', 'interns', 'shelters'] },
+    internship:  { title: 'Online internship', module: 'internship', needs: 'internship', panes: ['internship', 'interns', 'shelters'] },
+    onsite:      { title: 'On-site internship', module: 'internship', needs: 'internship' },
     interns:     { title: 'Interns',       module: 'internship',  needs: 'internship' },
     shelters:    { title: 'Shelter directory', module: 'internship', needs: 'internship' },
     certificates: { title: 'Certificates and letters', module: 'certificates', needs: 'certificates', panes: ['certificates', 'letters'] },
@@ -1547,6 +1550,7 @@ window.addEventListener('unhandledrejection', function (event) {
     if (tab === 'memsheet') return window.PFARegisters && window.PFARegisters.pane('membership');
     if (tab === 'shop') return shopPane();
     if (tab === 'internship') return internshipPane();
+    if (tab === 'onsite') return window.PFAOnsite && window.PFAOnsite.pane();
     if (tab === 'certificates') return certificatesPane();
     if (tab === 'letters') return window.PFALetters && window.PFALetters.pane();
     if (tab === 'interns' || tab === 'shelters') return window.PFAInternship && window.PFAInternship.pane(tab);
@@ -4327,7 +4331,8 @@ window.addEventListener('unhandledrejection', function (event) {
     { title: 'Download payments as CSV', line: 'Payments & donations', tab: 'payments', anchor: '#payCsv', words: 'csv export download spreadsheet excel' },
     { title: 'Caregivers', line: 'Colony caregivers, their cards and numbers', tab: 'caregivers', words: 'caregiver carer cards colony cct number' },
     { title: 'Members', line: 'Every member, their number and card', tab: 'membership', words: 'members membership number card register patron' },
-    { title: 'Internship', line: 'Interns given an ID, their work and shelters', tab: 'internship', words: 'interns internship shelters batch' },
+    { title: 'Online internship', line: 'Remote interns, their work, timesheets and shelters', tab: 'internship', words: 'interns internship online remote shelters batch' },
+    { title: 'On-site internship', line: 'Interns working in person', tab: 'onsite', words: 'interns onsite on-site attendance' },
     { title: 'Certificates and letters', line: 'Internship, volunteer, participation, recognition and donor certificates, and letters', tab: 'certificates', words: 'certificates certificate internship completion volunteer appreciation participation camp event recognition award donor issue withdraw' },
     { title: 'Updates', line: 'News and notices on the home page and the Newsroom', tab: 'updates', words: 'updates news notice notices announcement announcements post publish film video newsroom home what is new latest' },
     { title: 'Partners in giving', line: 'Donors\u2019 gifts and what they do', tab: 'partners', words: 'partners partner donor donors gift gifts grant rosie rosies heroes ambulance thank amount timeline instagram' },
@@ -6287,6 +6292,7 @@ window.addEventListener('unhandledrejection', function (event) {
 <script src="assets/admin-intern-time.js"></script>
 <script src="assets/admin-intern-list.js"></script>
 <script src="assets/admin-intern-work.js"></script>
+<script src="assets/admin-intern-onsite.js"></script>
 <script src="assets/admin-case-nav.js"></script>
 <script src="assets/admin-analytics.js"></script>
 <script src="assets/admin-certificates.js"></script>
