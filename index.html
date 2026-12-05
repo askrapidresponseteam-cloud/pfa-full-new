@@ -2,7 +2,7 @@
 <html lang="en" data-pfa-tabs>
 <head>
 <meta charset="utf-8">
-<meta name="pfa-build" content="v1.685">
+<meta name="pfa-build" content="v1.686">
 <title>People for Animals | India’s largest animal welfare organisation</title>
 <meta name="description" content="Report cruelty, find your nearest unit, read what the law actually says, or give. People for Animals turns moments of crisis into second chances for animals across the country.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -197,13 +197,20 @@ section[data-screen-label="Hero"].is-waking .pfa-heroin > div{transition:opacity
    like the hero's - full width, padded with --g - which is the alignment
    fix. Grayscale until it arrives on screen, then the same two-second
    bloom (.arrive-bloom, woken by the IntersectionObserver below). ---------- */
-.pfa-fndr{position:relative;isolation:isolate;display:flex;min-height:min(92svh,920px);background:var(--stone);color:#fff;overflow:hidden}
+/* Never shorter than the screen below the pinned bar (owner, 5 Dec 2026:
+   "the 1st photo is creeping into the 2nd frame.. it should not happen
+   so"). It was capped at 920px and at 92% of the screen, and the footer
+   under it is short, so on a tall screen the page ran out before this
+   frame reached the bar and a strip of the hero's photograph stayed in
+   view above it. --fill is the room there is; the frame takes at least
+   that, at every width. */
+.pfa-fndr{--fill:calc(100svh - var(--bar,115px) - var(--tabbar,0px));position:relative;isolation:isolate;display:flex;min-height:max(min(92svh,920px),var(--fill));background:var(--stone);color:#fff;overflow:hidden}
 /* Never so wide that she or the dog is cut (owner, 26 Oct 2026: "no
    person's head or any part can be clipped anywhere"). The photograph is
    3:2 and pinned to its top; she and the dog sit in its top two thirds, so
    the band is never more than 2.3 times as wide as it is tall, however wide
    the screen: only the desk below them is ever left out. */
-@media (min-width:861px){.pfa-fndr{min-height:min(max(min(92svh,920px),43.5vw),90vw)}}
+@media (min-width:861px){.pfa-fndr{min-height:max(43.5vw,var(--fill))}}
 .pfa-fndr__media{position:absolute;inset:0;z-index:0}
 .pfa-fndr__media img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 0}
 .arrive-bloom img{filter:grayscale(1);transition:filter 2s ease}
@@ -291,7 +298,21 @@ section[data-screen-label="Hero"].is-waking .pfa-heroin > div{transition:opacity
   }
 }
 @media (min-width:861px){
-  .pfa-fndr{min-height:max(43.5vw,min(76svh,760px))}
+  .pfa-fndr{min-height:max(43.5vw,var(--fill));background:#111}
+  /* The photograph is never cut, anywhere (owner, 5 Dec 2026: "again her
+     head cannot get chopped. no part of the photo to creep or get
+     chopped"). It is shown whole at its own 3:2 shape: as wide as the
+     screen where the frame is tall enough for that, with the frame
+     carrying on beneath it as dark ground under the words; and where the
+     frame is shorter, as tall as the frame and centred, with the same dark
+     ground at its sides. Its edges fade into the ground, so there is no
+     line where it ends. */
+  .pfa-fndr__media{top:0;right:auto;bottom:auto;left:50%;transform:translateX(-50%);height:min(100%,66.7vw);aspect-ratio:3/2;
+    -webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 140px),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - 140px),transparent)}
+  .pfa-fndr__media img{object-fit:contain;object-position:50% 50%}
+}
+@media (min-width:861px) and (min-aspect-ratio:7/5){
+  .pfa-fndr__media{-webkit-mask-image:linear-gradient(to right,transparent,#000 90px,#000 calc(100% - 90px),transparent);mask-image:linear-gradient(to right,transparent,#000 90px,#000 calc(100% - 90px),transparent)}
 }
 @media (max-width:860px){
   .pfa-heroin{padding-top:24px;padding-bottom:20px;gap:20px}
@@ -629,7 +650,7 @@ if (root.document && root.document.head) apply(read());
   <a class="pfa-tab" href="shop.html" data-tab="shop"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.6 3.5 3.5 6.3l1.9 4 2-.9v11.1h9.2V9.4l2 .9 1.9-4-5.1-2.8c-.5 1.5-1.8 2.4-3.4 2.4s-2.9-.9-3.4-2.4Z"/></svg><span class="pfa-tab__badge" aria-hidden="true"></span><span class="pfa-tab__label">Shop</span></a>
   <button class="pfa-tab pfa-tab--menu" type="button" data-tab="menu" aria-controls="mnav" aria-expanded="false"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span class="pfa-tab__label">Menu</span></button>
 </nav>
-<script src="assets/chrome.js?v=c3ce1367d2"></script>
+<script src="assets/chrome.js?v=22f6ac3b09"></script>
 
 <section id="welcome" data-screen-label="Hero" aria-labelledby="heroTitle">
   <div class="pfa-heroin">

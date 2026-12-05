@@ -96,7 +96,7 @@ test('what comes back: the answer, the pages it drew on, and one task of the cha
   assert.equal(out.task, '');
   /* not JSON, an error, a failure: no answer, never a throw */
   assert.deepEqual(await ask(db, 'how do i volunteer', provider('Sure! Here is a poem about cats.')), { ok: false, why: 'empty' });
-  assert.deepEqual(await ask(db, 'how do i volunteer', provider({ status: 529 })), { ok: false, why: 'failed' });
+  assert.deepEqual(await ask(db, 'how do i volunteer', provider({ status: 529 })), { ok: false, why: 'failed', status: 529 });
   assert.deepEqual(await ask(db, 'how do i volunteer', provider(new Error('network'))), { ok: false, why: 'failed' });
   /* nothing to ask, or nothing on the site about it: no call at all */
   const p = provider({ answer: 'x', use: [1], task: '' });
@@ -148,16 +148,16 @@ test('the route: one visitor cannot run it up, and an administrator can see the 
   });
   let clock = NOW;
   const h = ROUTE.createHandler({ getDb: () => db, now: () => clock, config: CONFIG, fetch: p.fetch, increment, ipOf: () => '203.0.113.9', requireAdmin: async () => ({ role: 'super' }) });
-  for (let i = 0; i < 6; i += 1) assert.equal((await call(h, 'POST', { q: 'can i feed street dogs' })).json.ok, true, `question ${i + 1}`);
+  for (let i = 0; i < 12; i += 1) assert.equal((await call(h, 'POST', { q: 'can i feed street dogs' })).json.ok, true, `question ${i + 1}`);
   const seventh = await call(h, 'POST', { q: 'can i feed street dogs' });
   assert.deepEqual(seventh.json, { ok: false, why: 'busy' });
-  assert.equal(p.calls.length, 6, 'the seventh in ten minutes is not sent on');
+  assert.equal(p.calls.length, 12, 'the thirteenth in ten minutes is not sent on');
   clock += 11 * 60 * 1000;
   assert.equal((await call(h, 'POST', { q: 'can i feed street dogs' })).json.ok, true, 'and later it is');
   assert.deepEqual((await call(h, 'POST', { q: '   ' })).json, { ok: false, why: 'nothing' });
   assert.equal((await call(h, 'PUT', {})).status, 405);
   const month = (await call(h, 'GET')).json;
-  assert.deepEqual([month.on, month.month, month.calls, month.capRupees, month.capReached], [true, '2026-12', 7, 200, false]);
+  assert.deepEqual([month.on, month.month, month.calls, month.capRupees, month.capReached], [true, '2026-12', 13, 200, false]);
   assert.ok(month.rupees > 0 && month.rupees < 1);
   /* not an administrator: nothing */
   const closed = ROUTE.createHandler({ getDb: () => db, config: CONFIG, requireAdmin: async (request, response) => { response.statusCode = 401; response.end(JSON.stringify({ code: 'NO' })); return null; } });
@@ -166,9 +166,9 @@ test('the route: one visitor cannot run it up, and an administrator can see the 
 
 test('in the chat: asked only when its rules and the site had nothing, and it falls back to them when the server has no answer', () => {
   const ui = read('assets/assistant.js');
-  assert.match(ui, /if \(passage \|\| \(people && people\.length\) \|\| !a\.question\) return finish\(a\.id, \{ rows: rows, passage: passage, people: people \}\);/, 'an answer the rules found is used as it is, and costs nothing');
+  assert.match(ui, /if \(\(people && people\.length\) \|\| !a\.question \|\| assistOff\) return finish\(a\.id, \{ rows: rows, passage: passage, people: people \}\);/, 'a person the site names, or no typed question, is answered as it is, and costs nothing');
   assert.match(ui, /fetch\('\/api\/assist', \{ method: 'POST'/);
-  assert.match(ui, /\.catch\(function \(\) \{ finish\(a\.id, \{ rows: rows, passage: null, people: \[\] \}\); \}\);/, 'and with no answer from the server the chat goes on as before');
+  assert.match(ui, /\.catch\(function \(\) \{ clearTimeout\(late\); finish\(a\.id, \{ rows: rows, passage: passage, people: \[\] \}\); \}\);/, 'and with no answer from the server the chat goes on as before');
   /* the browser sends the question only: never paragraphs of its own choosing */
   assert.match(ui, /body: JSON\.stringify\(\{ q: a\.question, before: a\.before \|\| '' \}\)/);
   require('../assets/assistant-nlu.js');
@@ -203,4 +203,26 @@ test('wired: the route is served, the site\'s paragraphs go with the server, and
   /* no provider is named anywhere in the code: it is all in the secret */
   for (const f of ['lib/assist.js', 'lib/routes/assist.js', 'assets/assistant.js']) assert.doesNotMatch(read(f), /api\.[a-z]+\.com|openai|anthropic|gemini|claude/i, f);
   assert.doesNotMatch(read('lib/assist.js') + read('lib/routes/assist.js'), /[\u2013\u2014]/);
+});
+
+/* Owner, 5 Dec 2026: "it is not smart yet". */
+test('a written answer is given in place of the quoted paragraph; without one, the paragraph', () => {
+  const FL = require('../assets/assistant-flows.js');
+  const ask = (written) => {
+    const s = FL.createSession({ now: () => Date.parse('2026-12-05T06:00:00.000Z') });
+    s.start();
+    const o = s.hear('what does happy home sanctuary do');
+    assert.equal(o.action.type, 'search');
+    return s.done(o.action.id, { rows: [], passage: { text: 'Quoted paragraph.', url: '/a.html', title: 'A' }, people: [], written });
+  };
+  assert.equal(ask({ ok: true, answer: 'Written answer.', links: [] }).messages[0].text, 'Written answer.');
+  assert.equal(ask(null).messages[0].text, 'Quoted paragraph.');
+});
+test('the page asks the server even when a paragraph was found, and stops once told it is off', () => {
+  const page = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'assets', 'assistant.js'), 'utf8');
+  assert.match(page, /if \(\(people && people\.length\) \|\| !a\.question \|\| assistOff\) return finish/);
+  assert.ok(page.includes("(w.why === 'off' || w.why === 'cap')) assistOff = true"));
+  assert.match(page, /written: w && w\.ok \? w : null/);
+  assert.match(page, /passage: passage, people: \[\], written/);
+  assert.match(page, /12000/);
 });

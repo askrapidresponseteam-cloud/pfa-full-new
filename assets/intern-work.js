@@ -550,12 +550,11 @@
     var box = document.getElementById('dbWork');
     if (!box || !H) return;
     box.hidden = false;
-    box.innerHTML = '<p class="tile__h">Timesheet and examination</p><p class="tile__p" id="dbWorkLine">Record what you worked on each day, and take the examination when PFA opens it.</p>'
-      + '<div class="rrt__acts"><button class="btn" type="button" data-work="sheet">Open my timesheet</button><button class="btn btn--light" type="button" data-work="exam">Examination</button></div>';
-    tsApi(null, '').then(function (r) {
-      var line = document.getElementById('dbWorkLine');
-      if (line) line.textContent = 'This week: ' + hours(r.totals.minutes) + ' entered, ' + hours(r.totals.submitted + r.totals.approved) + ' submitted. Due by ' + r.dueWords + '.' + (r.days.some(function (d) { return d.status === 'changes'; }) ? ' PFA has asked for changes on a day.' : '');
-    }).catch(function () {});
+    /* the examination only: a remote intern is not asked for a timesheet
+       (owner, 5 Dec 2026: "only on site interns need to fill timesheet not
+       remote ones") */
+    box.innerHTML = '<p class="tile__h">Examination</p><p class="tile__p" id="dbWorkLine">Take the examination when PFA opens it.</p>'
+      + '<div class="rrt__acts"><button class="btn" type="button" data-work="exam">Examination</button></div>';
   }
 
   function init(helpers) {

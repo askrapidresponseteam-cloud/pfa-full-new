@@ -157,6 +157,7 @@ test('review: approve, ask for changes, reopen; each stamped, each in the audit 
 });
 
 test('the panel: filters, the weeks missed, each intern\'s first and last day and hours, CSV and PDF', async () => {
+  T.REMOTE_OWES = true;
   await save(asha, '2026-11-24', [task({ project: 'Law quiz', minutes: 60 })]);
   await T.submitDay(db, asha, '2026-11-24', at('2026-11-24T20:00:00'));
   await save(asha, '2026-11-30', [task()]);
@@ -178,6 +179,7 @@ test('the panel: filters, the weeks missed, each intern\'s first and last day an
   assert.match(T.csvOf([{ internId: 'X', name: '=cmd()', tasks: [{ project: '+1', description: 'a', minutes: 5 }] }]), /'=cmd\(\)/, 'a cell cannot start a formula');
   const pdf = await call('staff', 'GET', { query: { view: 'sheets', from: '2026-11-23', to: '2026-12-02', format: 'pdf' } });
   assert.equal(pdf.headers['Content-Type'], 'application/pdf'); assert.equal(Buffer.from(pdf.raw).slice(0, 4).toString(), '%PDF');
+  T.REMOTE_OWES = false;
 });
 
 /* ---- the report to the forms inbox ---------------------------------------- */
@@ -246,17 +248,19 @@ test('at each submission, if PFA chooses that; and the link opens only its own d
 });
 
 test('reminders: before the deadline to whoever has sent nothing, once; and once after it', async () => {
+  /* the machinery, kept for interns who are asked for a timesheet; remote interns are not (below) */
+  const owing = Object.assign({ remoteOwes: true }, mailDeps);
   await save(asha, '2026-11-30', [task()]);
   await T.submitDay(db, asha, '2026-11-30', clock);
   clock = at('2026-12-05T18:10:00');
-  const r = await MAIL.tick(db, clock, mailDeps);
+  const r = await MAIL.tick(db, clock, owing);
   assert.equal(r.reminders.due, 1);
   const due = sent.filter((m) => m.template === 'intern_timesheet_due');
   assert.deepEqual(due.map((m) => m.to), ['ravi@example.com'], 'Asha has submitted; Ravi has not');
-  assert.equal((await MAIL.tick(db, clock + 600000, mailDeps)).reminders.due, 0, 'once');
+  assert.equal((await MAIL.tick(db, clock + 600000, owing)).reminders.due, 0, 'once');
   assert.match(mailer.TEMPLATES.intern_timesheet_due(due[0].payload).subject, /timesheet due by Sunday, 11:59 pm/);
   clock = at('2026-12-07T08:00:00');
-  assert.equal((await MAIL.tick(db, clock, mailDeps)).reminders.missed, 1);
+  assert.equal((await MAIL.tick(db, clock, owing)).reminders.missed, 1);
 });
 
 /* ---- the examination ----------------------------------------------------- */
@@ -483,4 +487,20 @@ test('an intern who is done cannot sign in: closed with the certificate, by hand
   const js = read('assets/admin-intern-work.js');
   assert.match(js, /data-aw="login-create"/);
   assert.match(js, /action: 'issue', name: n\('name'\)/);
+});
+
+/* Owner, 5 Dec 2026: "only on site interns need to fill timesheet not remote ones". */
+test('a remote intern is not asked for a timesheet: no reminder, no missed week, no timesheet on the dashboard', async () => {
+  assert.equal(T.REMOTE_OWES, false);
+  const fresh = [];
+  const deps = Object.assign({}, mailDeps, { queue: { queueEmail: async (m) => { fresh.push(m.template); return { created: true, emailId: 'x', claimToken: 'c' }; }, recordEmailResult: async () => {} } });
+  for (const when of ['2026-12-12T18:10:00', '2026-12-14T08:00:00', '2026-12-19T18:10:00']) {
+    const r = await MAIL.tick(db, at(when), deps);
+    assert.deepEqual(r.reminders, { due: 0, missed: 0 }, when);
+  }
+  assert.equal(fresh.filter((t) => t === 'intern_timesheet_due').length, 0);
+  assert.deepEqual((await T.adminList(db, {}, at('2026-12-20T08:00:00'))).missing, []);
+  const page = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'assets', 'intern-work.js'), 'utf8');
+  assert.doesNotMatch(page, /Open my timesheet/);
+  assert.match(page, /<p class="tile__h">Examination<\/p>/);
 });

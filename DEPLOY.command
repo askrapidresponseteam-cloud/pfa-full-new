@@ -149,6 +149,22 @@ case "$HEALTH" in
   *'"files":"database"'*) printf '\033[33mPHOTOS ARE KEPT IN: the database.\033[0m Switch Storage on to store them for less:\n  Firebase console > pfa-new-website > Storage > Get started (production mode, Mumbai). No deploy needed after.\n' ;;
 esac
 
+step "Checking the chat's written answers"
+# One real question to /api/assist, so a wrong key or model name is seen
+# here and not by a visitor (owner, 5 Dec 2026: "the api isnt working i
+# guess"). It costs a few paise and counts towards the month's cap.
+ASSIST="$(curl -s -m 40 -X POST "$SITE_URL/api/assist" -H 'Content-Type: application/json' -d '{"q":"can i feed street dogs near my home"}' || true)"
+case "$ASSIST" in
+  *'"ok":true'*)       printf 'WRITTEN ANSWERS ARE ON: the chat answered a test question from the site.\n' ;;
+  *'"why":"off"'*)     printf '\033[33mWRITTEN ANSWERS ARE OFF: the setting PFA_ASSIST_API is missing or is not valid JSON.\033[0m The chat keeps to its rules.\n' ;;
+  *'"why":"cap"'*)     printf '\033[33mWRITTEN ANSWERS: the month cap has been reached.\033[0m The chat keeps to its rules until next month.\n' ;;
+  *'"status":401'*|*'"status":403'*) printf '\033[31mWRITTEN ANSWERS FAILED: the provider refused the key.\033[0m Run the deploy command again and paste the key when asked.\n' ;;
+  *'"status":404'*)    printf '\033[31mWRITTEN ANSWERS FAILED: the provider does not know the model name in the setting.\033[0m\n' ;;
+  *'"status":400'*)    printf '\033[31mWRITTEN ANSWERS FAILED: the provider rejected the request (often no credit on the account).\033[0m\n' ;;
+  *'"why":"failed"'*)  printf '\033[31mWRITTEN ANSWERS FAILED: the provider did not answer.\033[0m Reply: %s\n' "$ASSIST" ;;
+  *) printf 'Written answers gave: %s\n' "${ASSIST:-nothing}" ;;
+esac
+
 step "Checking the domain is served by Firebase"
 # Vercel is gone (26 Nov 2026: "there is no vercel anymore. it is firebase"):
 # peopleforanimalsindia.org, the admin panel and the API are all Firebase,

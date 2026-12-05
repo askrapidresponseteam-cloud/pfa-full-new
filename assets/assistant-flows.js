@@ -610,6 +610,8 @@
       return false;
     }
     function namedPages(text) {
+      /* "open a ticket" asks the desk to take something up, not for a page */
+      if (/\btickets?\b/.test(N.normalise(text))) return null;
       var want = N.tokens(N.normalise(text)).filter(function (w) { return w.length > 2 && !PG_FILL.test(w); });
       if (!want.length || want.length > 4) return null;
       var said = want.join(' ');
@@ -679,6 +681,7 @@
     function pageFor(text) {
       var topic = navTopic(text);
       if (!topic) return null;
+      if (/\btickets?\b/.test(N.normalise(text))) return null;
       if (/^(home|homepage|home page|main|main page|start|first page|ghar|होम)$/.test(topic)) return { id: '', href: 'index.html', title: lang() === 'hi' ? 'होम' : 'Home' };
       /* a task or page named in a word or three ("cinekind", "care guides") */
       var it = N.tokens(topic).length <= 3 ? N.intentOf(topic)[0] : null;
@@ -853,7 +856,7 @@
       if (!f) return menu(false);
       S.flow = id; S.step = 0; S.phase = 'ask'; S.editing = false; S.addr = null; S.photosAsked = false; photos = [];
       /* "help desk", "I have a question", "contact PFA": a request for the desk, not the question itself, which is still asked (review of 27 Nov 2026) */
-      if (id === 'helpdesk' && firstText && !N.tokens(N.normalise(firstText)).filter(function (w) { return !/^(i|we|have|got|a|an|the|to|want|wanna|would|like|need|please|pls|plz|ask|asking|question|questions|query|doubt|pfa|people|animals|for|help|desk|helpdesk|write|contact|talk|speak|with|of|can|could|my|me|open|start|send|your|you|team|some|one|hai|hain|mujhe|sawal|puchna|poochna)$/.test(w); }).length) firstText = '';
+      if (id === 'helpdesk' && firstText && !N.tokens(N.normalise(firstText)).filter(function (w) { return !/^(i|we|have|got|a|an|the|to|want|wanna|would|like|need|please|pls|plz|ask|asking|question|questions|query|doubt|pfa|people|animals|for|help|desk|helpdesk|write|contact|talk|speak|with|of|can|could|my|me|open|start|send|your|you|u|ur|team|some|one|hai|hain|mujhe|sawal|puchna|poochna|raise|raising|ticket|tickets|request|issue|concern|log|create|file|support|service|new|karna|banana|hi|hello|hey)$/.test(w); }).length) firstText = '';
       if (id !== 'helpdesk' || !firstText) S.data = {};
       if (id === 'helpdesk' && firstText) S.data = { question: cleanLong(firstText) };
       if (firstText) prefill(firstText);
@@ -1899,12 +1902,14 @@
       var p = r.passage;
       var then = S.afterSearch;
       S.afterSearch = '';
-      /* an answer written on the server from the site's own paragraphs,
-         when nothing above answered it (lib/assist.js): its text, the
-         pages it drew on, and the one task it points to, which the chat's
-         own steps then carry out */
+      /* an answer written on the server from the site's own paragraphs
+         (lib/assist.js): its text, the pages it drew on, and the one task
+         it points to, which the chat's own steps then carry out. When there
+         is one it is given in place of the nearest paragraph, which is a
+         quotation and not always an answer (owner, 5 Dec 2026: "it is not
+         smart yet"); when there is none, the paragraph below, as before. */
       var w = r.written;
-      if (w && !(p && p.text && p.url) && (w.answer || w.task)) {
+      if (w && (w.answer || w.task)) {
         var doIt = w.task && (FLOWS[w.task] || PAGES[w.task] || INFO[w.task]) ? [chip(w.task, lang())] : [];
         if (!w.answer && doIt.length && FLOWS[w.task]) return begin(w.task, S.deskQuestion || '');
         if (w.answer) {

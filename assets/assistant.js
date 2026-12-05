@@ -506,6 +506,7 @@
     Array.prototype.forEach.call(logEl.querySelectorAll('[data-wait]'), function (w) { w.remove(); });
   }
   var awoList = null;
+  var assistOff = false;
   function finish(id, result) {
     waitOff();
     show(session.done(id, result), null);
@@ -625,11 +626,22 @@
            the server may write an answer from the site's text (5 Dec 2026,
            lib/assist.js). Off, over its month's cap, slow or unsure, it
            says so and the chat carries on as it always did. */
-        if (passage || (people && people.length) || !a.question) return finish(a.id, { rows: rows, passage: passage, people: people });
-        return fetch('/api/assist', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ q: a.question, before: a.before || '' }) })
+        /* ...and when a paragraph was found it is still asked, and its
+           answer is given in place of the quotation; the paragraph is what
+           is shown if it is off, over its cap, unsure, or takes more than
+           twelve seconds. Once it says it is off or over its cap it is not
+           asked again on this page. */
+        if ((people && people.length) || !a.question || assistOff) return finish(a.id, { rows: rows, passage: passage, people: people });
+        var stop = typeof AbortController === 'function' ? new AbortController() : null;
+        var late = stop ? setTimeout(function () { stop.abort(); }, 12000) : 0;
+        return fetch('/api/assist', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ q: a.question, before: a.before || '' }), signal: stop ? stop.signal : undefined })
           .then(function (r) { return r.ok ? r.json() : null; })
-          .then(function (w) { finish(a.id, { rows: rows, passage: null, people: [], written: w && w.ok ? w : null }); })
-          .catch(function () { finish(a.id, { rows: rows, passage: null, people: [] }); });
+          .then(function (w) {
+            clearTimeout(late);
+            if (w && !w.ok && (w.why === 'off' || w.why === 'cap')) assistOff = true;
+            finish(a.id, { rows: rows, passage: passage, people: [], written: w && w.ok ? w : null });
+          })
+          .catch(function () { clearTimeout(late); finish(a.id, { rows: rows, passage: passage, people: [] }); });
       }, function () { finish(a.id, { rows: rows }); });
     }
     waitOff();

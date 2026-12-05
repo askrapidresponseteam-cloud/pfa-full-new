@@ -71,8 +71,13 @@
   /* a word matches a keyword as typed, by its start (keywords of 3 or more
      letters; 4 or more in English, so "car" is not "care"), or, for English
      words of 5 or more letters, with one letter wrong */
+  /* plain English words that are one letter from a keyword and mean
+     something else: "raise" is not "paise" (owner, 5 Dec 2026: "can u raise
+     a ticket" opened a donation) */
+  var OWN_WORD = { raise: 1, raised: 1, raises: 1, raising: 1 };
   function wordHits(word, key) {
     if (word === key) return true;
+    if (OWN_WORD[word]) return false;
     var deva = /[ऀ-ॿ]/.test(key);
     if (deva) return key.length >= 2 && word.indexOf(key) === 0;
     if (key.length >= 4 && word.indexOf(key) === 0 && word.length - key.length <= 5) return true;
@@ -150,7 +155,10 @@
     { id: 'unitlist', w: [], p: ['all units', 'list of units', 'pfa units', 'units list', 'every unit'] },
     { id: 'law', w: ['law', 'laws', 'legal', 'section', 'rights', 'act', 'court', 'kanoon', 'kanun', 'dhara', 'कानून', 'धारा'], p: [] },
     /* asking PFA itself, by email (the help desk), not the site */
-    { id: 'desk', w: ['helpdesk'], p: ['i have a question', 'question for pfa', 'ask pfa', 'help desk', 'write to pfa', 'contact pfa', 'talk to pfa'] },
+    /* "raise a ticket", "log a request": office words for writing to the
+       desk (5 Dec 2026). The phrases outweigh a stray keyword beside them. */
+    { id: 'desk', w: ['helpdesk', 'ticket', 'tickets'], p: ['i have a question', 'question for pfa', 'ask pfa', 'help desk', 'write to pfa', 'contact pfa', 'talk to pfa',
+      'raise a ticket', 'raise ticket', 'raise a request', 'raise a query', 'raise an issue', 'raise a concern', 'open a ticket', 'create a ticket', 'log a ticket', 'file a ticket', 'log an issue', 'log a request', 'support ticket', 'support request', 'ticket raise', 'ticket banana'] },
     { id: 'question', w: ['question', 'query', 'ask', 'sawal', 'puchna', 'poochna', 'jankari', 'jaankari', 'सवाल', 'प्रश्न', 'जानकारी'], p: ['how do i', 'how to', 'what is', 'kaise kare'] },
     { id: 'greet', w: ['hi', 'hello', 'hey', 'namaste', 'namaskar', 'hii', 'helo', 'नमस्ते', 'नमस्कार'], p: ['good morning', 'good evening'] },
     { id: 'thanks', w: ['thanks', 'thank', 'thanku', 'thx', 'dhanyavad', 'dhanyawad', 'shukriya', 'धन्यवाद', 'शुक्रिया'], p: [] }
