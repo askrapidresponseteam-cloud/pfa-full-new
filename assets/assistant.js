@@ -507,6 +507,21 @@
   }
   var awoList = null;
   var assistOff = false;
+  /* whether written answers are on, for the chat's rules: until the server
+     says it is off or over its cap, they are taken to be on */
+  function smartNow() { return !assistOff; }
+  /* the conversation so far, as the visitor saw it: their words and the
+     chat's, the last ten, without the question being asked now */
+  function historyNow(asking) {
+    var out = [];
+    (log || []).forEach(function (x) {
+      var text = x.who === 'me' ? x.text : x.m && x.m.text;
+      if (text && String(text).trim()) out.push({ who: x.who === 'me' ? 'me' : 'bot', text: String(text).slice(0, 400) });
+    });
+    if (out.length && out[out.length - 1].who === 'me' && out[out.length - 1].text === asking) out.pop();
+    while (out.length && out[out.length - 1].who === 'bot' && /^(Looking it up\.|देख रहा हूँ।)$/.test(out[out.length - 1].text)) out.pop();
+    return out.slice(-10);
+  }
   function finish(id, result) {
     waitOff();
     show(session.done(id, result), null);
@@ -620,8 +635,12 @@
       return Promise.all([siteText(), publicPeople()]).then(function (got) {
         var passage = null;
         var people = [];
-        try { passage = FL.passageOf([a.q, a.question].filter(Boolean).join(' '), got[0], null, pageNow()); } catch (_) { passage = null; }
-        try { people = FL.peopleOf(a.question || a.q, got[1]); } catch (_) { people = []; }
+        /* a reply to the conversation itself ("didn't understand"): no
+           paragraph is looked up for it, it is not a search (5 Dec 2026) */
+        if (!a.chat) {
+          try { passage = FL.passageOf([a.q, a.question].filter(Boolean).join(' '), got[0], null, pageNow()); } catch (_) { passage = null; }
+          try { people = FL.peopleOf(a.question || a.q, got[1]); } catch (_) { people = []; }
+        }
         /* the rules and the site's own paragraphs had nothing squarely:
            the server may write an answer from the site's text (5 Dec 2026,
            lib/assist.js). Off, over its month's cap, slow or unsure, it
@@ -631,17 +650,19 @@
            is shown if it is off, over its cap, unsure, or takes more than
            twelve seconds. Once it says it is off or over its cap it is not
            asked again on this page. */
-        if ((people && people.length) || !a.question || assistOff) return finish(a.id, { rows: rows, passage: passage, people: people });
+        if ((people && people.length) || !a.question || assistOff) return finish(a.id, { rows: rows, passage: passage, people: people, chat: !!a.chat });
         var stop = typeof AbortController === 'function' ? new AbortController() : null;
-        var late = stop ? setTimeout(function () { stop.abort(); }, 12000) : 0;
-        return fetch('/api/assist', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ q: a.question, before: a.before || '' }), signal: stop ? stop.signal : undefined })
+        var late = stop ? setTimeout(function () { stop.abort(); }, 20000) : 0;
+        /* the whole conversation, so it can follow it (5 Dec 2026: the owner
+           wants it to talk like a really capable assistant) */
+        return fetch('/api/assist', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ q: a.question, before: a.before || '', history: historyNow(a.question) }), signal: stop ? stop.signal : undefined })
           .then(function (r) { return r.ok ? r.json() : null; })
           .then(function (w) {
             clearTimeout(late);
             if (w && !w.ok && (w.why === 'off' || w.why === 'cap')) assistOff = true;
-            finish(a.id, { rows: rows, passage: passage, people: [], written: w && w.ok ? w : null });
+            finish(a.id, { rows: rows, passage: passage, people: [], written: w && w.ok ? w : null, chat: !!a.chat });
           })
-          .catch(function () { clearTimeout(late); finish(a.id, { rows: rows, passage: passage, people: [] }); });
+          .catch(function () { clearTimeout(late); finish(a.id, { rows: rows, passage: passage, people: [], chat: !!a.chat }); });
       }, function () { finish(a.id, { rows: rows }); });
     }
     waitOff();
@@ -887,7 +908,7 @@
     var kept = load();
     var lang = (doc.documentElement.getAttribute('lang') || '').indexOf('hi') === 0 ? 'hi' : 'en';
     if (kept && kept.state) {
-      session = FL.createSession({ state: kept.state, monthly: monthly, live: liveOnline, bag: shopBag, docs: docsNow, pages: pagesNow, page: pageNow, taught: taughtNow }); docsNow(); taughtNow();
+      session = FL.createSession({ state: kept.state, monthly: monthly, live: liveOnline, bag: shopBag, docs: docsNow, pages: pagesNow, page: pageNow, taught: taughtNow, smart: smartNow }); docsNow(); taughtNow();
       log = kept.log || [];
       log.forEach(function (x, i) { draw(x.who === 'me' ? { text: x.text, cid: x.cid, n: x.n, st: x.st === 'sending' ? 'failed' : x.st } : x.m, x.who, i === log.length - 1); });
       /* a payment page opened and came back, or the tab was reloaded mid-send:
@@ -899,7 +920,7 @@
       if (kept.state.phase === 'live') { if (kept.state.live && kept.state.live.id) poll(); else show(session.tap('#endlive'), null); }
       logEl.scrollTop = logEl.scrollHeight;
     } else {
-      session = FL.createSession({ lang: lang, monthly: monthly, live: liveOnline, bag: shopBag, docs: docsNow, pages: pagesNow, page: pageNow, taught: taughtNow }); docsNow(); taughtNow();
+      session = FL.createSession({ lang: lang, monthly: monthly, live: liveOnline, bag: shopBag, docs: docsNow, pages: pagesNow, page: pageNow, taught: taughtNow, smart: smartNow }); docsNow(); taughtNow();
       show(session.start(), null);
     }
   }

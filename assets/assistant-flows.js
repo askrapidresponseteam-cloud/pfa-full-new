@@ -38,6 +38,7 @@
     mailUnsent: { en: 'No email could be sent to {to} just now, so keep the number above.', hi: 'अभी {to} पर ईमेल नहीं जा सका, इसलिए ऊपर का नंबर संभाल कर रखें।' },
     more: { en: 'More', hi: 'और' },
     moreSay: { en: 'Here is everything else:', hi: 'बाकी सब यहाँ है:' },
+    unclear: { en: 'Sorry, that was not a clear answer. Could you ask it in other words? Or I can pass your question to PFA\'s help desk, and a person will reply.', hi: 'माफ़ कीजिए, वह जवाब साफ़ नहीं था। क्या आप दूसरे शब्दों में पूछेंगे? या मैं आपका सवाल PFA के हेल्प डेस्क तक पहुँचा दूँ, कोई व्यक्ति जवाब देगा।' },
     notSure: { en: 'I did not quite follow. Choose one of these, or say it another way.', hi: 'मैं ठीक से समझ नहीं पाया। इनमें से चुनें, या दूसरे शब्दों में लिखें।' },
     found: { en: 'This is what I found on the PFA site:', hi: 'PFA की वेबसाइट पर यह मिला:' },
     nothingFound: { en: 'I could not find that on the site.', hi: 'वेबसाइट पर यह नहीं मिला।' },
@@ -568,6 +569,8 @@
 
   /* ---- a session ------------------------------------------------------------ */
 
+  /* the visitor saying the last reply did not land */
+  var REPAIR = /^(i\s+)?((did\s?n ?t|did not|do\s?n ?t|do not|can\s?n?\s?t|cannot|could\s?n ?t|could not)\s+(understand|get|follow)|not\s+(clear|understood|getting)|(huh|what|confused|confusing|unclear|eh|hmm)\s*$|what\s+(do|did)\s+you\s+mean|meaning\s*$|(please\s+)?explain(\s+(it|that|this|again|simply|more|better|properly|clearly|in\s+simple(\s+words)?|in\s+hindi))*\s*$|simpler|say\s+(it|that)\s+again|in\s+simple|samajh?\s+(nahi|nahin|na)|samjha\s+(nahi|nahin)|kya\s+matlab|matlab\s+kya)/;
   function createSession(opts) {
     var o = opts || {};
     var now = o.now || function () { return Date.now(); };
@@ -576,6 +579,15 @@
     /* monthly giving, while the panel has it on (donate#monthly) */
     /* the site's own paragraphs, once the page has them (assets/assistant-answers.json) */
     function siteDocs() { try { return typeof o.docs === 'function' ? o.docs() : o.docs || null; } catch (_) { return null; } }
+    /* whether the server can write answers (lib/assist.js): then a typed
+       question goes to it with the conversation, and the site's paragraph
+       is only what is shown when it cannot (5 Dec 2026: the owner
+       wants it to talk like a really capable assistant, with accurate answers) */
+    function smart() { try { return typeof o.smart === 'function' ? Boolean(o.smart()) : false; } catch (_) { return false; } }
+    function askWriter(s, chat) {
+      S.deskQuestion = s; S.deskTopic = '';
+      return out([msg(t('looking', lang()))], { action: { id: newId('search'), type: 'search', q: chat ? '' : N.searchText(s), question: s, chat: Boolean(chat), before: [S.answered, S.lastSaid].filter(Boolean).join(' | ').slice(0, 300) } });
+    }
     /* Every public page by its own names, from the build (scripts/build-
        answer-index.js, owner 27 Nov 2026: "the chatbot always needs to get
        updated whenever something small or big gets added to the site").
@@ -1918,8 +1930,10 @@
           return out([msg(w.answer, { links: (w.links || []).slice(0, 2).map(function (l) { return { label: (lang() === 'hi' ? 'पूरा पढ़ें: ' : 'Read more: ') + l.label, href: l.href }; }), chips: doIt.concat(chips) })]);
         }
       }
+      /* a reply about the conversation that could not be written */
+      if (r.chat) return out([msg(t('unclear', lang()), { chips: chips })]);
       if (!(p && p.text && p.url) && then) return begin(then, S.deskQuestion || '');
-      if (p && p.text && p.url) S.answered = S.deskQuestion || '';
+      if (p && p.text && p.url) { S.answered = S.deskQuestion || ''; S.lastSaid = String(p.text).slice(0, 200); }
       if (p && p.text && p.url) return out([msg(p.text, { links: [{ label: (lang() === 'hi' ? 'पूरा पढ़ें: ' : 'Read more: ') + p.title, href: String(p.url).replace(/^\//, '') }], chips: chips })]);
       /* a name and a page that does not carry it is not an answer: the
          nearest page is a guess (17 Nov 2026, "raghavendra" answered with
@@ -2164,6 +2178,13 @@
       }
       /* while shopping: a piece, a size, the bag or checkout, in words */
       if (S.shopping && S.shop) { var shopSaid = shopText(s); if (shopSaid) return shopSaid; }
+      /* "didn't understand", "what do you mean", "explain simply": about the
+         chat's own last reply, never a search of the site (5 Dec 2026: it
+         answered with a paragraph on maternal antibodies) */
+      if (S.lastSaid && REPAIR.test(N.normalise(s).replace(/['\u2019]/g, '')) && N.tokens(s).length <= 8) {
+        if (smart()) return askWriter(s, true);
+        return out([msg(t('unclear', lang()), { chips: [{ label: t('askDesk', lang()), value: '#desk' }, { label: t('menuChip', lang()), value: '#menu' }] })]);
+      }
       /* free text at the menu: what do they want? */
       var intents = N.intentOf(s);
       var top = intents[0];
@@ -2262,6 +2283,10 @@
             : !phrased && ((extra.length && (asks || !wantsTo(s, intents))) || (wh && !extra.length && said.strong)
               /* "how to file an fir": a heading on the site that asks it */
               || (asks && said.byHead && said.strong && /^how\b/.test(String(said.heading || '').toLowerCase())));
+          /* with written answers on, the question goes to the writer, which
+             reads this paragraph and its neighbours and answers what was
+             asked; the paragraph itself is shown only if it cannot */
+          if (take && smart()) return askWriter(s, false);
           if (take) {
             S.deskQuestion = s; S.deskTopic = '';
             var goTo = top && INTENT_TO[top.id];

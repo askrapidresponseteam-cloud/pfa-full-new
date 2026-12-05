@@ -61,13 +61,13 @@ test('what is sent: the question, the site\'s own paragraphs chosen by the serve
   assert.equal(sent.url, CONFIG.url);
   assert.equal(sent.headers['x-key'], 'secret-key');
   assert.equal(sent.body.model, 'small-model');
-  assert.equal(sent.body.max_tokens, 220);
+  assert.equal(sent.body.max_tokens, 450);
   assert.equal(sent.body.system, A.SYSTEM);
   const text = sent.body.messages[0].content;
   assert.doesNotMatch(text, /98450|asha@example|PFA-CR-2026/, 'no number, email or reference leaves the server');
   assert.match(text, /\[number\].*\[email\].*\[reference\]/);
   assert.match(text, /PASSAGES:\n\[1\] /);
-  assert.equal((text.match(/^\[\d\] /gm) || []).length, 5, 'five paragraphs');
+  assert.equal((text.match(/^\[\d\] /gm) || []).length, 6, 'six paragraphs');
   assert.match(text, /laws\.html|Animal law|What the law says/i, 'from the page that answers it');
   assert.match(text, /TASKS:\nreport: /);
   assert.ok(text.length + A.SYSTEM.length < 6500, `lean: ${text.length + A.SYSTEM.length} characters`);
@@ -166,11 +166,11 @@ test('the route: one visitor cannot run it up, and an administrator can see the 
 
 test('in the chat: asked only when its rules and the site had nothing, and it falls back to them when the server has no answer', () => {
   const ui = read('assets/assistant.js');
-  assert.match(ui, /if \(\(people && people\.length\) \|\| !a\.question \|\| assistOff\) return finish\(a\.id, \{ rows: rows, passage: passage, people: people \}\);/, 'a person the site names, or no typed question, is answered as it is, and costs nothing');
+  assert.match(ui, /if \(\(people && people\.length\) \|\| !a\.question \|\| assistOff\) return finish\(a\.id, \{ rows: rows, passage: passage, people: people, chat: !!a\.chat \}\);/, 'a person the site names, or no typed question, is answered as it is, and costs nothing');
   assert.match(ui, /fetch\('\/api\/assist', \{ method: 'POST'/);
-  assert.match(ui, /\.catch\(function \(\) \{ clearTimeout\(late\); finish\(a\.id, \{ rows: rows, passage: passage, people: \[\] \}\); \}\);/, 'and with no answer from the server the chat goes on as before');
+  assert.match(ui, /\.catch\(function \(\) \{ clearTimeout\(late\); finish\(a\.id, \{ rows: rows, passage: passage, people: \[\], chat: !!a\.chat \}\); \}\);/, 'and with no answer from the server the chat goes on as before');
   /* the browser sends the question only: never paragraphs of its own choosing */
-  assert.match(ui, /body: JSON\.stringify\(\{ q: a\.question, before: a\.before \|\| '' \}\)/);
+  assert.match(ui, /body: JSON\.stringify\(\{ q: a\.question, before: a\.before \|\| '', history: historyNow\(a\.question\) \}\)/);
   require('../assets/assistant-nlu.js');
   const FL = require('../assets/assistant-flows.js');
   const s = FL.createSession({ now: () => NOW });
@@ -224,5 +224,63 @@ test('the page asks the server even when a paragraph was found, and stops once t
   assert.ok(page.includes("(w.why === 'off' || w.why === 'cap')) assistOff = true"));
   assert.match(page, /written: w && w\.ok \? w : null/);
   assert.match(page, /passage: passage, people: \[\], written/);
-  assert.match(page, /12000/);
+  assert.match(page, /20000/);
+});
+
+/* 5 Dec 2026: the owner wants the chat to talk like a really capable
+   assistant, with accurate answers. */
+test('the conversation goes with each question, and the paragraphs are found with it', async () => {
+  const db = memoryFirestore();
+  const p = provider({ answer: 'Put simply: PFA has had many cruel practices banned through the courts and the law.', kind: 'chat', use: [], task: '' });
+  const history = [
+    { who: 'me', text: 'what has pfa changed in policy' },
+    { who: 'bot', text: 'Thirty years of rules rewritten, orders obtained and practices ended, on eight fronts.' }
+  ];
+  const out = await ask(db, 'didnt understand', p, { history });
+  assert.equal(out.ok, true);
+  assert.equal(out.kind, 'chat');
+  assert.deepEqual(out.links, [], 'a reply that says it again carries no links');
+  const text = p.calls[0].body.messages[0].content;
+  assert.match(text, /CONVERSATION SO FAR:\nVisitor: what has pfa changed in policy\nYou: Thirty years of rules rewritten/);
+  assert.match(text, /VISITOR NOW SAYS:\ndidnt understand/);
+  assert.match(text, /PASSAGES:\n\[1\] /, 'paragraphs on the subject before it, not on the word "understand"');
+});
+test('a factual answer that cites no paragraph is still dropped; honest "not on the site" is kept', async () => {
+  const db = memoryFirestore();
+  const made = await ask(db, 'what is the PFA helpline number in Goa', provider({ answer: 'Call 1800 000 000.', kind: 'answer', use: [], task: '' }));
+  assert.deepEqual(made, { ok: false, why: 'empty' });
+  const honest = await ask(db, 'what is the PFA helpline number in Goa', provider({ answer: 'The website does not list a separate number for Goa. I can pass your question to the help desk.', kind: 'unknown', use: [], task: 'helpdesk' }));
+  assert.equal(honest.ok, true);
+  assert.equal(honest.task, 'helpdesk');
+});
+test('history is cleaned: only the visitor and the chat, the last eight turns, no emails or numbers', () => {
+  const h = A.historyOf([{ who: 'me', text: 'mail me at a@b.co or 9845000001' }, { who: 'x', text: 'no' }, { who: 'bot', text: '' }].concat(Array.from({ length: 12 }, (_, i) => ({ who: 'me', text: 'q' + i }))));
+  assert.equal(h.length, 8);
+  assert.equal(h[0].text, 'q4');
+  assert.deepEqual(A.historyOf([{ who: 'me', text: 'mail me at a@b.co or 9845000001' }])[0].text, 'mail me at [email] or [number]');
+});
+test('the instructions: facts only from the site, follow the conversation, say it again simply, say plainly when the site does not cover it', () => {
+  assert.match(A.SYSTEM, /ACCURACY/);
+  assert.match(A.SYSTEM, /Follow the CONVERSATION/);
+  assert.match(A.SYSTEM, /did not understand your last reply/);
+  assert.match(A.SYSTEM, /say so honestly/);
+  assert.doesNotMatch(A.SYSTEM, /[\u2013\u2014]/);
+});
+test('in the chat: "didnt understand" is about its last reply, never a search; a strong paragraph goes to the writer when it is on', () => {
+  const FL = require('../assets/assistant-flows.js');
+  const mk = (on) => { const s = FL.createSession({ now: () => NOW, smart: () => on }); s.start(); return s; };
+  for (const on of [true, false]) {
+    const s = mk(on);
+    let o = s.hear('what has pfa changed in policy');
+    o = s.done(o.action.id, { rows: [], passage: { text: 'Thirty years of rules rewritten.', url: '/policy.html', title: 'Policies' }, people: [] });
+    for (const q of ['didnt understand', "i don't understand", 'what do you mean', 'samajh nahi aaya', 'explain simply']) {
+      const r = s.hear(q);
+      if (on) { assert.equal(r.action.type, 'search', q); assert.equal(r.action.chat, true, q); assert.equal(r.action.q, '', q + ': no site search'); }
+      else { assert.ok(!r.action, q); assert.match(r.messages[0].text, /not a clear answer|\u0938\u093e\u092b\u093c \u0928\u0939\u0940\u0902/, q); }
+    }
+  }
+  const s = mk(true);
+  const o = s.hear('what has pfa changed in policy');
+  const w = s.done(o.action.id, { rows: [], passage: null, people: [], chat: false, written: { ok: true, answer: 'PFA has changed laws on eight fronts.', links: [{ label: 'Policies', href: 'policy.html' }], kind: 'answer' } });
+  assert.equal(w.messages[0].text, 'PFA has changed laws on eight fronts.');
 });
