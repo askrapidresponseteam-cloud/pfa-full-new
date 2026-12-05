@@ -1899,6 +1899,20 @@
       var p = r.passage;
       var then = S.afterSearch;
       S.afterSearch = '';
+      /* an answer written on the server from the site's own paragraphs,
+         when nothing above answered it (lib/assist.js): its text, the
+         pages it drew on, and the one task it points to, which the chat's
+         own steps then carry out */
+      var w = r.written;
+      if (w && !(p && p.text && p.url) && (w.answer || w.task)) {
+        var doIt = w.task && (FLOWS[w.task] || PAGES[w.task] || INFO[w.task]) ? [chip(w.task, lang())] : [];
+        if (!w.answer && doIt.length && FLOWS[w.task]) return begin(w.task, S.deskQuestion || '');
+        if (w.answer) {
+          S.answered = S.deskQuestion || '';
+          S.lastSaid = String(w.answer).slice(0, 200);
+          return out([msg(w.answer, { links: (w.links || []).slice(0, 2).map(function (l) { return { label: (lang() === 'hi' ? 'पूरा पढ़ें: ' : 'Read more: ') + l.label, href: l.href }; }), chips: doIt.concat(chips) })]);
+        }
+      }
       if (!(p && p.text && p.url) && then) return begin(then, S.deskQuestion || '');
       if (p && p.text && p.url) S.answered = S.deskQuestion || '';
       if (p && p.text && p.url) return out([msg(p.text, { links: [{ label: (lang() === 'hi' ? 'पूरा पढ़ें: ' : 'Read more: ') + p.title, href: String(p.url).replace(/^\//, '') }], chips: chips })]);
@@ -2253,18 +2267,18 @@
       /* only a number, an email or a PIN: nothing to search for */
       var bare = N.normalise(s).replace(/[a-z0-9._%+\-]+@[a-z0-9.\-]+\.[a-z]{2,}/g, '').replace(/[\d\s+\-]/g, '');
       if (!top && bare.length < 3) return out([msg(t('notSure', lang()), { chips: MENU.map(function (id) { return chip(id, lang()); }).concat([{ label: t('more', lang()), value: '#more' }]) })]);
-      if (!top) { S.deskQuestion = s; S.deskTopic = ''; return out([msg(t('looking', lang()))], { action: { id: newId('search'), type: 'search', q: N.searchText(s), question: s } }); }
+      if (!top) { S.deskQuestion = s; S.deskTopic = ''; return out([msg(t('looking', lang()))], { action: { id: newId('search'), type: 'search', q: N.searchText(s), question: s, before: [S.answered, S.lastSaid].filter(Boolean).join(' | ').slice(0, 300) } }); }
       if (top.id === 'greet') return menu(true);
       if (top.id === 'thanks') { var th = menu(false); th.messages.unshift(msg(t('thanks', lang()))); return th; }
       /* a question: the site first, the help desk if that does not answer it */
-      if (top.id === 'question') { S.deskQuestion = s; S.deskTopic = ''; return out([msg(t('looking', lang()))], { action: { id: newId('search'), type: 'search', q: N.searchText(s), question: s } }); }
+      if (top.id === 'question') { S.deskQuestion = s; S.deskTopic = ''; return out([msg(t('looking', lang()))], { action: { id: newId('search'), type: 'search', q: N.searchText(s), question: s, before: [S.answered, S.lastSaid].filter(Boolean).join(' | ').slice(0, 300) } }); }
       var go = INTENT_TO[top.id];
       /* a question about something, not a wish to do it ("is it legal to
          feed street dogs"): the site's own answer first, and the page for
          it only if the site has no paragraph that answers it */
       if (go && PAGES[go] && !FLOWS[go] && !siteDocs() && /^(is|are|can|could|should|does|do|did|what|why|how|when|where|who|which|will|would)\b|\?\s*$/i.test(N.normalise(s))) {
         S.deskQuestion = s; S.deskTopic = ''; S.afterSearch = go;
-        return out([msg(t('looking', lang()))], { action: { id: newId('search'), type: 'search', q: N.searchText(s), question: s } });
+        return out([msg(t('looking', lang()))], { action: { id: newId('search'), type: 'search', q: N.searchText(s), question: s, before: [S.answered, S.lastSaid].filter(Boolean).join(' | ').slice(0, 300) } });
       }
       /* a mention is not a request: "CineKind Awards 2026" is about the
          awards, not a nomination; the form starts when asked for */
@@ -2274,13 +2288,13 @@
         var docsSay = siteDocs();
         var sayIt = docsSay && docsSay.length ? passageOf(s, docsSay, null, herePage()) : null;
         if (sayIt) return searchDone({ rows: [], passage: sayIt }, [chip(go, lang())]);
-        return out([msg(t('looking', lang()))], { action: { id: newId('search'), type: 'search', q: N.searchText(s), question: s } });
+        return out([msg(t('looking', lang()))], { action: { id: newId('search'), type: 'search', q: N.searchText(s), question: s, before: [S.answered, S.lastSaid].filter(Boolean).join(' | ').slice(0, 300) } });
       }
       /* "who won the cinekind awards": a what, who, when about a task the
          site has no paragraph for is looked up, not the task's form */
       if (go && FLOWS[go] && !FLOWS[go].look && /^(what|when|who|whom|which|how much|how many|how long|kab|kaun|kitna)\b/.test(N.normalise(s)) && beyondTask(s, intents.map(function (x) { return x.id; })).length) {
         S.deskQuestion = s; S.deskTopic = '';
-        return out([msg(t('looking', lang()))], { action: { id: newId('search'), type: 'search', q: N.searchText(s), question: s } });
+        return out([msg(t('looking', lang()))], { action: { id: newId('search'), type: 'search', q: N.searchText(s), question: s, before: [S.answered, S.lastSaid].filter(Boolean).join(' | ').slice(0, 300) } });
       }
       /* close calls between two: ask which */
       if (intents[1] && intents[1].score === top.score && INTENT_TO[intents[1].id] && intents[1].id !== 'nearby' && top.id !== 'report') {

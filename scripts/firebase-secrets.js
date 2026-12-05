@@ -34,6 +34,8 @@ const KNOWN = [
   'PFA_SHOPIFY_ADMIN_TOKEN', 'PFA_SHOPIFY_WEBHOOK_SECRET',
   /* the internship portal (1 Nov 2026): the RRT referral counts' shared key */
   'PFA_RRT_REFERRAL_SECRET',
+  /* the chat's hosted model (5 Dec 2026, lib/assist.js): one line of JSON; without it the chat keeps to its rules */
+  'PFA_ASSIST_API',
   /* the public website on Firebase (24 Nov 2026): the keys only Vercel had,
      for dollar donations, the shop's orders and the member photo's cut-out */
   'CCAVENUE_USD_WORKING_KEY', 'CCAVENUE_USD_ACCESS_CODE', 'CCAVENUE_USD_MERCHANT_ID',

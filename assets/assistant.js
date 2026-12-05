@@ -621,7 +621,15 @@
         var people = [];
         try { passage = FL.passageOf([a.q, a.question].filter(Boolean).join(' '), got[0], null, pageNow()); } catch (_) { passage = null; }
         try { people = FL.peopleOf(a.question || a.q, got[1]); } catch (_) { people = []; }
-        finish(a.id, { rows: rows, passage: passage, people: people });
+        /* the rules and the site's own paragraphs had nothing squarely:
+           the server may write an answer from the site's text (5 Dec 2026,
+           lib/assist.js). Off, over its month's cap, slow or unsure, it
+           says so and the chat carries on as it always did. */
+        if (passage || (people && people.length) || !a.question) return finish(a.id, { rows: rows, passage: passage, people: people });
+        return fetch('/api/assist', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ q: a.question, before: a.before || '' }) })
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (w) { finish(a.id, { rows: rows, passage: null, people: [], written: w && w.ok ? w : null }); })
+          .catch(function () { finish(a.id, { rows: rows, passage: null, people: [] }); });
       }, function () { finish(a.id, { rows: rows }); });
     }
     waitOff();

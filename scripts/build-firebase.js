@@ -156,7 +156,7 @@ const FN_DIRS = ['api', 'lib'];
    anything lib/ or api/ loads is missing from the bundle. */
 /* The last six: the birthday card drawn on the server for the 6 am greeting
    (17 Nov 2026, lib/birthday-card.js): its script, its picture and fonts. */
-const FN_FILES = ['product.html', 'assets/field-rules.js', 'assets/india-districts.js', 'assets/card-print.js', 'assets/site-modules.json', 'assets/unit-pages.json', 'assets/certificate.js', 'data/med-notes.json',
+const FN_FILES = ['product.html', 'assets/assistant-answers.json', 'assets/field-rules.js', 'assets/india-districts.js', 'assets/card-print.js', 'assets/site-modules.json', 'assets/unit-pages.json', 'assets/certificate.js', 'data/med-notes.json',
   'assets/birthday-card.js', 'media/birthday/card-flowers.jpg', 'media/birthday/card-logo.png',
   'fonts/marcellus-latin.woff2', 'fonts/marcellus-latin-ext.woff2', 'fonts/noto-serif-devanagari-400.woff2'];
 

@@ -1,3 +1,14 @@
+## v1.685
+
+- **The chat can answer what its rules cannot, from the site's own text, within a monthly cap.** Owner, 5 Dec 2026: "let try this ... your Firebase function calls a hosted small model only when the rule engine has no answer, with lean prompts and a hard cap ... when the cap is hit the chat falls back to the rules." It is off until its one setting is given at a deploy; until then the chat is exactly as it was.
+- **When it is asked.** Only when the chat's own rules, the taught answers and the site's paragraphs had no square answer. Everything the chat already answers, it still answers itself, at no cost.
+- **Only the site.** The browser sends the question and nothing else. The server picks the five paragraphs of the site that best match it (the same text the chat already reads, assets/assistant-answers.json) and the model is told to answer from those alone, in at most 70 words, in the visitor's language, and to say nothing when they do not answer it. An answer that leans on no paragraph is thrown away. It cannot browse anything.
+- **Only the site's tasks.** It may point to one thing the chat already does (report cruelty, find help nearby, follow a reference, check a card, donate, join, volunteer, the AWBI list and a few more); the chat's own fixed steps then do it. The model never fills in or sends a form.
+- **The cap.** Each call is costed from the tokens the provider reports and added to the month's total (counters/assist-YYYY-MM). At the cap, 200 rupees unless set otherwise, no further call is made until the next month and the chat keeps to its rules. Also at most 6 such questions in ten minutes from one address. An administrator with Analytics can read the month so far at /api/assist.
+- **Privacy.** Emails, phone numbers and reference numbers are taken out of the question before it is sent. Nothing of who the visitor is goes with it.
+- **No provider is named in the code.** The address, model, key, cap and prices are one secret, PFA_ASSIST_API, a line of JSON, set with the deploy: PFA_SET_PFA_ASSIST_API='{...}' ./DEPLOY.command.
+- New: lib/assist.js, lib/routes/assist.js. test/assist.test.js holds it.
+
 ## v1.684
 
 - **The Animal Welfare Board of India's list of recognised organisations, in the library.** Owner, 5 Dec 2026: "also add https://awbi.gov.in/uploads/documents/178230542422List%20of%20AWOs%20as%20on%2031.05.2026.pdf within learn. make it render like resource library content..also update chatbot. and can you make sure chatbot can answer about these as well". The Board's list of Animal Welfare Organisations (AWOs) as on 31 May 2026, all 222 pages, is in the Library under Learn, on a new shelf, "Registers and lists", and opens in the same reader as every other document: page by page as published, searchable, with Download. Its contents are the states, each at the page it starts on, and the Board's note on renewal at the end.
