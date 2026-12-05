@@ -221,6 +221,7 @@ test('gandhim\'s email gives the address as one line with a map link, first wher
   assert.match(message.text, /Where it is happening: Showroom, 12 Park Street, Near The Metro, Kolkata, West Bengal 700016/);
   assert.match(message.text, /Map: https:\/\/maps\.app\.goo\.gl\/1xIqJuQvCkSlhjYk8/);
   assert.match(message.html, /<a href="https:\/\/maps\.app\.goo\.gl\/1xIqJuQvCkSlhjYk8"[^>]*>Open in Google Maps<\/a>/);
-  assert.ok(message.text.indexOf('Where it is happening') < message.text.indexOf('Name:'), 'the place first, for a report');
+  /* one layout for every form since 5 Dec 2026: the place is the last line of block 1, "Who" */
+  assert.ok(message.text.indexOf('1. WHO') < message.text.indexOf('Name:') && message.text.indexOf('Mobile:') < message.text.indexOf('Where it is happening') && message.text.indexOf('Where it is happening') < message.text.indexOf('2. THEIR MESSAGE'), 'the place closes the Who block');
   assert.doesNotMatch(message.text + message.html, /[–—]/, 'no long dashes');
 });

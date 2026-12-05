@@ -110,6 +110,14 @@ function validate(data) {
     if (it.own === true) {
       if (it.drive !== undefined) problems.push(`${at} is PFA's own and has no Google Drive original`);
       if (!fs.existsSync(path.join(PDF_DIR, `${it.slug}.pdf`))) problems.push(`${at} is PFA's own: media/library/${it.slug}.pdf is not on disk`);
+    } else if (it.source !== undefined) {
+      /* a document published by someone else on their own site, not on
+         PFA's Drive (5 Dec 2026: the Animal Welfare Board of India's list
+         of recognised organisations): the link it was published at, and
+         the PDF kept here under its slug */
+      if (!text(it.source) || !/^https:\/\/[^\s]+$/.test(it.source)) problems.push(`${at}.source must be the https link the document was published at`);
+      if (it.drive !== undefined) problems.push(`${at} has a source link, so it has no Google Drive original`);
+      if (!fs.existsSync(path.join(PDF_DIR, `${it.slug}.pdf`))) problems.push(`${at} has a source link: media/library/${it.slug}.pdf is not on disk`);
     } else if (!text(it.drive) || !DRIVE_ID.test(it.drive)) problems.push(`${at}.drive must be the Google Drive file id from the supplied link`);
     else if (drives.has(it.drive)) problems.push(`${at}.drive is the same file as another entry`);
     else drives.add(it.drive);
@@ -304,6 +312,7 @@ function clientData(data, metas) {
     const m = metas[it.slug] || {};
     const row = { slug: it.slug, title: it.title, shelf: it.shelf, kind: it.kind, blurb: it.blurb };
     if (it.drive) row.drive = it.drive;
+    if (it.source) row.source = it.source;
     if (it.listed === false) row.listed = false;
     if (it.language) row.language = it.language;
     for (const k of ['file', 'read', 'name', 'bytes', 'pages', 'lang', 'index', 'words', 'minutes', 'cover', 'coverW', 'coverH']) if (m[k] !== undefined) row[k] = m[k];
@@ -408,7 +417,7 @@ async function fetchAndExtract(data, { fetchMissing, force, only }) {
     const fetched = path.join(PDF_DIR, `${item.slug}.pdf`);
     try {
       /* only what PFA has not put in resources/ is fetched */
-      if (fetchMissing && !item.pdf && !item.own && (force || !fs.existsSync(fetched))) {
+      if (fetchMissing && !item.pdf && !item.own && !item.source && (force || !fs.existsSync(fetched))) {
         process.stdout.write(`  ${item.slug}: downloading from Google Drive... `);
         const buf = await fetchPdf(item);
         fs.writeFileSync(fetched, buf);

@@ -505,6 +505,7 @@
     sendBtn.disabled = false;
     Array.prototype.forEach.call(logEl.querySelectorAll('[data-wait]'), function (w) { w.remove(); });
   }
+  var awoList = null;
   function finish(id, result) {
     waitOff();
     show(session.done(id, result), null);
@@ -577,6 +578,11 @@
           var p = r.p || {};
           finish(a.id, Object.assign({}, p, { notFound: p.code === 'NOT_FOUND' || p.found === false && !r.ok }));
         }).catch(fail);
+    }
+    if (a.type === 'awo') {
+      /* the Animal Welfare Board's list: fetched the first time it is asked about, then kept for the page */
+      awoList = awoList || fetch('/assets/awo-list.json', { headers: { Accept: 'application/json' } }).then(function (r) { if (!r.ok) throw new Error('no list'); return r.json(); });
+      return awoList.then(function (d) { finish(a.id, FL.awoFind(d, a.q)); }).catch(function () { awoList = null; finish(a.id, { failed: true, q: a.q }); });
     }
     if (a.type === 'nearby') {
       var units = window.PFA_ASSIST_UNITS || [];

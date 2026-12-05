@@ -68,14 +68,17 @@ const SUPPLIED = {
 /* ---- the catalogue ------------------------------------------------------ */
 
 test('the shelves hold exactly the supplied documents, as supplied, and nothing else', () => {
-  assert.deepEqual(DATA.shelves.map((s) => s.id), Object.keys(SUPPLIED));
+  /* and, since 5 Dec 2026, a shelf of official lists that PFA did not supply from its Drive:
+     the Animal Welfare Board of India's list of recognised organisations, from the Board's own site */
+  assert.deepEqual(DATA.shelves.map((s) => s.id), Object.keys(SUPPLIED).concat('registers'));
+  assert.deepEqual(DATA.items.filter((it) => it.shelf === 'registers').map((it) => [it.slug, it.drive, /^https:\/\/awbi\.gov\.in\//.test(it.source)]), [['awbi-recognised-organisations', undefined, true]]);
   for (const shelf of Object.keys(SUPPLIED)) {
     const got = DATA.items.filter((it) => it.shelf === shelf && it.listed !== false).map((it) => [it.title, it.drive]);
     assert.deepEqual(got, SUPPLIED[shelf], `shelf ${shelf}`);
   }
   /* plus PFA's own fireworks guide, which is in the catalogue for the
      reader but on no shelf (v1.555) */
-  assert.equal(DATA.items.filter((it) => it.listed !== false).length, 16);
+  assert.equal(DATA.items.filter((it) => it.listed !== false).length, 17);
   assert.deepEqual(DATA.items.filter((it) => it.listed === false).map((it) => it.slug), ['a-quieter-celebration']);
 });
 

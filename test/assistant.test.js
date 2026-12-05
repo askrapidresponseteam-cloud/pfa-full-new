@@ -112,14 +112,14 @@ test('the details in what someone wrote', () => {
 
 const SUBMIT_FLOWS = {
   report: ['#report', 'A man is beating a dog with a stick outside the market', { tap: 'Dog' }, { tap: 'Happening now' }, ...ADDRESS, '#skip', '#skip', 'Ravi Kumar', '9876543210', 'ravi@example.com'],
-  helpdesk: ['#helpdesk', 'How do I get a street dog vaccinated in my area?', { tap: 'An animal I found or feed' }, 'Ravi Kumar', 'ravi@example.com', '#skip', ...ADDRESS],
+  helpdesk: ['#helpdesk', 'How do I get a street dog vaccinated in my area?', { tap: 'An animal I found or feed' }, 'Ravi Kumar', 'ravi@example.com', '9876543210', ...ADDRESS],
   volunteer: ['#volunteer', { tap: 'Shelters' }, { tap: 'Hospitals' }, { tap: '#done' }, 'Asha Rao', '9876543210', 'asha@example.com', ...ADDRESS, 'Weekends', '#skip'],
   internship: ['#internship', 'Asha Rao', '14/05/2004', '9876543210', 'asha@example.com', ...ADDRESS, 'I feed the dogs on my street and want to learn the law to help them.', '#skip', { tap: 'yes' }],
   event: ['#event', { tap: 'A sterilisation or vaccination camp' }, new Date(Date.now() + 45 * 86400000).toISOString().slice(0, 10), '#skip', 'Asha Rao', '9876543210', 'asha@example.com', ...ADDRESS],
   sgacc: ['#sgacc', { tap: 'Supplies for the animals' }, '#skip', 'Asha Rao', '9876543210', 'asha@example.com', ...ADDRESS],
-  cinekind: ['#cinekind', 'The film Test Subject V', { tap: 'A film or documentary' }, 'It shows the truth about testing on animals.', 'Asha Rao', 'asha@example.com', '#skip', ...ADDRESS],
+  cinekind: ['#cinekind', 'The film Test Subject V', { tap: 'A film or documentary' }, 'It shows the truth about testing on animals.', 'Asha Rao', 'asha@example.com', '9876543210', ...ADDRESS],
   legacy: ['#legacy', { tap: 'A sum of money' }, { tap: 'Phone' }, 'Asha Rao', 'asha@example.com', '9876543210', ...ADDRESS],
-  privacy: ['#privacy', { tap: 'A correction' }, 'My mobile number is wrong on my report.', 'Asha Rao', 'asha@example.com', ...ADDRESS],
+  privacy: ['#privacy', { tap: 'A correction' }, 'My mobile number is wrong on my report.', 'Asha Rao', 'asha@example.com', '9876543210', ...ADDRESS],
   campaign: ['#campaign', { tap: 'Community dogs' }, { tap: 'A birthday or celebration' }, 'Asha turns 30 for the dogs', 'Asha Rao', '9876543210', 'asha@example.com', ...ADDRESS],
   csr: ['#csr', 'Acme Industries', 'Rescue and hospitals', 'Asha Rao', 'asha@example.com', '9876543210', ...ADDRESS],
   campus: ['#campus', 'MGM College, Udupi', 'Rescue and awareness', { tap: 'Yes' }, 'Asha Rao', '9876543210', 'asha@example.com', ...ADDRESS]
@@ -314,7 +314,7 @@ test('on every page, loaded only when opened, talking only to the site itself', 
   /* no outside service: every call goes to this site */
   const calls = [...all.matchAll(/fetch\(\s*'([^']+)'/g)].map((m) => m[1]);
   assert.ok(calls.length >= 4);
-  for (const c of calls) assert.match(c, /^\/api\/|^\/assets\/assistant-answers\.json$/, c);
+  for (const c of calls) assert.match(c, /^\/api\/|^\/assets\/(?:assistant-answers|awo-list)\.json$/, c);
   assert.doesNotMatch(all, /https?:\/\/(?!peopleforanimalsindia)[a-z0-9.-]+\.(?:com|ai|io|org|net)\/[a-z]/i, 'no outside address');
   assert.doesNotMatch(all, /[–—]/, 'no long dash');
   assert.match(read('assets/assistant.js'), /f\.action = to \|\| '\/api\/payment\/create';/, 'payments through the site\'s own door to CCAvenue');
@@ -343,7 +343,7 @@ test('the audit: every form a visitor fills in on the site is in the chat or han
 
 test('a film for The Wall: the link, the wall, the credit, and it passes the server\'s own checks', () => {
   assert.equal((N.intentOf('I want to share my film for the wall')[0] || {}).id, 'wall');
-  const t = talk(['share my reel on the wall instagram.com/reel/Cx12ab', { tap: 'Short form, under a minute' }, 'Asha Rao', 'asha@example.com', ...ADDRESS, '#send']);
+  const t = talk(['share my reel on the wall instagram.com/reel/Cx12ab', { tap: 'Short form, under a minute' }, 'Asha Rao', 'asha@example.com', '9876543210', ...ADDRESS, '#send']);
   const sub = t.actions.find((a) => a.type === 'submit');
   assert.equal(sub.kind, 'PFA-S');
   assert.equal(sub.data.url, 'https://instagram.com/reel/Cx12ab', 'a bare link is given its https://');
@@ -355,7 +355,7 @@ test('a film for The Wall: the link, the wall, the credit, and it passes the ser
 test('internship proof: the application number, the task, the links, and it passes the server\'s own checks', () => {
   assert.equal((N.intentOf('proof for internship')[0] || {}).id, 'proof');
   const t = talk(['internship task proof PFA-VI-2026-00012', { tap: 'Map your district' }, 'I mapped every feeding spot in my ward and shared it with the unit.',
-    'drive.google.com/drive/folders/abc and https://docs.google.com/d/xyz', 'Asha Rao', 'asha@example.com', ...ADDRESS, '#send']);
+    'drive.google.com/drive/folders/abc and https://docs.google.com/d/xyz', 'Asha Rao', 'asha@example.com', '9876543210', ...ADDRESS, '#send']);
   const sub = t.actions.find((a) => a.type === 'submit');
   assert.equal(sub.kind, 'PFA-VP');
   assert.equal(sub.data.application, 'PFA-VI-2026-00012', 'the number in the first message is kept');
@@ -471,7 +471,7 @@ test('every straight answer is the site\'s own: each email, phone number, PIN co
   for (const words of ['4-T, DCM Building, 16 Barakhamba Road', 'Raja Garden, New Delhi 110027', 'Free to join', '16-17 need a parent', '80G']) assert.ok(site.includes(words), words);
   /* and the chat itself asks nothing of anywhere but the site */
   const ui = read('assets/assistant.js');
-  for (const c of [...ui.matchAll(/fetch\(\s*'([^']+)'/g)].map((m) => m[1])) assert.match(c, /^\/api\/|^\/assets\/assistant-answers\.json$/, c);
+  for (const c of [...ui.matchAll(/fetch\(\s*'([^']+)'/g)].map((m) => m[1])) assert.match(c, /^\/api\/|^\/assets\/(?:assistant-answers|awo-list)\.json$/, c);
 });
 
 /* Owner, 15 Nov 2026, of "ok" typed when the chat asked for a number and
@@ -584,4 +584,97 @@ test('never the same line twice: a second "ok", "done", and a second wrong numbe
   /* in Hindi too */
   const hi = lines(talk([{ tap: '#track' }, 'ठीक है', 'ठीक है', 'हो गया'], { lang: 'hi' }));
   assert.equal(new Set(hi).size, 3, hi.join('\n'));
+});
+
+/* ---- the Animal Welfare Board of India's list of recognised organisations
+   (owner, 5 Dec 2026: "add ... within learn ... also update chatbot. and can
+   you make sure chatbot can answer about these as well") ---- */
+
+const AWO = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'assets', 'awo-list.json'), 'utf8'));
+
+test('the list the chat reads is the Board\'s whole list, row for row', () => {
+  assert.equal(AWO.asOn, '31.05.2026');
+  assert.equal(AWO.rows.length, 3631, 'every organisation on the published list');
+  assert.deepEqual(AWO.cols, ['code', 'name', 'address', 'district', 'state', 'recognised', 'renewed', 'validUpto']);
+  assert.ok(AWO.rows.every((r) => r.length === 8 && r[0] && r[1] && r[4]), 'each with its code, name and state');
+  /* the codes are kept exactly as the Board printed them: all but two read like AP002/1964 */
+  assert.deepEqual(AWO.rows.filter((r) => !/^[A-Z]{2,3}\d{2,4}\/\d{4}$/.test(r[0])).map((r) => r[0]), ['AP121/2025 (Online)', 'MP4162019']);
+  assert.deepEqual(AWO.rows[0].slice(0, 2), ['AP002/1964', 'Peela Ramakrishna Memorial Jeevraksha Sangham']);
+  assert.deepEqual(AWO.rows[3630], ['WB055/2026', 'Manthan The Achievement', '21/2, Dr. A.N. Paul Lane, Bally, District - Howrah - 711201', 'Howrah', 'West Bengal', '13.02.2026', 'N.A.', '12.02.2031']);
+  assert.match(AWO.source, /^https:\/\/awbi\.gov\.in\//);
+  assert.doesNotMatch(JSON.stringify(AWO), /[\u2013\u2014]/, 'no long dashes, here as everywhere');
+  assert.equal(AWO.read, 'read.html?r=awbi-recognised-organisations');
+});
+
+test('looking the list up: by code, state, district, name, and a town inside an address', () => {
+  const code = FL.awoFind(AWO, 'ka041/2005');
+  assert.deepEqual([code.by, code.total, code.rows[0].name, code.rows[0].validUpto], ['code', 1, 'Sri Govardhan Giri Trust', '16.05.2029']);
+  const state = FL.awoFind(AWO, 'Karnataka');
+  assert.deepEqual([state.by, state.total, state.rows.length, state.label], ['state', 84, 6, 'Karnataka']);
+  assert.equal(FL.awoFind(AWO, 'UP').total, 495, 'a state by its short name');
+  assert.equal(FL.awoFind(AWO, 'uttarakhand').label, 'Uttrakhand', 'and as it is usually spelt, when the list spells it otherwise');
+  const district = FL.awoFind(AWO, 'udupi');
+  assert.equal(district.by, 'district');
+  assert.equal(district.label, 'Udupi, Karnataka');
+  assert.ok(district.total >= 3);
+  assert.notEqual(district.rows[0].validUpto, '-', 'one the list shows as valid comes first');
+  const name = FL.awoFind(AWO, 'Blue Cross');
+  assert.equal(name.by, 'name');
+  assert.ok(name.total >= 1 && name.rows.every((r) => /blue cross/i.test(r.name)));
+  assert.equal(FL.awoFind(AWO, 'zzzz qqqq').total, 0);
+  assert.equal(FL.awoFind(AWO, '').total, 0);
+});
+
+test('a question about the list is heard as one, and nothing else is', () => {
+  assert.equal(FL.awoAsk('AWBI recognised organisations in Udupi'), 'Udupi');
+  assert.equal(FL.awoAsk('is Blue Cross of India recognised by AWBI?'), 'Blue Cross');
+  assert.equal(FL.awoAsk('list of AWOs in Karnataka'), 'Karnataka');
+  assert.equal(FL.awoAsk('which gaushalas are recognised in Jaipur'), 'Jaipur');
+  assert.equal(FL.awoAsk('check awbi code KA 041/2005'), 'KA041/2005');
+  assert.equal(FL.awoAsk('what is the AWBI list'), '', 'nothing named: the chat asks where or which');
+  for (const not of ['someone is beating a dog', 'is my caregiver card recognised', 'donate 500', 'where is the Udupi unit', 'I want to volunteer']) assert.equal(FL.awoAsk(not), null, not);
+});
+
+test('in the chat: asked with a place it looks it up at once; asked plainly it asks which; the answer names the list, its date and the Board\'s rule', () => {
+  const t = talk(['AWBI recognised organisations in Udupi']);
+  const a = t.actions[t.actions.length - 1];
+  assert.deepEqual([a.type, a.q], ['awo', 'Udupi']);
+  const done = talk(['AWBI recognised organisations in Udupi', { done: FL.awoFind(AWO, 'Udupi') }]);
+  const last = done.o.messages;
+  assert.match(last[0].text, /organisations in Udupi, Karnataka on the Animal Welfare Board of India's list of 31\.05\.2026/);
+  assert.ok(last[0].list.length >= 3 && last[0].list.every((row) => /\([A-Z]{2,3}\d+\/\d{4}\)$/.test(row[0])), 'each with its code');
+  assert.ok(last[0].list.some((row) => /valid up to \d\d\.\d\d\.\d{4}/.test(row[1])) && last[0].list.some((row) => /no renewal shown/.test(row[1])), 'and what the list says of its validity');
+  assert.ok(last[0].list.some((row) => /the list shows it valid only up to 14\.03\.2026/.test(row[1])), 'a validity that has run out is said so (the tests\' clock is after it)');
+  assert.match(last[1].text, /renewed every five years.*considered invalid/);
+  assert.equal(last[1].links[0].href, 'read.html?r=awbi-recognised-organisations', 'and the list itself, in the library');
+  /* asked plainly */
+  const plain = talk(['what is the awbi list']);
+  assert.match(plain.o.messages[plain.o.messages.length - 1].text, /Which district or state, or which organisation/);
+  const then = talk(['what is the awbi list', 'Karnataka']);
+  assert.deepEqual([then.o.action.type, then.o.action.q], ['awo', 'Karnataka']);
+  /* nothing found, and the list not opening */
+  const none = talk(['is Zzyzx Trust recognised by AWBI', { done: FL.awoFind(AWO, 'Zzyzx Trust') }]);
+  assert.match(none.o.messages[0].text, /Nothing in the Animal Welfare Board of India's list of 31\.05\.2026 matches "Zzyzx Trust"\..*does not mean an organisation does no work/);
+  const down = talk(['awbi recognised ngos in Goa', { done: { failed: true, q: 'Goa' } }]);
+  assert.match(down.o.messages[0].text, /could not be opened just now/);
+  /* in Hindi */
+  const hindi = talk(['AWBI से मान्यता प्राप्त संस्थाएँ कौन सी हैं awbi Udupi', { done: FL.awoFind(AWO, 'Udupi') }]);
+  assert.doesNotMatch(done.text + none.text + hindi.text, /[–—]/);
+  assert.match(read('assets/assistant.js'), /fetch\('\/assets\/awo-list\.json'/, 'read only when asked about');
+});
+
+test('the list is in the library, on a shelf of its own, and opens in the reader', () => {
+  const lib = JSON.parse(read('data/library.json'));
+  const it = lib.items.find((x) => x.slug === 'awbi-recognised-organisations');
+  assert.ok(it);
+  assert.equal(it.shelf, 'registers');
+  assert.match(it.source, /^https:\/\/awbi\.gov\.in\/uploads\/documents\/178230542422List%20of%20AWOs%20as%20on%2031\.05\.2026\.pdf$/);
+  assert.ok(lib.shelves.some((s) => s.id === 'registers'));
+  assert.ok(fs.existsSync(path.join(__dirname, '..', 'media/library/awbi-recognised-organisations.pdf')));
+  const index = JSON.parse(read('media/library/awbi-recognised-organisations.json'));
+  assert.equal(index.pages, 222);
+  assert.deepEqual(index.toc[0], { t: 'Andhra Pradesh', l: 1, p: 1 });
+  assert.ok(index.toc.some((k) => k.t === 'Karnataka' && k.p === 51), 'its contents are the states, each at its page');
+  assert.match(read('library.html'), /read\.html\?r=awbi-recognised-organisations/);
+  assert.match(read('assets/library-data.js'), /"slug": "awbi-recognised-organisations"/);
 });

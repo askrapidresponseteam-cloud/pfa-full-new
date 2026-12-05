@@ -384,3 +384,82 @@ test('a reply relayed to PFA carries everything the form captured: name, mobile,
     assert.ok(m.html.includes(want), `the email carries ${want}`);
   }
 });
+
+/* ---- a case closed, or perhaps closed, by an email (5 Dec 2026) ----------- */
+
+test('the inbox saying a case is closed, beyond doubt, closes it: its own history line, the note kept, and it can be reopened', async () => {
+  await seed('PFA-Q-2026-00040', { status: 'in-progress' });
+  const out = await INBOUND.file(db, email('PFA-Q-2026-00040', INBOX, 'The kite was treated and released.\nCase closed.\n\nRegards\nOffice'), options());
+  assert.equal(out.filed, true);
+  let r = rec('PFA-Q-2026-00040');
+  assert.equal(r.status, 'handled');
+  assert.equal(r.handledBy, INBOX);
+  assert.equal(r.handledNote, `Closed by email from ${INBOX}: "Case closed."`);
+  assert.equal(r.awaitingReply, false);
+  const last = r.history[r.history.length - 1];
+  assert.deepEqual([last.status, last.event, last.by, last.line], ['handled', 'closed-by-email', INBOX, 'Case closed.']);
+  assert.ok(msgs('PFA-Q-2026-00040').some((m) => /Case closed\./.test(m.text || '')), 'the email itself is on the case');
+  /* a case still new is closed the same way, and the person writing back reopens it as ever */
+  await seed('PFA-Q-2026-00041');
+  await INBOUND.file(db, email('PFA-Q-2026-00041', INBOX, 'Please close this case'), options());
+  assert.equal(rec('PFA-Q-2026-00041').status, 'handled');
+  await INBOUND.file(db, email('PFA-Q-2026-00041', PERSON, 'It has come back, please help.'), options());
+  r = rec('PFA-Q-2026-00041');
+  assert.equal(r.status, 'new');
+  assert.equal(r.closes.length, 1, 'the close by email is kept in the record of closes');
+});
+
+test('an email that only may mean finished closes nothing: the case is marked "May be settled" until someone moves it', async () => {
+  const RECORDS = require('../lib/routes/admin/records');
+  await seed('PFA-Q-2026-00042', { status: 'in-progress' });
+  /* the person says it is sorted: never a close */
+  await INBOUND.file(db, email('PFA-Q-2026-00042', PERSON, 'It is resolved, thank you so much.'), options());
+  let r = rec('PFA-Q-2026-00042');
+  assert.equal(r.status, 'in-progress');
+  assert.equal(r.closeHint.line, 'It is resolved, thank you so much.');
+  assert.equal(r.closeHint.party, 'sender');
+  assert.equal(r.history[r.history.length - 1].event, 'close-hint');
+  /* the inbox, conditionally: a mark, not a close */
+  await seed('PFA-Q-2026-00043', { status: 'in-progress' });
+  await INBOUND.file(db, email('PFA-Q-2026-00043', INBOX, 'Close it once the FIR is filed.'), options());
+  assert.equal(rec('PFA-Q-2026-00043').status, 'in-progress');
+  assert.equal(rec('PFA-Q-2026-00043').closeHint.party, 'staff');
+  /* an ordinary reply marks nothing */
+  await seed('PFA-Q-2026-00044');
+  await INBOUND.file(db, email('PFA-Q-2026-00044', INBOX, 'Submit a written police complaint under BNS 325 and PCA 1960 sec 11.'), options());
+  assert.equal(rec('PFA-Q-2026-00044').status, 'in-progress', 'taken up, as before');
+  assert.equal(rec('PFA-Q-2026-00044').closeHint, undefined);
+  /* closing it in the panel answers the mark */
+  const closed = await call(CASE(), { body: { reference: 'PFA-Q-2026-00042', action: 'status', status: 'handled', note: 'Confirmed on the phone.' } });
+  assert.equal(closed.statusCode, 200, closed.raw);
+  r = rec('PFA-Q-2026-00042');
+  assert.equal(r.status, 'handled');
+  assert.equal(r.closeHint, null);
+  assert.match(require('fs').readFileSync(require.resolve('../lib/routes/admin/records'), 'utf8'), /maySettled: Boolean\(data\.closeHint && data\.closeHint\.line\)/);
+  assert.ok(RECORDS);
+});
+
+test('an application with stages of its own is never closed by an email, and a closed case is left as it is', async () => {
+  await seed('PFA-CG-2026-00045', { kind: 'PFA-CG', status: 'new' });
+  await INBOUND.file(db, email('PFA-CG-2026-00045', INBOX, 'Closed'), options());
+  const r = rec('PFA-CG-2026-00045');
+  assert.notEqual(r.status, 'handled');
+  assert.equal(r.closeHint.line, 'Closed', 'marked for someone to look, in the stage it has');
+  await seed('PFA-Q-2026-00046', { status: 'spam' });
+  await INBOUND.file(db, email('PFA-Q-2026-00046', INBOX, 'Case closed.'), options());
+  assert.equal(rec('PFA-Q-2026-00046').status, 'spam');
+  assert.equal(rec('PFA-Q-2026-00046').closeHint, undefined);
+});
+
+test('what counts as closing, what only hints, and what is neither', () => {
+  const C = require('../lib/close-by-email');
+  const of = (text, party) => C.read(text, party || 'staff').decision;
+  for (const t of ['Closed', 'case closed.', 'Resolved', 'Please close this case', 'Pls close', 'This matter is resolved. Thank you all.', 'I am closing this case as the dog is with its owner.', 'Mark this as resolved', 'The complaint has been settled']) assert.equal(of(t), 'close', t);
+  for (const t of ['Close it once the FIR is filed', 'The shop is closed on Sundays, go on Monday', 'Close this case once the vet confirms']) assert.equal(of(t), 'hint', t);
+  for (const t of ['Do not close this case', 'This is not resolved', 'Is this resolved?', 'I cannot do anything until you have found the dog.', 'Submit a written police complaint under BNS 325.', '', 'Regards\nClosed']) assert.equal(of(t), 'none', t);
+  for (const t of ['It is resolved, thank you', 'The dog has been rescued', 'Please withdraw my complaint']) assert.equal(of(t, 'sender'), 'hint', t);
+  for (const t of ['Closed', 'It is still not resolved', 'When will this be closed?']) assert.equal(of(t, 'sender'), 'none', t);
+  assert.equal(of('Closed', 'other'), 'none', 'somebody else on the thread closes nothing');
+  /* the quoted email under a reply is never read */
+  assert.equal(of(INBOUND.newText('Noted, will visit tomorrow.\n\nOn Sat, 5 Dec 2026, Asha wrote:\n> Case closed.')), 'none');
+});

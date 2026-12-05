@@ -84,7 +84,7 @@ test('"Ask us anything" is a quick action with its own page, filed as a help des
   const db = fakeDb();
   const handler = createHandler({ getDb: () => db, deliver: async () => ({ id: 'm1' }), isConfigured: () => false, now: () => Date.UTC(2026, 7, 27) });
   const res = await run(handler, request({ body: { kind: 'PFA-Q', page: 'ask.html',
-    data: { question: 'Can I feed the dogs in my society?', topic: 'Animal law', ...PLACE, name: 'Asha', email: 'asha@example.in' } } }));
+    data: { question: 'Can I feed the dogs in my society?', topic: 'Animal law', ...PLACE, name: 'Asha', mobile: '9876543210', email: 'asha@example.in' } } }));
   assert.equal(res.body.ok, true, JSON.stringify(res.body));
   assert.match(res.body.reference, /^PFA-Q-2026-\d{5}$/);
   const followed = await run(handler, request({ method: 'GET', query: { reference: res.body.reference, contact: 'asha@example.in' } }));

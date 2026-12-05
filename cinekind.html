@@ -1324,7 +1324,7 @@ if (root.document && root.document.head) apply(read());
     <button class="burger" type="button" aria-expanded="false" aria-controls="mnav" aria-label="Open the menu"><span class="burger__bars" aria-hidden="true"></span></button>
   </nav>
 </header>
-<script src="assets/chrome.js?v=bda65d0848"></script>
+<script src="assets/chrome.js?v=15f29f98a6"></script>
 <script src="assets/theatre.js"></script>
 <script src="assets/reels.js"></script>
 
@@ -1872,8 +1872,8 @@ if (root.document && root.document.head) apply(read());
       </div>
       <div class="nom__pair">
         <div class="field">
-          <label for="ckMobile">Mobile <span class="opt">(optional)</span></label>
-          <input id="ckMobile" name="mobile" type="tel" inputmode="numeric" maxlength="10" autocomplete="tel">
+          <label for="ckMobile">Mobile</label>
+          <input id="ckMobile" name="mobile" type="tel" required inputmode="numeric" maxlength="10" autocomplete="tel">
           <span class="error">Enter a 10-digit Indian mobile number.</span>
         </div>
         <div class="field">
@@ -3018,7 +3018,7 @@ if (root.document && root.document.head) apply(read());
       errs += bad(name, !name.value.trim()) ? 1 : 0;
       /* one way to reach the nominator, and whichever is given must hold:
          the same rules the server applies */
-      errs += bad(mobile, !!mobileDigits && !/^[6-9]\d{9}$/.test(mobileDigits)) ? 1 : 0;
+      errs += bad(mobile, !/^[6-9]\d{9}$/.test(mobileDigits)) ? 1 : 0;
       errs += bad(email, !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(emailGiven)) ? 1 : 0;
       errs += bad(link, !!link.value.trim() && !/^https?:\/\/\S+\.\S+/.test(link.value.trim())) ? 1 : 0;
       /* the nominator's address: house and street, a PIN that can be in

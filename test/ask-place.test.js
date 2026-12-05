@@ -66,6 +66,7 @@ function page(lookup) {
     $('#topic').value = 'Animal law';
     $('#name').value = 'Asha Rao';
     $('#email').value = 'asha@example.in';
+    $('#mobile').value = '9876543210';
     $('#consent').checked = true;
     if (!place) return;
     if (place.state) set(box('state'), place.state, 'change');
@@ -183,7 +184,7 @@ test('a real address sends, and travels with the question', async () => {
 
 const askable = (extra) => Object.assign({
   question: 'Can I feed the dogs in my society every evening?',
-  topic: 'Animal law', name: 'Asha Rao', email: 'asha@example.in'
+  topic: 'Animal law', name: 'Asha Rao', mobile: '9876543210', email: 'asha@example.in'
 }, extra);
 const fieldsOf = (data) => validate('PFA-Q', data).errors.map((e) => e.field);
 

@@ -103,7 +103,7 @@
     return '<span class="flag" data-s="' + esc(status) + '">' + esc(label || STATUS_WORDS[status] || status) + '</span>';
   }
   function wrote(r) {
-    return r && r.awaitingReply ? ' <span class="flag" data-s="wrote" title="' + esc('Wrote back ' + when(r.lastInboundAt || r.lastReplyAt)) + '">Wrote back</span>' : '';
+    return (r && r.awaitingReply ? ' <span class="flag" data-s="wrote" title="' + esc('Wrote back ' + when(r.lastInboundAt || r.lastReplyAt)) + '">Wrote back</span>' : '') + (r && r.maySettled ? ' <span class="flag" data-s="wrote" title="An email reads as if this is finished. Open it and close it if so.">May be settled</span>' : '');
   }
 
   /* "Why are there two applications for the same person?" (27 Nov 2026):

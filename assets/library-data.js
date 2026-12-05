@@ -18,6 +18,11 @@ window.PFA_LIBRARY = {
    "id": "research",
    "name": "Research and policy briefs",
    "short": "Research"
+  },
+  {
+   "id": "registers",
+   "name": "Registers and lists",
+   "short": "Registers"
   }
  ],
  "items": [
@@ -343,6 +348,24 @@ window.PFA_LIBRARY = {
    "cover": "media/library/covers/a-quieter-celebration.webp",
    "coverW": 520,
    "coverH": 715
+  },
+  {
+   "slug": "awbi-recognised-organisations",
+   "title": "Animal Welfare Organisations Recognised by the Animal Welfare Board of India",
+   "shelf": "registers",
+   "kind": "Official list",
+   "blurb": "The Board's list as on 31 May 2026: 3631 organisations by state, each with its code, address, district, date of recognition and date valid up to.",
+   "source": "https://awbi.gov.in/uploads/documents/178230542422List%20of%20AWOs%20as%20on%2031.05.2026.pdf",
+   "file": "media/library/awbi-recognised-organisations.pdf",
+   "read": "resources/read/awbi-recognised-organisations.pdf",
+   "name": "awbi-recognised-organisations.pdf",
+   "bytes": 1574759,
+   "pages": 222,
+   "lang": "en",
+   "index": "media/library/awbi-recognised-organisations.json",
+   "cover": "media/library/covers/awbi-recognised-organisations.webp",
+   "coverW": 520,
+   "coverH": 402
   }
  ]
 };

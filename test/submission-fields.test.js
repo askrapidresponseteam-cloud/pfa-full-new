@@ -301,7 +301,7 @@ test('the scheduled worker presents a token instead of locking itself out', () =
 });
 
 test('The Wall takes a link to the six platforms it is for, and nothing else', () => {
-  const base = { wall: 'Short form, under a minute', name: 'Asha Rao', email: 'asha@example.com', ...PLACE };
+  const base = { wall: 'Short form, under a minute', name: 'Asha Rao', email: 'asha@example.com', mobile: '9876543210', ...PLACE };
   const errorsFor = (url) => FIELDS.validate('PFA-S', { ...base, url }).errors;
 
   for (const good of ['https://www.youtube.com/watch?v=x', 'https://youtu.be/x', 'https://vimeo.com/1',
@@ -385,7 +385,7 @@ test('a PIN is six digits, starts 1 to 8, is one India Post uses, and is in the 
 
 test('a state comes from the list, and the district from that state', () => {
   const errs = (o) => FIELDS.validate('PFA-Q', { question: 'Is there a vet near the market?', topic: 'Something else',
-    name: 'Asha Rao', email: 'asha@example.com', ...PLACE, ...o }).errors;
+    name: 'Asha Rao', email: 'asha@example.com', mobile: '9876543210', ...PLACE, ...o }).errors;
   assert.deepEqual(errs({ state: 'Atlantis' }).map((e) => [e.field, e.message]), [['state', 'Choose the state from the list.']]);
   assert.deepEqual(errs({ district: 'Udupi' }).map((e) => [e.field, e.message]), [['district', 'Choose a district in Delhi.']]);
   /* "North 24 Parganas" is a district, digits and all */

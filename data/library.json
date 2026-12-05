@@ -21,6 +21,13 @@
       "name": "Research and policy briefs",
       "short": "Research",
       "note": "Evidence and argument for policy makers."
+    },
+    {
+      "id": "registers",
+      "head": "Who is recognised",
+      "name": "Registers and lists",
+      "short": "Registers",
+      "note": "Official lists, as the body that keeps them published them."
     }
   ],
   "items": [
@@ -179,6 +186,14 @@
       "listed": false,
       "kind": "PFA guide",
       "blurb": "Twelve pages on what fireworks do to animals: hearing, lasting fear, birds, smoke and water, injuries, and the care that helps, each figure with its source."
+    },
+    {
+      "slug": "awbi-recognised-organisations",
+      "title": "Animal Welfare Organisations Recognised by the Animal Welfare Board of India",
+      "shelf": "registers",
+      "source": "https://awbi.gov.in/uploads/documents/178230542422List%20of%20AWOs%20as%20on%2031.05.2026.pdf",
+      "kind": "Official list",
+      "blurb": "The Board's list as on 31 May 2026: 3631 organisations by state, each with its code, address, district, date of recognition and date valid up to."
     }
   ]
 }

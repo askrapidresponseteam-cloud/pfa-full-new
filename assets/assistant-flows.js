@@ -302,6 +302,8 @@
     /* looking things up */
     reference: { type: 'reference', label: { en: 'Number', hi: 'नंबर' }, ask: { en: 'What is the number you were given? It reads like PFA-CR-2026-00012.', hi: 'आपको कौन सा नंबर मिला था? जैसे PFA-CR-2026-00012।' } },
     contact: { type: 'contact', label: { en: 'Email or mobile', hi: 'ईमेल या मोबाइल' }, ask: { en: 'The email or mobile you gave with it?', hi: 'उसके साथ दिया गया ईमेल या मोबाइल?' } },
+    /* the Animal Welfare Board of India's list of recognised organisations (5 Dec 2026) */
+    awoWhere: { type: 'text', label: { en: 'Where or which', hi: 'कहाँ या कौन' }, ask: { en: 'Which district or state, or which organisation? You can also give its AWBI code, which reads like KA041/2005.', hi: 'कौन सा ज़िला या राज्य, या कौन सी संस्था? उसका AWBI कोड भी दे सकते हैं, जैसे KA041/2005।' } },
     place: { type: 'place', label: { en: 'Where', hi: 'कहाँ' }, ask: { en: 'Where are you? A 6-digit PIN code or your town.', hi: 'आप कहाँ हैं? 6 अंकों का PIN कोड या आपका शहर।' } }
   };
 
@@ -311,16 +313,16 @@
     report: { kind: 'PFA-CR', title: { en: 'Report cruelty', hi: 'क्रूरता की रिपोर्ट करें' }, intro: { en: 'I will take your report to PFA now. A few questions.', hi: 'मैं आपकी रिपोर्ट अभी PFA तक पहुँचाऊँगा। कुछ सवाल।' }, urgent: true,
       fields: ['what', 'animal', 'urgency', 'where', 'accused', 'photos', 'name', 'mobile', 'email'] },
     helpdesk: { kind: 'PFA-Q', title: { en: 'Ask a question', hi: 'सवाल पूछें' }, intro: { en: 'PFA\'s help desk answers by email. A few questions.', hi: 'PFA की हेल्प डेस्क ईमेल से जवाब देती है। कुछ सवाल।' },
-      fields: ['question', 'topic', 'name', 'email', 'mobileOpt', 'address'] },
+      fields: ['question', 'topic', 'name', 'email', 'mobile', 'address'] },
     volunteer: { kind: 'PFA-V', title: { en: 'Volunteer', hi: 'स्वयंसेवा करें' }, intro: { en: 'Thank you for wanting to help. A few questions for your application.', hi: 'मदद करना चाहने के लिए धन्यवाद। आपके आवेदन के लिए कुछ सवाल।' },
       fields: ['areas', 'name', 'mobile', 'email', 'address', 'when', 'notes'] },
     internship: { kind: 'PFA-VI', title: { en: 'Remote internship', hi: 'रिमोट इंटर्नशिप' }, intro: { en: 'The eight-week remote internship starts as soon as you apply. A few questions.', hi: 'आठ हफ़्ते की रिमोट इंटर्नशिप आवेदन करते ही शुरू हो जाती है। कुछ सवाल।' },
       fields: ['name', 'dob', 'parent', 'mobile', 'email', 'address', 'why', 'work', 'guide'] },
     event: { kind: 'PFA-EV', title: { en: 'Invite PFA to an event or camp', hi: 'PFA को कार्यक्रम या शिविर में बुलाएँ' }, fields: ['eventTitle', 'eventDate', 'eventNotes', 'name', 'mobile', 'email', 'address'] },
     sgacc: { kind: 'PFA-SG', title: { en: 'Help the Animal Care Centre', hi: 'एनिमल केयर सेंटर की मदद' }, fields: ['offer', 'sgNotes', 'name', 'mobile', 'email', 'address'] },
-    cinekind: { kind: 'PFA-CK', title: { en: 'Nominate for CineKind', hi: 'सिनेकाइंड के लिए नामांकन' }, fields: ['nominee', 'category', 'ckWhy', 'name', 'email', 'mobileOpt', 'address'] },
-    legacy: { kind: 'PFA-LEG', title: { en: 'A gift in your will', hi: 'वसीयत में दान' }, fields: ['interest', 'contactBy', 'name', 'email', 'mobileOpt', 'address'] },
-    privacy: { kind: 'PFA-PRV', title: { en: 'Your data with PFA', hi: 'PFA के पास आपकी जानकारी' }, fields: ['request', 'prvNotes', 'name', 'email', 'address'] },
+    cinekind: { kind: 'PFA-CK', title: { en: 'Nominate for CineKind', hi: 'सिनेकाइंड के लिए नामांकन' }, fields: ['nominee', 'category', 'ckWhy', 'name', 'email', 'mobile', 'address'] },
+    legacy: { kind: 'PFA-LEG', title: { en: 'A gift in your will', hi: 'वसीयत में दान' }, fields: ['interest', 'contactBy', 'name', 'email', 'mobile', 'address'] },
+    privacy: { kind: 'PFA-PRV', title: { en: 'Your data with PFA', hi: 'PFA के पास आपकी जानकारी' }, fields: ['request', 'prvNotes', 'name', 'email', 'mobile', 'address'] },
     campaign: { kind: 'PFA-CMP', title: { en: 'Plan a campaign', hi: 'अभियान की योजना' }, fields: ['cmpCause', 'cmpFormat', 'cmpTitle', 'name', 'mobile', 'email', 'address'] },
     csr: { kind: 'PFA-CSR', title: { en: 'Partner as a company', hi: 'कंपनी के रूप में साझेदारी' }, fields: ['company', 'focus', 'name', 'email', 'mobile', 'address'] },
     campus: { kind: 'PFA-CAM', title: { en: 'Start a campus society', hi: 'कैंपस सोसाइटी शुरू करें' }, fields: ['college', 'desks', 'faculty', 'name', 'mobile', 'email', 'address'] },
@@ -329,13 +331,18 @@
     member: { pay: 'membership', title: { en: 'Become a member', hi: 'सदस्य बनें' }, intro: { en: 'A few details for your card and kit, then CCAvenue\'s secure page for the payment.', hi: 'कार्ड और किट के लिए कुछ जानकारी, फिर भुगतान के लिए CCAvenue का सुरक्षित पेज।' },
       fields: ['tier', 'name', 'mobile', 'email', 'address', 'memberTerms'] },
     wallstory: { kind: 'PFA-S', title: { en: 'Share a film for The Wall', hi: 'द वॉल के लिए फ़िल्म भेजें' }, intro: { en: 'The Wall shows films about animals, made by anyone. An editor looks at each one.', hi: 'द वॉल पर जानवरों के बारे में कोई भी फ़िल्म भेज सकता है। हर फ़िल्म एक संपादक देखते हैं।' },
-      fields: ['wallUrl', 'wall', 'creditName', 'email', 'address'] },
+      fields: ['wallUrl', 'wall', 'creditName', 'email', 'mobile', 'address'] },
     proof: { kind: 'PFA-VP', title: { en: 'Send internship proof', hi: 'इंटर्नशिप का सबूत भेजें' }, intro: { en: 'For an internship task you have done. A few questions.', hi: 'इंटर्नशिप का जो काम आपने किया है, उसके लिए। कुछ सवाल।' },
-      fields: ['application', 'task', 'proofWhat', 'links', 'name', 'email', 'address'] },
+      fields: ['application', 'task', 'proofWhat', 'links', 'name', 'email', 'mobile', 'address'] },
     verify: { look: 'verify', title: { en: 'Check a certificate or card', hi: 'प्रमाणपत्र या कार्ड जाँचें' }, intro: { en: 'Anyone can check whether a PFA internship certificate or colony caregiver card is genuine.', hi: 'कोई भी जाँच सकता है कि PFA का इंटर्नशिप प्रमाणपत्र या कॉलोनी केयरगिवर कार्ड असली है या नहीं।' }, fields: ['certno'] },
     track: { look: 'track', title: { en: 'Follow an application or report', hi: 'आवेदन या रिपोर्ट की स्थिति' }, fields: ['reference', 'contact'] },
     receipt: { look: 'receipt', title: { en: 'Get a receipt', hi: 'रसीद पाएँ' }, intro: { en: 'I will send the receipt again to the email on the payment. It carries the link for the 80G tax receipt too. To find it, I need the email and mobile you paid with.', hi: 'मैं रसीद उसी ईमेल पर दोबारा भेजूँगा जो भुगतान पर दिया था। उसी में 80G कर रसीद का लिंक भी है। ढूँढने के लिए भुगतान वाला ईमेल और मोबाइल चाहिए।' }, fields: ['email', 'mobile'] },
     nearby: { look: 'nearby', title: { en: 'Find help near me', hi: 'पास में मदद' }, fields: ['place'] },
+    /* Owner, 5 Dec 2026: "make sure chatbot can answer about these as well":
+       the Animal Welfare Board of India (AWBI) list of recognised animal
+       welfare organisations, as on 31 May 2026, looked up by district,
+       state, name or code (assets/awo-list.json, read only when asked) */
+    awo: { look: 'awo', title: { en: 'AWBI recognised organisations', hi: 'AWBI से मान्यता प्राप्त संस्थाएँ' }, fields: ['awoWhere'] },
     /* the bag, paid for: who it is for and where it goes, then the bag
        priced by the shop itself, then CCAvenue (20 Nov 2026) */
     shopco: { pay: 'shop', title: { en: 'Your shop order', hi: 'आपका दुकान ऑर्डर' }, intro: { en: 'Who it is for and where it goes, then a last look at your order, then CCAvenue\'s secure page.', hi: 'किसके लिए और कहाँ भेजना है, फिर ऑर्डर पर आखिरी नज़र, फिर CCAvenue का सुरक्षित पेज।' },
@@ -1481,6 +1488,7 @@
       if (flow.look === 'track') return out([msg(t('looking', lang()))], { action: { id: newId('track'), type: 'track', reference: S.data.reference, contact: S.data.contact } });
       if (flow.look === 'receipt') return out([msg(t('looking', lang()))], { action: { id: newId('receipt'), type: 'receipt', email: S.data.email, mobile: S.data.mobile } });
       if (flow.look === 'verify') return out([msg(t('looking', lang()))], { action: { id: newId('verify'), type: 'verify', number: S.data.certno } });
+      if (flow.look === 'awo') return out([msg(t('looking', lang()))], { action: { id: newId('awo'), type: 'awo', q: S.data.awoWhere } });
       return out([msg(t('looking', lang()))], { action: { id: newId('nearby'), type: 'nearby', place: S.data.place } });
     }
 
@@ -1767,6 +1775,26 @@
         if (r.found && r.kind === 'member') return out([msg(t(r.valid ? 'memberGood' : 'memberOld', lang(), { no: r.number || no, name: r.name, until: lang() === 'hi' ? (r.lifetime ? 'आजीवन मान्य' : dayOf(r.validUntil) + ' तक मान्य') : (r.lifetime ? 'for life' : 'until ' + dayOf(r.validUntil)) }), { links: r.url ? [{ label: t('seeCard', lang()), href: 'card.html?id=' + encodeURIComponent(no) }] : [], chips: after })]);
         if (r.found) return out([msg(t(r.valid ? 'cardGood' : 'cardOld', lang(), { no: no, name: r.name, until: dayOf(r.validUntil) }), { links: r.url ? [{ label: t('seeCard', lang()), href: 'card.html?id=' + encodeURIComponent(no) }] : [], chips: after })]);
         return out([msg(r.notFound ? t('verifyNone', lang()) : (r.message || t('tryLater', lang())), { chips: [chip('verify', lang())].concat(after) })]);
+      }
+      if (flow.look === 'awo') {
+        S.phase = 'menu'; S.flow = '';
+        var hi = lang() === 'hi';
+        var doc = [{ label: hi ? 'पूरी सूची पढ़ें' : 'Open the full list', href: (r.read || 'read.html?r=awbi-recognised-organisations') }];
+        var again = [{ label: hi ? 'एक और खोजें' : 'Look up another', value: '#awo' }].concat(after);
+        var asOn = r.asOn || '31.05.2026';
+        var rows = r.rows || [];
+        if (r.failed) return out([msg(hi ? 'सूची अभी नहीं खुल सकी। इसे यहाँ पढ़ें।' : 'The list could not be opened just now. It is here to read.', { links: doc, chips: again })]);
+        if (!rows.length) return out([msg(hi ? 'AWBI की ' + asOn + ' की सूची में "' + r.q + '" के लिए कुछ नहीं मिला। ज़िले या राज्य का नाम, या संस्था के नाम का एक शब्द आज़माएँ। सूची में न होने का मतलब यह नहीं कि संस्था काम नहीं करती: केवल यह कि वह इस सूची में नहीं है।' : 'Nothing in the Animal Welfare Board of India\'s list of ' + asOn + ' matches "' + r.q + '". Try the district or state, or one word of the organisation\'s name. Not being on the list does not mean an organisation does no work: only that it is not on this list.', { links: doc, chips: again })]);
+        var where = r.by === 'code' ? '' : r.by === 'name' ? (hi ? 'नाम में "' + r.q + '"' : 'with "' + r.q + '" in the name') : (hi ? r.label + ' में' : 'in ' + r.label);
+        var lead2 = r.by === 'code' ? (hi ? 'AWBI की ' + asOn + ' की सूची में:' : 'On the Animal Welfare Board of India\'s list of ' + asOn + ':')
+          : hi ? 'AWBI की ' + asOn + ' की सूची में ' + where + ' ' + r.total + ' संस्थाएँ हैं' + (r.total > rows.length ? '। पहली ' + rows.length + ':' : ':')
+            : r.total + (r.total === 1 ? ' organisation' : ' organisations') + ' ' + where + ' on the Animal Welfare Board of India\'s list of ' + asOn + (r.total > rows.length ? '. The first ' + rows.length + ':' : ':');
+        /* a "valid up to" day that has passed is said to have passed */
+        var over = function (d) { var m = /^(\d{1,2})\.(\d{1,2})\.(\d{4})$/.exec(d || ''); return m ? new Date(Number(m[3]), Number(m[2]) - 1, Number(m[1]), 23, 59).getTime() < now() : false; };
+        var valid = function (x) { return x.validUpto && x.validUpto !== '-' ? (over(x.validUpto) ? (hi ? 'सूची के अनुसार मान्यता ' + x.validUpto + ' तक थी' : 'the list shows it valid only up to ' + x.validUpto) : (hi ? 'मान्य: ' + x.validUpto + ' तक' : 'valid up to ' + x.validUpto)) : (hi ? 'मान्यता: ' : 'recognised ') + (/\d/.test(x.recognised) ? x.recognised : (hi ? 'तारीख़ नहीं दी गई' : 'date not given')) + (hi ? ', नवीनीकरण दर्ज नहीं' : ', no renewal shown'); };
+        var note = hi ? 'बोर्ड का नियम: मान्यता हर पाँच साल में नवीनीकृत होनी चाहिए; पाँच साल से पुरानी और नवीनीकृत न हुई मान्यता अमान्य मानी जाएगी।' + (r.total > rows.length && r.by === 'state' ? ' अपना ज़िला बताएँ तो सूची छोटी हो जाएगी।' : '')
+          : 'The Board\'s own note: recognition must be renewed every five years, and one over five years old that has not been renewed is considered invalid.' + (r.total > rows.length && r.by === 'state' ? ' Name your district for a shorter list.' : '');
+        return out([msg(lead2, { list: rows.map(function (x) { return [x.name + ' (' + x.code + ')', [x.address, x.district && x.address.toLowerCase().indexOf(x.district.toLowerCase()) < 0 ? x.district : '', r.by === 'state' || r.by === 'district' ? '' : x.state, valid(x)].filter(Boolean).join(', ')]; }) }), msg(note, { links: doc, chips: again })]);
       }
       if (flow.look === 'nearby') {
         S.phase = 'menu';
@@ -2146,6 +2174,14 @@
         var lk = learnt.link ? [{ label: lang() === 'hi' ? 'और पढ़ें' : 'Read more', href: learnt.link }] : [];
         return out([msg(learnt.answer, { links: lk, chips: [{ label: t('menuChip', lang()), value: '#menu' }] })], { taught: 1 });
       }
+      /* the Animal Welfare Board's list: "is X recognised by AWBI", "AWBI
+         recognised organisations in Udupi", "AWO list Karnataka" */
+      var awoQ = awoAsk(s);
+      if (awoQ !== null) {
+        if (!awoQ) return begin('awo', '');
+        S.flow = 'awo'; S.step = 0; S.phase = 'ask'; S.data = { awoWhere: awoQ }; S.answered = s;
+        return lookUp();
+      }
       /* a question with a straight answer gets it, in one line */
       var fact = factOf(s, top && top.id);
       if (fact) { var said1 = answer(fact); S.answered = s; return said1; }
@@ -2379,6 +2415,63 @@
     tiruchirappalli: 'trichy', tiruchi: 'trichy', bhubaneswar: 'bhubaneshwar', bombay: 'mumbai', vidarbha: 'nagpur', bareilly: 'rohilkhand bareilly',
     'chhatrapati sambhajinagar': 'aurangabad', 'sambhajinagar': 'aurangabad', 'ahilyanagar': 'ahmednagar', 'quilon': 'kollam', 'trichur': 'thrissur',
     'ahemdabad': 'ahmedabad', 'ahmadabad': 'ahmedabad', 'amdavad': 'ahmedabad' };
+
+  /* ---- the Animal Welfare Board of India's list (assets/awo-list.json) ---- */
+
+  /* Is this a question about that list? null if not; else what to look up
+     ('' when nothing was named, so it is asked for). The Board, its short
+     name, or "AWO" must be said, or "recognised" beside a kind of
+     organisation: "recognised" alone is about many other things. */
+  var AWO_SAID = /\bawbi\b|animal welfare board|\bawos?\b|\brecogni[sz]ed\s+(?:animal\s+welfare\s+)?(?:organi[sz]ations?|ngos?|gaushalas?|goshalas?|societ(?:y|ies)|trusts?|shelters?)\b|(?:organi[sz]ations?|ngos?|gaushalas?|goshalas?|societ(?:y|ies)|trusts?|shelters?)\s+(?:(?:that|which)\s+)?(?:(?:is|are)\s+)?recogni[sz]ed\b/i;
+  var AWO_FILLER = ' awbi awbis animal welfare board of india indias the a an is are was were be been any there which what whats who how many much list lists listed listing recognised recognized recognition recognise recognize registered registration organisation organisations organization organizations awo awos ngo ngos in at near around from for by with on to and or of me my our us you your do does did can could please pls show tell give find get know about it its this that these those have has had under name named called valid validity code number check whether if am i we they their them group groups body bodies approved approval affiliated status gaushala gaushalas goshala goshalas shelter shelters society societies trust trusts '.split(' ');
+  function awoAsk(text) {
+    var s = String(text || '');
+    if (!AWO_SAID.test(s) || s.length > 200) return null;
+    var code = /\b([A-Za-z]{2,3})\s?(\d{2,4})\s?\/\s?(\d{4})\b/.exec(s);
+    if (code) return (code[1] + code[2] + '/' + code[3]).toUpperCase();
+    var kept = s.replace(/[?.!,;:"()]/g, ' ').split(/\s+/).filter(function (w) { return w && AWO_FILLER.indexOf(w.toLowerCase()) < 0; });
+    return kept.join(' ').trim().slice(0, 80);
+  }
+
+  /* Looks the list up. data = { cols, rows: [[code, name, address, district,
+     state, recognised, renewed, validUpto]], asOn, read }. A code first; then
+     a state; then a district; then words of a name or address. */
+  var AWO_STATES = { ap: 'Andhra Pradesh', up: 'Uttar Pradesh', mp: 'Madhya Pradesh', hp: 'Himachal Pradesh', tn: 'Tamil Nadu', wb: 'West Bengal', jk: 'Jammu & Kashmir', uttarakhand: 'Uttrakhand', uttaranchal: 'Uttrakhand', chhattisgarh: 'Chattisgarh', orissa: 'Odisha', puducherry: 'Pondicherry', 'new delhi': 'Delhi', 'jammu and kashmir': 'Jammu & Kashmir', jammu: 'Jammu & Kashmir', kashmir: 'Jammu & Kashmir', andaman: 'Andaman & Nicobar', 'andaman and nicobar': 'Andaman & Nicobar', bengal: 'West Bengal', bangalore: '', bengaluru: '' };
+  function awoFind(data, query, limit) {
+    var d = data || {}; var all = d.rows || [];
+    var max = limit || 6;
+    var q = String(query || '').replace(/\s+/g, ' ').trim();
+    var low = q.toLowerCase();
+    var row = function (r) { return { code: r[0], name: r[1], address: r[2], district: r[3], state: r[4], recognised: r[5], renewed: r[6], validUpto: r[7] }; };
+    var give = function (rows, by, label) {
+      /* those the list shows as valid come first; then the newest */
+      var year = function (r) { return Number((/(\d{4})\s*$/.exec(r[7]) || /(\d{4})\s*$/.exec(r[0]) || [0, 0])[1]) || 0; };
+      var sorted = rows.slice().sort(function (a, b) { return (b[7] !== '-') - (a[7] !== '-') || year(b) - year(a); });
+      return { q: q, by: by, label: label || q, total: rows.length, rows: sorted.slice(0, max).map(row), asOn: d.asOn || '', read: d.read || '' };
+    };
+    if (!q || !all.length) return give([], 'none');
+    var code = /^([A-Za-z]{2,3})\s?(\d{2,4})\s?\/\s?(\d{4})$/.exec(q);
+    if (code) {
+      var want = (code[1] + code[2].replace(/^0+/, '') + '/' + code[3]).toUpperCase();
+      return give(all.filter(function (r) { return r[0].toUpperCase().replace(/^([A-Z]+)0+/, '$1') === want; }), 'code');
+    }
+    var key = function (v) { return String(v || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim(); };
+    var k = key(q);
+    var stateName = AWO_STATES[k] || '';
+    var inState = all.filter(function (r) { return key(r[4]) === (stateName ? key(stateName) : k); });
+    if (inState.length) return give(inState, 'state', inState[0][4]);
+    var inDistrict = all.filter(function (r) { return key(r[3]) === k; });
+    if (inDistrict.length) return give(inDistrict, 'district', inDistrict[0][3] + ', ' + inDistrict[0][4]);
+    var words = k.split(' ').filter(function (w) { return w.length > 1; });
+    if (!words.length) return give([], 'none');
+    var has = function (text) { var t2 = ' ' + key(text) + ' '; return words.every(function (w) { return t2.indexOf(' ' + w) > -1; }); };
+    var byName = all.filter(function (r) { return has(r[1]); });
+    if (byName.length) return give(byName, 'name');
+    /* a town inside a district, or a district the list spells differently */
+    var near = all.filter(function (r) { return has(r[3]) || has(r[2]); });
+    if (near.length) return give(near, 'district', q);
+    return give([], 'none', low);
+  }
 
   function unitsNear(units, place) {
     var key = function (x) { return String(x || '').toLowerCase().replace(/\(.*?\)/g, ' ').replace(/[^a-z]+/g, ' ').trim(); };
@@ -2705,5 +2798,5 @@
       strong: terms.length >= 2 && (best.byHead || best.textCover >= 0.9), byHead: Boolean(best.byHead) };
   }
 
-  return { createSession: createSession, unitsNear: unitsNear, placeIn: placeIn, passageOf: passageOf, taughtOf: taughtOf, nameLike: nameLike, peopleOf: peopleOf, sameName: sameName, FACTS: FACTS, factOf: factOf, FLOWS: FLOWS, FIELDS: F, OPTIONS: O, PAGES: PAGES, MENU: MENU, MORE: MORE, T: T };
+  return { createSession: createSession, awoAsk: awoAsk, awoFind: awoFind, unitsNear: unitsNear, placeIn: placeIn, passageOf: passageOf, taughtOf: taughtOf, nameLike: nameLike, peopleOf: peopleOf, sameName: sameName, FACTS: FACTS, factOf: factOf, FLOWS: FLOWS, FIELDS: F, OPTIONS: O, PAGES: PAGES, MENU: MENU, MORE: MORE, T: T };
 }));

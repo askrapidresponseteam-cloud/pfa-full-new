@@ -274,7 +274,9 @@ test('a caregiver application\'s copies: what each inbox is given', () => {
     assert.equal(app.attachments, 1, 'the photograph goes with the application');
     /* the address is one line, with a map link, at the head of the email
        (24 Oct 2026), not three rows among the rest */
-    assert.deepEqual(app.rows.map((r) => r.label), ['Application', 'About the colony']);
+    assert.deepEqual(app.rows.map((r) => r.label), ['Application']);
+    /* their own words are block 2 of the email, under the form's own heading */
+    assert.deepEqual(app.message, { label: 'About the colony', value: 'About 12 animals.' });
     assert.equal(app.place.label, 'Address');
     assert.equal(app.place.value, '16 MG Road, New Delhi district, Delhi');
     assert.match(app.place.map, /^https:\/\/www\.google\.com\/maps\/search\/\?api=1&query=16%20MG%20Road/);

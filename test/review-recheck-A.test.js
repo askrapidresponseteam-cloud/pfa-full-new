@@ -104,7 +104,8 @@ test('A3c two different replies at once get different Message-IDs and replyCount
     H.call(CASE(), { body: { reference: REF, action: 'reply', text: 'Second answer', requestId: 'r2' } })
   ]);
   assert.deepEqual([c.statusCode, d.statusCode], [200, 200]);
-  const ids = W.smtp.sent.map((m) => m.messageId);
+  /* the two replies to the person; each is also copied to the office since 5 Dec 2026 */
+  const ids = W.smtp.sent.filter((m) => !/gandhim@/.test(String(m.to))).map((m) => m.messageId);
   assert.equal(ids.length, 2);
   assert.notEqual(ids[0], ids[1]);
   assert.equal((await H.rec(W.db, REF)).replyCount, 2);

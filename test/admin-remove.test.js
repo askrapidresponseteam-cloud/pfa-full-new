@@ -65,7 +65,10 @@ function call(handler, { method = 'POST', body, query = {}, headers = {} }) {
   });
 }
 
-const caseRoute = () => require('../lib/routes/admin/case');
+/* Since 5 Dec 2026 no case is removed: the panel's own route refuses it (the
+   last test here). These tests keep to the handler that still can, because a
+   case removed before then must go on behaving, and restoring, as it did. */
+const caseRoute = () => require('../lib/routes/admin/case').withRemove;
 const { PLACE } = require('./_place');
 const act = (body) => call(caseRoute(), { body, headers: ADMIN });
 
@@ -73,7 +76,7 @@ async function seeded() {
   const res = await call(require('../lib/routes/pfa-submissions'), {
     body: {
       kind: 'PFA-Q', page: 'ask.html', clientRequestId: 'req-' + Math.random(),
-      data: { question: 'A community dog near the market has a wound on its leg and needs a vet soon.', topic: 'An animal I found or feed', ...PLACE, name: 'Asha Rao', contact: '9876543210', email: 'asha@example.com' }
+      data: { question: 'A community dog near the market has a wound on its leg and needs a vet soon.', topic: 'An animal I found or feed', ...PLACE, name: 'Asha Rao', contact: '9876543210', mobile: '9876543210', email: 'asha@example.com' }
     }
   });
   assert.equal(res.statusCode, 200, res.raw.slice(0, 300));
@@ -198,4 +201,15 @@ test('search does not bring a removed record back', async () => {
   await act({ reference: ref, action: 'restore' });
   await SEARCH.sync(db, { budgetMs: 20000 });
   assert.ok((await hits()).includes(ref), 'found again once restored');
+});
+
+test('no case is removed any more: the panel has no button for it and the server refuses it', async () => {
+  const ref = await seeded();
+  const res = await call(require('../lib/routes/admin/case'), { body: { reference: ref, action: 'remove' }, headers: ADMIN });
+  assert.equal(res.statusCode, 403, res.raw);
+  assert.equal(res.json.code, 'CASES_ARE_KEPT');
+  assert.notEqual((await db.collection('submissions').doc(ref).get()).data().status, 'removed', 'it is where it was');
+  const html = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'admin.html'), 'utf8');
+  assert.doesNotMatch(html, /id="caseRemove"|Remove from the panel<|action: 'remove' \}, 'Removed/);
+  assert.match(html, /id="caseRestore"/, 'one removed before can still be put back');
 });

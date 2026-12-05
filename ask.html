@@ -552,7 +552,7 @@ if (root.document && root.document.head) apply(read());
   <a class="pfa-tab" href="shop.html" data-tab="shop"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.6 3.5 3.5 6.3l1.9 4 2-.9v11.1h9.2V9.4l2 .9 1.9-4-5.1-2.8c-.5 1.5-1.8 2.4-3.4 2.4s-2.9-.9-3.4-2.4Z"/></svg><span class="pfa-tab__badge" aria-hidden="true"></span><span class="pfa-tab__label">Shop</span></a>
   <button class="pfa-tab pfa-tab--menu" type="button" data-tab="menu" aria-controls="mnav" aria-expanded="false"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span class="pfa-tab__label">Menu</span></button>
 </nav>
-<script src="assets/chrome.js?v=bda65d0848"></script>
+<script src="assets/chrome.js?v=15f29f98a6"></script>
 <script src="assets/india-districts.js"></script>
 <script src="assets/field-rules.js"></script>
 <script src="assets/field-validate.js"></script>
@@ -603,8 +603,8 @@ if (root.document && root.document.head) apply(read());
           <p class="err" hidden></p>
         </div>
         <div class="field">
-          <label for="mobile">Mobile <small>(optional)</small></label>
-          <input id="mobile" name="mobile" inputmode="tel" autocomplete="tel" placeholder="10 digits">
+          <label for="mobile">Mobile</label>
+          <input id="mobile" name="mobile" required inputmode="tel" autocomplete="tel" placeholder="10 digits">
           <p class="err" hidden></p>
         </div>
       </div>
@@ -789,7 +789,7 @@ if (root.document && root.document.head) apply(read());
     if (!window.PFAAddress || window.PFAAddress.check(form.querySelector('[data-address]'))) bad++;
     var mob = fieldOf('mobile'), digits = mob.value.replace(/\D/g, '').replace(/^91(?=\d{10}$)/, '');
     var email = fieldOf('email');
-    if (mob.value.trim() && !/^[6-9]\d{9}$/.test(digits)) { flag(mob, 'An Indian mobile number is 10 digits, starting 6, 7, 8 or 9.'); bad++; }
+    if (!/^[6-9]\d{9}$/.test(digits)) { flag(mob, mob.value.trim() ? 'An Indian mobile number is 10 digits, starting 6, 7, 8 or 9.' : 'Enter a 10-digit Indian mobile number.'); bad++; }
     if (!email.value.trim()) { flag(email, 'An email, so the answer and your confirmation reach you.'); bad++; }
     else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value.trim())) { flag(email, 'That does not look like an email address.'); bad++; }
     var consent = $('#consent'), cErr = $('#consentErr');

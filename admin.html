@@ -1055,10 +1055,7 @@ body label :is(small,.opt){font-size:inherit;line-height:inherit;vertical-align:
       <!-- Only on a wall submission, and not in the Move to list above:
            most submissions are handled without ever going on a page. -->
       <button class="press" type="button" id="caseWall" style="width:auto" hidden></button>
-      <!-- Last on purpose, and it asks first. Remove is not delete: the
-           record keeps its messages, files and history, and Restore brings
-           it back; it just stops appearing anywhere. -->
-      <button class="ghost" type="button" id="caseRemove" style="width:auto">Remove from the panel</button>
+      <!-- No case is removed (owner, 5 Dec 2026): the button is gone. One removed before can still be restored, above. -->
     </div>
     <!-- lib/case-progress.js (16 Nov 2026): the office is told -->
     <p class="hint" id="caseOffice" hidden>Every reply, note, assignment and status change here is also emailed to PFA&#8217;s office inbox.</p>
@@ -2040,7 +2037,7 @@ window.addEventListener('unhandledrejection', function (event) {
   }
   /* The person answered and PFA has not yet. Gone once PFA replies. */
   function wrote(r) {
-    return r && r.awaitingReply ? ' <span class="flag" data-s="wrote" title="' + esc('Wrote back ' + when(r.lastInboundAt || r.lastReplyAt)) + '">Wrote back</span>' : '';
+    return (r && r.awaitingReply ? ' <span class="flag" data-s="wrote" title="' + esc('Wrote back ' + when(r.lastInboundAt || r.lastReplyAt)) + '">Wrote back</span>' : '') + (r && r.maySettled ? ' <span class="flag" data-s="wrote" title="An email reads as if this is finished. Open it and close it if so.">May be settled</span>' : '');
   }
 
   function submissions(reset) { if (window.PFASubs) window.PFASubs.load(reset); }
@@ -3393,6 +3390,8 @@ window.addEventListener('unhandledrejection', function (event) {
       } else if (h.event === 'reopen') {
         head = (h.reason === 'sender-replied' ? '<b>Reopened: the person wrote back</b>' : '<b>Reopened</b>' + by)
           + (h.status ? ', now ' + esc(statusWord(c, h.status)) : '');
+      } else if (h.event === 'closed-by-email' || h.event === 'close-hint') {
+        head = (h.event === 'close-hint' ? '<b>May be settled</b>: close it if so. ' : '<b>Closed by email</b>' + by + ': ') + esc('"' + (h.line || '') + '"');
       } else if (h.event === 'assign') {
         head = '<b>Assigned</b> to ' + esc(h.to || 'nobody') + by;
       } else if (h.event === 'wall-publish') {
@@ -3693,12 +3692,6 @@ window.addEventListener('unhandledrejection', function (event) {
     act({ reference: openCase.reference, action: 'status', status: $('#caseStatus').value }, 'Moved.', $('#caseStatus'));
   });
 
-  /* Remove asks first, in the record's own name, because it acts at once. */
-  on('#caseRemove', 'click', function () {
-    if (!openCase) return;
-    if (!window.confirm('Remove ' + openCase.reference + ' from the panel?\n\nNothing is deleted: it keeps its messages, files and history, and Restore brings it back. It stops appearing in the registers, the counts, search, the public wall and the tracker.')) return;
-    act({ reference: openCase.reference, action: 'remove' }, 'Removed. Restore brings it back.', $('#caseRemove'));
-  });
   on('#caseRestore', 'click', function () {
     if (!openCase) return;
     act({ reference: openCase.reference, action: 'restore' }, 'Restored.', $('#caseRestore'));

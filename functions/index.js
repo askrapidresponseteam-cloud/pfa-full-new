@@ -80,8 +80,13 @@ exports.api = onRequest(
    - the watch on the reading of replies (lib/reply-watch.js): if replies
      have not been read for thirty minutes, the reading has stopped running
      and cannot say so itself, so it is said from here. */
+/* cpu 'gcf_gen1' (2 Dec 2026): a third of a processor in place of a whole
+   one. A scheduled run is billed for every second it is alive, and nearly
+   all of those seconds are spent waiting on the database and the mail
+   server, not computing; nobody is waiting on it. The website's own
+   function above keeps its whole processor. */
 exports.caregiverEmailWorker = onSchedule(
-  { region: REGION, schedule: 'every 10 minutes', timeZone: 'Asia/Kolkata', memory: '512MiB', timeoutSeconds: 300, secrets: SECRETS },
+  { region: REGION, schedule: 'every 10 minutes', timeZone: 'Asia/Kolkata', memory: '512MiB', cpu: 'gcf_gen1', timeoutSeconds: 300, secrets: SECRETS },
   async () => {
     /* The worker checks CRON_SECRET itself, and it does - but until 7 Oct
        2026 nothing was presenting one. With no Authorization header the
@@ -170,7 +175,7 @@ exports.caregiverEmailWorker = onSchedule(
    each reading whether replies are being picked up (lib/reply-watch.js).
    Two minutes is 720 runs a day, well inside the free allowance. */
 exports.inboundMailCheck = onSchedule(
-  { region: REGION, schedule: 'every 2 minutes', timeZone: 'Asia/Kolkata', memory: '512MiB', timeoutSeconds: 110, secrets: SECRETS },
+  { region: REGION, schedule: 'every 2 minutes', timeZone: 'Asia/Kolkata', memory: '512MiB', cpu: 'gcf_gen1', timeoutSeconds: 110, secrets: SECRETS },
   async () => {
     const route = require('./lib/routes/inbound-mail.js');
     const token = String(process.env.CRON_SECRET || process.env.PFA_ADMIN_TOKEN || '');

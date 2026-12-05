@@ -187,6 +187,10 @@
      "label": "The evidence, in brief"
     },
     {
+     "id": "shelf-registers",
+     "label": "Who is recognised"
+    },
+    {
      "id": "about-documents",
      "label": "Read here, cite the original"
     }
@@ -1630,6 +1634,7 @@
    "shelf-essential-h": "shelf-essential",
    "shelf-handbooks-h": "shelf-handbooks",
    "shelf-research-h": "shelf-research",
+   "shelf-registers-h": "shelf-registers",
    "libNoteH": "about-documents"
   },
   "academy": {

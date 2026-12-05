@@ -151,3 +151,32 @@ test('the case drawer says so, on these cases only', () => {
   assert.match(html, /\$\('#caseOffice'\)\.hidden = !\/\^PFA-CR\?\$\/\.test\(c\.kind \|\| ''\);/);
   assert.deepEqual([...PROGRESS.WATCHED].sort(), ['PFA-C', 'PFA-CR']);
 });
+
+test('every other form (5 Dec 2026): a reply from the panel and a close reach the inbox the case went to; the steps between do not', async () => {
+  await seed('PFA-Q-2026-00070');
+  const r = await call(CASE(), { body: { reference: 'PFA-Q-2026-00070', action: 'reply', text: 'Bring the kite to the Delhi unit before 5.', requestId: 'q1' } });
+  assert.equal(r.statusCode, 200, r.raw);
+  assert.equal(toOffice().length, 1, 'the reply, copied to the office');
+  assert.match(visible(toOffice()[0].html), /Bring the kite to the Delhi unit before 5\./, 'word for word');
+  assert.match(String(toOffice()[0].inReplyTo || ''), /PFA-Q-2026-00070/i, 'in the case\'s own thread there');
+  /* a note and an assignment stay in the panel for this kind */
+  await call(CASE(), { body: { reference: 'PFA-Q-2026-00070', action: 'note', text: 'Called them.' } });
+  assert.equal(toOffice().length, 1);
+  /* closed in the panel: the office is told, once */
+  const closed = await status('PFA-Q-2026-00070', 'handled', 'tok-a', 'The kite was released.');
+  assert.equal(closed.statusCode, 200, closed.raw);
+  assert.equal(toOffice().length, 2);
+  assert.match(visible(toOffice()[1].html), /Moved to Handled\..*The kite was released\./);
+  /* and reopened */
+  await status('PFA-Q-2026-00070', 'in-progress');
+  assert.equal(toOffice().length, 3);
+  /* a move between two open states of another kind is not an email */
+  await seed('PFA-Q-2026-00071');
+  await status('PFA-Q-2026-00071', 'in-progress');
+  assert.equal(toOffice().length, 3);
+  assert.equal(PROGRESS.tells({ kind: 'PFA-Q' }, { type: 'status', from: 'new', to: 'in-progress' }), false);
+  assert.equal(PROGRESS.tells({ kind: 'PFA-Q' }, { type: 'status', from: 'in-progress', to: 'handled' }), true);
+  assert.equal(PROGRESS.tells({ kind: 'PFA-Q' }, { type: 'note' }), false);
+  assert.equal(PROGRESS.tells({ kind: 'PFA-CR' }, { type: 'note' }), true);
+  assert.ok(!PROGRESS.recipients({ kind: 'PFA-DON' }, { email: 'a@pfa.test' }, { type: 'reply' }).includes(GANDHIM), 'a donation\'s reply goes to the payments inboxes it was sent to, never the forms inbox');
+});

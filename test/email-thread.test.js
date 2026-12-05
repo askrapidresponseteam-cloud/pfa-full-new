@@ -856,7 +856,8 @@ async function conversationWithGandhim(ref, firstLetter, copies) {
   assert.equal(records().filter((k) => k.startsWith('submissions/' + ref.slice(0, 6))).length, 1, 'still one record');
 
   /* gandhim had the application and both answers; nothing was relayed to the payments inboxes */
-  assert.equal(inboxCopies(INBOX).length, 3, 'the copy and two relays');
+  /* and, since 5 Dec 2026, what the panel told the person, each time (lib/case-progress.js) */
+  assert.equal(inboxCopies(INBOX).length, 5, 'the copy, two relays and the two replies sent from the panel');
   for (const to of [PAY, PAY2]) assert.equal(inboxCopies(to).length, copies.includes(to) ? 1 : 0, `${to}: the receipt at most`);
 }
 
@@ -906,10 +907,10 @@ test('a paid membership: the application to gandhim without the payment, the rec
 
 test('the panel shows who wrote back, and no longer says volunteers and memberships stay in it', () => {
   const html = fs.readFileSync(path.join(ROOT, 'admin.html'), 'utf8');
-  assert.match(html, /function wrote\(r\) \{\s*return r && r\.awaitingReply \?/);
+  assert.match(html, /function wrote\(r\) \{\s*return \(r && r\.awaitingReply \?/);
   /* the register is tiles since 26 Nov 2026 (assets/admin-subs.js) */
   const subs = fs.readFileSync(path.join(ROOT, 'assets/admin-subs.js'), 'utf8');
-  assert.match(subs, /function wrote\(r\) \{\s*return r && r\.awaitingReply \?/);
+  assert.match(subs, /function wrote\(r\) \{\s*return \(r && r\.awaitingReply \?/);
   assert.match(subs, /flag\(r\.status, r\.statusLabel\) \+ wrote\(r\)\n {6}\+ \(r\.assignedTo/, 'in the register');
   assert.match(html, /flag\(r\.status, r\.statusLabel\) \+ wrote\(r\) \+ '<\/td>'\n {10}\+ '<td>' \+ esc\(when\(r\.createdAt\)\)/, 'and in the volunteers list');
   assert.doesNotMatch(html, /are not emailed to anyone at PFA/);
@@ -924,8 +925,9 @@ test('the copy in gandhim\'s inbox: their email and mobile each on a line of the
   const ref = res.json.reference;
   const copy = lastInboxCopy();
   /* the address alone in its element, selectable whole, never beside its label */
-  assert.match(copy.html, new RegExp('user-select:all;word-break:break-all">' + PERSON_A.replace(/[.]/g, '\\.') + '</div>'));
-  assert.match(copy.html, /user-select:all;word-break:break-all">9876543210<\/div>/);
+  /* since 5 Dec 2026 they are lines of block 1, "Who", in the same place on every form */
+  assert.match(copy.html, new RegExp('user-select:all;word-break:break-all">' + PERSON_A.replace(/[.]/g, '\\.') + '</span>'));
+  assert.match(copy.html, /user-select:all;word-break:break-all">9876543210<\/span>/);
   assert.match(copy.text, new RegExp('^Email: ' + PERSON_A.replace(/[.]/g, '\\.') + '$', 'm'), 'the plain text keeps it on a line of its own');
   assert.match(copy.html, /no address to copy/);
   /* the button: a new email to info@ under this record's subject */
