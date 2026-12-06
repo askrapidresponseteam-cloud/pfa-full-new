@@ -138,6 +138,51 @@ test('the panel asks for a photograph: for each card and for all at once, and in
   const mail = require('../lib/caregiver-mail');
   for (const t of ['caregiver_photo_request', 'caregiver_photo_received']) {
     const out = mail.render ? mail.render(t, { name: 'trisha dey', reference: REF, uploadUrl: 'https://x.test/member-photo.html#t=abc', expiresAt: '2026-12-01T00:00:00.000Z', receivedAt: '2026-11-17T00:00:00.000Z', siteUrl: 'https://x.test' }) : null;
-    if (out) { assert.ok(out.subject && out.html && out.text, t); assert.doesNotMatch(out.subject + out.text, /[–—]/, 'no long dashes'); }
+    if (out) { assert.ok(out.subject && out.html && out.text, t); assert.doesNotMatch(out.subject + out.text, /[\u2013\u2014]/, 'no long dashes'); }
   }
+});
+
+/* Owner, 6 Dec 2026: "do the photos get sent as attachment with the form to
+   gandhim. check for all forms". A photograph sent after the form, for a
+   colony caregiver card or a membership card, reaches the forms inbox with
+   the photograph in it, shown and attached. */
+test('a caregiver\'s photograph reaches the forms inbox, shown and attached', async () => {
+  const db = setup();
+  await seed(db);
+  await run(CARDS, request({ body: { action: 'ask-photo', kind: 'caregiver', refs: [REF] } }));
+  const token = tokenOf(db);
+  const sent = await run(PHOTO, request({ body: { t: token, action: 'send', consent: true, photo: PHOTO_OK } }));
+  assert.equal(sent.statusCode, 200, JSON.stringify(sent.body));
+  const inbox = require('../lib/submission-forward').formInboxes();
+  const notice = Object.values(db.dump()).filter((v) => v && v.template === 'caregiver_photo_staff');
+  assert.deepEqual(notice.map((v) => v.to).sort(), inbox.slice().sort(), 'one notice to each forms inbox');
+  const MAIL = require('../lib/caregiver-mail');
+  const files = await MAIL.attachmentsFor('caregiver_photo_staff', notice[0].payload);
+  assert.equal(files.length, 2, 'the file to save, and the same photograph shown in the email');
+  assert.equal(files[0].content_type, 'image/png');
+  assert.equal(Buffer.from(files[0].content, 'base64').subarray(1, 4).toString(), 'PNG', 'the photograph itself');
+  assert.equal(files[1].content_id, 'pfa-photo-1');
+  const letter = MAIL.render('caregiver_photo_staff', Object.assign({}, notice[0].payload, { inlinePhotos: [{ cid: 'pfa-photo-1', label: files[0].filename }] }));
+  assert.match(letter.html, /<img src="cid:pfa-photo-1"/);
+  assert.match(letter.text, /Photograph: attached to this email/);
+  assert.match(letter.subject, new RegExp(REF));
+});
+
+test('a member\'s photograph: the office notice carries it, shown and attached', async () => {
+  const db = setup();
+  const CASE = require('../lib/routes/admin/case');
+  const MEM = 'PFA-MEM-2026-00007';
+  const stored = await FILES.put(`submissions/${MEM}/member-photo-abc`, png(400, 500), 'image/png');
+  await CASE.memberRecord(db, MEM).set({ reference: MEM, kind: 'PFA-MEM', fields: { name: 'Asha Rao' } });
+  await CASE.memberRecord(db, MEM).collection('attachments').doc('member-photo-abc').set(Object.assign({ label: 'Membership card photograph', contentType: 'image/png' }, stored));
+  const MAIL = require('../lib/caregiver-mail');
+  const files = await MAIL.attachmentsFor('member_photo_staff', { reference: MEM, photoId: 'member-photo-abc' });
+  assert.equal(files.length, 2);
+  assert.equal(Buffer.from(files[0].content, 'base64').subarray(1, 4).toString(), 'PNG');
+  const letter = MAIL.render('member_photo_staff', { name: 'Asha Rao', memberId: MEM, reference: MEM, tierLabel: 'Annual', receivedAt: '2026-12-06T09:00:00Z', inlinePhotos: [{ cid: 'pfa-photo-1', label: files[0].filename }] });
+  assert.match(letter.html, /<img src="cid:pfa-photo-1"/);
+  assert.match(letter.text, /Photograph: attached to this email/);
+  /* the route hands the photograph's id to the notice */
+  assert.match(read('lib/routes/membership/photo.js'), /tellOffice\(\{ reference, name: done\.name, tierLabel: done\.tierLabel, receivedAt: at, photoId: attachmentId \}\)/);
+  assert.match(read('lib/routes/admin/membership.js'), /payload: \{ name, memberId: reference, reference, photoId: photoId \|\| '',/);
 });

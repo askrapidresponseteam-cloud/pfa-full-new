@@ -1,3 +1,13 @@
+## v1.693
+
+- **Every photograph sent to PFA reaches gandhim, in the email.** Owner, 6 Dec 2026: "do the photos get sent as attachment with the form to gandhim. check for all forms". Checked form by form:
+  - All 17 forms that go to gandhim now send a photograph in the end-to-end check, and every one arrives in her copy as a file to save and shown in the body (report cruelty, ask a question, job, The Wall, volunteer, event, CineKind, internship proof, campus, Animal Care Centre, CSR, legacy, campaign, privacy, care guide, podcast, new unit). Before, only the cruelty report sent one in the check. A care guide's update goes the same way, with all its files.
+  - The colony caregiver card (paid) carries its photograph to gandhim, as before.
+  - **Fixed: the membership card photograph.** A member sends it after paying, by a private link. The office's notice only said it had arrived, with a button to the panel. It now carries the photograph, shown and attached.
+  - **Fixed: a colony caregiver's photograph sent later** (when the office asks for one for the card) reached nobody at PFA by email. The forms inbox now gets a notice with the photograph in it, and a button to that case.
+  - Not to gandhim, by the standing rules: the identity photograph for a tax receipt goes to the payments inboxes only, as a record of money; the remote internship application is kept in the panel only; interns' own work files are seen in the panel.
+- test/submissions-end-to-end.test.js and test/caregiver-photo.test.js hold these.
+
 ## v1.692
 
 - **Indian photographs for the achievements.** Owner, 6 Dec 2026: "use indian images only for achievements. relevant to the context". Of the 103 entries, 43 had a photograph that was foreign stock (a reef shark, a lab mouse, Saratoga race course, a New York farm sanctuary, a seal, an air rifle, a supermarket's product shot, European pig barns), from Nepal, or a news photograph carrying the Times of India or Hindustan Times mark. Each now has an Indian photograph about its own subject, chosen one by one on Wikimedia Commons and checked for where it was taken: sharks at Kakinada fish market for the shark-fin ban, a jockey at the Pune race course for racehorse whipping, a Tamil film crew shooting Ko in Bergen for film safeguards abroad, a camel on Tarkarli beach for camels off Mumbai's beaches, municipal staff catching a street dog in Salem for ABC safeguards, wildlife forensics at CCMB's LaCONES for wildlife skins, smallholder pig pens in Nagaland and Andhra Pradesh for the pig entries, and so on. All 43 are free to use (CC BY, CC BY-SA or CC0) and each carries its photographer's credit under it, and in the opened entry on the wheel.

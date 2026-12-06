@@ -476,8 +476,9 @@ function paidCopies() {
 
 for (const [kind, form] of Object.entries(FORMS)) {
   test(kind + ' from ' + form.page + ': on record, confirmed, in gandhim\'s inbox, in the admin panel', async () => {
-    const photos = kind === 'PFA-CR' ? [PHOTO] : undefined;
-    const res = await submit(kind, form.data, photos ? { photos } : {});
+    /* every form sends a photograph (owner, 6 Dec 2026: "do the photos get
+       sent as attachment with the form to gandhim. check for all forms") */
+    const res = await submit(kind, form.data, { photos: [PHOTO] });
     assert.equal(res.statusCode, 200, res.raw.slice(0, 400));
     const ref = res.json.reference;
     assert.match(ref, new RegExp('^' + kind + '-\\d{4}-\\d{5}$'));
@@ -516,9 +517,15 @@ for (const [kind, form] of Object.entries(FORMS)) {
       assert.match(copy[0].text, /What is happening: /, 'the form\'s wording, not the key "what"');
       assert.match(copy[0].text, /Who is doing it: Not known/);
       assert.match(copy[0].text, /attached to this email/);
-    } else {
-      assert.equal(copy[0].attachments, undefined);
     }
+    /* every form: the photograph travels with gandhim's copy as a file to
+       save, and is shown in the body, and the copy says so */
+    const files = (copy[0].attachments || []).filter((a) => !(a.content_id || a.cid));
+    assert.equal(files.length, 1, kind + ': the photograph is attached to gandhim\'s copy');
+    assert.match(files[0].filename, new RegExp('^' + ref + '-photo-1\\.jpg$'));
+    assert.ok(files[0].content.length > 1000, kind + ': the whole file, not a stub');
+    assert.ok((copy[0].attachments || []).some((a) => /^pfa-photo-/.test(String(a.content_id || a.cid || ''))), kind + ': and shown in the body');
+    assert.match(copy[0].text, /shown below and attached to this email/, kind);
 
     assert.ok((await adminList()).includes(ref), 'the admin panel lists it');
   });
