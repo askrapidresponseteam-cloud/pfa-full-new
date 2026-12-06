@@ -109,6 +109,10 @@ test('achievements: its own hero, one title, the ring built from the record belo
   assert.doesNotMatch(html, /\u2197/);
   assert.doesNotMatch(html, /AchievementSerif|eb-garamond|font-family:Arial/);
   assert.match(html, /\.grail-title\{[^}]*font-family:var\(--display\)/);
-  assert.match(html, /\.gcard h2\{[^}]*font-family:var\(--display\)/);
-  assert.match(html, /\.gcard\{position:absolute;font-family:var\(--body\);/);
+  /* 6 Dec 2026: the ring of text cards became a wheel of the record's own
+     photographs (owner: "can you use this for achievements"); the opened
+     entry keeps the site's faces */
+  assert.match(html, /\.wpanel__t\{[^}]*font-family:var\(--display\)/);
+  assert.match(html, /\.wpreview\{[^}]*font:13px\/1\.4 var\(--body\)/);
+  assert.doesNotMatch(html, /class="gcard"|\.gcard\{/, 'the old text cards are gone');
 });

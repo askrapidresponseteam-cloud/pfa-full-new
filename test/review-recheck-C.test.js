@@ -199,7 +199,7 @@ test('C8 a 2 MB photo attached to a reply is kept in Storage and travels with th
   assert.equal(stored.length, 1);
   const relay = W.smtp.sent.find((m) => m.to === INBOX);
   assert.ok(relay, 'relayed');
-  assert.equal((relay.attachments || []).length, 1);
+  assert.equal((relay.attachments || []).filter((a) => !(a.content_id || a.cid)).length, 1);
 });
 
 test('C8b without Storage, a 2 MB photo is not claimed to be in the panel', async () => {

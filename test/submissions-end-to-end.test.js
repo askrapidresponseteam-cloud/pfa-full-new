@@ -509,7 +509,8 @@ for (const [kind, form] of Object.entries(FORMS)) {
     assert.doesNotMatch(copy[0].text, /[\u2013\u2014]/, 'no long dashes in the copy');
 
     if (kind === 'PFA-CR') {
-      assert.equal(copy[0].attachments.length, 1, 'the photograph is attached, not only mentioned');
+      assert.equal(copy[0].attachments.filter((a) => !(a.content_id || a.cid)).length, 1, 'the photograph is attached, not only mentioned');
+  assert.ok(copy[0].attachments.some((a) => /^pfa-photo-/.test(String(a.content_id || a.cid || ''))), 'and shown in the body');
       assert.match(copy[0].attachments[0].filename, new RegExp('^' + ref + '-photo-1\\.jpg$'));
       assert.ok(copy[0].attachments[0].content.length > 1000);
       assert.match(copy[0].text, /What is happening: /, 'the form\'s wording, not the key "what"');
@@ -572,7 +573,8 @@ test('a paid colony caregiver application: on record with its photograph, in gan
   assert.equal(application.length, 1, 'gandhim gets the application');
   assert.equal(application[0].reply_to, 'tester.pfa@example.com');
   assert.equal(application[0].subject, `${ref}: Colony caregiver application from ${PERSON.name}`);
-  assert.equal(application[0].attachments.length, 1);
+  assert.equal(application[0].attachments.filter((a) => !(a.content_id || a.cid)).length, 1);
+  assert.ok(application[0].attachments.some((a) => /^pfa-photo-/.test(String(a.content_id || a.cid || ''))), 'and shown in the body');
   assert.match(application[0].attachments[0].filename, new RegExp('^' + ref + '-photograph-1\\.jpg$'));
   assert.match(application[0].text, /Feeding them for four years/);
   assert.doesNotMatch(application[0].text, /Amount paid|Order ID|tracking ID|Bank reference|₹/, 'no payment in it');
@@ -687,7 +689,8 @@ test('submissions that arrived while email was off are listed, and go to gandhim
   assert.equal(go.json.sent, 1);
   const copy = toInbox().find((m) => m.subject.startsWith(ref));
   assert.ok(copy, 'the copy reached gandhim');
-  assert.equal(copy.attachments.length, 1, 'with its photograph');
+  assert.equal(copy.attachments.filter((a) => !(a.content_id || a.cid)).length, 1, 'with its photograph');
+  assert.ok(copy.attachments.some((a) => /^pfa-photo-/.test(String(a.content_id || a.cid || ''))), 'and shown in the body');
   assert.equal(copy.reply_to, FORMS['PFA-CR'].data.email, 'Reply goes to the person who wrote in');
 
   const after = await check('GET');
@@ -730,7 +733,8 @@ test('copies refused while the account was wrong go out from the panel once it i
   assert.ok(sent.some((m) => m.to.includes('tester.pfa@example.com') && /PFA-CR/.test(m.subject)), 'the person\'s confirmation went too');
   const copy = toInbox().find((m) => m.subject.startsWith(res.json.reference));
   assert.ok(copy, 'the copy reached the inbox');
-  assert.equal(copy.attachments.length, 1, 'with its photograph');
+  assert.equal(copy.attachments.filter((a) => !(a.content_id || a.cid)).length, 1, 'with its photograph');
+  assert.ok(copy.attachments.some((a) => /^pfa-photo-/.test(String(a.content_id || a.cid || ''))), 'and shown in the body');
   const after = await check('GET');
   assert.equal(after.json.recent.find((r) => r.reference === res.json.reference).status, 'sent');
 });
@@ -779,7 +783,14 @@ test('with the GoDaddy mailbox set up, a submission goes to gandhim from info@, 
   assert.deepEqual(copy.message.replyTo, 'info@peopleforanimalsindia.org');
   assert.ok(!String(copy.message.replyTo).includes('tester.pfa@example.com'),
     'the sender is not addressed directly, so no Reply can leave the record');
-  assert.equal(copy.message.attachments.length, 1);
+  assert.equal(copy.message.attachments.filter((a) => !a.cid).length, 1, 'the photograph as a file to save');
+  /* and once more, shown in the body (Smt. Maneka Gandhi, 6 Dec 2026) */
+  const inline = copy.message.attachments.find((a) => a.cid === 'pfa-photo-1');
+  assert.ok(inline && inline.contentDisposition === 'inline', 'shown in the body of the email');
+  assert.match(copy.message.html, /<img src="cid:pfa-photo-1"/);
+  assert.match(copy.message.html, /shown below and attached to this email/);
+  assert.doesNotMatch(copy.message.html, /See the photographs/);
+  assert.match(copy.message.html, /admin\.html#case=PFA-CR-/, 'the button opens the case itself');
   assert.ok(Buffer.isBuffer(copy.message.attachments[0].content) && copy.message.attachments[0].content.length > 1000);
   assert.equal(copy.options.host, 'smtpout.secureserver.net');
   assert.equal(copy.options.port, 465);

@@ -58,6 +58,7 @@
     "lint:fix": "eslint . --fix",
     "media:reels": "node scripts/fetch-reel-stills.js",
     "media:units": "node scripts/fetch-unit-photos.js",
+    "media:achievements": "node scripts/fetch-achievement-photos.js",
     "media:site": "node scripts/fetch-site-photos.js",
     "build:intern-guide": "node scripts/build-intern-guide-pdf.js"
   },

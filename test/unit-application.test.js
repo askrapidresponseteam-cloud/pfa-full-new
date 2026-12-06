@@ -407,7 +407,7 @@ test('what the page sent is filed, and gandhim gets every line with the photogra
     'Son, daughter or wife of: Daughter of Ramesh Rao', 'Presently working as: Teacher', 'Signature (name typed): Asha Rao']) {
     assert.ok(copy.text.includes(line), `the copy carries "${line}"`);
   }
-  assert.equal(copy.attachments.length, 1, 'the photograph is attached, not only mentioned');
+  assert.equal(copy.attachments.filter((a) => !(a.content_id || a.cid)).length, 1, 'the photograph is attached, not only mentioned');
   assert.match(copy.attachments[0].filename, new RegExp(`^${ref}-photo-1\\.jpg$`));
   assert.doesNotMatch(copy.text, /[–—]/, 'no long dashes in the copy');
 });

@@ -124,7 +124,7 @@ test('an application that went only to the payments inboxes is found, and one pr
   assert.deepEqual(smtp.map((m) => m.to), [GANDHIM], 'gandhim, and nobody else: the pair had their copy');
   const copy = smtp[0];
   assert.equal(copy.subject, `${between.reference}: Colony caregiver application from Asha Rao`);
-  assert.equal(copy.attachments.length, 1, 'with the photograph');
+  assert.equal(copy.attachments.filter((a) => !(a.content_id || a.cid)).length, 1, 'with the photograph');
   assert.match(copy.text, /16 MG Road/);
   assert.doesNotMatch(copy.text + copy.html, /Amount paid|PFA-CG-ORDER|114907823013|BNK900|Bank reference|tracking ID/, 'without the payment');
 

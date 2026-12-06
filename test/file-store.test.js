@@ -123,7 +123,7 @@ test('a report\'s photograph goes to the bucket; Firestore keeps where it is, no
   /* and the copy to gandhim carries it */
   const copy = sent.find((m) => (Array.isArray(m.to) ? m.to : [m.to]).includes(INBOX));
   assert.ok(copy, 'the copy went to the inbox');
-  assert.equal((copy.attachments || []).length, 1, 'with the photograph attached, read from the bucket');
+  assert.equal((copy.attachments || []).filter((a) => !(a.content_id || a.cid)).length, 1, 'with the photograph attached, read from the bucket');
 });
 
 test('with no bucket (Storage not switched on yet), the bytes stay in Firestore and everything still reads', async () => {

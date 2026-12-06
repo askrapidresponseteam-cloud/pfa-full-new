@@ -115,6 +115,7 @@ npm run media:site || echo "  Some site photographs could not be fetched; their 
 node scripts/fetch-cinekind-media.js --rewrite || echo "  CineKind media fetch failed; continuing, the tests will judge the tree"
 npm run media:films -- --rewrite || echo "  founder-film fetch failed; continuing"
 npm run media:units || echo "  unit-photo fetch failed; continuing"
+npm run media:achievements || echo "  Some achievement photographs could not be fetched; those entries keep their earlier photograph until a later run fetches them"
 npm run media:library || echo "  Some library documents could not be fetched from Google Drive; they open in Drive's viewer until a later run fetches them"
 node scripts/build-events.js || echo "  The events list could not be written; the test suite will stop the deploy and name the entry"
 node scripts/build-newsroom.js || echo "  The newsroom could not be written; the test suite will stop the deploy and name the story"
@@ -158,7 +159,10 @@ case "$ASSIST" in
   *'"ok":true'*)       printf 'WRITTEN ANSWERS ARE ON: the chat answered a test question from the site.\n' ;;
   *'"why":"off"'*)     printf '\033[33mWRITTEN ANSWERS ARE OFF: the setting PFA_ASSIST_API is missing or is not valid JSON.\033[0m The chat keeps to its rules.\n' ;;
   *'"why":"cap"'*)     printf '\033[33mWRITTEN ANSWERS: the month cap has been reached.\033[0m The chat keeps to its rules until next month.\n' ;;
-  *'"status":401'*|*'"status":403'*) printf '\033[31mWRITTEN ANSWERS FAILED: the provider refused the key.\033[0m Run the deploy command again and paste the key when asked.\n' ;;
+  *'"credit":true'*)   printf '\033[31mWRITTEN ANSWERS FAILED: the account has no credit left for this key.\033[0m Check the credit on the provider console page.\n' ;;
+  *'"status":401'*)    printf '\033[31mWRITTEN ANSWERS FAILED: the key is wrong, disabled or deleted (401).\033[0m Make a new key on the provider console, run the deploy again and paste it when asked.\n' ;;
+  *'"status":403'*)    printf '\033[31mWRITTEN ANSWERS FAILED: the key may not use this model or this account (403).\033[0m Reply: %s\n' "$ASSIST" ;;
+  *'"why":"empty"'*)   printf '\033[33mWRITTEN ANSWERS: the key works, but the test answer was not usable.\033[0m Reply: %s\n' "$ASSIST" ;;
   *'"status":404'*)    printf '\033[31mWRITTEN ANSWERS FAILED: the provider does not know the model name in the setting.\033[0m\n' ;;
   *'"status":400'*)    printf '\033[31mWRITTEN ANSWERS FAILED: the provider rejected the request (often no credit on the account).\033[0m\n' ;;
   *'"why":"failed"'*)  printf '\033[31mWRITTEN ANSWERS FAILED: the provider did not answer.\033[0m Reply: %s\n' "$ASSIST" ;;

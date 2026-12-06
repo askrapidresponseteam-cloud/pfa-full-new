@@ -66,9 +66,11 @@ test('no page carries its pictures, fonts or styles written into itself: every p
     assert.doesNotMatch(html, /data:(?:image\/(?:jpeg|png|webp)|font\/woff2?);base64,[A-Za-z0-9+/]{20000}/, `${f} has a picture or font written into it`);
   }
   const ach = read('achievements.html');
-  assert.equal((ach.match(/<img class="rec__image" src="img\/achievements\/rec-\d{3}\.webp"/g) || []).length, 103, 'one picture per achievement, from a file');
+  /* .webp, or since 6 Dec 2026 an Indian photograph fetched at deploy (.jpg) */
+  const pics = [...ach.matchAll(/<img class="rec__image" src="(img\/achievements\/rec-\d{3}\.(?:webp|jpg))"/g)].map((m) => m[1]);
+  assert.equal(pics.length, 103, 'one picture per achievement, from a file');
   assert.ok(ach.includes('loading="lazy"'));
-  for (let n = 1; n <= 103; n += 1) assert.ok(fs.existsSync(path.join(ROOT, `img/achievements/rec-${String(n).padStart(3, '0')}.webp`)), `rec-${n}`);
+  for (const pic of pics) assert.ok(fs.existsSync(path.join(ROOT, pic)), pic);
 });
 
 test('CineKind: only the logo and the menu at the top, and no bar with a date already gone', () => {

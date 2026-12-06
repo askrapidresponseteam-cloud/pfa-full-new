@@ -204,7 +204,8 @@ test('a paid caregiver application: gandhim gets the application from info@ with
   assert.ok(!replyToList(copy).includes(PERSON_A),
     'Person A is not addressed directly, so no Reply can take the conversation out of the record');
   assert.equal(copy.messageId, `<${ref}.${record.threadId}.forward@peopleforanimalsindia.org>`, 'Message-ID names the submission and the thread');
-  assert.equal(copy.attachments.length, 1, 'the photograph is attached');
+  assert.equal(copy.attachments.filter((a) => !(a.content_id || a.cid)).length, 1, 'the photograph is attached');
+  assert.ok(copy.attachments.some((a) => /^pfa-photo-/.test(String(a.content_id || a.cid || ''))), 'and shown in the body');
   for (const words of [copy.text, copy.html]) {
     assert.match(words, /16 MG Road, Lajpat Nagar/, 'the application is all there');
     assert.match(words, /Feeding them for four years/);
@@ -347,7 +348,8 @@ test('the conversation goes on: Madam again, Person A back with a plain Reply, M
   assert.equal(relay.messageId, `<${ref}.${record.threadId}.relay.3@peopleforanimalsindia.org>`);
   assert.deepEqual(replyToList(relay), [SITE_MAILBOX], 'and a Reply to it comes back here, not to Person A directly');
   assert.match(relay.text, /Pincode 110024/);
-  assert.equal(relay.attachments.length, 1, 'with the photograph Person A sent');
+  assert.equal(relay.attachments.filter((a) => !(a.content_id || a.cid)).length, 1, 'with the photograph Person A sent');
+  assert.ok(relay.attachments.some((a) => /^pfa-photo-/.test(String(a.content_id || a.cid || ''))), 'and shown in the body');
 
   /* Madam answers the relay */
   const third = replyTo(relay, { text: 'Got it, thank you.' });

@@ -108,7 +108,7 @@ test('a relayed reply carries the files it brought, read by their ids', async ()
   const JPEG = fs.readFileSync(path.join(ROOT, 'media/cinekind-2026/reels/glimpse.jpg'));
   await db.collection('submissions').doc('PFA-Q-2026-00003').collection('attachments').doc('m1-1').set({ contentType: 'image/jpeg', size: JPEG.length, bytes: JPEG, filename: 'dog.jpg' });
   const files = await mailer.attachmentsFor('submission_followup', { reference: 'PFA-Q-2026-00003', attachments: 1, attachmentIds: ['m1-1'] });
-  assert.equal(files.length, 1);
+  assert.equal(files.filter((a) => !a.content_id).length, 1);
   assert.equal(Buffer.from(files[0].content, 'base64').length, JPEG.length);
   assert.deepEqual(await mailer.attachmentsFor('submission_followup', { reference: 'PFA-Q-2026-00003', attachments: 1 }), [], 'a relay without ids attaches nothing');
 });
@@ -121,7 +121,7 @@ test('a file that cannot be read just now is tried again once, then the email go
     await db.collection('submissions').doc('PFA-Q-2026-00004').collection('attachments').doc('1').set({ contentType: 'image/jpeg', size: 2, storage: 'gcs', bucket: 'b', path: 'p' });
     const files = await mailer.attachmentsFor('submission_forward', { reference: 'PFA-Q-2026-00004', attachments: 1 });
     assert.equal(tries, 2);
-    assert.equal(files.length, 1, 'the second try found it');
+    assert.equal(files.filter((a) => !a.content_id).length, 1, 'the second try found it');
     FILES.readStrict = async () => { throw Object.assign(new Error('503'), { code: 'FILE_UNAVAILABLE' }); };
     const original = console.warn; console.warn = () => {};
     try { assert.deepEqual(await mailer.attachmentsFor('submission_forward', { reference: 'PFA-Q-2026-00004', attachments: 1 }), []); } finally { console.warn = original; }

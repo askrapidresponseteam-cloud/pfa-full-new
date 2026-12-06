@@ -61,7 +61,7 @@ test('what is sent: the question, the site\'s own paragraphs chosen by the serve
   assert.equal(sent.url, CONFIG.url);
   assert.equal(sent.headers['x-key'], 'secret-key');
   assert.equal(sent.body.model, 'small-model');
-  assert.equal(sent.body.max_tokens, 450);
+  assert.equal(sent.body.max_tokens, 700);
   assert.equal(sent.body.system, A.SYSTEM);
   const text = sent.body.messages[0].content;
   assert.doesNotMatch(text, /98450|asha@example|PFA-CR-2026/, 'no number, email or reference leaves the server');
@@ -87,16 +87,16 @@ test('what comes back: the answer, the pages it drew on, and one task of the cha
   assert.ok(out.links.length >= 1 && out.links.length <= 2 && out.links.every((l) => /\.html/.test(l.href) && !/^\//.test(l.href)));
   /* it said the passages do not answer it */
   out = await ask(db, 'who is the prime minister of india', provider({ answer: '', use: [], task: '' }));
-  assert.deepEqual(out, { ok: false, why: 'empty' });
+  assert.equal((out).why, 'empty');
   /* an answer that leans on no paragraph is not the site's: dropped */
   out = await ask(db, 'tell me about dogs', provider({ answer: 'Dogs descend from wolves.', use: [], task: '' }));
-  assert.deepEqual(out, { ok: false, why: 'empty' });
+  assert.equal((out).why, 'empty');
   /* a task that is not one of the chat's is not passed on */
   out = await ask(db, 'how do i volunteer', provider({ answer: 'You can volunteer from the site.', use: [1], task: 'delete-everything' }));
   assert.equal(out.task, '');
   /* not JSON, an error, a failure: no answer, never a throw */
-  assert.deepEqual(await ask(db, 'how do i volunteer', provider('Sure! Here is a poem about cats.')), { ok: false, why: 'empty' });
-  assert.deepEqual(await ask(db, 'how do i volunteer', provider({ status: 529 })), { ok: false, why: 'failed', status: 529 });
+  assert.equal((await ask(db, 'how do i volunteer', provider('Sure! Here is a poem about cats.'))).why, 'empty');
+  assert.deepEqual(await ask(db, 'how do i volunteer', provider({ status: 529 })), { ok: false, why: 'failed', status: 529, type: '', credit: false });
   assert.deepEqual(await ask(db, 'how do i volunteer', provider(new Error('network'))), { ok: false, why: 'failed' });
   /* nothing to ask, or nothing on the site about it: no call at all */
   const p = provider({ answer: 'x', use: [1], task: '' });
@@ -248,7 +248,7 @@ test('the conversation goes with each question, and the paragraphs are found wit
 test('a factual answer that cites no paragraph is still dropped; honest "not on the site" is kept', async () => {
   const db = memoryFirestore();
   const made = await ask(db, 'what is the PFA helpline number in Goa', provider({ answer: 'Call 1800 000 000.', kind: 'answer', use: [], task: '' }));
-  assert.deepEqual(made, { ok: false, why: 'empty' });
+  assert.equal((made).why, 'empty');
   const honest = await ask(db, 'what is the PFA helpline number in Goa', provider({ answer: 'The website does not list a separate number for Goa. I can pass your question to the help desk.', kind: 'unknown', use: [], task: 'helpdesk' }));
   assert.equal(honest.ok, true);
   assert.equal(honest.task, 'helpdesk');
@@ -283,4 +283,17 @@ test('in the chat: "didnt understand" is about its last reply, never a search; a
   const o = s.hear('what has pfa changed in policy');
   const w = s.done(o.action.id, { rows: [], passage: null, people: [], chat: false, written: { ok: true, answer: 'PFA has changed laws on eight fronts.', links: [{ label: 'Policies', href: 'policy.html' }], kind: 'answer' } });
   assert.equal(w.messages[0].text, 'PFA has changed laws on eight fronts.');
+});
+
+/* 6 Dec 2026: the live check said only "refused" and "empty"; it now says why */
+test('a refusal says its kind and whether it is about credit; a dropped reply says why', async () => {
+  const db = memoryFirestore();
+  const refuse = (status, error) => ({ calls: [], fetch: async () => ({ ok: false, status, json: async () => ({ type: 'error', error }) }) });
+  const r1 = await ask(db, 'how do i volunteer', refuse(401, { type: 'authentication_error', message: 'invalid x-api-key' }));
+  assert.deepEqual(r1, { ok: false, why: 'failed', status: 401, type: 'authentication_error', credit: false });
+  const r2 = await ask(db, 'how do i volunteer', refuse(400, { type: 'invalid_request_error', message: 'Your credit balance is too low' }));
+  assert.equal(r2.credit, true);
+  assert.equal(A.whyNot('no json here', [], 'end_turn'), 'no-json');
+  assert.equal(A.whyNot('{"answer":"x', [], 'max_tokens'), 'too-long');
+  assert.equal(A.whyNot('{"answer":"PFA does this.","kind":"answer","use":[]}', [], 'end_turn'), 'uncited');
 });
