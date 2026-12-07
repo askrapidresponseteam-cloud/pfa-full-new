@@ -198,12 +198,19 @@
     }).catch(function (e) { if (ask === s.ask) { s.node.querySelector('[data-sr-out]').innerHTML = ''; say(pane, e.message, 'bad'); } });
   }
 
+  /* "2026-12-01" -> "1 Dec 2026" */
+  function dayWords(v) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v || '');
+    return m ? Number(m[3]) + ' ' + ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][Number(m[2]) - 1] + ' ' + m[1] : v;
+  }
+
+  /* the period by its first and last day: "1 Dec 2026 to 7 Dec 2026" */
   function label(s) {
     var r = range(s);
     if (!s.when) return 'all time';
-    if (s.when === 'range') return r.from && r.to ? r.from + ' to ' + r.to : 'the dates chosen';
-    var sel = s.node.querySelector('[data-sr-when]');
-    return sel.options[sel.selectedIndex].textContent.toLowerCase();
+    if (!(r.from && r.to)) return 'the dates chosen';
+    var a = r.from < r.to ? r.from : r.to; var z = r.from < r.to ? r.to : r.from;
+    return a === z ? dayWords(a) : dayWords(a) + ' to ' + dayWords(z);
   }
 
   function box(pane) {

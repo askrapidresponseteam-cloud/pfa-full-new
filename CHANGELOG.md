@@ -1,3 +1,13 @@
+## v1.694
+
+- **Every report names its first day.** Owner, 7 Dec 2026: "should show december 1 to". A month still running read "December 2026, to 7 Dec 2026", with no start date. Now:
+  - Payments report (email subject, heading and opening line): "1 Dec 2026 to 7 Dec 2026". A finished month still reads "November 2026"; one day reads "7 Dec 2026"; a period with no start reads "Up to 7 Dec 2026"; everything reads "All time up to 7 Dec 2026". "Onwards" is gone: an open period ends today and says so.
+  - Section reports (volunteers, jobs and the rest): the same first-day-to-last-day wording.
+  - Monthly cruelty report: this month so far is named "1 Dec 2026 to 7 Dec 2026"; past months keep their month name.
+  - The opening line of the payments email reads "took from 1 Dec 2026 to 7 Dec 2026", "took on 7 Dec 2026", "took up to 7 Dec 2026" or "took in November 2026".
+  - Admin panel: before sending, the panel names the period the same way ("Email the report for 1 Dec 2026 to 7 Dec 2026"), not "December 2026" or "2026-12-01 to 2026-12-07".
+- Tests: running month, open start, range past today, one day, all time, the cruelty month so far and the panel wording.
+
 ## v1.693
 
 - **Every photograph sent to PFA reaches gandhim, in the email.** Owner, 6 Dec 2026: "do the photos get sent as attachment with the form to gandhim. check for all forms". Checked form by form:

@@ -97,9 +97,16 @@ test('the period: a month, two dates either way round, all time; a period still 
   /* 3 Nov 2026, 11:00 in India */
   const now = Date.parse('2026-11-03T05:30:00.000Z');
   const running = FIN.periodOf({ month: '2026-11' }, now);
-  assert.equal(running.label, 'November 2026, to 3 Nov 2026');
+  assert.equal(running.label, '1 Nov 2026 to 3 Nov 2026');
   assert.equal(running.to, now);
-  assert.equal(FIN.periodOf({}, now).label, 'All time, to 3 Nov 2026');
+  assert.equal(FIN.periodOf({}, now).label, 'All time up to 3 Nov 2026');
+  /* owner, 7 Dec 2026: a running month names its first day */
+  const dec7 = Date.parse('2026-12-07T04:30:00.000Z');
+  assert.equal(FIN.periodOf({ month: '2026-12' }, dec7).label, '1 Dec 2026 to 7 Dec 2026');
+  assert.equal(FIN.periodOf({ from: '2026-12-01' }, dec7).label, '1 Dec 2026 to 7 Dec 2026');
+  assert.equal(FIN.periodOf({ from: '2026-12-01', to: '2026-12-31' }, dec7).label, '1 Dec 2026 to 7 Dec 2026');
+  assert.equal(FIN.periodOf({ month: '2026-12' }, Date.parse('2026-12-01T04:30:00.000Z')).label, '1 Dec 2026');
+  for (const q of [{}, { month: '2026-12' }, { from: '2026-12-01' }, { to: '2026-12-05' }]) assert.doesNotMatch(FIN.periodOf(q, dec7).label, /, to |onwards/);
   assert.throws(() => FIN.periodOf({ month: '2026-12' }, now), /not begun/);
   assert.throws(() => FIN.periodOf({ from: '3 Nov' }, now), /YYYY-MM-DD/);
 });
@@ -158,7 +165,7 @@ test('one purpose: only its payments, and the subject says which', async () => {
   assert.equal(r.json.result.count, 4);
   assert.match(sent[0].subject, /^PFA payments report: Donation, November 2026 \(4 payments, INR 2100\.00 and USD 40\.00\)$/);
   assert.doesNotMatch(sent[0].text, /Patrons and membership/);
-  assert.match(sent[0].html, /took for Donation, November 2026/);
+  assert.match(sent[0].html, /took for Donation in November 2026/);
 });
 
 test('never to anyone else: refused at the route, and at the last door', async () => {
@@ -201,4 +208,19 @@ test('nothing undefined is written: Firestore would refuse the whole write', asy
   for (const [k, v] of Object.entries(db.dump())) if (/^(caregiverEmails|finance_report_sends)\//.test(k)) walk(v, k);
   assert.deepEqual(holes, []);
   assert.match(read('lib/firebase.js'), /firestore\.settings\(\{ ignoreUndefinedProperties: true \}\)/);
+});
+
+test('a running month is named by its first and last day everywhere (owner, 7 Dec 2026)', () => {
+  const CR = require('../lib/cruelty-report');
+  const dec7 = Date.parse('2026-12-07T04:30:00.000Z');
+  assert.equal(CR.summarise('2026-12', { rows: [] }, dec7).label, '1 Dec 2026 to 7 Dec 2026');
+  assert.equal(CR.summarise('2026-11', { rows: [] }, dec7).label, 'November 2026');
+  const SR = require('../lib/section-report');
+  assert.equal(SR.periodOf({}, dec7).label, 'All time up to 7 Dec 2026');
+  assert.equal(SR.periodOf({ from: '2026-12-01', to: '2026-12-31' }, dec7).label, '1 Dec 2026 to 7 Dec 2026');
+  /* the panel says the same before it sends */
+  const fs = require('fs');
+  const pay = fs.readFileSync(require('path').join(__dirname, '..', 'assets', 'admin-payreport.js'), 'utf8');
+  assert.match(pay, /out\.label = monthSpan\(when\)/);
+  assert.doesNotMatch(pay, /out\.label = chosen\('#payWhen'\)/);
 });

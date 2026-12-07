@@ -75,7 +75,7 @@ test('the period: two days either way round, one day, all time; never past now',
   assert.equal(p.from, Date.parse('2026-10-31T18:30:00.000Z'));
   assert.equal(p.to, Date.parse('2026-11-03T18:30:00.000Z'));
   assert.equal(SR.periodOf({ from: '2026-11-02', to: '2026-11-02' }, NOW).label, '2 Nov 2026');
-  assert.match(SR.periodOf({}, NOW).label, /^All time, to 4 Nov 2026$/);
+  assert.match(SR.periodOf({}, NOW).label, /^All time up to 4 Nov 2026$/);
   assert.equal(SR.periodOf({ from: '2026-11-01', to: '2026-11-30' }, NOW).to, NOW);
   assert.throws(() => SR.periodOf({ from: '2026-12-01' }, NOW), /not begun/);
   assert.throws(() => SR.periodOf({ from: '1/11/2026' }, NOW), /YYYY-MM-DD/);

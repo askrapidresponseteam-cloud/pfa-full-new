@@ -21,14 +21,36 @@
 
   function chosen(id) { var x = $(id); return x && x.selectedIndex >= 0 ? x.options[x.selectedIndex].textContent : ''; }
 
+  /* "2026-12-01" -> "1 Dec 2026" */
+  var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  function dayWords(v) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v || '');
+    return m ? Number(m[3]) + ' ' + MON[Number(m[2]) - 1] + ' ' + m[1] : (v || '');
+  }
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  /* the first and last day: "1 Dec 2026 to 7 Dec 2026", or the one day */
+  function span(a, z) {
+    if (!a || !z) return a || z ? dayWords(a || z) : '';
+    if (z < a) { var x = a; a = z; z = x; }
+    return a === z ? dayWords(a) : dayWords(a) + ' to ' + dayWords(z);
+  }
+  /* a month by its days; a month still running ends today
+     (owner, 7 Dec 2026: "should show december 1 to") */
+  function monthSpan(ym) {
+    var y = Number(ym.slice(0, 4)); var m = Number(ym.slice(5, 7));
+    var last = new Date(y, m, 0); var now = new Date();
+    if (last > now) last = now;
+    return span(ym + '-01', last.getFullYear() + '-' + pad(last.getMonth() + 1) + '-' + pad(last.getDate()));
+  }
+
   /* the period and purpose as chosen above the list */
   function period() {
     var when = $('#payWhen') ? $('#payWhen').value : '';
     var out = { purpose: $('#payType') ? $('#payType').value : '', purposeLabel: $('#payType') && $('#payType').value ? chosen('#payType') : '' };
-    if (/^\d{4}-\d{2}$/.test(when)) { out.month = when; out.label = chosen('#payWhen'); }
+    if (/^\d{4}-\d{2}$/.test(when)) { out.month = when; out.label = monthSpan(when); }
     else if (when === 'range') {
       out.from = $('#payFrom').value; out.dateTo = $('#payTo').value;
-      out.label = [out.from, out.dateTo].filter(Boolean).join(' to ') || 'the dates chosen';
+      out.label = span(out.from, out.dateTo) || 'the dates chosen';
     } else out.label = 'all time';
     return out;
   }

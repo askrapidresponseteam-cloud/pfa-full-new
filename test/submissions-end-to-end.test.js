@@ -829,3 +829,40 @@ test('a wrong mailbox password is explained in plain words, and not retried on t
   assert.equal(seen.json.via, 'smtp');
   assert.equal(seen.json.from, 'People for Animals <info@peopleforanimalsindia.org>');
 }));
+
+/* Owner, 7 Dec 2026: "can u check if all attachments and photos are getting
+   sent to ma'am with the form with end to end details to gandhim over
+   email". The most each form may carry, every file in gandhim's email. */
+async function copyOf(kind, data, photos) {
+  const res = await submit(kind, data, { photos });
+  assert.equal(res.statusCode, 200, res.raw.slice(0, 400));
+
+  const ref = res.json.reference;
+  const copy = toInbox().filter((m) => m.subject.startsWith(ref));
+  assert.equal(copy.length, 1, kind + ': one copy to gandhim');
+  const files = (copy[0].attachments || []).filter((a) => !(a.content_id || a.cid));
+  const shown = (copy[0].attachments || []).filter((a) => /^pfa-photo-/.test(String(a.content_id || a.cid || '')));
+  return { ref, copy: copy[0], files, shown };
+}
+test('the most photographs a form takes: a cruelty report\'s three, all attached and shown', async () => {
+  const { ref, copy, files, shown } = await copyOf('PFA-CR', FORMS['PFA-CR'].data, [PHOTO, PHOTO, PHOTO]);
+  assert.deepEqual(files.map((f) => f.filename), [1, 2, 3].map((n) => `${ref}-photo-${n}.jpg`));
+  assert.equal(shown.length, 3);
+  for (const n of [1, 2, 3]) assert.match(copy.html, new RegExp(`<img src="cid:pfa-photo-${n}"`));
+  assert.match(copy.text, /Photographs and documents: 3 files, shown below and attached to this email/);
+});
+test('a new unit\'s six photographs, all attached and shown', async () => {
+  const { files, shown, copy } = await copyOf('PFA-U', FORMS['PFA-U'].data, [PHOTO, PHOTO, PHOTO, PHOTO, PHOTO, PHOTO]);
+  assert.equal(files.length, 6);
+  assert.equal(shown.length, 6);
+  assert.match(copy.text, /Photographs and documents: 6 files, shown below and attached to this email/);
+});
+test('a care guide\'s cover and its PDF: both attached, the cover shown', async () => {
+  const pdf = 'data:application/pdf;base64,' + Buffer.from('%PDF-1.4\n1 0 obj << /Type /Catalog >> endobj\ntrailer << /Root 1 0 R >>\n%%EOF\n' + 'x'.repeat(5000)).toString('base64');
+  const data = Object.assign({}, FORMS['PFA-MED'].data, { cover: 'Yes' });
+  const { files, shown, copy } = await copyOf('PFA-MED', data, [PHOTO, pdf]);
+  assert.deepEqual(files.map((f) => f.contentType || f.content_type).sort(), ['application/pdf', 'image/jpeg']);
+  assert.ok(files.every((f) => Buffer.from(f.content).length > 1000 || String(f.content).length > 1000), 'whole files');
+  assert.equal(shown.length, 1, 'the cover is shown; a PDF is attached only');
+  assert.match(copy.text, /2 files, shown below and attached to this email/);
+});
