@@ -241,6 +241,11 @@
     mobile: { type: 'mobile', label: { en: 'Mobile', hi: 'मोबाइल' }, ask: { en: 'Your 10-digit mobile number?', hi: 'आपका 10 अंकों का मोबाइल नंबर?' } },
     mobileOpt: { type: 'mobile', key: 'mobile', optional: true, label: { en: 'Mobile', hi: 'मोबाइल' }, ask: { en: 'A mobile number, if you would like a call back?', hi: 'अगर आप चाहें कि PFA फ़ोन करे, तो मोबाइल नंबर?' } },
     email: { type: 'email', label: { en: 'Email', hi: 'ईमेल' }, ask: { en: 'Your email? The confirmation goes there.', hi: 'आपका ईमेल? पुष्टि वहीं जाएगी।' } },
+    /* asked before the person's details on a report or a question (owner,
+       7 Dec 2026: a fake or wrong number "wastes everyones time. and an
+       animal in need of help may not get it in time"; "keep info
+       confidential checkbox") */
+    confidential: { type: 'yesno', label: { en: 'Keep my details confidential', hi: 'मेरी जानकारी गोपनीय रखें' }, ask: { en: 'Before your details: PFA can act only if it can reach you. A fake or wrong number or email wastes everyone\'s time, and an animal in need of help may not get it in time. PFA is not a magician: if you cannot be reached, nothing can be done. Do you want PFA to keep your name, number and email confidential?', hi: 'आपकी जानकारी से पहले: PFA तभी कुछ कर सकता है जब वह आप तक पहुँच सके। नकली या गलत नंबर या ईमेल से सबका समय बर्बाद होता है, और मदद की ज़रूरत वाले जानवर को समय पर मदद नहीं मिल पाती। अगर आप तक पहुँचा नहीं जा सकता, तो कुछ नहीं हो सकता। क्या आप चाहते हैं कि PFA आपका नाम, नंबर और ईमेल गोपनीय रखे?' } },
     address: { type: 'address', label: { en: 'Address', hi: 'पता' }, ask: { en: 'Your 6-digit PIN code?', hi: 'आपका 6 अंकों का PIN कोड?' } },
     where: { type: 'address', key: 'address', label: { en: 'Where it is', hi: 'कहाँ' }, ask: { en: 'Where is it happening? Start with the 6-digit PIN code of that place.', hi: 'यह कहाँ हो रहा है? उस जगह के 6 अंकों के PIN कोड से शुरू करें।' } },
     /* cruelty */
@@ -312,9 +317,9 @@
 
   var FLOWS = {
     report: { kind: 'PFA-CR', title: { en: 'Report cruelty', hi: 'क्रूरता की रिपोर्ट करें' }, intro: { en: 'I will take your report to PFA now. A few questions.', hi: 'मैं आपकी रिपोर्ट अभी PFA तक पहुँचाऊँगा। कुछ सवाल।' }, urgent: true,
-      fields: ['what', 'animal', 'urgency', 'where', 'accused', 'photos', 'name', 'mobile', 'email'] },
+      fields: ['what', 'animal', 'urgency', 'where', 'accused', 'photos', 'confidential', 'name', 'mobile', 'email'] },
     helpdesk: { kind: 'PFA-Q', title: { en: 'Ask a question', hi: 'सवाल पूछें' }, intro: { en: 'PFA\'s help desk answers by email. A few questions.', hi: 'PFA की हेल्प डेस्क ईमेल से जवाब देती है। कुछ सवाल।' },
-      fields: ['question', 'topic', 'name', 'email', 'mobile', 'address'] },
+      fields: ['question', 'topic', 'confidential', 'name', 'email', 'mobile', 'address'] },
     volunteer: { kind: 'PFA-V', title: { en: 'Volunteer', hi: 'स्वयंसेवा करें' }, intro: { en: 'Thank you for wanting to help. A few questions for your application.', hi: 'मदद करना चाहने के लिए धन्यवाद। आपके आवेदन के लिए कुछ सवाल।' },
       fields: ['areas', 'name', 'mobile', 'email', 'address', 'when', 'notes'] },
     internship: { kind: 'PFA-VI', title: { en: 'Remote internship', hi: 'रिमोट इंटर्नशिप' }, intro: { en: 'The eight-week remote internship starts as soon as you apply. A few questions.', hi: 'आठ हफ़्ते की रिमोट इंटर्नशिप आवेदन करते ही शुरू हो जाती है। कुछ सवाल।' },
@@ -1274,11 +1279,17 @@
         case 'mobile': {
           var m = N.mobileOf(s);
           if (!m) return bad('That does not look like a 10-digit Indian mobile number.', 'यह 10 अंकों का भारतीय मोबाइल नंबर नहीं लगता।');
+          /* certainly not anyone's number (assets/field-rules.js, 7 Dec 2026) */
+          var RF = typeof self !== 'undefined' ? self.PFA_RULES : null;
+          if (RF && RF.fakeMobile && RF.fakeMobile(m)) return bad(RF.FAKE_MOBILE_MESSAGE, 'यह असली मोबाइल नंबर नहीं है। अपना नंबर दें, वरना PFA आप तक नहीं पहुँच सकता और कुछ नहीं हो सकता।');
           S.data[k] = m; break;
         }
         case 'email': {
           var e = N.emailOf(s);
-          if (!e) return bad('That does not look like an email address. It reads like name@example.com.', 'यह ईमेल पता नहीं लगता। जैसे name@example.com।');
+          if (!e) return bad('That does not look like an email address. It reads like name@gmail.com.', 'यह ईमेल पता नहीं लगता। जैसे name@gmail.com।');
+          var RE = typeof self !== 'undefined' ? self.PFA_RULES : null;
+          var fe = RE && RE.fakeEmail ? RE.fakeEmail(e) : null;
+          if (fe) return bad(fe, 'यह असली ईमेल पता नहीं है। अपना ईमेल दें, वरना PFA आप तक नहीं पहुँच सकता और कुछ नहीं हो सकता।');
           S.data[k] = e; break;
         }
         case 'text': {

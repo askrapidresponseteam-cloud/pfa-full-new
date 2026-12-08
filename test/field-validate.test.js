@@ -118,7 +118,7 @@ test('a malformed entry is named, in the element the page already uses', () => {
 
   page.type('#email', 'asha@gmail');
   page.leave('#email');
-  assert.equal(page.shown('#email'), 'Check this email address, for example name@example.com.');
+  assert.equal(page.shown('#email'), 'Check this email address, for example name@gmail.com.');
   assert.equal(page.$('#email').getAttribute('aria-invalid'), 'true');
 
   /* and it clears itself the moment it stops being true */

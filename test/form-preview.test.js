@@ -165,7 +165,7 @@ test('with no mobile given, step 2 asks only about the email, and says email is 
   assert.equal(p.$('[data-contact="mobile"] .pfa-pv__v').textContent, 'Not given');
   assert.ok(p.$('[data-contact="mobile"] .pfa-pv__v').classList.contains('is-none'), 'a blank optional mobile is not shown as an error');
   assert.match(p.$('[data-contact="mobile"]').textContent, /only by email/);
-  assert.equal(p.$('.pfa-pv__check span').textContent, 'My email is correct');
+  assert.equal(p.$('.pfa-pv__check span').textContent, 'My email is real and my own');
   click(p, button(p, 'Send the question'));
   assert.equal(p.$('.pfa-pv__need').textContent, 'Tick the box once you have checked it.');
   click(p, button(p, 'Change it'));

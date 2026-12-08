@@ -170,7 +170,7 @@
       + esc('Open ' + r.reference + ', ' + (r.kindLabel || r.kind) + ' from ' + who + (r.unread ? ', unread' : '')) + '">' + esc(r.reference) + '</button>'
       + '<span class="st__when">' + esc(when(r.createdAt)) + '</span></div>'
       + '<p class="st__kind">' + esc(r.kindLabel || r.kind) + photos + '</p>'
-      + '<p class="st__from"><b>' + esc(c.name || '-') + '</b>' + (c.email || c.mobile ? '<span>' + esc(c.email || c.mobile) + '</span>' : '') + '</p>'
+      + '<p class="st__from"><b>' + esc(c.name || '-') + '</b>' + (r.fields && r.fields.confidential === 'Yes' ? ' <b class="conf-flag">Keep confidential</b>' : '') + (c.email || c.mobile ? '<span>' + esc(c.email || c.mobile) + '</span>' : '') + '</p>'
       + '<div class="st__flags">' + (r.unread ? '<span class="flag" data-s="unread">New</span> ' : '') + flag(r.status, r.statusLabel) + wrote(r)
       + (r.assignedTo ? '<span class="st__with">With ' + esc(r.assignedTo) + '</span>' : '') + '</div>'
       + ties(r)

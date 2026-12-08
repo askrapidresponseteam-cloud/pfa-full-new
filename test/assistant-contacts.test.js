@@ -33,11 +33,11 @@ test('a mobile typed at "Which animal?" is kept, said back, and the question put
 });
 
 test('the form then never asks for the mobile, and sends the one given', () => {
-  const t = talk(REPORT.concat(['+91 81052-50299', 'Dog', 'Happening now', '576101', UDUPI, { tap: 'Udupi' }, 'House 14', 'Car Street', 'not known', '#skip', 'Karthik Dhanya']));
+  const t = talk(REPORT.concat(['+91 81052-50299', 'Dog', 'Happening now', '576101', UDUPI, { tap: 'Udupi' }, 'House 14', 'Car Street', 'not known', '#skip', { tap: 'no' }, 'Karthik Dhanya']));
   const asked = t.said.flat();
   assert.ok(!asked.some((x) => /10-digit mobile/.test(x)), 'the mobile question is skipped');
   assert.deepEqual(t.last, ['Your email? The confirmation goes there.']);
-  const done = talk(REPORT.concat(['+91 81052-50299', 'Dog', 'Happening now', '576101', UDUPI, { tap: 'Udupi' }, 'House 14', 'Car Street', 'not known', '#skip', 'Karthik Dhanya', 'k@example.com']));
+  const done = talk(REPORT.concat(['+91 81052-50299', 'Dog', 'Happening now', '576101', UDUPI, { tap: 'Udupi' }, 'House 14', 'Car Street', 'not known', '#skip', { tap: 'no' }, 'Karthik Dhanya', 'k@example.com']));
   const list = done.o.messages[0].list || [];
   assert.deepEqual(list.find((row) => row[0] === 'Mobile'), ['Mobile', '8105250299'], 'in the summary before it is sent');
 });

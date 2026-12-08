@@ -78,6 +78,11 @@
        have the address clearly captured"): assets/address.js checks the
        form's address block and adds it to what the page collected, so no
        page can send without it. */
+    /* "Keep my details confidential", ticked in the last look
+       (assets/form-preview.js): goes with the form, and gandhim's copy and
+       the panel show it in bold beside the name and number (7 Dec 2026) */
+    var secret = root.PFAPreview && typeof root.PFAPreview.takeConfidential === 'function' ? root.PFAPreview.takeConfidential() : null;
+    if (secret === true && data && typeof data === 'object' && data.confidential === undefined) data = Object.assign({}, data, { confidential: 'Yes' });
     if (root.PFAAddress && typeof root.PFAAddress.merge === 'function') {
       var placed = root.PFAAddress.merge(kind, data);
       if (placed.error) return Promise.reject(new Error(placed.error));
@@ -132,7 +137,9 @@
      still refuses a submission with no email. */
   function preview(form, options) {
     if (!form || !window.PFAPreview || typeof window.PFAPreview.confirm !== 'function') return Promise.resolve(true);
-    return window.PFAPreview.confirm(form, options || {});
+    /* every form sent here may ask to keep the sender's details confidential */
+    var opts = Object.assign({ confidential: true }, options || {});
+    return window.PFAPreview.confirm(form, opts);
   }
 
   function wire(form, config) {

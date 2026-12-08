@@ -392,7 +392,13 @@ html{scroll-behavior:smooth}
    in a photograph is ever cut. */
 .wheel{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d;will-change:transform}
 .wcard{position:absolute;left:0;top:0;padding:0;margin:0;border:0;background:#eee;cursor:pointer;transform-style:preserve-3d;backface-visibility:visible;box-shadow:0 1px 0 #0001;transition:filter .2s;--lift:0px;transform:translate(-50%,-50%) rotateY(var(--a)) translateZ(var(--r)) rotateY(90deg) translateY(var(--lift))}
-.wcard img{display:block;width:100%;height:100%;object-fit:contain;pointer-events:none}
+/* every card one size, 3:2 (owner, 8 Dec 2026: "some cards are not properly
+   aligned ... so that it looks like a perfect sizing"). The whole photograph
+   shows, never cut; a soft copy of itself fills the frame round it. */
+.wcard{overflow:hidden}
+.wcard img{position:absolute;left:0;top:0;display:block;width:100%;height:100%;pointer-events:none}
+.wcard .wcard__fill{object-fit:cover;filter:blur(6px) brightness(.92);transform:scale(1.2)}
+.wcard .wcard__pic{object-fit:contain}
 .wcard.is-hover{--lift:-16px;filter:brightness(1.04);box-shadow:0 10px 24px #0003;z-index:2}
 .wpreview{position:fixed;z-index:2147483646;left:0;top:0;max-width:260px;padding:8px 11px;background:#111;color:#fff;font:13px/1.4 var(--body);pointer-events:none;opacity:0;transition:opacity .15s;overflow-wrap:anywhere}
 .wpreview.on{opacity:1}
@@ -718,7 +724,7 @@ if (root.document && root.document.head) apply(read());
   <a class="pfa-tab" href="shop.html" data-tab="shop"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.6 3.5 3.5 6.3l1.9 4 2-.9v11.1h9.2V9.4l2 .9 1.9-4-5.1-2.8c-.5 1.5-1.8 2.4-3.4 2.4s-2.9-.9-3.4-2.4Z"/></svg><span class="pfa-tab__badge" aria-hidden="true"></span><span class="pfa-tab__label">Shop</span></a>
   <button class="pfa-tab pfa-tab--menu" type="button" data-tab="menu" aria-controls="mnav" aria-expanded="false"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span class="pfa-tab__label">Menu</span></button>
 </nav>
-<script src="assets/chrome.js?v=e2e31c097c"></script>
+<script src="assets/chrome.js?v=d7ac47215a"></script>
 
 <main>
   <!-- The hero (owner, 3 Nov 2026: "lets try this look and feel for
@@ -1057,17 +1063,27 @@ const items=rows.map((row,i)=>{const img=row.querySelector('.rec__image');const 
   const b=document.createElement('button');b.type='button';b.className='wcard';b.tabIndex=-1;
   const title=row.querySelector('.rec__t').textContent.replace(/\s+/g,' ').trim(),year=row.dataset.year||'',theme=row.dataset.theme||'';
   b.setAttribute('aria-label',title+(year?', '+year:''));
-  const im=new Image();im.src=ring;im.alt='';im.decoding='async';im.draggable=false;b.append(im);wheel.append(b);
+  const fill=new Image();fill.src=ring;fill.alt='';fill.decoding='async';fill.draggable=false;fill.className='wcard__fill';
+  const im=new Image();im.src=ring;im.alt='';im.decoding='async';im.draggable=false;im.className='wcard__pic';b.append(fill,im);wheel.append(b);
   return {row,b,ratio:w/h,title,year,theme,src,angle:i/rows.length*Math.PI*2}});
 let R=400,rot=0,target=0,drift=still?0:.045,hover=null,open=null,visible=true,last=0;
 /* sizes from the stage's width: the ring as wide as it can be with room
-   round it; each card as tall as fits, as wide as its own photograph */
-function size(){const W=stage.clientWidth,H=stage.clientHeight,phone=W<700;
-  R=Math.min(W*(phone?.42:.3),H*.6);const ch=Math.max(46,Math.min(phone?60:104,R*.22));
+   round it; every card the same size, 3:2, as tall as fits */
+function lay(r,ch,phone){R=r;const cw=ch*1.5;
   stage.style.setProperty('--persp',Math.round(R*(phone?3.4:5.2))+'px');
-  items.forEach(it=>{const cw=Math.min(ch*it.ratio,R*.9);const chh=cw/it.ratio;
-    it.b.style.width=cw.toFixed(1)+'px';it.b.style.height=chh.toFixed(1)+'px';
+  items.forEach(it=>{
+    it.b.style.width=cw.toFixed(1)+'px';it.b.style.height=ch.toFixed(1)+'px';
     it.b.style.setProperty('--a',it.angle+'rad');it.b.style.setProperty('--r',R.toFixed(1)+'px')})}
+function size(){const W=stage.clientWidth,H=stage.clientHeight,phone=W<700;
+  let r=Math.min(W*(phone?.42:.3),H*.6),ch=Math.max(46,Math.min(phone?60:104,r*.22));
+  lay(r,ch,phone);draw();
+  /* drawn in perspective, the nearer cards come out larger: the ring is
+     measured as drawn and brought in until every card is inside the
+     screen with a margin (owner, 8 Dec 2026: "perfect sizing") */
+  for(let i=0;i<4;i++){let lo=Infinity,hi=-Infinity;
+    items.forEach(it=>{const b=it.b.getBoundingClientRect();if(b.width){lo=Math.min(lo,b.left);hi=Math.max(hi,b.right)}});
+    const room=W-32,span=hi-lo;if(!(span>room))break;
+    const k=room/span*.99;r*=k;ch=Math.max(30,ch*k);lay(r,ch,phone);draw()}}
 function draw(){wheel.style.transform='translateY('+(-R*.04).toFixed(1)+'px) rotateX(-21deg) rotateY('+rot.toFixed(4)+'rad)'}
 /* the intro: one and a half turns easing to rest, as it comes into view */
 let intro=still?null:{from:-Math.PI*3,t0:0};

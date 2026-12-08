@@ -2,6 +2,24 @@
   "about": "Every story in the newsroom: something that happened, dated, with the page that carries it. The newsroom carries PFA's cases and CineKind; policy and law are not newsroom stories and live on the achievements and laws pages (owner, 5 Oct 2026). Order does not matter. front (1 to 4) places a story on the front page; with none marked, the four newest go there. Edit this file, then run node scripts/build-newsroom.js (DEPLOY.command runs it for you). HANDBOOK.md section 11.",
   "stories": [
     {
+      "slug": "rohtak-tandoor-puppy-fir",
+      "desk": "work",
+      "tag": "FIR filed",
+      "title": "Puppy thrown into a burning tandoor for a reel: PFA Rohtak gets an FIR filed",
+      "dek": "In Bohar village, Rohtak, a puppy was allegedly thrown into a burning tandoor to film a social media reel, and died. PFA Rohtak acted at once: IMT Police Station has registered an FIR under the Prevention of Cruelty to Animals Act.",
+      "date": "2026-12-08",
+      "place": "Rohtak, Haryana",
+      "from": "PFA Rohtak",
+      "image": {
+        "src": "https://images.pexels.com/photos/27427030/pexels-photo-27427030.jpeg?auto=compress&cs=tinysrgb&w=1200",
+        "alt": "A street puppy sitting on a heap of sand, in black and white"
+      },
+      "link": {
+        "href": "https://www.instagram.com/p/Dgr-oxCFADe/",
+        "label": "See PFA Rohtak's post"
+      }
+    },
+    {
       "slug": "cinekind-2026-honours",
       "desk": "cinekind",
       "front": 1,

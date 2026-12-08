@@ -111,8 +111,8 @@ test('the details in what someone wrote', () => {
 /* ---- every form the assistant sends, judged by the server's own rules ---- */
 
 const SUBMIT_FLOWS = {
-  report: ['#report', 'A man is beating a dog with a stick outside the market', { tap: 'Dog' }, { tap: 'Happening now' }, ...ADDRESS, '#skip', '#skip', 'Ravi Kumar', '9876543210', 'ravi@example.com'],
-  helpdesk: ['#helpdesk', 'How do I get a street dog vaccinated in my area?', { tap: 'An animal I found or feed' }, 'Ravi Kumar', 'ravi@example.com', '9876543210', ...ADDRESS],
+  report: ['#report', 'A man is beating a dog with a stick outside the market', { tap: 'Dog' }, { tap: 'Happening now' }, ...ADDRESS, '#skip', '#skip', { tap: 'no' }, 'Ravi Kumar', '9876543210', 'ravi@example.com'],
+  helpdesk: ['#helpdesk', 'How do I get a street dog vaccinated in my area?', { tap: 'An animal I found or feed' }, { tap: 'no' }, 'Ravi Kumar', 'ravi@example.com', '9876543210', ...ADDRESS],
   volunteer: ['#volunteer', { tap: 'Shelters' }, { tap: 'Hospitals' }, { tap: '#done' }, 'Asha Rao', '9876543210', 'asha@example.com', ...ADDRESS, 'Weekends', '#skip'],
   internship: ['#internship', 'Asha Rao', '14/05/2004', '9876543210', 'asha@example.com', ...ADDRESS, 'I feed the dogs on my street and want to learn the law to help them.', '#skip', { tap: 'yes' }],
   event: ['#event', { tap: 'A sterilisation or vaccination camp' }, new Date(Date.now() + 45 * 86400000).toISOString().slice(0, 10), '#skip', 'Asha Rao', '9876543210', 'asha@example.com', ...ADDRESS],
@@ -306,7 +306,7 @@ test('a receipt is sent again only to the email on a paid payment whose email an
 test('on every page, loaded only when opened, talking only to the site itself', () => {
   const chrome = read('assets/chrome.js');
   /* and India's districts, so "Chennai" alone is known to be a place (22 Nov 2026) */
-  assert.match(chrome, /var FILES = \['\/assets\/assistant-nlu\.js', '\/assets\/assistant-flows\.js', '\/assets\/assistant-units\.js', '\/assets\/india-districts\.js', '\/assets\/assistant\.js'\]\.map/);
+  assert.match(chrome, /var FILES = \['\/assets\/field-rules\.js', '\/assets\/assistant-nlu\.js', '\/assets\/assistant-flows\.js', '\/assets\/assistant-units\.js', '\/assets\/india-districts\.js', '\/assets\/assistant\.js'\]\.map/);
   assert.match(chrome, /if \(kept && \(kept\.open \|\| \(kept\.state && kept\.state\.phase === 'live'\)\) && !off\(\)\) load\(\);/, 'a conversation open in this tab, or a live chat, comes to the next page, unless the panel has hidden it');
   assert.match(chrome, /\(certificate\|card\|caregiver-card\|member-photo\|tax-receipt\|submission-collage\|admin\)/, 'not on a page to print or a private step');
   const files = ['assets/assistant.js', 'assets/assistant-nlu.js', 'assets/assistant-flows.js', 'assets/assistant.css'];
@@ -410,7 +410,7 @@ test('the chat\'s files are fetched fresh after every deploy that changes them',
   assert.match(chrome, new RegExp(`var ASSIST_V = '${SC.assistStamp()}';`), 'run npm run sync:chrome');
   assert.match(chrome, /return f \+ '\?v=' \+ ASSIST_V;/);
   assert.match(chrome, /css\.href = '\/assets\/assistant\.css\?v=' \+ ASSIST_V;/);
-  assert.deepEqual(SC.ASSIST_FILES.slice(0, 4).map((f) => '/assets/' + f), ['/assets/assistant-nlu.js', '/assets/assistant-flows.js', '/assets/assistant-units.js', '/assets/assistant.js']);
+  assert.deepEqual(SC.ASSIST_FILES.slice(0, 5).map((f) => '/assets/' + f), ['/assets/field-rules.js', '/assets/assistant-nlu.js', '/assets/assistant-flows.js', '/assets/assistant-units.js', '/assets/assistant.js']);
 });
 
 test('a long reply opens at its first line, so the summary is read before the button', () => {

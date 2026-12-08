@@ -33,3 +33,37 @@ process.env.PFA_CRUELTY_REPORT = 'off';
 /* and the Monday internship quiz email (lib/quiz-report.js) */
 process.env.PFA_QUIZ_REPORT = 'off';
 process.env.PFA_INTERN_APPS_REPORT = 'off';
+
+/* Fixtures use example.com and 9876543210 everywhere, which the site now
+   refuses as certainly fake (assets/field-rules.js), and a domain's mail
+   servers would be looked up on the internet (lib/email-domain.js). Both
+   off here; test/fake-contacts.test.js turns them on with a stand-in. */
+process.env.PFA_FAKE_CONTACT_CHECK = 'off';
+process.env.PFA_EMAIL_DOMAIN_CHECK = 'off';
+
+/* The same two switches for the simulated browsers the tests build
+   (jsdom): the page's field rules see PFA_FAKE_CONTACT_CHECK, and the last
+   look before sending (assets/form-preview.js) holds its contact step for
+   8 seconds, which PFA_PREVIEW_HOLD_MS = 0 skips. Set before the page's
+   own scripts run; a test's own beforeParse runs after and may set them
+   back (test/fake-contacts.test.js does). */
+try {
+  const jsdom = require('jsdom');
+  const Original = jsdom.JSDOM;
+  class Quiet extends Original {
+    constructor(html, options) {
+      const own = options && options.beforeParse;
+      super(html, Object.assign({}, options, {
+        beforeParse(window) {
+          window.PFA_FAKE_CONTACT_CHECK = 'off';
+          window.PFA_PREVIEW_HOLD_MS = 0;
+          if (typeof own === 'function') own(window);
+        }
+      }));
+    }
+  }
+  for (const key of Object.getOwnPropertyNames(Original)) {
+    if (!['length', 'name', 'prototype'].includes(key)) { try { Quiet[key] = Original[key]; } catch (e) { /* read-only */ } }
+  }
+  jsdom.JSDOM = Quiet;
+} catch (e) { /* jsdom not installed: no simulated browsers to quieten */ }

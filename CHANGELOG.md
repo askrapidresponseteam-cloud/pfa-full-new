@@ -1,3 +1,26 @@
+## v1.696
+
+- **Achievements wheel: every card one size.** Owner, 8 Dec 2026: "some cards are not properly aligned. fix properly.. so that it looks like a perfect sizing". Each card took its own photograph's shape, so a wide photo made a long card reaching into the ring and a tall one a thin sliver. Now:
+  - every card is the same 3:2 frame on every screen;
+  - the whole photograph shows inside it, never cut (no head or body clipped), with a soft blurred copy of itself filling the frame round it;
+  - the ring is measured as drawn and brought in until every card is inside the screen with a margin: on a phone it ran off both edges.
+- Tests: one size for every card, the photograph whole, the ring inside the screen.
+
+## v1.695
+
+- **Fake contact details are refused, and every form warns sternly before it sends.** Owner, 7 Dec 2026: "warn them to not submit fake number and email ID ... PFA is not magician"; "abc@gmail.com etc.. and 9000000000 are 100% fake"; "only that costs pfa nothing"; "let this pop up show for all the applicable forms- for 8 seconds mandatorily".
+  - Refused as certainly fake, on every form, in the chat and on the server (assets/field-rules.js, one rule for all):
+    - mobile: one digit throughout (9999999999), a digit then nine of one other (9000000000), counting up or down (9876543210);
+    - email: placeholder names on any provider (abc@, test@, xyz@, asdf@, qwerty@, none@, na@, noemail@, dummy@, fake@ and the like), one character repeated, made-up domains (example.com, .test and the like), Gmail names Gmail never issues (under 6 letters, or with _ or -), and the big providers' common misspellings ("did you mean name@gmail.com?").
+  - An email whose domain does not exist or takes no mail is refused: the server asks the internet's directory (DNS) for the domain's mail servers. Free, about a second, nothing is sent. A slow or failed lookup lets the person through. New route GET /api/email-check; the same check on every form sent, every payment and every shop order.
+  - The last look before sending (assets/form-preview.js), on every form that asks for an email or mobile, now opens its contact step with a stern warning: real details or nothing happens; PFA is not a magician; a fake or wrong number wastes everyone's time and an animal in need may not get help in time; stand behind what you send or do not submit. Nothing on that step can be closed, changed or sent for 8 seconds: the button counts down "Read this first: 8".
+  - The tick box now reads "My email and mobile number are real and my own".
+- **Keep my details confidential.** Owner, 7 Dec 2026: "let the form have keep info confidential checkbox. if that is marked- let gandhim and pfa users see that in bold next to name and number". Offered in the same last look on every form sent to PFA (not on payments), and asked by the chat before the person's details on a report or a question. When ticked:
+  - gandhim's copy shows KEEP CONFIDENTIAL in bold red beside the name and the mobile (and in the plain-text copy);
+  - the panel shows it in bold beside the name and mobile in the case, and beside the name in the Submissions list.
+- The chat refuses the same fake numbers and emails, and loads the shared field rules wherever it opens.
+- Tests: test/fake-contacts.test.js (rules, the directory check with a stand-in, the route, the warning and the 8 second hold, the confidential box, gandhim's copy, the panel, the chat). Fixtures elsewhere keep example.com and 9876543210: the fake checks are off in the suite except there.
+
 ## v1.694
 
 - **Every report names its first day.** Owner, 7 Dec 2026: "should show december 1 to". A month still running read "December 2026, to 7 Dec 2026", with no start date. Now:

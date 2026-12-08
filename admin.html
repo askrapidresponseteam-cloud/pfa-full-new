@@ -716,6 +716,7 @@ details.fold[open] > summary{margin-bottom:8px}
 body select:not([multiple]):not([size]){-webkit-appearance:none;-moz-appearance:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='7' viewBox='0 0 12 7'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23111' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-position:right 20px center;background-size:12px 7px;background-repeat:no-repeat;padding-right:46px;text-overflow:ellipsis;cursor:pointer}
 body select:not([multiple]):not([size]):disabled{cursor:not-allowed;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='7' viewBox='0 0 12 7'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23999' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
 body label :is(small,.opt){font-size:inherit;line-height:inherit;vertical-align:baseline}
+.conf-flag{display:inline-block;margin-left:8px;color:#a3251f;font-weight:800;font-size:12px;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap}
 </style>
 <link rel="stylesheet" href="assets/admin-oldmembers.css">
 <link rel="stylesheet" href="assets/admin-case-nav.css">
@@ -3217,9 +3218,12 @@ window.addEventListener('unhandledrejection', function (event) {
 
     var out = [];
     out.push('<dl class="kv">');
-    if (c.contact.name) out.push('<dt>From</dt><dd>' + esc(c.contact.name) + '</dd>');
+    /* "Keep my details confidential" ticked on the form: in bold beside the
+       name and the number (owner, 7 Dec 2026) */
+    var secret = c.fields && c.fields.confidential === 'Yes' ? ' <b class="conf-flag">Keep confidential</b>' : '';
+    if (c.contact.name) out.push('<dt>From</dt><dd>' + esc(c.contact.name) + secret + '</dd>');
     if (c.contact.email) out.push('<dt>Email</dt><dd>' + esc(c.contact.email) + '</dd>');
-    if (c.contact.mobile) out.push('<dt>Mobile</dt><dd>' + esc(c.contact.mobile) + '</dd>');
+    if (c.contact.mobile) out.push('<dt>Mobile</dt><dd>' + esc(c.contact.mobile) + secret + '</dd>');
     out.push('<dt>Arrived</dt><dd>' + esc(when(c.createdAt)) + '</dd>');
     out.push('<dt>Status</dt><dd>' + esc(statusWord(c, c.status)) + '</dd>');
     out.push('<dt>With</dt><dd>' + esc((c.assignedTo && c.assignedTo.email) || 'Nobody yet') + '</dd>');

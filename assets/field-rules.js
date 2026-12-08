@@ -353,6 +353,72 @@
     return value.split('@')[0].length <= 64;
   }
 
+  /* ---- details that are certainly not real (owner, 7 Dec 2026) ---------
+
+     "warn them to not submit fake number and email ID ... abc@gmail.com etc..
+     and 9000000000 are 100% fake". Only what cannot be anyone's own number
+     or address is refused here; anything that might be real still goes. A
+     domain that cannot receive mail is the server's to find out
+     (lib/email-domain.js), because only it can ask the internet.
+
+     The test suite switches this off (test/_isolate-env.js) because its
+     fixtures use example.com and 9876543210 everywhere; its own test
+     (test/fake-contacts.test.js) switches it on. The browser has no switch. */
+  function fakeCheckOn() {
+    try {
+      if (typeof self !== 'undefined' && self.PFA_FAKE_CONTACT_CHECK === 'off') return false;
+      return !(typeof process !== 'undefined' && process.env && process.env.PFA_FAKE_CONTACT_CHECK === 'off');
+    } catch (e) { return true; }
+  }
+  var FAKE_MOBILE_MESSAGE = 'This is not a real mobile number. Give your own number, or PFA cannot reach you or act on this.';
+  var FAKE_EMAIL_MESSAGE = 'This is not a real email address. Give your own email, or PFA cannot reach you or act on this.';
+
+  /* a ten-digit mobile nobody can have: one digit throughout, a digit and
+     then nine of one other (9000000000), or counting up or down (9876543210) */
+  function fakeMobile(v) {
+    var d = String(v || '');
+    if (!/^\d{10}$/.test(d)) return false;
+    if (/^(\d)\1{9}$/.test(d) || /^\d(\d)\1{8}$/.test(d)) return true;
+    var up = true; var down = true;
+    for (var i = 1; i < 10; i++) {
+      var a = +d.charAt(i - 1); var b = +d.charAt(i);
+      if (b !== (a + 1) % 10) up = false;
+      if (b !== (a + 9) % 10) down = false;
+    }
+    return up || down;
+  }
+
+  /* domains kept for examples and tests, and made-up ones */
+  var FAKE_DOMAIN = /(^|\.)(example|test|invalid|localhost|local)$|^(example|test|fake|dummy|sample|none|noemail|nomail|asdf|qwerty)\.(com|net|org|in|co\.in)$/;
+  /* a name in front of the @ that is a placeholder on any provider */
+  var FAKE_LOCAL = /^(abc|abcd|abcde|abcdef|abc123|abcd123|xyz|xyz123|test|tests|test123|testing|tester|asdf|asdfg|asdfgh|asdfghjkl|qwerty|qwert|qwerty123|none|na|n\.a|nil|null|nothing|noemail|no\.email|no-email|no_email|nomail|noreply|no-reply|donotreply|dummy|fake|fakeemail|fakemail|sample|someone|somebody|nobody|anonymous|anon|xxx|xxxx|xxxxx)$/;
+  /* the big providers' common misspellings, which no one's mail reaches */
+  var TYPO_DOMAIN = { 'gmial.com': 'gmail.com', 'gmai.com': 'gmail.com', 'gmal.com': 'gmail.com', 'gamil.com': 'gmail.com', 'gnail.com': 'gmail.com', 'gmaill.com': 'gmail.com', 'gmail.co': 'gmail.com', 'gmail.cm': 'gmail.com', 'gmail.om': 'gmail.com', 'gmail.con': 'gmail.com', 'gmail.in': 'gmail.com', 'yaho.com': 'yahoo.com', 'yahoo.con': 'yahoo.com', 'yahooo.com': 'yahoo.com', 'hotmial.com': 'hotmail.com', 'hotmail.con': 'hotmail.com', 'outlok.com': 'outlook.com', 'outlook.con': 'outlook.com', 'rediffmail.con': 'rediffmail.com', 'redifmail.com': 'rediffmail.com' };
+  var TYPO_TLD = /\.(con|cmo|ocm|vom|xom|comm|cim|coom)$/;
+
+  /* null when the address may be real; otherwise what to tell the person */
+  function fakeEmail(v) {
+    var e = String(v || '').toLowerCase();
+    var at = e.lastIndexOf('@');
+    if (at < 1) return null;
+    var local = e.slice(0, at);
+    var domain = e.slice(at + 1);
+    if (TYPO_DOMAIN[domain]) return 'Check the spelling: did you mean ' + local + '@' + TYPO_DOMAIN[domain] + '? PFA cannot reach you at ' + domain + '.';
+    if (TYPO_TLD.test(domain)) return 'Check the spelling: did you mean ' + local + '@' + domain.replace(TYPO_TLD, '.com') + '?';
+    if (FAKE_DOMAIN.test(domain)) return FAKE_EMAIL_MESSAGE;
+    var bare = local.split('+')[0];
+    /* one character over and over (aaa@, xxxxxx@); a single letter on a
+       person's own domain (k@karthik.in) can be real, so three or more */
+    if (FAKE_LOCAL.test(bare) || /^(.)\1{2,}$/.test(bare.replace(/\./g, ''))) return FAKE_EMAIL_MESSAGE;
+    /* Gmail names are 6 to 30 letters, digits and dots; no Gmail address
+       is shorter, or has any other character in it */
+    if (domain === 'gmail.com' || domain === 'googlemail.com') {
+      var g = bare.replace(/\./g, '');
+      if (g.length < 6 || g.length > 30 || /[^a-z0-9.]/.test(bare)) return FAKE_EMAIL_MESSAGE;
+    }
+    return null;
+  }
+
   /* Indian PIN codes are six digits and never start with zero. */
   var PIN = /^[1-9]\d{5}$/;
 
@@ -410,6 +476,7 @@
         if (!/^\d+$/.test(v)) return 'Use digits only, for example 9876543210.';
         if (v.length !== 10) return 'An Indian mobile number is 10 digits.';
         if (!MOBILE.test(v)) return 'Indian mobile numbers start with 6, 7, 8 or 9.';
+        if (fakeCheckOn() && fakeMobile(v)) return FAKE_MOBILE_MESSAGE;
         return null;
       }
     },
@@ -419,8 +486,8 @@
       max: 254,
       check: function (v) {
         if (v.indexOf('@') < 0) return 'An email address needs an @ sign.';
-        if (!looksLikeEmail(v)) return 'Check this email address, for example name@example.com.';
-        return null;
+        if (!looksLikeEmail(v)) return 'Check this email address, for example name@gmail.com.';
+        return fakeCheckOn() ? fakeEmail(v) : null;
       }
     },
     /* "Your email or mobile" fields accept either, and normalise whichever
@@ -435,8 +502,8 @@
       },
       max: 254,
       check: function (v) {
-        if (v.indexOf('@') > -1) return looksLikeEmail(v) ? null : 'Check this email address, for example name@example.com.';
-        if (/^[\d+\-() ]+$/.test(v)) return MOBILE.test(normaliseMobile(v)) ? null : 'An Indian mobile number is 10 digits, starting 6, 7, 8 or 9.';
+        if (v.indexOf('@') > -1) return looksLikeEmail(v) ? (fakeCheckOn() ? fakeEmail(normaliseEmail(v)) : null) : 'Check this email address, for example name@gmail.com.';
+        if (/^[\d+\-() ]+$/.test(v)) return MOBILE.test(normaliseMobile(v)) ? (fakeCheckOn() && fakeMobile(normaliseMobile(v)) ? FAKE_MOBILE_MESSAGE : null) : 'An Indian mobile number is 10 digits, starting 6, 7, 8 or 9.';
         return 'Enter an email address or a 10-digit mobile number.';
       }
     },
@@ -936,6 +1003,10 @@
     isAadhaar: function (v) { var d = digitsOnly(v); return /^[2-9]\d{11}$/.test(d) && !/^(\d)\1{11}$/.test(d) && verhoeffOk(d); },
     panHolder: function (v) { return PAN_HOLDERS[String(v || '').toUpperCase().charAt(3)] || ''; },
     panNameOk: panNameOk,
-    namesAgree: namesAgree
+    namesAgree: namesAgree,
+    fakeMobile: function (v) { return fakeMobile(normaliseMobile(v)); },
+    fakeEmail: function (v) { return fakeEmail(normaliseEmail(v)); },
+    FAKE_MOBILE_MESSAGE: FAKE_MOBILE_MESSAGE,
+    FAKE_EMAIL_MESSAGE: FAKE_EMAIL_MESSAGE
   };
 }));

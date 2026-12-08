@@ -361,7 +361,7 @@ function pages() {
    chrome.js as ASSIST_V (15 Nov 2026): a deploy that changes the chat is
    fetched at once, never mixed with an hour-old copy of another of its
    files. Written before chrome.js is fingerprinted, so the pages follow. */
-const ASSIST_FILES = ['assistant-nlu.js', 'assistant-flows.js', 'assistant-units.js', 'assistant.js', 'assistant.css'];
+const ASSIST_FILES = ['field-rules.js', 'assistant-nlu.js', 'assistant-flows.js', 'assistant-units.js', 'assistant.js', 'assistant.css'];
 function assistStamp() {
   const h = crypto.createHash('sha256');
   ASSIST_FILES.forEach((f) => h.update(fs.readFileSync(path.join(ROOT, 'assets', f))));

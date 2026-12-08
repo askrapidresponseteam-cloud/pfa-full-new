@@ -40,8 +40,8 @@ test('mobiles normalise to ten digits starting 6 to 9', () => {
 
 test('emails are lowercased and must have a dotted domain', () => {
   assert.equal(R.normaliseField('email', ' Foo@Bar.COM '), 'foo@bar.com');
-  assert.equal(R.checkField('email', 'a@b', { required: false }), 'Check this email address, for example name@example.com.');
-  assert.equal(R.checkField('email', 'name..x@example.com', { required: false }), 'Check this email address, for example name@example.com.');
+  assert.equal(R.checkField('email', 'a@b', { required: false }), 'Check this email address, for example name@gmail.com.');
+  assert.equal(R.checkField('email', 'name..x@example.com', { required: false }), 'Check this email address, for example name@gmail.com.');
   assert.equal(R.checkField('email', 'name@example.com', { required: false }), null);
   assert.equal(R.checkField('email', '', { required: false }), null, 'optional and blank is fine');
 });

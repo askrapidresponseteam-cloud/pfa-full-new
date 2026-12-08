@@ -17,9 +17,14 @@ test('every entry of the record has its small copy for the wheel', () => {
     assert.ok(fs.statSync(path.join(ROOT, ring)).size < 90 * 1024, `${ring} is small enough for the wheel`);
   }
 });
-test('a card takes its photograph\'s own shape, so no one in it is cut', () => {
-  assert.match(html, /\.wcard img\{display:block;width:100%;height:100%;object-fit:contain;/);
-  assert.match(html, /const cw=Math\.min\(ch\*it\.ratio,R\*\.9\);const chh=cw\/it\.ratio;/);
+test('every card is one size, 3:2, and shows its whole photograph, so no one in it is cut (8 Dec 2026)', () => {
+  assert.match(html, /function lay\(r,ch,phone\)\{R=r;const cw=ch\*1\.5;[\s\S]*?it\.b\.style\.width=cw\.toFixed\(1\)\+'px';it\.b\.style\.height=ch\.toFixed\(1\)\+'px';/);
+  assert.match(html, /const room=W-32,span=hi-lo;if\(!\(span>room\)\)break;/, 'the ring, as drawn, inside the screen');
+  assert.doesNotMatch(html, /ch\*it\.ratio/, 'no card takes its own width any more');
+  assert.match(html, /\.wcard \.wcard__pic\{object-fit:contain\}/, 'the photograph whole');
+  assert.match(html, /\.wcard \.wcard__fill\{object-fit:cover;filter:blur\(6px\)/, 'a soft copy fills the frame round it');
+  assert.match(html, /\.wcard\{overflow:hidden\}/);
+  assert.match(html, /b\.append\(fill,im\)/);
 });
 test('it turns by drag, by a sideways swipe and with the page, never trapping the page\'s own scroll', () => {
   assert.match(html, /touch-action:pan-y/);

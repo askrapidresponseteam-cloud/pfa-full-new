@@ -38,6 +38,17 @@
   var STYLE_ID = 'pfa-pv-style';
   var open = false;
   var uid = 0;
+  /* The contact step cannot be closed, changed or sent for this long
+     (owner, 7 Dec 2026: "let this pop up show for all the applicable forms
+     for 8 seconds mandatorily"), so the warning is read. */
+  var HOLD_MS = 8000;
+  function holdMs() {
+    var v = typeof window.PFA_PREVIEW_HOLD_MS === 'number' ? window.PFA_PREVIEW_HOLD_MS : HOLD_MS;
+    return v > 0 ? v : 0;
+  }
+  /* what the person chose in the last look that was sent: whether to keep
+     their details confidential (pfa-forms.js sends it with the form) */
+  var lastConfidential = null;
 
   /* Big providers people actually use here. A domain one slip away from one
      of these is probably that one; a real provider that sits close to one
@@ -274,6 +285,15 @@
     '.pfa-pv__check{display:flex;gap:12px;align-items:flex-start;font-size:16px;font-weight:700;line-height:1.4;cursor:pointer}',
     '.pfa-pv__check input{width:22px;height:22px;margin:1px 0 0;flex:none;accent-color:var(--ink,#111)}',
     '.pfa-pv__need{margin:10px 0 0;color:#a3261e;font-size:15px}',
+    '.pfa-pv__warn{margin:16px 0 6px;padding:16px 18px;border:2px solid #a3261e;background:#fff6f5}',
+    '.pfa-pv__warn h3{margin:0 0 8px;font-size:17px;line-height:1.35;font-weight:800;color:#a3261e}',
+    '.pfa-pv__warn p{margin:0 0 8px;font-size:15px;line-height:1.5;color:#222}',
+    '.pfa-pv__warn p:last-child{margin-bottom:0}',
+    '.pfa-pv__warn strong{font-weight:800}',
+    '.pfa-pv__conf{margin:4px 0 16px;padding:14px 16px;border:1px solid #cfcfcf}',
+    '.pfa-pv__conf small{display:block;margin:6px 0 0 34px;font-size:14px;font-weight:400;line-height:1.45;color:#595959}',
+    '.pfa-pv__dead{margin:12px 0 0;padding:10px 12px;border:1px solid #a3261e;background:#fff6f5;color:#a3261e;font-size:15px;line-height:1.5}',
+    '.pfa-pv button:disabled,.pfa-pv input:disabled{opacity:.45;cursor:not-allowed}',
     '.pfa-pv__live{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}',
     '@media (max-width:640px){.pfa-pv{width:100%;max-width:100%;height:100%;max-height:100%;margin:0}.pfa-pv__panel{height:100%;max-height:100%;border:0}.pfa-pv__head{padding:calc(56px + env(safe-area-inset-top,0px)) 20px 14px 20px}.pfa-pv button.pfa-pv__x{top:calc(8px + env(safe-area-inset-top,0px));right:max(12px,env(safe-area-inset-right,0px))}.pfa-pv__body{padding:4px 20px 18px}.pfa-pv__acts{padding:14px 20px calc(20px + env(safe-area-inset-bottom,0px))}.pfa-pv__acts button{flex:1 1 100%}.pfa-pv__row{grid-template-columns:1fr}}',
     '@media (prefers-reduced-motion:no-preference){.pfa-pv__panel{animation:pfa-pv-in .16s ease-out}}',
@@ -317,6 +337,7 @@
 
     return new Promise(function (resolve) {
       var done = false;
+      var locked = false;
 
       function firstField() {
         return form.querySelector('input:not([type="hidden"]):not([disabled]), select:not([disabled]), textarea:not([disabled])');
@@ -337,7 +358,7 @@
         resolve(result);
       }
       function onKey(event) {
-        if (event.key === 'Escape' || event.key === 'Esc') { event.preventDefault(); finish(false); return; }
+        if (event.key === 'Escape' || event.key === 'Esc') { event.preventDefault(); if (!locked) finish(false); return; }
         if (!native && event.key === 'Tab') {
           var items = [].filter.call(panel.querySelectorAll('button, input, [href], [tabindex]:not([tabindex="-1"])'), function (n) { return !n.disabled; });
           if (!items.length) return;
@@ -355,8 +376,9 @@
           el('p', { className: 'pfa-pv__lead', id: ids.lead, text: lead })
         ]));
         var close = el('button', { type: 'button', className: 'pfa-pv__x pfa-close', 'aria-label': 'Close and go back to the form', text: 'Close' });
-        close.addEventListener('click', function () { finish(false); });
+        close.addEventListener('click', function () { if (!locked) finish(false); });
         panel.appendChild(close);
+        return close;
       }
       function actions(back, go) {
         panel.appendChild(el('div', { className: 'pfa-pv__acts' }, [back, go]));
@@ -384,7 +406,7 @@
            asked about what they gave, and told that email is then the only way. */
         var mobileGiven = Boolean(contact.mobile && String(contact.mobile.value || '').trim());
         var both = Boolean(contact.email && mobileGiven);
-        frame(stepOf(total), both ? 'Are your email and mobile number right?' : (contact.email ? 'Is your email address right?' : 'Is your mobile number right?'),
+        var closeX = frame(stepOf(total), both ? 'Are your email and mobile number right?' : (contact.email ? 'Is your email address right?' : 'Is your mobile number right?'),
           both ? 'Your confirmation email goes to this address, and PFA uses these details to get back to you. If one is wrong, nothing reaches you.'
             : 'Your confirmation goes here, and PFA uses it to get back to you. If it is wrong, nothing reaches you.');
         var body = el('div', { className: 'pfa-pv__body' });
@@ -421,29 +443,95 @@
           }
           return box;
         }
+        /* Said sternly, on every form that asks how to reach the person
+           (owner, 7 Dec 2026: "PFA is not magician to go to people and do
+           stuffs ... frame this is stern way") */
+        var offerConfidential = Boolean(opts.confidential);
+        body.appendChild(el('div', { className: 'pfa-pv__warn', role: 'note', 'data-pfa-warning': '' }, [
+          el('h3', { text: 'Give your real mobile number and email, or nothing happens.' }),
+          el('p', { text: 'PFA can act only if we can reach you. With a fake or wrong number or email, no one from PFA can call you to find the place or the animal, no advice or update reaches you, and your submission is closed with nothing done.' }),
+          el('p', { text: 'PFA is not a magician. Our people cannot turn up at an unknown place on the word of someone who cannot be reached.' }),
+          el('p', {}, [el('strong', { text: 'A fake or wrong number wastes everyone\u2019s time, and an animal in need of help may not get it in time.' })]),
+          el('p', { text: 'People for Animals means people who stand up for animals. Stand behind what you send with your real details. If you are not willing to, do not submit this form.' }),
+          offerConfidential ? el('p', { text: 'Worried about being named? Tick \u201cKeep my details confidential\u201d below.' }) : null
+        ]));
         if (contact.email) cards.appendChild(card('email', contact.email));
         if (contact.mobile) cards.appendChild(card('mobile', contact.mobile));
-        var mine = both ? 'My email and mobile number are correct' : (contact.email ? 'My email is correct' : 'My mobile number is correct');
+        var mine = both ? 'My email and mobile number are real and my own' : (contact.email ? 'My email is real and my own' : 'My mobile number is real and my own');
         body.appendChild(cards);
+        var secret = el('input', { type: 'checkbox', id: ids.check + 'c', 'data-pfa-confidential': '' });
+        if (offerConfidential) {
+          body.appendChild(el('label', { className: 'pfa-pv__check pfa-pv__conf' }, [secret, el('span', {}, [
+            document.createTextNode('Keep my details confidential'),
+            el('small', { text: 'PFA staff will see this marked next to your name and number, and keep your name, number and email confidential.' })
+          ])]));
+        }
         body.appendChild(el('label', { className: 'pfa-pv__check' }, [check, el('span', { text: mine })]));
         body.appendChild(need);
         body.appendChild(live);
         panel.appendChild(body);
 
         var change = el('button', { type: 'button', className: 'pfa-pv__back', text: both ? 'Change them' : 'Change it' });
-        var send = el('button', { type: 'button', className: 'pfa-pv__go', text: opts.send || 'Confirm and send' });
-        change.addEventListener('click', function () { finish(false, contact.email || contact.mobile); });
+        var sendWord = opts.send || 'Confirm and send';
+        var send = el('button', { type: 'button', className: 'pfa-pv__go', text: sendWord });
+        var dead = '';
+        change.addEventListener('click', function () { if (!locked) finish(false, contact.email || contact.mobile); });
         check.addEventListener('change', function () { if (check.checked) need.hidden = true; });
         send.addEventListener('click', function () {
+          if (locked) return;
+          if (dead) {
+            need.textContent = 'This email cannot receive mail. Change it to your own working email.';
+            need.hidden = false;
+            change.focus();
+            return;
+          }
           if (!check.checked) {
             need.textContent = both ? 'Tick the box once you have checked both.' : 'Tick the box once you have checked it.';
             need.hidden = false;
             check.focus();
             return;
           }
+          lastConfidential = offerConfidential ? Boolean(secret.checked) : null;
           finish(true);
         });
         actions(change, send);
+
+        /* Whether the email's domain can receive mail at all, asked while
+           the warning is read (lib/routes/email-check.js). Not answering in
+           time, or no network, lets the person through: only a clear no stops. */
+        var emailValue = contact.email ? String(contact.email.value || '').trim() : '';
+        if (emailValue && typeof window.fetch === 'function') {
+          window.fetch('/api/email-check?email=' + encodeURIComponent(emailValue), { headers: { Accept: 'application/json' } })
+            .then(function (r) { return r.ok ? r.json() : null; })
+            .then(function (j) {
+              if (done || !j || j.ok !== false || !j.message) return;
+              dead = j.message;
+              var box = panel.querySelector('[data-contact="email"]');
+              if (box) box.appendChild(el('p', { className: 'pfa-pv__dead', role: 'alert', text: j.message }));
+            })
+            .catch(function () {});
+        }
+
+        /* the hold: nothing closes, changes or sends until it ends */
+        var wait = holdMs();
+        if (wait > 0) {
+          var controls = [send, change, check, secret, closeX].filter(Boolean);
+          locked = true;
+          controls.forEach(function (c) { c.disabled = true; });
+          var left = Math.ceil(wait / 1000);
+          var tick = function () { send.textContent = 'Read this first: ' + left; };
+          tick();
+          var timer = setInterval(function () {
+            left -= 1;
+            if (done) { clearInterval(timer); return; }
+            if (left > 0) { tick(); return; }
+            clearInterval(timer);
+            locked = false;
+            controls.forEach(function (c) { c.disabled = false; });
+            send.textContent = sendWord;
+            live.textContent = 'You can now confirm and send.';
+          }, wait / Math.ceil(wait / 1000));
+        }
       }
 
       function stepBirth() {
@@ -462,7 +550,7 @@
         actions(change, right);
       }
 
-      shell.addEventListener('cancel', function (event) { event.preventDefault(); finish(false); });
+      shell.addEventListener('cancel', function (event) { event.preventDefault(); if (!locked) finish(false); });
       document.addEventListener('keydown', onKey, true);
       document.body.appendChild(shell);
       root.style.overflow = 'hidden';
@@ -471,5 +559,9 @@
     });
   }
 
-  window.PFAPreview = { confirm: confirm, rowsOf: rowsOf, suggestEmail: suggestEmail, formatMobile: formatMobile, birthOf: birthOf };
+  /* the confidential choice of the last look that was sent, once: true,
+     false, or null where it was not offered */
+  function takeConfidential() { var v = lastConfidential; lastConfidential = null; return v; }
+
+  window.PFAPreview = { confirm: confirm, rowsOf: rowsOf, suggestEmail: suggestEmail, formatMobile: formatMobile, birthOf: birthOf, takeConfidential: takeConfidential, HOLD_MS: HOLD_MS };
 })();
