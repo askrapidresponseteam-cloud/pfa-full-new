@@ -1,3 +1,8 @@
+## v1.697
+
+- **Newsroom: PFA Rohtak's own news clip, as the lead story.** Owner, 8 Dec 2026: "use pfa's origianl newspiece clip only. not some random photo. it is ours. pfa only". The story "Puppy thrown into a burning tandoor for a reel: PFA Rohtak gets an FIR filed" carried a stock photograph. It now carries PFA Rohtak's own clip from its Instagram post (img/newsroom-rohtak-tandoor-clipping.webp, 980 by 1213): Times of India, Hari Bhoomi and Digital Bhoomi on the FIR (First Information Report) lodged at IMT Police Station, Rohtak, shown whole, never cropped.
+  - It leads the front page as the newest story; CineKind 2026 honours, Case 001 and Bengaluru's 52401 wild animals follow; Dehradun's donkeys is in its desk.
+
 ## v1.696
 
 - **Achievements wheel: every card one size.** Owner, 8 Dec 2026: "some cards are not properly aligned. fix properly.. so that it looks like a perfect sizing". Each card took its own photograph's shape, so a wide photo made a long card reaching into the ring and a tall one a thin sliver. Now:

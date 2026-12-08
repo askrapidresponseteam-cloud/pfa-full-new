@@ -5,14 +5,15 @@
       "slug": "rohtak-tandoor-puppy-fir",
       "desk": "work",
       "tag": "FIR filed",
+      "front": 1,
       "title": "Puppy thrown into a burning tandoor for a reel: PFA Rohtak gets an FIR filed",
       "dek": "In Bohar village, Rohtak, a puppy was allegedly thrown into a burning tandoor to film a social media reel, and died. PFA Rohtak acted at once: IMT Police Station has registered an FIR under the Prevention of Cruelty to Animals Act.",
       "date": "2026-12-08",
       "place": "Rohtak, Haryana",
       "from": "PFA Rohtak",
       "image": {
-        "src": "https://images.pexels.com/photos/27427030/pexels-photo-27427030.jpeg?auto=compress&cs=tinysrgb&w=1200",
-        "alt": "A street puppy sitting on a heap of sand, in black and white"
+        "src": "img/newsroom-rohtak-tandoor-clipping.webp",
+        "alt": "PFA Rohtak's news clip: Times of India, Hari Bhoomi and Digital Bhoomi report the FIR lodged at IMT Police Station, Rohtak, after a puppy was thrown into a burning tandoor"
       },
       "link": {
         "href": "https://www.instagram.com/p/Dgr-oxCFADe/",
@@ -22,7 +23,6 @@
     {
       "slug": "cinekind-2026-honours",
       "desk": "cinekind",
-      "front": 1,
       "title": "CineKind 2026: eleven honours presented in Mumbai",
       "dek": "The second CineKind Awards were presented by the Film Federation of India with People for Animals at The Leela, Mumbai, on World Animal Day: eleven honours, from Anant Ambani to Rajan Shahi, for work that leaves the frame kinder.",
       "date": "2026-10-04",
@@ -34,7 +34,8 @@
       "link": {
         "href": "cinekind.html#honours-2026",
         "label": "The eleven honours"
-      }
+      },
+      "front": 2
     },
     {
       "slug": "cinekind-2026-announced",
@@ -55,8 +56,8 @@
     {
       "slug": "case-001-chandigarh",
       "desk": "case",
-      "front": 2,
       "tag": "Case 001",
+      "front": 3,
       "status": "Resolved",
       "title": "Removed for a VIP visit. Returned by a city.",
       "dek": "PEC had 35 community dogs picked up before the Prime Minister’s visit, then declined their return. Four offices, one protest, six states: the director cleared every single one.",
@@ -75,7 +76,7 @@
       "slug": "pfa-bengaluru-52000-wild-animals",
       "desk": "work",
       "tag": "Wildlife",
-      "front": 3,
+      "front": 4,
       "title": "52401 wild animals rescued, treated and released in Bengaluru",
       "dek": "PFA’s wildlife hospital in Bengaluru has cared for 29144 birds, 15212 reptiles and 8034 mammals. Among them, a cobra badly hurt by a construction vehicle was treated for nearly 11 months, learned to hunt again and went back to the wild.",
       "date": "2026-08-07",
@@ -112,7 +113,6 @@
       "slug": "dehradun-donkeys-rescued",
       "desk": "work",
       "tag": "Rescue",
-      "front": 4,
       "title": "Four young donkeys rescued from a Dehradun building site",
       "dek": "PFA Uttarakhand found four young donkeys weak, dehydrated and hurt from carrying building material up ten floors. Police registered an FIR, and the donkeys now live at PFA’s Happy Home Sanctuary in Chharba, where a court has ordered they stay.",
       "date": "2026-06-07",
