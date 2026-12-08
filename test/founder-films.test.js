@@ -167,10 +167,10 @@ test('it mounts the wall\'s player, with its own memory', () => {
     'and its own name: calling it The Wall here would point at a different section of this site');
 });
 
-test('the eight films go to the player and the four reels do not', () => {
+test('the eight films go to the player and the five reels do not', () => {
   const p = theatre();
   assert.equal(p.d.querySelectorAll('#vgrid [data-i]').length, 8, 'the grid is films the player can drive');
-  assert.equal(p.d.querySelectorAll('#reels .reel').length, 4, 'the reels have their own strip');
+  assert.equal(p.d.querySelectorAll('#reels .reel').length, 5, 'the reels have their own strip (the fifth, NDTV\'s The Changemakers, 8 Dec 2026)');
   assert.equal(p.w.PFA_THEATRE.list().length, 8, 'and the player is given only what it can drive');
 });
 
@@ -181,7 +181,7 @@ test('a reel plays here, on a press, and asks Instagram for nothing before it', 
      watch it, which is what the first version of this strip did. A film on
      this page plays on this page. */
   const p = theatre();
-  assert.equal(p.d.querySelectorAll('#reels [data-reel]').length, 4, 'every reel has a Play control');
+  assert.equal(p.d.querySelectorAll('#reels [data-reel]').length, 5, 'every reel has a Play control');
   assert.equal(p.$('#rboxFrame').innerHTML, '', 'and nothing is fetched from Instagram while the page is merely open');
 
   p.$('#reels [data-reel="0"]').dispatchEvent(new p.w.MouseEvent('click', { bubbles: true }));

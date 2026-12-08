@@ -423,7 +423,15 @@ body.theatre-lock .vtile__apps{display:none}
    films. They are links out, because an Instagram frame cannot be seeked,
    timed, paused or muted from here, and a transport bar that cannot act on
    what is in front of it does not belong on the screen. */
-.reels{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:14px}
+.reels{display:grid;grid-template-columns:repeat(var(--reels,4),minmax(0,1fr));gap:14px;margin-top:14px}
+/* a reel with no still of its own (8 Dec 2026): dark, like the rest, its
+   words and its Play white, so it is never a blank white box */
+.vtile__src--quiet{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
+.reel:not(.reel--photo){background:#111;border-color:#111;color:#fff}
+.reel:not(.reel--photo) .vtile__src{color:rgba(255,255,255,.8)}
+.reel:not(.reel--photo) .reel__ttl,.reel:not(.reel--photo) .vtile__go{color:#fff}
+.reel:not(.reel--photo) .vtile__play{background:transparent;border-color:rgba(255,255,255,.85)}
+.reel:not(.reel--photo) .vtile__play svg{fill:#fff}
 .reel{position:relative;display:flex;flex-direction:column;justify-content:space-between;gap:22px;
   aspect-ratio:4/5;padding:22px;border:1px solid rgba(17,17,17,.28);color:var(--ink);
   transition:background .25s,border-color .25s,transform .25s}
@@ -479,7 +487,9 @@ body.theatre-lock .vtile__apps{display:none}
 .rbox__foot{display:flex;justify-content:flex-end;font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase}
 .rbox__foot a{color:rgba(17,17,17,.6);border-bottom:1px solid rgba(17,17,17,.35);padding-bottom:2px}
 .rbox__foot a:hover{color:var(--ink);border-bottom-color:var(--ink);opacity:1}
-@media (max-width:900px){.reels{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* between a phone and a wide screen the reels scroll sideways, a row of
+   whole tiles, rather than wrapping and leaving a gap (8 Dec 2026) */
+@media (min-width:720px) and (max-width:1279px){.reels{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:31%;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none}.reels::-webkit-scrollbar{display:none}.reels>.reel{scroll-snap-align:start}}
 @media (max-width:520px){.reels{grid-template-columns:1fr}}
 body.theatre-lock{overflow:hidden}
 
@@ -1217,6 +1227,13 @@ if (root.document && root.document.head) apply(read());
        captioning a film as something it is not. A tile with no title yet
        shows its number and source and nothing else. */
     var VIDEOS = [
+      /* PETA India's reel with PFA, from NDTV's The Changemakers, Season 6,
+         on NDTV on 10 December 2026 at 10 a.m. (owner, 8 Dec 2026). The
+         still is the owner's own screenshot of the reel (9 Dec 2026), cropped
+         above Instagram's buttons. */
+      { src:'instagram', id:'DgsCeozBWV6',
+        url:'https://www.instagram.com/reel/DgsCeozBWV6/',
+        title:'A maximum fine of just \u20b950 for cruelty to animals? How is that a deterrent?', ratio:9/16, poster:'img/watch-05.jpg', file:'', marked:true },
       { src:'instagram', id:'DTOAdZZEyUf',
         url:'https://www.instagram.com/reel/DTOAdZZEyUf/',
         title:'Sweaters and coats for dogs come with responsibility', ratio:9/16, poster:'img/watch-01.jpg', file:'' },
@@ -1394,9 +1411,14 @@ if (root.document && root.document.head) apply(read());
        not ignore it, it closes the outer one. That ejected the app links and
        the Watch control out of the tile entirely and left them in a row under
        the grid. The title and Watch are the links; the apps are their own. */
+    /* as many columns as reels, so a fifth never sits alone on a row */
+    if (reels) reels.style.setProperty('--reels', String(REELS.length));
     if (reels) reels.innerHTML = REELS.map(function(v, i){
       return '<div class="reel">' +
-               '<span class="vtile__top"><span class="vtile__src">' + label(v) + '</span></span>' +
+               /* a still that carries the reel's own badges (marked) does
+                  not have Instagram printed over them; a screen reader still
+                  hears where it is from */
+               '<span class="vtile__top"><span class="vtile__src' + (v.marked ? ' vtile__src--quiet' : '') + '">' + label(v) + '</span></span>' +
                '<span class="reel__ttl">' + esc(v.title) + '</span>' +
                '<span class="reel__foot">' +
                  (v.apps ? '<span class="vtile__apps">' + appLink(v.apps.android, 'Android', 'android') +

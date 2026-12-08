@@ -1,3 +1,16 @@
+## v1.700
+
+- **The NDTV reel has its own still.** Owner, 9 Dec 2026: "use this as the photo for that video". The founder page's reel "A maximum fine of just ₹50 for cruelty to animals? How is that a deterrent?" now shows the owner's own screenshot of it (img/watch-05.jpg, 924 by 1155): the full frame, cropped only above Instagram's buttons, her head whole.
+  - The still carries the reel's own badges (The Changemakers Season 6 with NDTV, PETA India) in its top corners, so this tile does not print INSTAGRAM over them; a screen reader still hears it. A tighter crop that left the badges out would have cut into her head.
+- Test: test/laws-watch.test.js.
+
+## v1.699
+
+- **The NDTV reel on the founder page, where people can see it.** Owner, 8 Dec 2026: "laws page is hidden right.. wtf". v1.698 put the reel only on the laws page, which is hidden. It now plays on the founder page, in Watch: Her, in motion, as the newest of her reels: "A maximum fine of just ₹50 for cruelty to animals? How is that a deterrent?" (PETA India's reel with PFA, from NDTV's The Changemakers, Season 6). It plays on the page, like the others. The laws page link stays for when that page is shown.
+  - A reel with no still of its own is a dark tile with white words and Play, never a blank white box; no frame of her is taken from the reel.
+  - The reels sit in one row whatever their number (five now) on a wide screen; below 1280px they scroll sideways as whole tiles instead of wrapping with a lone tile and a gap.
+- Tests: test/laws-watch.test.js, test/founder-films.test.js (five reels).
+
 ## v1.698
 
 - **Laws page: Smt. Maneka Gandhi on the 50 rupee fine.** Owner, 8 Dec 2026: "where to best position this ... get the title, details etc and put it up on the website. best place". PETA India's reel with PFA, from a special episode of NDTV's The Changemakers, Season 6 (on NDTV on 10 December 2026 at 10 a.m.), in which Smt. Maneka Gandhi explains why a maximum fine of 50 rupees for cruelty is no deterrent and stronger penalties are long overdue.
