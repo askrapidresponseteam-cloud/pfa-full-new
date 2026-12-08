@@ -1,3 +1,10 @@
+## v1.698
+
+- **Laws page: Smt. Maneka Gandhi on the 50 rupee fine.** Owner, 8 Dec 2026: "where to best position this ... get the title, details etc and put it up on the website. best place". PETA India's reel with PFA, from a special episode of NDTV's The Changemakers, Season 6 (on NDTV on 10 December 2026 at 10 a.m.), in which Smt. Maneka Gandhi explains why a maximum fine of 50 rupees for cruelty is no deterrent and stronger penalties are long overdue.
+  - Placed on the laws page under "PCA penalties are still token, so do not stop there" (The 2025 to 26 position), the point it backs up: one link, opening in a new tab, with when it airs.
+  - Not in the newsroom: policy and law live on the achievements and laws pages (owner, 5 Oct 2026). No photograph taken from the reel.
+- Test: test/laws-watch.test.js.
+
 ## v1.697
 
 - **Newsroom: PFA Rohtak's own news clip, as the lead story.** Owner, 8 Dec 2026: "use pfa's origianl newspiece clip only. not some random photo. it is ours. pfa only". The story "Puppy thrown into a burning tandoor for a reel: PFA Rohtak gets an FIR filed" carried a stock photograph. It now carries PFA Rohtak's own clip from its Instagram post (img/newsroom-rohtak-tandoor-clipping.webp, 980 by 1213): Times of India, Hari Bhoomi and Digital Bhoomi on the FIR (First Information Report) lodged at IMT Police Station, Rohtak, shown whole, never cropped.
