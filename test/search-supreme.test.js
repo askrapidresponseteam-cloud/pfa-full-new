@@ -83,7 +83,7 @@ test('the first result is the answer to what people type', () => {
     ['dog bite', 'Dog bite: rabies prophylaxis for the person bitten'],
     ['kanoon', 'Animal laws in India'],
     ['track my report', 'Track a submission or an order'],
-    ['maneka gandhi', 'Founder: Maneka Sanjay Gandhi'],
+    ['maneka gandhi', 'Founder: Smt. Maneka Sanjay Gandhi'],
     ['dog barking complaint', 'Can a housing society fine me for my dog barking?'],
     ['cow on road', 'Is it legal to abandon unproductive cattle on the road?'],
     ['horse wedding', 'Can horses be used for weddings and processions?'],

@@ -1,7 +1,7 @@
 'use strict';
 
 /* Certificate variants, and the signature on the cards (owner, 15 Nov 2026:
-   "Add Maneka Gandhi's signature to caregiver and membership cards using the
+   "Add Smt. Maneka Sanjay Gandhi's signature to caregiver and membership cards using the
    same logic as the internship certificate. Also, create certificate
    variants for different purposes, with distinct colour options").
 

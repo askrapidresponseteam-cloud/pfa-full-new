@@ -74,7 +74,9 @@ test('at 8, today\'s birthdays are emailed their card once; the runs after find 
   assert.deepEqual([].concat(m.to), ['darshan@example.com']);
   assert.equal(m.subject, 'Happy Birthday, Darshan');
   assert.match(m.html, /<img src="cid:pfa-birthday-card"/);
-  assert.match(m.html, /Warm regards,<\/div><div style="color:#111111">Maneka Sanjay Gandhi<\/div>/);
+  /* the greeting ends at the wish: no "Warm regards", no name (10 Dec 2026) */
+  assert.match(m.html, /Wishing you joy, today and always\./);
+  assert.doesNotMatch(m.html + m.text, /Warm regards|Maneka Sanjay Gandhi/);
   assert.equal(m.attachments.length, 1);
   assert.equal(m.attachments[0].content_id, 'pfa-birthday-card');
   assert.equal(m.attachments[0].content_type, 'image/jpeg');

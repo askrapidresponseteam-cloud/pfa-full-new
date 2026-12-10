@@ -360,3 +360,59 @@ test('videos in the Newsroom share one layout: every reel stands tall, and the f
   assert.match(css, /#videos \.upd__list:not\(\[data-n="1"\]\) \.upd__item:has\(> \.upd__media\) > :not\(\.upd__media\)\{grid-column:2\}/, 'the words beside the film, never under it');
   assert.match(css, /#videos \.upd__list:not\(\[data-n="1"\]\) \.upd__item:not\(\[hidden\]\):last-child:nth-child\(odd\)\{grid-column:1 \/ -1\}/, 'an odd one out leaves no half row empty');
 });
+
+/* Hide and show, one update at a time (owner, 10 Dec 2026: "ensure there is
+   an option to hide the video in admin panel ... option to individually hide
+   stuff from admin panel.. but ensure that if hidden, that place doesnt look
+   blank in the main site") */
+test('an update can be hidden and shown again from the panel; hidden, it is in nothing a visitor gets, and it stays hidden through an edit', async () => {
+  const db = memoryFirestore();
+  const admin = require('../lib/routes/admin/updates').createHandler({ getDb: () => db, requireAdmin: async () => ({ email: 'a@pfa' }), now: () => NOW });
+  const pub = require('../lib/routes/updates').createHandler({ getDb: () => db });
+  let r = await call(admin, 'POST', { action: 'save', title: 'NDTV\'s The Changemakers: Smt. Maneka Sanjay Gandhi on fighting animal cruelty', media: { link: 'https://youtu.be/_vttKohpF-U' } });
+  const ndtv = r.json.id;
+  await call(admin, 'POST', { action: 'save', title: 'Be on the Rapid Response Team', photo: pic(1) });
+  assert.equal((await call(pub, 'GET')).json.updates.length, 2);
+
+  r = await call(admin, 'POST', { action: 'hide', id: ndtv });
+  assert.equal(r.status, 200);
+  assert.equal(r.json.hidden, true);
+  let seen = (await call(pub, 'GET')).json.updates.map((u) => u.title);
+  assert.deepEqual(seen, ['Be on the Rapid Response Team'], 'hidden: not on the site');
+  const listed = (await call(admin, 'GET')).json.updates.find((u) => u.id === ndtv);
+  assert.equal(listed.hidden, true, 'still on the panel\'s list, marked hidden');
+  assert.equal(listed.status, 'published');
+
+  /* an edit keeps it hidden */
+  await call(admin, 'POST', { action: 'save', id: ndtv, title: 'NDTV\'s The Changemakers: Smt. Maneka Sanjay Gandhi on animal cruelty', media: { link: 'https://youtu.be/_vttKohpF-U' } });
+  assert.equal((await call(pub, 'GET')).json.updates.length, 1);
+
+  r = await call(admin, 'POST', { action: 'show', id: ndtv });
+  assert.equal(r.json.hidden, false);
+  seen = (await call(pub, 'GET')).json.updates.map((u) => u.title);
+  assert.ok(seen.includes('NDTV\'s The Changemakers: Smt. Maneka Sanjay Gandhi on animal cruelty'), 'shown again');
+
+  r = await call(admin, 'POST', { action: 'hide', id: '20990101-ffffff' });
+  assert.equal(r.status, 422, 'nothing to hide');
+});
+
+test('the panel: Hide and Show on the site on every update on the site, and a Hidden flag; one press each way', () => {
+  const panel = read('assets/admin-updates.js');
+  assert.match(panel, /data-ux="' \+ \(u\.hidden \? 'show' : 'hide'\) \+ '" data-id="' \+ esc\(u\.id\) \+ '">' \+ \(u\.hidden \? 'Show on the site' : 'Hide'\) \+ '<\/button>'/);
+  assert.match(panel, /<span class="flag" data-s="hidden">Hidden from the site<\/span>/);
+  assert.match(panel, /\.flag\[data-s="hidden"\]\{/);
+  assert.match(panel, /api\(\{ action: act, id: id \}\)/);
+  assert.match(read('lib/routes/admin/updates.js'), /Update hidden from the site: \$\{r\.title\}/, 'who hid what is on the record');
+});
+
+test('with every update hidden the Newsroom closes up: no Latest box, no Videos or Notices, Top stories the full width', () => {
+  const page = read('newsroom.html');
+  assert.match(page, /<aside class="nr-box nr-box--side" id="latest" data-updates="latest" aria-labelledby="latest-title" hidden><\/aside>/, 'the Latest box starts hidden');
+  assert.match(page, /<section class="upd" id="from-pfa" data-updates="feed" data-split aria-label="From PFA" hidden><\/section>/, 'and the feed');
+  assert.match(page, /\.nr-row:has\(> \.nr-box--side\[hidden\]\)\{grid-template-columns:minmax\(0,1fr\)\}/, 'Top stories takes the row');
+  const js = read('assets/updates.js');
+  assert.match(js, /function paintFeed\(list\) \{\n    if \(!feed \|\| !list\.length\) return;/);
+  assert.match(js, /function paintLatest\(list\) \{\n    if \(!latest \|\| !list\.length\) return;/);
+  assert.match(js, /function part\(list, idx, id, title, one, many\) \{\n    if \(!idx\.length\) return '';/, 'an empty part is not drawn');
+  assert.match(js, /if \(!x\[2\]\.length \|\| nav\.querySelector/, 'nor named in the strap');
+});

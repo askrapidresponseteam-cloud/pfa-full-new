@@ -21,7 +21,7 @@
   half size, the mask the drifting type is drawn through. All made by
   `python3 scripts/build-visor-mask.py`, run after the retouch.
 - `animals-raghu-rai-cover.jpg` and `orange-dogs-cover.jpg`: the covers of
-  the two books on the page, Animals (Raghu Rai and Maneka Gandhi,
+  the two books on the page, Animals (Raghu Rai and Smt. Maneka Sanjay Gandhi,
   HarperCollins India) and Orange Dogs (Deepak Virwani). Fetched by
   `npm run media:films` (DEPLOY.command runs it) from Amazon's image host,
   the addresses in `BOOKS` in scripts/fetch-founder-films.js. If Amazon does

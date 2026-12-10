@@ -249,10 +249,10 @@
         'pfa campaigns', 'campaigns won', 'track record', 'impact', 'pfa impact', 'pfa policies', 'policy wins'] },
 
     /* ---- About ---- */
-    { t: 'Founder: Maneka Sanjay Gandhi', s: 'About', y: 'page', u: 'founder.html',
+    { t: 'Founder: Smt. Maneka Sanjay Gandhi', s: 'About', y: 'page', u: 'founder.html',
       d: 'The person who started People for Animals, and what she set out to build.',
       k: 'founder maneka gandhi history started who',
-      q: ['maneka gandhi', 'maneka', 'founder', 'who started pfa'] },
+      q: ['maneka gandhi', 'maneka sanjay gandhi', 'smt maneka sanjay gandhi', 'maneka', 'founder', 'who started pfa'] },
     /* Where PFA is and how to reach it: the footer on every page carries it
        (id="contact"), so the answer is in the row itself. */
     { t: 'Contact People for Animals', s: 'About', y: 'page', u: 'index.html#contact',

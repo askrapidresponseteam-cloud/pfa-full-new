@@ -49,6 +49,7 @@ const NAV = [
   'laws.html|Learn',
   'laws.html|What the law says',
   'library.html|Resources library',
+  'articles.html|Articles',                         /* her columns, 10 Dec 2026 */
   'academy.html|Academy',
   'behaviour.html|Behaviour, A to Z',               /* 11 Nov 2026 */
   'pet-health.html|Care Guides',                  /* 16 Nov 2026 */
@@ -99,6 +100,7 @@ const EXPECTED = {
   'laws.html':         ['What the law says',         'laws.html'],
   'academy.html':      ['Academy',                   'laws.html'],
   'library.html':      ['Resources library',         'laws.html'],
+  'articles.html':     ['Articles',                  'laws.html'],
   'someone.html':      ['Someone, not something',   'laws.html'],
   'quiz.html':         ['Test yourself',             'laws.html'],
   'units.html':        ['Units: find help near you', 'units.html'],

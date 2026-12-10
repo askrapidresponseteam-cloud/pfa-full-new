@@ -31,6 +31,7 @@
     '.ux-acts .ghost{height:34px;padding:0 12px}',
     '.flag[data-s="published"]{border-color:var(--ink);background:var(--ink);color:var(--paper)}',
     '.flag[data-s="pinned"]{border-color:var(--working);color:var(--working)}',
+    '.flag[data-s="hidden"]{border-color:var(--muted);color:var(--muted);border-style:dashed}',
     '.ux-form{display:grid;gap:20px;max-width:760px}',
     '.ux-f{display:grid;gap:7px;min-width:0}',
     '.ux-f>span{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}',
@@ -97,12 +98,15 @@
       S.list.forEach(function (u) {
         var media = u.media ? FILM[u.media.kind] || 'Film' : (u.photo ? 'Picture' : '');
         out.push('<div class="ux-row"><div><b>' + esc(u.title) + '</b><small>'
-          + '<span class="flag" data-s="' + esc(u.status) + '">' + (u.status === 'published' ? 'On the site' : 'Draft') + '</span>'
+          /* hidden (10 Dec 2026): kept here, off the site, one press from showing again */
+          + (u.hidden && u.status === 'published' ? '<span class="flag" data-s="hidden">Hidden from the site</span>'
+            : '<span class="flag" data-s="' + esc(u.status) + '">' + (u.status === 'published' ? 'On the site' : 'Draft') + '</span>')
           + (u.pinned ? '<span class="flag" data-s="pinned">Kept at the top</span>' : '')
           + '<span>' + esc(KIND[u.kind] || 'News') + '</span>'
           + (u.publishedAt ? '<span>' + esc(day(u.publishedAt)) + '</span>' : '')
           + (media ? '<span>' + esc(media) + '</span>' : '')
           + '</small></div><div class="ux-acts"><button class="ghost" type="button" data-ux="edit" data-id="' + esc(u.id) + '">Edit</button>'
+          + (u.status === 'published' ? '<button class="ghost" type="button" data-ux="' + (u.hidden ? 'show' : 'hide') + '" data-id="' + esc(u.id) + '">' + (u.hidden ? 'Show on the site' : 'Hide') + '</button>' : '')
           + '<button class="ghost danger" type="button" data-ux="remove" data-id="' + esc(u.id) + '">Take off the site</button></div></div>');
       });
       out.push('</div>');
@@ -290,6 +294,13 @@
       var open = b.getAttribute('aria-expanded') !== 'true';
       if (box) box.hidden = !open;
       b.setAttribute('aria-expanded', open ? 'true' : 'false');
+    } else if (act === 'hide' || act === 'show') {
+      /* one press, no question: it is undone by the button that replaces it */
+      b.disabled = true;
+      api({ action: act, id: id }).then(function () { return api(); }).then(function (d) {
+        S.list = d.updates || [];
+        paintList(act === 'hide' ? 'Hidden. Visitors stop seeing it within two minutes. Show on the site brings it back.' : 'On the site again. Visitors see it within two minutes.');
+      }).catch(function (x) { b.disabled = false; A.say ? A.say(x && x.message) : alert(x && x.message); });
     } else if (act === 'remove') {
       var u = S.list.filter(function (x) { return x.id === id; })[0];
       if (!u || !confirm('Take “' + u.title + '” off the site? It is kept in the records.')) return;

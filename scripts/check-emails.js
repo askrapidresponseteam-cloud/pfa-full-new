@@ -22,6 +22,15 @@
 
    Exits 1 if any row fails. */
 
+/* This checks the plumbing - filed, emailed, forwarded - with a made-up
+   person, so the rules that refuse made-up contacts (v1.695: placeholder
+   domains like example.com, a mobile that counts 9876543210, a domain that
+   takes no mail) are switched off here, exactly as the test suite does
+   (test/_isolate-env.js). They are tested on their own in
+   test/fake-contacts.test.js. Set before anything reads them. */
+process.env.PFA_FAKE_CONTACT_CHECK = 'off';
+process.env.PFA_EMAIL_DOMAIN_CHECK = 'off';
+
 const { EventEmitter } = require('events');
 const S = require('../lib/submissions');
 const mail = require('../lib/caregiver-mail');
@@ -96,7 +105,7 @@ const FORMS = [
   ['campaign.html', 'Plan a campaign', 'PFA-CMP', { cause: 'Community dogs', format: 'A birthday or celebration', title: 'A birthday for the dogs', city: 'Udupi' }],
   ['privacy.html', 'Ask for my data', 'PFA-PRV', { request: 'A copy of what PFA holds about me' }],
   ['pet-health.html', 'Share a care guide', 'PFA-MED', { animal: 'Dogs', title: 'Tick fever in dogs', summary: 'The signs, the blood test that confirms it, and when to go back to the vet.', role: 'Pet parent', credit: 'Asha Rao, Udupi', consent: 'Yes' }],
-  ['events.html', 'Apply for a podcast with Smt. Maneka Gandhi', 'PFA-POD', { concern: 'Street and community animals', topic: 'Street dogs and their feeders', pitch: 'A conversation with feeders from our town about how a colony of street dogs is sterilised, vaccinated and kept, and what changed in our lane once the neighbours were told the law. We want people who see a dog as a nuisance to hear it from those who look after them every night.', wantedDate: '2099-01-15', platform: 'YouTube', profile: 'https://www.youtube.com/@feeders', followers: '12k', ownWords: 'Yes' }],
+  ['events.html', 'Apply for a podcast with Smt. Maneka Sanjay Gandhi', 'PFA-POD', { concern: 'Street and community animals', topic: 'Street dogs and their feeders', pitch: 'A conversation with feeders from our town about how a colony of street dogs is sterilised, vaccinated and kept, and what changed in our lane once the neighbours were told the law. We want people who see a dog as a nuisance to hear it from those who look after them every night.', wantedDate: '2099-01-15', platform: 'YouTube', profile: 'https://www.youtube.com/@feeders', followers: '12k', ownWords: 'Yes' }],
   ['units.html', 'Apply for a new PFA unit', 'PFA-U', Object.assign({
     unitPlace: 'Kundapur', unitDistrict: 'Udupi', address: '12 Main Road, Koteshwara', city: 'Kundapur', district: 'Udupi',
     criteria: 'B. Rescue work', rescue1: 'Animal: Dog · Nature of the problem: Hit by a bus · Date: 3 Jan 2026 · Action taken: Treated and released',

@@ -350,7 +350,7 @@ const FORMS = {
       "district": "Udupi"
     }
   },
-  /* events.html#podcast (16 Nov 2026): a podcast with Maneka Gandhi */
+  /* events.html#podcast (16 Nov 2026): a podcast with Smt. Maneka Sanjay Gandhi */
   "PFA-POD": {
     "page": "events.html",
     "data": {
@@ -791,7 +791,7 @@ test('with the GoDaddy mailbox set up, a submission goes to gandhim from info@, 
   assert.ok(!String(copy.message.replyTo).includes('tester.pfa@example.com'),
     'the sender is not addressed directly, so no Reply can leave the record');
   assert.equal(copy.message.attachments.filter((a) => !a.cid).length, 1, 'the photograph as a file to save');
-  /* and once more, shown in the body (Smt. Maneka Gandhi, 6 Dec 2026) */
+  /* and once more, shown in the body (Smt. Maneka Sanjay Gandhi, 6 Dec 2026) */
   const inline = copy.message.attachments.find((a) => a.cid === 'pfa-photo-1');
   assert.ok(inline && inline.contentDisposition === 'inline', 'shown in the body of the email');
   assert.match(copy.message.html, /<img src="cid:pfa-photo-1"/);

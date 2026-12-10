@@ -149,7 +149,12 @@ for (const [label, [template, to, payload]] of Object.entries(CASES)) {
       assert.doesNotMatch(body, /\bundefined\b|\bnull\b|\bNaN\b|\[object/, `${part} printed a missing value: ${String(body).slice(0, 200)}`);
       assert.doesNotMatch(body, /[\u2013\u2014]/, `${part} has a long dash`);
     }
-    if (to === 'person') {
+    if (to === 'person' && template === 'birthday_greeting') {
+      /* the one greeting that ends at its wish, with no sign-off under it
+         (owner, 10 Dec 2026: "we dont need the warm regards stuff and ma'am's name") */
+      assert.doesNotMatch(r.html, /<tr><td style="padding:36px 0 0;font-family:[^;"]*;font-size:17px;line-height:1\.6/, 'no sign-off');
+      assert.match(seen, /Wishing you joy, today and always\./);
+    } else if (to === 'person') {
       assert.match(r.html, /<tr><td style="padding:36px 0 0;font-family:[^;"]*;font-size:17px;line-height:1\.6/, 'signed off');
       if (payload.name) assert.doesNotMatch(seen, new RegExp(`(Dear |^|\\s)${payload.name}[,.]`), 'the greeting uses the first name, not the full name');
     } else {

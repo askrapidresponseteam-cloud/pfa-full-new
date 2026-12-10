@@ -53,7 +53,7 @@ const { JSDOM } = require('jsdom');
 
 const ROOT = path.join(__dirname, '..');
 const SRC = fs.readFileSync(path.join(ROOT, 'assets/updates.js'), 'utf8');
-const REEL = { id: 'u1', title: "NCT'S Animal Welfare Order", kind: 'notice', kindLabel: 'Notice', date: '2026-11-26', body: 'Smt. Maneka Gandhi on the order.', photo: '', media: { kind: 'facebook', url: 'https://www.facebook.com/reel/1785602909217866', reel: true } };
+const REEL = { id: 'u1', title: "NCT'S Animal Welfare Order", kind: 'notice', kindLabel: 'Notice', date: '2026-11-26', body: 'Smt. Maneka Sanjay Gandhi on the order.', photo: '', media: { kind: 'facebook', url: 'https://www.facebook.com/reel/1785602909217866', reel: true } };
 
 /* page: the Newsroom's feed; fb: 'real' (as observed), 'silent' (never ready) */
 function page(fb) {

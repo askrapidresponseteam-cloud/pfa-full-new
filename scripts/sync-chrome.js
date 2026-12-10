@@ -56,6 +56,7 @@ const PAGES = {
   'laws.html':         { current: 'laws.html',        group: 'laws.html',        announce: DEFAULT_ANNOUNCE },
   'academy.html':      { current: 'academy.html',     group: 'laws.html',        announce: DEFAULT_ANNOUNCE },
   'library.html':      { current: 'library.html',     group: 'laws.html',        announce: DEFAULT_ANNOUNCE },
+  'articles.html':     { current: 'articles.html',    group: 'laws.html',        announce: DEFAULT_ANNOUNCE },
   'someone.html':      { current: 'someone.html',     group: 'laws.html',        announce: DEFAULT_ANNOUNCE },
   'units.html':        { current: 'units.html',       group: 'units.html',       announce: DEFAULT_ANNOUNCE },
   'careers.html':      { current: 'careers.html',     group: 'founder.html', announce: DEFAULT_ANNOUNCE },

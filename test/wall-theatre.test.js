@@ -36,7 +36,7 @@ const HTML = withTheatre(fs.readFileSync(path.join(ROOT, 'wall.html'), 'utf8'));
 const FILMS = [
     /* Added 30 Aug 2026. The tile uses YouTube's own thumbnail; the theatre
        opens it at 1:02:33, the point the shared link carried. */
-    {wall:'long', title:'The brutal truth about dog cruelty in India', credit:'The House of Motions \u00b7 with Maneka Gandhi', yt:'BVbpSc_EXlI', start:3753},
+    {wall:'long', title:'The brutal truth about dog cruelty in India', credit:'The House of Motions \u00b7 with Smt. Maneka Sanjay Gandhi', yt:'BVbpSc_EXlI', start:3753},
     {wall:'long', title:'Big Buck Bunny', credit:'Placeholder film', src:'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4', poster:'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/images/BigBuckBunny.jpg'},
     {wall:'long', title:'Elephants Dream', credit:'Placeholder film', src:'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4', poster:'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/images/ElephantsDream.jpg'},
     {wall:'long', title:'Sintel', credit:'Placeholder film', src:'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/Sintel.mp4', poster:'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/images/Sintel.jpg'},

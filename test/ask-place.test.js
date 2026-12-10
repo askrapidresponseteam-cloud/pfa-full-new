@@ -2,7 +2,7 @@
 /* The ask form routes an answer to the unit nearest the person, so where they
    are is not decoration. It was one optional free-text box, then a state and
    a city from two lists; since 24 Oct 2026 it is the address every form on
-   the site carries (assets/address.js; owner, forwarding Maneka Gandhi: "90%
+   the site carries (assets/address.js; owner, forwarding Smt. Maneka Sanjay Gandhi: "90%
    of people filling in this rubbish do not give any addresses, not even the
    city", then "filling in the address in mandatory. and it should be in the
    right format. and pincode has to be valid"): house and street, a PIN that

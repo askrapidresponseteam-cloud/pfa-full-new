@@ -219,7 +219,7 @@
     if (e.target.closest && e.target.closest('[data-tab], [data-pane-tab], .tab') && !e.target.closest('[data-pane="certificates"]')) forget();
   }, true);
 
-  /* ---- the cards' signature (owner, 15 Nov 2026: "Add Maneka Gandhi's
+  /* ---- the cards' signature (owner, 15 Nov 2026: "Add Smt. Maneka Sanjay Gandhi's
      signature to caregiver and membership cards using the same logic as the
      internship certificate") ---------------------------------------------
      The same + Signature position, in each card studio: Left / right and Up

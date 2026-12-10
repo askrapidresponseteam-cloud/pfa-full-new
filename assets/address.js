@@ -1,6 +1,6 @@
 /* People for Animals - the address on every form.
    ------------------------------------------------------------------------
-   Owner, 24 Oct 2026, forwarding Maneka Gandhi's own words about a cruelty
+   Owner, 24 Oct 2026, forwarding Smt. Maneka Sanjay Gandhi's own words about a cruelty
    report that reached her with a map link and a PIN code and nothing else:
    "This is NOT working out. 90% of people filling in this rubbish do not
    give any addresses, not even the city." And: "ensure all the forms have

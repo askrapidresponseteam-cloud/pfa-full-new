@@ -141,6 +141,8 @@
     { id: 'newsroom', w: ['newsroom', 'news'], p: ['latest news', 'news from pfa', 'pfa cases', 'cases pfa'] },
     { id: 'achievements', w: ['achievements', 'achievement', 'achieved', 'achieve', 'accomplishments', 'uplabdhi', 'उपलब्धि'], p: ['what has pfa done', 'what pfa has done', 'pfa policies', 'policies and achievements'] },
     { id: 'library', w: ['library', 'handbook', 'handbooks', 'manuals', 'pustakalay', 'पुस्तकालय'], p: ['resources library', 'policy brief', 'training manual'] },
+    /* her columns, as the papers ran them (10 Dec 2026) */
+    { id: 'articles', w: ['articles', 'columns', 'column', 'लेख'], p: ['maneka gandhi articles', 'articles by maneka', 'articles by smt maneka', 'her articles', 'her columns', 'maneka gandhi columns', 'maneka gandhi writes', 'articles by smt maneka sanjay gandhi', 'maneka sanjay gandhi articles'] },
     { id: 'academy', w: ['academy', 'antibiotic', 'antibiotics', 'antivenom', 'prescription'], p: ['first aid', 'pratham upchar', 'प्राथमिक उपचार', 'animal medicine'] },
     { id: 'behaviour', w: ['behaviour', 'behavior', 'barking', 'aggression', 'aggressive', 'scratching', 'scratches', 'chewing', 'chews', 'digging', 'howling', 'whining', 'spraying', 'litter', 'vyavhar', 'व्यवहार'], p: ['why does my dog', 'why does my cat', 'dog keeps', 'cat keeps', 'new dog', 'new cat', 'second dog', 'another dog', 'new puppy', 'new kitten', 'stop my puppy', 'stop my dog', 'stop my cat', 'separation anxiety'] },
     { id: 'someone', w: [], p: ['someone not something', 'animals we eat', 'farm animals feel', 'do hens feel', 'do pigs feel', 'do cows feel'] },

@@ -51,6 +51,11 @@ const PAGES = [
 const args = process.argv.slice(2);
 const REWRITE = args.includes('--rewrite');
 const FORCE = args.includes('--force');
+/* Stills chosen by hand from inside the film, never replaced, even with
+   --force: the channels' own covers print her name short, and the site
+   never does (owner, 10 Dec 2026: "there should not be maneka gandhi
+   anywhere"). Each is one of the frames YouTube keeps for the film. */
+const PINNED = new Set(['BVbpSc_EXlI', 'YCq7BBDZGJw', 'g40fggAdoYM', 'qJ90k2QxPB8', 'KzUJG-EUS4M', 'gE9o8fIo49Q']);
 
 /* The ids come from the page, so this script and the grid cannot disagree
    about which films exist. Add a film to founder.html and run this again. */
@@ -119,6 +124,8 @@ function forPage(title) {
     .replace(/[\u2014\u2013]/g, '-')
     .replace(/\s+/g, ' ')
     .trim()
+    /* her name, as the site always writes it (owner, 10 Dec 2026) */
+    .replace(/\b(?:(?:Smt|Mrs|Ms)\.?\s+)?Maneka(?:\s+Sanjay)?\s+Gandhi\b/gi, 'Smt. Maneka Sanjay Gandhi')
     .replace(/\\/g, '\\\\')
     .replace(/'/g, "\\'");
 }
@@ -143,7 +150,7 @@ async function one(PAGE, OUT) {
     const have = fs.existsSync(dest);
 
     let note;
-    if (have && !FORCE) { kept += 1; note = 'still already here'; }
+    if (have && (!FORCE || PINNED.has(film.id))) { kept += 1; note = PINNED.has(film.id) ? 'chosen frame, kept' : 'still already here'; }
     else {
       try {
         const still = await grabStill(film.id);

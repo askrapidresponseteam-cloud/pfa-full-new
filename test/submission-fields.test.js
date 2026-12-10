@@ -330,7 +330,7 @@ test('the platforms the API allows are the platforms the page offers', () => {
 });
 
 /* ---- the address, on every form (owner, 24 Oct 2026) ----------------------
-   Forwarding Maneka Gandhi: "This is NOT working out. 90% of people filling
+   Forwarding Smt. Maneka Sanjay Gandhi: "This is NOT working out. 90% of people filling
    in this rubbish do not give any addresses, not even the city", then "can
    you ensure all the forms have the address clearly captured and sent to
    gandhim email ID" and "filling in the address in mandatory. and it should

@@ -192,7 +192,7 @@ test('a deep link opens the module it lands in', () => {
    not merely unverified: they attribute other people's work to a named
    politician. Named here so they can never come back by any route. */
 const INVENTED = [
-  'Maneka Gandhi on animal law and the work ahead',
+  'Smt. Maneka Sanjay Gandhi on animal law and the work ahead',
   'On rescue, shelters and what the public can do',
   'A minute on community dogs',
   'Animal welfare policy, explained',

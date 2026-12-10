@@ -197,6 +197,27 @@
    ]
   },
   {
+   "id": "articles",
+   "file": "articles.html",
+   "title": "The Animal Papers",
+   "group": "Learn",
+   "menu": "Articles",
+   "modules": [
+    {
+     "id": "top",
+     "label": "The Animal Papers"
+    },
+    {
+     "id": "closer",
+     "label": "Look a little closer."
+    },
+    {
+     "id": "collection",
+     "label": "The complete collection"
+    }
+   ]
+  },
+  {
    "id": "academy",
    "file": "academy.html",
    "title": "Academy",
@@ -1636,6 +1657,9 @@
    "shelf-research-h": "shelf-research",
    "shelf-registers-h": "shelf-registers",
    "libNoteH": "about-documents"
+  },
+  "articles": {
+   "ap-count": "collection"
   },
   "academy": {
    "deckStage": "top",

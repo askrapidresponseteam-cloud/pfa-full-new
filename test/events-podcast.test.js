@@ -28,7 +28,7 @@ test('the request says what an event comes with, and asks for it in those words'
   const req = doc.getElementById('request');
   const head = text(req.querySelector('.band__head'));
   assert.match(head, /Request an\s?Event/);
-  assert.match(head, /Maneka Gandhi joins live/);
+  assert.match(head, /Smt. Maneka Sanjay Gandhi joins live/);
   assert.match(head, /online, live, to speak with the organisers/);
   assert.match(head, /certificate for every organiser/i);
   assert.match(head, /Digitally verifiable/);

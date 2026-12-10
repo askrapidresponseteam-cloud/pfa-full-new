@@ -289,7 +289,10 @@ test('no page with a data entry box was left out', () => {
     '404.html',
     /* live.html's comment and question boxes: a name and a line, checked by
        the server as they arrive (lib/live-show.js checkMessage; 26 Nov 2026) */
-    'live.html']);
+    'live.html',
+    /* articles.html's search box and subject list filter the columns on the
+       page; nothing typed there leaves the browser (10 Dec 2026) */
+    'articles.html']);
   const missed = [];
   for (const file of fs.readdirSync(ROOT).filter((f) => f.endsWith('.html'))) {
     if (skip.has(file) || WIRED.includes(file)) continue;
