@@ -146,7 +146,8 @@ main.ap{--ap-paper:#eeeae3;--ap-ink:#2d2926;--ap-line:#aaa49c;--ap-yellow:#d4c34
 .ap button,.ap input,.ap select{font:inherit;color:inherit}
 .ap button{cursor:pointer;background:none;border:0;padding:0}
 .ap :focus-visible{outline:3px solid var(--ap-cyan);outline-offset:4px}
-.ap-front,.ap-closer,.ap-archive{max-width:var(--max);margin:0 auto;padding-left:var(--gutter);padding-right:var(--gutter)}
+/* the shared gutter already centres the page at 1440 px on a wide screen; a max-width here as well counted the margin twice */
+.ap-front,.ap-closer,.ap-archive{padding-left:var(--gutter);padding-right:var(--gutter)}
 .ap-front{padding-top:calc(var(--ann) + var(--nav) + 18px)}
 /* plates: the subjects, as a printer's colour bars */
 .ap-plates{display:flex;gap:8px;align-items:start;overflow-x:auto;scrollbar-width:none;padding-bottom:10px}
@@ -158,9 +159,12 @@ main.ap{--ap-paper:#eeeae3;--ap-ink:#2d2926;--ap-line:#aaa49c;--ap-yellow:#d4c34
 .ap-plate[aria-pressed="true"]{text-decoration:underline;text-underline-offset:4px}
 /* masthead */
 .ap-mast{display:grid;grid-template-columns:190px minmax(0,1fr) 190px;align-items:end;gap:20px;padding:8px 0 22px}
-.ap-mast__title{text-align:center;min-width:0}
-/* sized to its column: the title is 7.62 times its size wide */
-.ap-h1{font-size:clamp(60px,calc(11.4vw - 52px),118px)!important;font-weight:700!important;letter-spacing:-.065em;line-height:.9!important;margin:6px 0 0!important;white-space:nowrap}
+.ap-mast__title{text-align:center;min-width:0;container-type:inline-size}
+/* sized from its own column: the title is about 7.6 to 8.1 times its size
+   wide depending on the machine's font rendering, so 1/8.6 of the column
+   leaves room on every one; a script guard (fitTitle) shrinks it further if
+   any browser still sets it wider than its column */
+.ap-h1{font-size:clamp(34px,calc(100cqi / 8.6),118px)!important;font-weight:700!important;letter-spacing:-.065em;line-height:.9!important;margin:6px 0 0!important;white-space:nowrap}
 .ap-note{margin:0;font:14px/1.35 var(--ap-sans)}
 .ap-note strong{display:block;font-size:48px;line-height:1.05;letter-spacing:-.03em}
 .ap-label{display:block;font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase}
@@ -172,7 +176,7 @@ main.ap{--ap-paper:#eeeae3;--ap-ink:#2d2926;--ap-line:#aaa49c;--ap-yellow:#d4c34
 /* the front page */
 .ap-hed{font-weight:400!important;letter-spacing:-.06em;line-height:.95!important;font-size:clamp(52px,11vw,180px)!important;margin:26px 0 12px!important}
 .ap-hed span{display:block}
-.ap-hl{display:inline-block!important;background:var(--ap-yellow);padding:0 .1em .06em;margin-top:.08em}
+.ap-hl{display:inline-block!important;background:var(--ap-yellow);padding:0 max(.14em,12px) .06em;margin-top:.08em}
 .ap-dek{font-size:22px;font-style:italic;line-height:1.3;margin:14px 0 26px}
 .ap-lead{display:grid;grid-template-columns:minmax(0,2.06fr) minmax(0,1fr);gap:24px;padding-bottom:8px}
 .ap-lead__fig{margin:0;min-width:0}
@@ -237,7 +241,7 @@ main.ap{--ap-paper:#eeeae3;--ap-ink:#2d2926;--ap-line:#aaa49c;--ap-yellow:#d4c34
 .ap-field label{display:block;font:700 12px var(--ap-sans);text-transform:uppercase;letter-spacing:.08em;margin-bottom:7px}
 /* the dropdown keeps the site's own arrow (assets/chrome.css); only its box is set here */
 .ap-field input{width:100%;height:46px;padding:0 14px;border:1px solid var(--ap-line);border-radius:0;background:transparent;font:16px var(--ap-sans)!important;color:var(--ap-ink)}
-.ap-field select{width:100%;height:46px;border:1px solid var(--ap-line);border-radius:0;background-color:transparent;font-size:16px;font-family:var(--ap-sans);color:var(--ap-ink)}
+.ap-field select{width:100%;height:46px;padding-left:14px;border:1px solid var(--ap-line);border-radius:0;background-color:transparent;font-size:16px;font-family:var(--ap-sans);color:var(--ap-ink)}
 .ap-field input:focus,.ap-field select:focus{border-color:var(--ap-ink)}
 .ap-field option{background:var(--ap-paper);color:var(--ap-ink)}
 .ap-results{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:12px 0 4px;font:13px var(--ap-sans)}
@@ -254,6 +258,12 @@ main.ap{--ap-paper:#eeeae3;--ap-ink:#2d2926;--ap-line:#aaa49c;--ap-yellow:#d4c34
 .ap-sdek{font-size:18px;line-height:1.4;margin:0 0 18px}
 .ap-story .ap-stamp{margin-top:auto}
 .ap-empty{font-size:24px;padding:28px 0;margin:0}
+.ap-hint{margin:0 0 8px;font:15px/1.5 var(--ap-sans)}
+.ap-hint[hidden]{display:none}
+.ap-hint__try{font:inherit!important;font-weight:700!important;text-decoration:underline!important;text-underline-offset:3px}
+.ap mark{background:#e8dd8a;color:inherit;padding:0 .04em;border-radius:1px}
+.ap-kbd{display:inline-block;min-width:18px;margin-left:8px;padding:0 5px;border:1px solid var(--ap-line);border-radius:3px;font:400 11px/16px var(--ap-sans);text-align:center;letter-spacing:0;vertical-align:1px}
+.ap-story.is-sought{outline:3px solid var(--ap-yellow);outline-offset:6px;transition:outline-color 2.4s ease}
 .ap-more{display:flex;justify-content:center}
 .ap-morebtn{margin-top:28px;height:48px;padding:0 28px!important;border:1px solid var(--ap-ink)!important;font:700 12px var(--ap-sans)!important;letter-spacing:.14em;text-transform:uppercase;transition:background .2s,color .2s}
 .ap-morebtn:hover,.ap-morebtn:focus-visible{background:var(--ap-yellow)!important}
@@ -277,7 +287,6 @@ html.ap-revealed .ap-h1,html.ap-revealed .ap-hed{animation:ap-settle .6s ease-ou
 @media (max-width:1100px){
   .ap-mast{grid-template-columns:130px minmax(0,1fr) 130px;gap:12px}
   .ap-note strong{font-size:36px}
-  .ap-h1{font-size:calc(12vw - 38px)!important}
   .ap-note--right strong{font-size:20px}
   /* the lead story goes under its photograph, so the index never runs on past it */
   .ap-lead{grid-template-columns:minmax(0,1fr);gap:4px}
@@ -295,7 +304,7 @@ html.ap-revealed .ap-h1,html.ap-revealed .ap-hed{animation:ap-settle .6s ease-ou
   .ap-plate{font-size:11px!important}
   .ap-plate span{height:16px;min-width:72px}
   .ap-mast{display:block;padding:10px 0 16px}
-  .ap-h1{font-size:calc(12.9vw - 5px)!important;margin:6px 0 14px!important}
+  .ap-h1{margin:6px 0 14px!important}
   .ap-note{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
   .ap-note strong,.ap-note--right strong{display:inline;font-size:18px;margin:0}
   .ap-foot{display:none}
@@ -320,6 +329,7 @@ html.ap-revealed .ap-h1,html.ap-revealed .ap-hed{animation:ap-settle .6s ease-ou
   .ap-story::after{display:none!important}
   .ap-story h3{font-size:30px!important}
   .ap-sdek{font-size:17px}
+  .ap-kbd{display:none}
 }
 @media (prefers-reduced-motion:reduce){.ap *{transition:none!important;animation:none!important}.ap-photo:hover img,.ap-feature:hover .ap-photo img{transform:none}}
 /* ---- phone pass (scripts/mobile-pass.js): generated, do not edit ---- */
@@ -627,7 +637,7 @@ if (root.document && root.document.head) apply(read());
   <a class="pfa-tab" href="shop.html" data-tab="shop"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.6 3.5 3.5 6.3l1.9 4 2-.9v11.1h9.2V9.4l2 .9 1.9-4-5.1-2.8c-.5 1.5-1.8 2.4-3.4 2.4s-2.9-.9-3.4-2.4Z"/></svg><span class="pfa-tab__badge" aria-hidden="true"></span><span class="pfa-tab__label">Shop</span></a>
   <button class="pfa-tab pfa-tab--menu" type="button" data-tab="menu" aria-controls="mnav" aria-expanded="false"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span class="pfa-tab__label">Menu</span></button>
 </nav>
-<script src="assets/chrome.js?v=c465fc7a76"></script>
+<script src="assets/chrome.js?v=6f8ce24fdb"></script>
 <script src="assets/field-rules.js"></script>
 <script src="assets/field-validate.js"></script>
 
@@ -722,7 +732,7 @@ if (root.document && root.document.head) apply(read());
   <section class="ap-archive" id="collection" aria-label="The complete collection, newest first">
     <div class="ap-archive__top"><h2>The complete collection</h2><p>36 articles. One curious world.</p></div>
     <div class="ap-filters">
-      <div class="ap-field"><label for="ap-q">Search the paper</label><input id="ap-q" type="search" placeholder="A species, a subject, a story" autocomplete="off"></div>
+      <div class="ap-field"><label for="ap-q">Search the paper <span class="ap-kbd" aria-hidden="true">/</span></label><input id="ap-q" type="search" placeholder="Crows, bees, dairy, 2019, Statesman" autocomplete="off" enterkeyhint="search" spellcheck="false"></div>
       <div class="ap-field"><label for="ap-subject">Turn to a subject</label>
         <select id="ap-subject">
               <option value="">All subjects</option>
@@ -743,252 +753,252 @@ if (root.document && root.document.head) apply(read());
     </div>
     <div class="ap-results"><p id="ap-count" role="status" aria-live="polite">36 articles · All subjects</p><button class="ap-clear" type="button" hidden>Clear filters</button></div>
     <ol class="ap-stories">
-        <li class="ap-story" data-topic="Food &amp; choices" style="--c:#ab492d">
+        <li class="ap-story" id="a-plant-based-leather-has-arrived" data-topic="Food &amp; choices" style="--c:#ab492d">
           <p class="ap-kicker"><span>Food &amp; choices</span><i></i></p>
           <h3><a href="https://garhwalpost.in/plant-based-leather-has-arrived/" target="_blank" rel="noopener">Plant based leather has arrived</a></h3>
           <p class="ap-sdek">Pineapple leaf, cactus, mushroom and coconut: the leathers that spare animals.</p>
           <p class="ap-stamp dots"><b>Garhwal Post</b><time datetime="2021-04-27">27 April 2021</time></p>
           <a class="ap-go" href="https://garhwalpost.in/plant-based-leather-has-arrived/" target="_blank" rel="noopener">Read it in Garhwal Post<span class="ap-sr">, opens in a new tab</span></a>
         </li>
-        <li class="ap-story" data-topic="Farm animals" style="--c:#1d4266">
+        <li class="ap-story" id="a-cruel-business-of-artificially-inseminating-cows" data-topic="Farm animals" style="--c:#1d4266">
           <p class="ap-kicker"><span>Farm animals</span><i></i></p>
           <h3><a href="https://garhwalpost.in/cruel-business-of-artificially-inseminating-cows/" target="_blank" rel="noopener">Cruel business of artificially inseminating cows</a></h3>
           <p class="ap-sdek">What artificial breeding asks of bulls and cows, and why milk drinkers should know.</p>
           <p class="ap-stamp dots"><b>Garhwal Post</b><time datetime="2021-02-25">25 February 2021</time></p>
           <a class="ap-go" href="https://garhwalpost.in/cruel-business-of-artificially-inseminating-cows/" target="_blank" rel="noopener">Read it in Garhwal Post<span class="ap-sr">, opens in a new tab</span></a>
         </li>
-        <li class="ap-story" data-topic="Food &amp; choices" style="--c:#ab492d">
+        <li class="ap-story" id="a-disassociation-process-in-eating-animals" data-topic="Food &amp; choices" style="--c:#ab492d">
           <p class="ap-kicker"><span>Food &amp; choices</span><i></i></p>
           <h3><a href="https://garhwalpost.in/disassociation-process-in-eating-animals/" target="_blank" rel="noopener">Disassociation Process in Eating Animals</a></h3>
           <p class="ap-sdek">How words and habits keep the animal out of sight on the plate.</p>
           <p class="ap-stamp dots"><b>Garhwal Post</b><time datetime="2021-02-17">17 February 2021</time></p>
           <a class="ap-go" href="https://garhwalpost.in/disassociation-process-in-eating-animals/" target="_blank" rel="noopener">Read it in Garhwal Post<span class="ap-sr">, opens in a new tab</span></a>
         </li>
-        <li class="ap-story" data-topic="Insects &amp; pollinators" style="--c:#267346">
+        <li class="ap-story" id="a-action-required-on-adulteration-of-honey" data-topic="Insects &amp; pollinators" style="--c:#267346">
           <p class="ap-kicker"><span>Insects &amp; pollinators</span><i></i></p>
           <h3><a href="https://garhwalpost.in/action-required-on-adulteration-of-honey/" target="_blank" rel="noopener">Action required on adulteration of Honey</a></h3>
           <p class="ap-sdek">Fake honey, struggling bees, and what needs to change.</p>
           <p class="ap-stamp dots"><b>Garhwal Post</b><time datetime="2021-02-03">3 February 2021</time></p>
           <a class="ap-go" href="https://garhwalpost.in/action-required-on-adulteration-of-honey/" target="_blank" rel="noopener">Read it in Garhwal Post<span class="ap-sr">, opens in a new tab</span></a>
         </li>
-        <li class="ap-story" data-topic="Birds" style="--c:#2496ae">
+        <li class="ap-story" id="a-what-pigeons-have-done-for-us" data-topic="Birds" style="--c:#2496ae">
           <p class="ap-kicker"><span>Birds</span><i></i></p>
           <h3><a href="https://garhwalpost.in/what-pigeons-have-done-for-us/" target="_blank" rel="noopener">What Pigeons have done for us</a></h3>
           <p class="ap-sdek">Messengers in war and peace: the long partnership of pigeons and people.</p>
           <p class="ap-stamp dots"><b>Garhwal Post</b><time datetime="2020-07-07">7 July 2020</time></p>
           <a class="ap-go" href="https://garhwalpost.in/what-pigeons-have-done-for-us/" target="_blank" rel="noopener">Read it in Garhwal Post<span class="ap-sr">, opens in a new tab</span></a>
         </li>
-        <li class="ap-story" data-topic="Wildlife &amp; ecology" style="--c:#c75a87">
+        <li class="ap-story" id="a-as-go-the-elephants-so-go-the-trees" data-topic="Wildlife &amp; ecology" style="--c:#c75a87">
           <p class="ap-kicker"><span>Wildlife &amp; ecology</span><i></i></p>
           <h3><a href="https://garhwalpost.in/as-go-the-elephants-so-go-the-trees/" target="_blank" rel="noopener">‘As go the elephants, so go the trees’</a></h3>
           <p class="ap-sdek">Elephants spread the seeds forests need. Lose them, and the trees follow.</p>
           <p class="ap-stamp dots"><b>Garhwal Post</b><time datetime="2020-06-23">23 June 2020</time></p>
           <a class="ap-go" href="https://garhwalpost.in/as-go-the-elephants-so-go-the-trees/" target="_blank" rel="noopener">Read it in Garhwal Post<span class="ap-sr">, opens in a new tab</span></a>
         </li>
-        <li class="ap-story" data-topic="Wildlife &amp; ecology" style="--c:#c75a87">
+        <li class="ap-story" id="a-ignore-ecology-of-forests-at-your-own-peril" data-topic="Wildlife &amp; ecology" style="--c:#c75a87">
           <p class="ap-kicker"><span>Wildlife &amp; ecology</span><i></i></p>
           <h3><a href="https://garhwalpost.in/ignore-ecology-of-forests-at-your-own-peril/" target="_blank" rel="noopener">Ignore Ecology of Forests at your own peril</a></h3>
           <p class="ap-sdek">A forest is a web of life. Manage the trees alone and it fails.</p>
           <p class="ap-stamp dots"><b>Garhwal Post</b><time datetime="2020-06-16">16 June 2020</time></p>
           <a class="ap-go" href="https://garhwalpost.in/ignore-ecology-of-forests-at-your-own-peril/" target="_blank" rel="noopener">Read it in Garhwal Post<span class="ap-sr">, opens in a new tab</span></a>
         </li>
-        <li class="ap-story" data-topic="Farm animals" style="--c:#1d4266">
+        <li class="ap-story" id="a-the-happiness-of-hens" data-topic="Farm animals" style="--c:#1d4266">
           <p class="ap-kicker"><span>Farm animals</span><i></i></p>
           <h3><a href="https://garhwalpost.in/the-happiness-of-hens/" target="_blank" rel="noopener">The Happiness of Hens</a></h3>
           <p class="ap-sdek">Friendships, moods and small daily pleasures: hens as individuals.</p>
           <p class="ap-stamp dots"><b>Garhwal Post</b><time datetime="2020-05-26">26 May 2020</time></p>
           <a class="ap-go" href="https://garhwalpost.in/the-happiness-of-hens/" target="_blank" rel="noopener">Read it in Garhwal Post<span class="ap-sr">, opens in a new tab</span></a>
         </li>
-        <li class="ap-story" data-topic="Animal senses" style="--c:#6b4f8a">
+        <li class="ap-story" id="a-animal-kingdoms-many-eyes" data-topic="Animal senses" style="--c:#6b4f8a">
           <p class="ap-kicker"><span>Animal senses</span><i></i></p>
           <h3><a href="https://garhwalpost.in/animal-kingdoms-many-eyes/" target="_blank" rel="noopener">Animal Kingdom’s Many Eyes</a></h3>
           <p class="ap-sdek">How the way an animal lives shapes the eyes it has.</p>
           <p class="ap-stamp dots"><b>Garhwal Post</b><time datetime="2020-01-08">8 January 2020</time></p>
           <a class="ap-go" href="https://garhwalpost.in/animal-kingdoms-many-eyes/" target="_blank" rel="noopener">Read it in Garhwal Post<span class="ap-sr">, opens in a new tab</span></a>
         </li>
-        <li class="ap-story" data-topic="Food &amp; choices" style="--c:#ab492d">
+        <li class="ap-story" id="a-vegan-community-needs-less-consumerism-and-more-compassion" data-topic="Food &amp; choices" style="--c:#ab492d">
           <p class="ap-kicker"><span>Food &amp; choices</span><i></i></p>
           <h3><a href="https://garhwalpost.in/vegan-community-needs-less-consumerism-and-more-compassion/" target="_blank" rel="noopener">Vegan Community needs less Consumerism and more Compassion</a></h3>
           <p class="ap-sdek">A veganism that buys less and protects more.</p>
           <p class="ap-stamp dots"><b>Garhwal Post</b><time datetime="2019-12-04">4 December 2019</time></p>
           <a class="ap-go" href="https://garhwalpost.in/vegan-community-needs-less-consumerism-and-more-compassion/" target="_blank" rel="noopener">Read it in Garhwal Post<span class="ap-sr">, opens in a new tab</span></a>
         </li>
-        <li class="ap-story" data-topic="Animal senses" style="--c:#6b4f8a">
+        <li class="ap-story" id="a-nature-sees-in-countless-ways" data-topic="Animal senses" style="--c:#6b4f8a">
           <p class="ap-kicker"><span>Animal senses</span><i></i></p>
           <h3><a href="https://garhwalpost.in/nature-sees-in-countless-ways/" target="_blank" rel="noopener">Nature ‘sees’ in countless ways</a></h3>
           <p class="ap-sdek">Strange eyes and ways of seeing, from marine worms to chameleons.</p>
           <p class="ap-stamp dots"><b>Garhwal Post</b><time datetime="2019-10-22">22 October 2019</time></p>
           <a class="ap-go" href="https://garhwalpost.in/nature-sees-in-countless-ways/" target="_blank" rel="noopener">Read it in Garhwal Post<span class="ap-sr">, opens in a new tab</span></a>
         </li>
-        <li class="ap-story" data-topic="Animal behaviour" style="--c:#d4c348">
+        <li class="ap-story" id="a-common-social-behaviour-among-animals" data-topic="Animal behaviour" style="--c:#d4c348">
           <p class="ap-kicker"><span>Animal behaviour</span><i></i></p>
           <h3><a href="https://garhwalpost.in/common-social-behaviour-among-animals/" target="_blank" rel="noopener">Common social behaviour among animals</a></h3>
           <p class="ap-sdek">How animals live together: shared habits across very different species.</p>
           <p class="ap-stamp dots"><b>Garhwal Post</b><time datetime="2019-09-17">17 September 2019</time></p>
           <a class="ap-go" href="https://garhwalpost.in/common-social-behaviour-among-animals/" target="_blank" rel="noopener">Read it in Garhwal Post<span class="ap-sr">, opens in a new tab</span></a>
         </li>
-        <li class="ap-story" data-topic="Birds" style="--c:#2496ae">
+        <li class="ap-story" id="a-how-interesting-are-crows" data-topic="Birds" style="--c:#2496ae">
           <p class="ap-kicker"><span>Birds</span><i></i></p>
           <h3><a href="https://garhwalpost.in/how-interesting-are-crows/" target="_blank" rel="noopener">How interesting are Crows!</a></h3>
           <p class="ap-sdek">Their games, their wit, their families, and their long bond with people.</p>
           <p class="ap-stamp dots"><b>Garhwal Post</b><time datetime="2019-09-04">4 September 2019</time></p>
           <a class="ap-go" href="https://garhwalpost.in/how-interesting-are-crows/" target="_blank" rel="noopener">Read it in Garhwal Post<span class="ap-sr">, opens in a new tab</span></a>
         </li>
-        <li class="ap-story" data-topic="Animal behaviour" style="--c:#d4c348">
+        <li class="ap-story" id="a-are-all-beings-the-same" data-topic="Animal behaviour" style="--c:#d4c348">
           <p class="ap-kicker"><span>Animal behaviour</span><i></i></p>
           <h3><a href="https://garhwalpost.in/are-all-beings-the-same/" target="_blank" rel="noopener">Are all beings the same?</a></h3>
           <p class="ap-sdek">What humans share with other species, in feeling and in behaviour.</p>
           <p class="ap-stamp dots"><b>Garhwal Post</b><time datetime="2019-08-20">20 August 2019</time></p>
           <a class="ap-go" href="https://garhwalpost.in/are-all-beings-the-same/" target="_blank" rel="noopener">Read it in Garhwal Post<span class="ap-sr">, opens in a new tab</span></a>
         </li>
-        <li class="ap-story" data-topic="Wildlife &amp; ecology" style="--c:#c75a87">
+        <li class="ap-story" id="a-balloons-are-no-less-damaging-to-environment" data-topic="Wildlife &amp; ecology" style="--c:#c75a87">
           <p class="ap-kicker"><span>Wildlife &amp; ecology</span><i></i></p>
           <h3><a href="https://garhwalpost.in/balloons-are-no-less-damaging-to-environment/" target="_blank" rel="noopener">Balloons are no less damaging to environment</a></h3>
           <p class="ap-sdek">Burst balloons and their strings choke birds, turtles and other wildlife.</p>
           <p class="ap-stamp dots"><b>Garhwal Post</b><time datetime="2019-06-18">18 June 2019</time></p>
           <a class="ap-go" href="https://garhwalpost.in/balloons-are-no-less-damaging-to-environment/" target="_blank" rel="noopener">Read it in Garhwal Post<span class="ap-sr">, opens in a new tab</span></a>
         </li>
-        <li class="ap-story" data-topic="Insects &amp; pollinators" style="--c:#267346">
+        <li class="ap-story" id="a-even-maggots-are-useful" data-topic="Insects &amp; pollinators" style="--c:#267346">
           <p class="ap-kicker"><span>Insects &amp; pollinators</span><i></i></p>
           <h3><a href="https://garhwalpost.in/even-maggots-are-useful/" target="_blank" rel="noopener">Even Maggots are Useful</a></h3>
           <p class="ap-sdek">How specially raised fly larvae came to help heal wounds.</p>
           <p class="ap-stamp dots"><b>Garhwal Post</b><time datetime="2019-04-24">24 April 2019</time></p>
           <a class="ap-go" href="https://garhwalpost.in/even-maggots-are-useful/" target="_blank" rel="noopener">Read it in Garhwal Post<span class="ap-sr">, opens in a new tab</span></a>
         </li>
-        <li class="ap-story" data-topic="Birds" style="--c:#2496ae">
+        <li class="ap-story" id="a-do-you-understand-what-birds-say" data-topic="Birds" style="--c:#2496ae">
           <p class="ap-kicker"><span>Birds</span><i></i></p>
           <h3><a href="https://www.thestatesman.com/supplements/8thday/do-you-understand-what-birds-say-1502722494.html/amp" target="_blank" rel="noopener">Do you understand what birds say?</a></h3>
           <p class="ap-sdek">What bird calls mean, and what we hear in them.</p>
           <p class="ap-stamp dots"><b>The Statesman</b><time datetime="2019-01-06">6 January 2019</time></p>
           <a class="ap-go" href="https://www.thestatesman.com/supplements/8thday/do-you-understand-what-birds-say-1502722494.html/amp" target="_blank" rel="noopener">Read it in The Statesman<span class="ap-sr">, opens in a new tab</span></a>
         </li>
-        <li class="ap-story" data-topic="Wildlife &amp; ecology" style="--c:#c75a87">
+        <li class="ap-story" id="a-on-pachyderms" data-topic="Wildlife &amp; ecology" style="--c:#c75a87">
           <p class="ap-kicker"><span>Wildlife &amp; ecology</span><i></i></p>
           <h3><a href="https://kathmandupost.com/opinion/2018/10/14/on-pachyderms" target="_blank" rel="noopener">On pachyderms</a></h3>
           <p class="ap-sdek">Captivity, commerce, roads and railway lines: the dangers elephants face.</p>
           <p class="ap-stamp dots"><b>The Kathmandu Post</b><time datetime="2018-10-14">14 October 2018</time></p>
           <a class="ap-go" href="https://kathmandupost.com/opinion/2018/10/14/on-pachyderms" target="_blank" rel="noopener">Read it in The Kathmandu Post<span class="ap-sr">, opens in a new tab</span></a>
         </li>
-        <li class="ap-story" data-topic="Wildlife trade &amp; captivity" style="--c:#8a6d3b">
+        <li class="ap-story" id="a-shady-business" data-topic="Wildlife trade &amp; captivity" style="--c:#8a6d3b">
           <p class="ap-kicker"><span>Wildlife trade &amp; captivity</span><i></i></p>
           <h3><a href="https://kathmandupost.com/opinion/2018/08/05/shady-business-20180805080824" target="_blank" rel="noopener">Shady business</a></h3>
           <p class="ap-sdek">Inside the smuggling of exotic animals, and the gaps in enforcement.</p>
           <p class="ap-stamp dots"><b>The Kathmandu Post</b><time datetime="2018-08-05">5 August 2018</time></p>
           <a class="ap-go" href="https://kathmandupost.com/opinion/2018/08/05/shady-business-20180805080824" target="_blank" rel="noopener">Read it in The Kathmandu Post<span class="ap-sr">, opens in a new tab</span></a>
         </li>
-        <li class="ap-story" data-topic="Animal testing &amp; ethics" style="--c:#7a3b3b">
+        <li class="ap-story" id="a-needless-exploitation-animals" data-topic="Animal testing &amp; ethics" style="--c:#7a3b3b">
           <p class="ap-kicker"><span>Animal testing &amp; ethics</span><i></i></p>
           <h3><a href="https://www.thestatesman.com/features/needless-exploitation-animals-1502628836.html/amp" target="_blank" rel="noopener">This needless exploitation of animals</a></h3>
           <p class="ap-sdek">Animal testing for medicine and cosmetics, and the kinder alternatives.</p>
           <p class="ap-stamp dots"><b>The Statesman</b><time datetime="2018-04-29">29 April 2018</time></p>
           <a class="ap-go" href="https://www.thestatesman.com/features/needless-exploitation-animals-1502628836.html/amp" target="_blank" rel="noopener">Read it in The Statesman<span class="ap-sr">, opens in a new tab</span></a>
         </li>
-        <li class="ap-story" data-topic="Reptiles &amp; amphibians" style="--c:#5a6b2e">
+        <li class="ap-story" id="a-little-creatures-agony" data-topic="Reptiles &amp; amphibians" style="--c:#5a6b2e">
           <p class="ap-kicker"><span>Reptiles &amp; amphibians</span><i></i></p>
           <h3><a href="https://www.thestatesman.com/features/little-creatures-agony-1502579183.html/amp" target="_blank" rel="noopener">The little creature’s agony</a></h3>
           <p class="ap-sdek">Frogs keep ecosystems running. Trade, pollution and lost habitat threaten them.</p>
           <p class="ap-stamp dots"><b>The Statesman</b><time datetime="2018-02-04">4 February 2018</time></p>
           <a class="ap-go" href="https://www.thestatesman.com/features/little-creatures-agony-1502579183.html/amp" target="_blank" rel="noopener">Read it in The Statesman<span class="ap-sr">, opens in a new tab</span></a>
         </li>
-        <li class="ap-story" data-topic="Animal testing &amp; ethics" style="--c:#7a3b3b">
+        <li class="ap-story" id="a-taking-organs-animals" data-topic="Animal testing &amp; ethics" style="--c:#7a3b3b">
           <p class="ap-kicker"><span>Animal testing &amp; ethics</span><i></i></p>
           <h3><a href="https://www.thestatesman.com/features/taking-organs-animals-1502569157.html/amp" target="_blank" rel="noopener">Taking organs from animals</a></h3>
           <p class="ap-sdek">The ethics of taking animal organs for human transplants.</p>
           <p class="ap-stamp dots"><b>The Statesman</b><time datetime="2018-01-21">21 January 2018</time></p>
           <a class="ap-go" href="https://www.thestatesman.com/features/taking-organs-animals-1502569157.html/amp" target="_blank" rel="noopener">Read it in The Statesman<span class="ap-sr">, opens in a new tab</span></a>
         </li>
-        <li class="ap-story" data-topic="Animal behaviour" style="--c:#d4c348">
+        <li class="ap-story" id="a-imitation-for-survival" data-topic="Animal behaviour" style="--c:#d4c348">
           <p class="ap-kicker"><span>Animal behaviour</span><i></i></p>
           <h3><a href="https://kathmandupost.com/opinion/2017/07/09/imitation-for-survival" target="_blank" rel="noopener">Imitation for survival</a></h3>
           <p class="ap-sdek">Mimicry in nature: copying to attract, to hunt and to hide.</p>
           <p class="ap-stamp dots"><b>The Kathmandu Post</b><time datetime="2017-07-09">9 July 2017</time></p>
           <a class="ap-go" href="https://kathmandupost.com/opinion/2017/07/09/imitation-for-survival" target="_blank" rel="noopener">Read it in The Kathmandu Post<span class="ap-sr">, opens in a new tab</span></a>
         </li>
-        <li class="ap-story" data-topic="Reptiles &amp; amphibians" style="--c:#5a6b2e">
+        <li class="ap-story" id="a-the-useful-house-lizard" data-topic="Reptiles &amp; amphibians" style="--c:#5a6b2e">
           <p class="ap-kicker"><span>Reptiles &amp; amphibians</span><i></i></p>
           <h3><a href="https://www.thestatesman.com/features/the-useful-house-lizard-1498333272.html" target="_blank" rel="noopener">The useful house lizard</a></h3>
           <p class="ap-sdek">The quiet pest controller on your wall, and why it deserves a welcome.</p>
           <p class="ap-stamp dots"><b>The Statesman</b><time datetime="2017-06-24">24 June 2017</time></p>
           <a class="ap-go" href="https://www.thestatesman.com/features/the-useful-house-lizard-1498333272.html" target="_blank" rel="noopener">Read it in The Statesman<span class="ap-sr">, opens in a new tab</span></a>
         </li>
-        <li class="ap-story" data-topic="Animal behaviour" style="--c:#d4c348">
+        <li class="ap-story" id="a-on-deliberate-and-reciprocal-kindness" data-topic="Animal behaviour" style="--c:#d4c348">
           <p class="ap-kicker"><span>Animal behaviour</span><i></i></p>
           <h3><a href="https://www.thestatesman.com/features/on-deliberate-and-reciprocal-kindness-1497739254.html/amp" target="_blank" rel="noopener">On deliberate and reciprocal kindness</a></h3>
           <p class="ap-sdek">Cooperation, help and altruism among animals.</p>
           <p class="ap-stamp dots"><b>The Statesman</b><time datetime="2017-06-17">17 June 2017</time></p>
           <a class="ap-go" href="https://www.thestatesman.com/features/on-deliberate-and-reciprocal-kindness-1497739254.html/amp" target="_blank" rel="noopener">Read it in The Statesman<span class="ap-sr">, opens in a new tab</span></a>
         </li>
-        <li class="ap-story" data-topic="Insects &amp; pollinators" style="--c:#267346">
+        <li class="ap-story" id="a-on-the-brink-of-a-crisis" data-topic="Insects &amp; pollinators" style="--c:#267346">
           <p class="ap-kicker"><span>Insects &amp; pollinators</span><i></i></p>
           <h3><a href="https://www.thestatesman.com/features/on-the-brink-of-a-crisis-1493800941.html/amp" target="_blank" rel="noopener">On the brink of a crisis</a></h3>
           <p class="ap-sdek">Bees are in trouble, and so is everything they pollinate.</p>
           <p class="ap-stamp dots"><b>The Statesman</b><time datetime="2017-05-03">3 May 2017</time></p>
           <a class="ap-go" href="https://www.thestatesman.com/features/on-the-brink-of-a-crisis-1493800941.html/amp" target="_blank" rel="noopener">Read it in The Statesman<span class="ap-sr">, opens in a new tab</span></a>
         </li>
-        <li class="ap-story" data-topic="Food &amp; choices" style="--c:#ab492d">
+        <li class="ap-story" id="a-healthy-eating" data-topic="Food &amp; choices" style="--c:#ab492d">
           <p class="ap-kicker"><span>Food &amp; choices</span><i></i></p>
           <h3><a href="https://kathmandupost.com/opinion/2016/12/25/healthy-eating" target="_blank" rel="noopener">Healthy eating</a></h3>
           <p class="ap-sdek">What the research says about dairy, meat and disease, and the case for plants.</p>
           <p class="ap-stamp dots"><b>The Kathmandu Post</b><time datetime="2016-12-25">25 December 2016</time></p>
           <a class="ap-go" href="https://kathmandupost.com/opinion/2016/12/25/healthy-eating" target="_blank" rel="noopener">Read it in The Kathmandu Post<span class="ap-sr">, opens in a new tab</span></a>
         </li>
-        <li class="ap-story" data-topic="Animal behaviour" style="--c:#d4c348">
+        <li class="ap-story" id="a-animal-minds" data-topic="Animal behaviour" style="--c:#d4c348">
           <p class="ap-kicker"><span>Animal behaviour</span><i></i></p>
           <h3><a href="https://kathmandupost.com/opinion/2016/09/04/animal-minds" target="_blank" rel="noopener">Animal minds</a></h3>
           <p class="ap-sdek">Chicks, ducklings and others that learn, reason and solve problems.</p>
           <p class="ap-stamp dots"><b>The Kathmandu Post</b><time datetime="2016-09-04">4 September 2016</time></p>
           <a class="ap-go" href="https://kathmandupost.com/opinion/2016/09/04/animal-minds" target="_blank" rel="noopener">Read it in The Kathmandu Post<span class="ap-sr">, opens in a new tab</span></a>
         </li>
-        <li class="ap-story" data-topic="Animals &amp; culture" style="--c:#b5703a">
+        <li class="ap-story" id="a-animals-and-hinduism" data-topic="Animals &amp; culture" style="--c:#b5703a">
           <p class="ap-kicker"><span>Animals &amp; culture</span><i></i></p>
           <h3><a href="https://kathmandupost.com/opinion/2016/08/21/animals-and-hinduism" target="_blank" rel="noopener">Animals and Hinduism</a></h3>
           <p class="ap-sdek">Stories from Hindu mythology that teach compassion for animals.</p>
           <p class="ap-stamp dots"><b>The Kathmandu Post</b><time datetime="2016-08-21">21 August 2016</time></p>
           <a class="ap-go" href="https://kathmandupost.com/opinion/2016/08/21/animals-and-hinduism" target="_blank" rel="noopener">Read it in The Kathmandu Post<span class="ap-sr">, opens in a new tab</span></a>
         </li>
-        <li class="ap-story" data-topic="Insects &amp; pollinators" style="--c:#267346">
+        <li class="ap-story" id="a-bugs-in-the-system" data-topic="Insects &amp; pollinators" style="--c:#267346">
           <p class="ap-kicker"><span>Insects &amp; pollinators</span><i></i></p>
           <h3><a href="https://kathmandupost.com/opinion/2016/08/07/bugs-in-the-system" target="_blank" rel="noopener">Bugs in the system</a></h3>
           <p class="ap-sdek">The global trade in beetles and insects, and what it takes from the wild.</p>
           <p class="ap-stamp dots"><b>The Kathmandu Post</b><time datetime="2016-08-07">7 August 2016</time></p>
           <a class="ap-go" href="https://kathmandupost.com/opinion/2016/08/07/bugs-in-the-system" target="_blank" rel="noopener">Read it in The Kathmandu Post<span class="ap-sr">, opens in a new tab</span></a>
         </li>
-        <li class="ap-story" data-topic="Animal behaviour" style="--c:#d4c348">
+        <li class="ap-story" id="a-the-deception" data-topic="Animal behaviour" style="--c:#d4c348">
           <p class="ap-kicker"><span>Animal behaviour</span><i></i></p>
           <h3><a href="https://kathmandupost.com/opinion/2016/06/26/the-deception" target="_blank" rel="noopener">The deception</a></h3>
           <p class="ap-sdek">Camouflage, distraction and bluff, from birds to octopuses.</p>
           <p class="ap-stamp dots"><b>The Kathmandu Post</b><time datetime="2016-06-26">26 June 2016</time></p>
           <a class="ap-go" href="https://kathmandupost.com/opinion/2016/06/26/the-deception" target="_blank" rel="noopener">Read it in The Kathmandu Post<span class="ap-sr">, opens in a new tab</span></a>
         </li>
-        <li class="ap-story" data-topic="Coexistence" style="--c:#3f7f7a">
+        <li class="ap-story" id="a-clever-tricks" data-topic="Coexistence" style="--c:#3f7f7a">
           <p class="ap-kicker"><span>Coexistence</span><i></i></p>
           <h3><a href="https://kathmandupost.com/opinion/2016/01/24/clever-tricks" target="_blank" rel="noopener">Clever tricks</a></h3>
           <p class="ap-sdek">Sharing farms and gardens with wildlife while still saving the crop.</p>
           <p class="ap-stamp dots"><b>The Kathmandu Post</b><time datetime="2016-01-24">24 January 2016</time></p>
           <a class="ap-go" href="https://kathmandupost.com/opinion/2016/01/24/clever-tricks" target="_blank" rel="noopener">Read it in The Kathmandu Post<span class="ap-sr">, opens in a new tab</span></a>
         </li>
-        <li class="ap-story" data-topic="Birds" style="--c:#2496ae">
+        <li class="ap-story" id="a-for-the-birds" data-topic="Birds" style="--c:#2496ae">
           <p class="ap-kicker"><span>Birds</span><i></i></p>
           <h3><a href="https://kathmandupost.com/opinion/2015/12/27/for-the-birds" target="_blank" rel="noopener">For the birds</a></h3>
           <p class="ap-sdek">The chabutara: village spaces that give birds food, water and shelter.</p>
           <p class="ap-stamp dots"><b>The Kathmandu Post</b><time datetime="2015-12-27">27 December 2015</time></p>
           <a class="ap-go" href="https://kathmandupost.com/opinion/2015/12/27/for-the-birds" target="_blank" rel="noopener">Read it in The Kathmandu Post<span class="ap-sr">, opens in a new tab</span></a>
         </li>
-        <li class="ap-story" data-topic="Animals &amp; culture" style="--c:#b5703a">
+        <li class="ap-story" id="a-four-legged-warriors" data-topic="Animals &amp; culture" style="--c:#b5703a">
           <p class="ap-kicker"><span>Animals &amp; culture</span><i></i></p>
           <h3><a href="https://kathmandupost.com/opinion/2015/08/23/four-legged-warriors" target="_blank" rel="noopener">Four legged warriors</a></h3>
           <p class="ap-sdek">Dolphins, pigeons, elephants and more, drafted into human wars.</p>
           <p class="ap-stamp dots"><b>The Kathmandu Post</b><time datetime="2015-08-23">23 August 2015</time></p>
           <a class="ap-go" href="https://kathmandupost.com/opinion/2015/08/23/four-legged-warriors" target="_blank" rel="noopener">Read it in The Kathmandu Post<span class="ap-sr">, opens in a new tab</span></a>
         </li>
-        <li class="ap-story" data-topic="Wildlife trade &amp; captivity" style="--c:#8a6d3b">
+        <li class="ap-story" id="a-poor-cute-creatures" data-topic="Wildlife trade &amp; captivity" style="--c:#8a6d3b">
           <p class="ap-kicker"><span>Wildlife trade &amp; captivity</span><i></i></p>
           <h3><a href="https://kathmandupost.com/opinion/2014/11/02/poor-cute-creatures" target="_blank" rel="noopener">Poor cute creatures</a></h3>
           <p class="ap-sdek">How films, ads and viral videos push animals into the pet trade.</p>
           <p class="ap-stamp dots"><b>The Kathmandu Post</b><time datetime="2014-11-02">2 November 2014</time></p>
           <a class="ap-go" href="https://kathmandupost.com/opinion/2014/11/02/poor-cute-creatures" target="_blank" rel="noopener">Read it in The Kathmandu Post<span class="ap-sr">, opens in a new tab</span></a>
         </li>
-        <li class="ap-story" data-topic="Animals &amp; culture" style="--c:#b5703a">
+        <li class="ap-story" id="a-animal-power" data-topic="Animals &amp; culture" style="--c:#b5703a">
           <p class="ap-kicker"><span>Animals &amp; culture</span><i></i></p>
           <h3><a href="https://kathmandupost.com/opinion/2014/08/10/animal-power" target="_blank" rel="noopener">Animal power</a></h3>
           <p class="ap-sdek">Worshipped at festivals, mistreated the rest of the year.</p>
@@ -997,49 +1007,239 @@ if (root.document && root.document.head) apply(read());
         </li>
     </ol>
     <p class="ap-empty" hidden>No article matches that. Try another word, or another subject.</p>
+    <p class="ap-hint" role="status" hidden></p>
     <div class="ap-more"><button class="ap-morebtn" type="button" hidden>Show all 36 articles</button></div>
     <p class="ap-credit">Each article belongs to the paper that published it, and is read on its site. Photographs from Unsplash, credited under each.</p>
   </section>
 <div class="ap-press" id="ap-press" hidden><canvas aria-hidden="true"></canvas><p class="ap-press__say" id="ap-press-say" role="status">Printing The Animal Papers</p><button class="ap-press__skip" type="button">Skip</button></div>
 <script>
-/* The Animal Papers: plates, the index, the subject list and search all filter one collection.
-   Six articles show first; a subject or a search shows all of its own. */
+/* The Animal Papers: one search, and the subjects (owner, 10 Dec 2026: "let
+   there be 1 enterprise grade search for articles as well"). Every word typed
+   must be found in an article: in its title, subject, summary, paper or year.
+   A word is found as written, as the same word in another form (crow, crows),
+   as a word that means the same here (bees, pollinators; milk, dairy; Hindi
+   and Hinglish too), as the start of a word still being typed, or with a slip
+   of the keys (elephnat). The best matches come first, the words are marked,
+   and when nothing matches, the nearest word is offered. Six articles show
+   until someone searches or picks a subject. */
 (function () {
   var list = document.querySelector('.ap-stories'); if (!list) return;
   var stories = [].slice.call(list.querySelectorAll('.ap-story'));
   var q = document.getElementById('ap-q'), sel = document.getElementById('ap-subject');
   var count = document.getElementById('ap-count'), clear = document.querySelector('.ap-clear');
   var more = document.querySelector('.ap-morebtn'), empty = document.querySelector('.ap-empty');
+  var hint = document.querySelector('.ap-hint');
   var plates = [].slice.call(document.querySelectorAll('.ap-plate'));
   var FIRST = 6, open = false;
-  function norm(s) { return (s || '').toLowerCase().replace(/\s+/g, ' ').trim(); }
-  var text = stories.map(function (s) { return norm(s.textContent); });
-  function draw() {
-    var topic = sel.value, words = norm(q.value), n = 0;
-    var narrowed = !!topic || !!words;
-    stories.forEach(function (s, i) {
-      var on = (!topic || s.getAttribute('data-topic') === topic) && (!words || text[i].indexOf(words) > -1);
-      if (on) n++;
-      s.hidden = !(on && (narrowed || open || n <= FIRST));
+
+  /* words that mean the same thing here; each side finds the other */
+  var SAME = [
+    ['bee', 'pollinator', 'honey', 'hive', 'madhumakkhi', 'मधुमक्खी', 'shahad', 'शहद'],
+    ['cow', 'cattle', 'bull', 'dairy', 'milk', 'gaay', 'gai', 'गाय', 'doodh', 'दूध'],
+    ['bird', 'crow', 'pigeon', 'chabutara', 'pakshi', 'पक्षी', 'kauwa', 'कौआ', 'kabootar', 'कबूतर'],
+    ['elephant', 'pachyderm', 'haathi', 'hathi', 'हाथी'],
+    ['frog', 'amphibian', 'mendhak', 'मेंढक'], ['lizard', 'reptile', 'chhipkali', 'छिपकली'],
+    ['insect', 'bug', 'beetle', 'maggot', 'keeda', 'कीड़ा'], ['hen', 'chicken', 'poultry', 'murgi', 'मुर्गी'],
+    ['meat', 'eating', 'food', 'diet', 'khana', 'खाना'], ['vegan', 'vegetarian', 'plant', 'shakahari', 'शाकाहारी'],
+    ['leather', 'chamda', 'चमड़ा'], ['forest', 'tree', 'jungle', 'jangal', 'जंगल', 'ecology', 'wildlife'],
+    ['testing', 'experiment', 'cosmetic', 'laboratory', 'lab', 'transplant', 'organ'],
+    ['trade', 'smuggling', 'exotic', 'pet', 'captivity'], ['dog', 'kutta', 'कुत्ता'], ['animal', 'janwar', 'जानवर', 'pashu', 'पशु'],
+    ['eye', 'sight', 'see', 'vision'], ['kindness', 'compassion', 'altruism', 'daya', 'दया'],
+    ['culture', 'festival', 'hinduism', 'mythology', 'religion', 'war', 'warrior']
+  ];
+  var STOP = { the: 1, a: 1, an: 1, of: 1, and: 1, or: 1, in: 1, on: 1, to: 1, for: 1, by: 1, is: 1, are: 1, about: 1, with: 1, article: 1, articles: 1, smt: 1, maneka: 1, sanjay: 1, gandhi: 1 };
+
+  function fold(s) { return String(s || '').toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '').replace(/[‘’']/g, ''); }
+  // eslint-disable-next-line no-misleading-character-class
+  function words(s) { return fold(s).split(/[^a-z0-9\u0900-\u097f]+/).filter(function (w) { return w && !STOP[w]; }); }
+  function stem(w) {
+    if (!/^[a-z]+$/.test(w) || w.length < 4) return w;
+    if (/ies$/.test(w) && w.length > 4) return w.slice(0, -3) + 'y';
+    if (/(ches|shes|sses|xes)$/.test(w)) return w.slice(0, -2);
+    if (/ing$/.test(w) && w.length > 5) return w.slice(0, -3);
+    if (/ed$/.test(w) && w.length > 4) return w.slice(0, -2);
+    if (/s$/.test(w) && !/ss$/.test(w)) return w.slice(0, -1);
+    return w;
+  }
+  var GROUP = {};
+  SAME.forEach(function (g, i) { g.forEach(function (w) { GROUP[stem(fold(w))] = i; }); });
+  /* the keys slipped once (or twice, in a long word): a letter wrong, missing, extra or two swapped */
+  function near(a, b, max) {
+    if (Math.abs(a.length - b.length) > max) return false;
+    var d = [], i, j, c;
+    for (i = 0; i <= a.length; i++) { d[i] = [i]; }
+    for (j = 0; j <= b.length; j++) d[0][j] = j;
+    for (i = 1; i <= a.length; i++) {
+      for (j = 1; j <= b.length; j++) {
+        c = a[i - 1] === b[j - 1] ? 0 : 1;
+        d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + c);
+        if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+      }
+    }
+    return d[a.length][b.length] <= max;
+  }
+
+  /* each article, read once: its words by field, weighted */
+  var FIELDS = [['h3', 6], ['.ap-kicker span', 4], ['.ap-stamp b', 3], ['.ap-stamp time', 2], ['.ap-sdek', 2]];
+  var docs = stories.map(function (li, i) {
+    var terms = {};
+    FIELDS.forEach(function (f) {
+      var el = li.querySelector(f[0]); if (!el) return;
+      var txt = el.textContent + (f[0] === '.ap-stamp time' ? ' ' + (el.getAttribute('datetime') || '').slice(0, 4) : '');
+      words(txt).forEach(function (w) { var s = stem(w); if (!terms[s] || terms[s] < f[1]) terms[s] = f[1]; });
     });
-    count.textContent = n + (n === 1 ? ' article' : ' articles') + ' · ' + (topic || 'All subjects');
+    var h = li.querySelector('h3 a'), d = li.querySelector('.ap-sdek');
+    return { li: li, i: i, topic: li.getAttribute('data-topic'), terms: terms, keys: Object.keys(terms),
+      h: h, hText: h ? h.textContent : '', d: d, dText: d ? d.textContent : '' };
+  });
+  var VOCAB = {}, DF = {};
+  docs.forEach(function (doc) { doc.keys.forEach(function (k) { if (/^[a-z]{3,}$/.test(k)) { VOCAB[k] = 1; DF[k] = (DF[k] || 0) + 1; } }); });
+
+  /* how well one typed word is found in one article (0: not at all) */
+  function score(doc, w, last) {
+    var s = stem(w), best = 0, k, t, wt;
+    for (k = 0; k < doc.keys.length; k++) {
+      t = doc.keys[k]; wt = doc.terms[t];
+      if (t === s) { best = Math.max(best, wt * 10); continue; }
+      if (GROUP[s] !== undefined && GROUP[s] === GROUP[t]) best = Math.max(best, wt * 6);
+      else if (last && s.length >= 2 && t.indexOf(s) === 0) best = Math.max(best, wt * 5);
+      else if (s.length >= 4 && /^[a-z]+$/.test(s) && near(s, t, s.length >= 7 ? 2 : 1)) best = Math.max(best, wt * 3);
+    }
+    return best;
+  }
+  /* how many letters two words share at the start: a slip is rarely in the first ones */
+  function lead(a, b) { var i = 0; while (i < a.length && i < b.length && a[i] === b[i]) i++; return i; }
+  /* the closest word the articles use: fewest slips first, then the longer shared start, then the word more articles use */
+  function nearest(w) {
+    var s = stem(w), best = '', bestD = 9, k, d, top = s.length >= 7 ? 3 : 2;
+    for (k in VOCAB) {
+      for (d = 1; d <= top; d++) { if (near(s, k, d)) break; }
+      if (d > top) continue;
+      if (d < bestD || (d === bestD && (lead(s, k) > lead(s, best) || (lead(s, k) === lead(s, best) && (DF[k] || 0) > (DF[best] || 0))))) { best = k; bestD = d; }
+    }
+    return best;
+  }
+  function esc(s) { return s.replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  /* marks every word of the text that a typed word found */
+  function marked(text, found) {
+    return text.split(/(\s+)/).map(function (part) {
+      // eslint-disable-next-line no-misleading-character-class
+      var key = stem(fold(part).replace(/[^a-z0-9\u0900-\u097f]/g, ''));
+      return key && found[key] ? '<mark>' + esc(part) + '</mark>' : esc(part);
+    }).join('');
+  }
+  function foundTerms(doc, ws) {
+    var out = {};
+    ws.forEach(function (w, n) {
+      var s = stem(w), last = n === ws.length - 1;
+      doc.keys.forEach(function (t) {
+        if (t === s || (GROUP[s] !== undefined && GROUP[s] === GROUP[t]) || (last && s.length >= 2 && t.indexOf(s) === 0) ||
+          (s.length >= 4 && /^[a-z]+$/.test(s) && near(s, t, s.length >= 7 ? 2 : 1))) out[t] = 1;
+      });
+    });
+    return out;
+  }
+
+  function draw() {
+    var topic = sel.value, raw = q.value.trim(), ws = words(raw), narrowed = !!topic || ws.length > 0;
+    var hits = [];
+    docs.forEach(function (doc) {
+      var on = !topic || doc.topic === topic, total = 0, n, sc;
+      for (n = 0; on && n < ws.length; n++) { sc = score(doc, ws[n], n === ws.length - 1 && !/\s$/.test(q.value)); if (!sc) on = false; total += sc; }
+      doc.score = on ? total : -1;
+      if (on) hits.push(doc);
+    });
+    /* best first when searching; newest first otherwise (the page's own order) */
+    if (ws.length) hits.sort(function (a, b) { return b.score - a.score || a.i - b.i; });
+    var order = ws.length ? hits.concat(docs.filter(function (d) { return d.score < 0; })) : docs;
+    order.forEach(function (doc) { list.appendChild(doc.li); });
+    var shownN = 0;
+    docs.forEach(function (doc) {
+      var show = doc.score >= 0 && (narrowed || open || hits.indexOf(doc) < FIRST);
+      doc.li.hidden = !show; if (show) shownN++;
+      var found = ws.length && doc.score >= 0 ? foundTerms(doc, ws) : null;
+      if (doc.h) doc.h.innerHTML = found ? marked(doc.hText, found) : esc(doc.hText);
+      if (doc.d) doc.d.innerHTML = found ? marked(doc.dText, found) : esc(doc.dText);
+    });
+    var n = hits.length;
+    count.textContent = n + (n === 1 ? ' article' : ' articles') + (ws.length ? ' for “' + raw + '”' : '') + ' · ' + (topic || 'All subjects');
     clear.hidden = !narrowed; empty.hidden = n !== 0;
     more.hidden = narrowed || open || n <= FIRST;
-    plates.forEach(function (p) { p.setAttribute('aria-pressed', String((p.getAttribute('data-topic') || '') === topic && !words)); });
+    if (hint) {
+      hint.hidden = true; hint.textContent = '';
+      if (!n && ws.length) {
+        var fixed = ws.map(function (w) { return words(w).length && docs.some(function (doc) { return score(doc, w, false); }) ? w : (nearest(w) || w); });
+        /* every word is somewhere, just not all in one article: each word on its own */
+        var alone = ws.filter(function (w) { return docs.some(function (doc) { return score(doc, w, false); }); });
+        if (fixed.join(' ') === ws.join(' ') && ws.length > 1 && alone.length) {
+          hint.appendChild(document.createTextNode('No one article has all of these. Try '));
+          alone.slice(0, 3).forEach(function (w, k) {
+            if (k) hint.appendChild(document.createTextNode(k === alone.slice(0, 3).length - 1 ? ' or ' : ', '));
+            var one = document.createElement('button'); one.type = 'button'; one.className = 'ap-hint__try'; one.textContent = w;
+            one.addEventListener('click', function () { q.value = w; sel.value = ''; draw(); q.focus(); });
+            hint.appendChild(one);
+          });
+          hint.appendChild(document.createTextNode('.'));
+          hint.hidden = false;
+        } else if (fixed.join(' ') !== ws.join(' ')) {
+          var b = document.createElement('button'); b.type = 'button'; b.className = 'ap-hint__try'; b.textContent = fixed.join(' ');
+          b.addEventListener('click', function () { q.value = fixed.join(' '); sel.value = ''; draw(); q.focus(); });
+          hint.appendChild(document.createTextNode('Did you mean ')); hint.appendChild(b); hint.appendChild(document.createTextNode('?'));
+          hint.hidden = false;
+        }
+      }
+    }
+    plates.forEach(function (p) { p.setAttribute('aria-pressed', String((p.getAttribute('data-topic') || '') === topic && !ws.length)); });
+    return shownN;
   }
-  function turnTo(topic) {
-    sel.value = topic; q.value = ''; draw();
+  function toCollection() {
     var top = document.getElementById('collection');
     if (top && top.scrollIntoView) top.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
   }
+  function turnTo(topic) { sel.value = topic; q.value = ''; draw(); toCollection(); }
   [].slice.call(document.querySelectorAll('.ap-plate,.ap-index__list button')).forEach(function (b) {
     b.addEventListener('click', function () { turnTo(b.getAttribute('data-topic') || ''); });
   });
   sel.addEventListener('change', draw);
   q.addEventListener('input', draw);
+  q.addEventListener('keydown', function (e) { if (e.key === 'Escape' && q.value) { e.preventDefault(); q.value = ''; draw(); } });
+  /* "/" anywhere on the page goes to the search box, as on most search engines */
+  addEventListener('keydown', function (e) {
+    var t = e.target, typing = t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable);
+    if (e.key === '/' && !typing && !e.metaKey && !e.ctrlKey && !e.altKey) { e.preventDefault(); q.focus(); toCollection(); }
+  });
   clear.addEventListener('click', function () { sel.value = ''; q.value = ''; draw(); });
   more.addEventListener('click', function () { open = true; draw(); });
+
+  /* the masthead never runs into its neighbours: if a browser sets the title
+     wider than its column, it steps down until it fits */
+  var title = document.querySelector('.ap-h1');
+  function fitTitle() {
+    if (!title) return;
+    title.style.fontSize = '';
+    var size = parseFloat(getComputedStyle(title).fontSize), guard = 0;
+    while (title.scrollWidth > title.clientWidth + 1 && size > 20 && guard < 60) {
+      size -= 2; guard++; title.style.setProperty('font-size', size + 'px', 'important');
+    }
+  }
+  fitTitle();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitTitle);
+  addEventListener('resize', fitTitle);
+
+  /* arriving with a search (articles.html?q=crows), or on one article from
+     site search (articles.html#a-...): that article is shown, and marked */
+  try {
+    var asked = new URLSearchParams(location.search).get('q');
+    if (asked) { q.value = asked.slice(0, 80); }
+  } catch (e) { /* no query string support: the page simply opens */ }
   draw();
+  var target = location.hash && /^#a-[a-z0-9-]+$/.test(location.hash) ? document.getElementById(location.hash.slice(1)) : null;
+  if (target && target.classList.contains('ap-story')) {
+    open = true; draw();
+    target.classList.add('is-sought');
+    setTimeout(function () { if (target.scrollIntoView) target.scrollIntoView({ block: 'center' }); }, 60);
+    setTimeout(function () { target.classList.remove('is-sought'); }, 2600);
+  } else if (asked) { toCollection(); }
 })();
 </script>
 <script>

@@ -104,6 +104,28 @@ function labelsOf() {
   return out;
 }
 
+/* The Animal Papers (articles.html): one passage per column, so the chat can
+   name the very article asked for ("which article is about crows?"),
+   with its paper, its day and a link that opens on it (owner, 10 Dec 2026:
+   "ensure even the articles search to work"). */
+function articlePassages(html) {
+  const out = [];
+  const re = /<li class="ap-story" id="(a-[a-z0-9-]+)" data-topic="([^"]+)"[^>]*>([\s\S]*?)<\/li>/g;
+  let m;
+  while ((m = re.exec(html)) !== null) {
+    const body = m[3];
+    const title = plain((/<h3>([\s\S]*?)<\/h3>/.exec(body) || [])[1] || '');
+    const paper = plain((/<p class="ap-stamp[^"]*"><b>([\s\S]*?)<\/b>/.exec(body) || [])[1] || '');
+    const day = plain((/<time datetime="[^"]*">([\s\S]*?)<\/time>/.exec(body) || [])[1] || '');
+    const dek = plain((/<p class="ap-sdek">([\s\S]*?)<\/p>/.exec(body) || [])[1] || '');
+    const topic = plain(m[2]);
+    if (!title) continue;
+    out.push({ t: 'The Animal Papers', u: `articles.html#${m[1]}`, h: title,
+      x: `Article by Smt. Maneka Sanjay Gandhi: "${title}", published in ${paper} on ${day}, on ${topic.toLowerCase()}. ${dek} It is read on ${paper}'s own site, from The Animal Papers on this website.` });
+  }
+  return out;
+}
+
 function build() {
   const docs = [];
   const pages = [];
@@ -115,11 +137,15 @@ function build() {
     const desc = plain((/<meta name="description" content="([^"]*)"/i.exec(html) || [])[1] || '');
     if (file !== 'index.html') pages.push({ u: file, t: title, l: labels[file] || '', d: desc });
     const seen = new Set();
+    const own = file === 'articles.html' ? articlePassages(html) : [];
     for (const p of passages(html)) {
       if (seen.has(p.x)) continue;
       seen.add(p.x);
+      /* the collection's tiles come one clean passage each (below), not run together */
+      if (own.length && /Read it in .*opens in a new tab/.test(p.x)) continue;
       docs.push({ t: file === 'index.html' ? 'Home' : title, u: file, h: p.h, x: p.x });
     }
+    for (const d of own) docs.push(d);
   }
   /* a unit's own page, made by the unit (units/khamgaon.html, owner 30 Nov
      2026: "everytime an update goes, chat should know of it"): its words,

@@ -637,8 +637,27 @@
         var people = [];
         /* a reply to the conversation itself ("didn't understand"): no
            paragraph is looked up for it, it is not a search (5 Dec 2026) */
+        /* an article asked about ("which article is about bees"): the columns
+           that match its subject, best first, each a link that opens on it
+           (10 Dec 2026, owner: "ensure even the articles search to work") */
+        var articles = false;
+        if (a.topic === 'articles') {
+          try {
+            var want = String(a.q || '').toLowerCase().replace(/\barticle\b/g, ' ').split(/[^a-z0-9\u0900-\u097f]+/)
+              .filter(function (w) { return w.length > 2; }).map(function (w) { return w.length > 4 ? w.replace(/(?:ies)$/, 'y').replace(/(?:ing|ed|es|s)$/, '') : w.replace(/s$/, ''); });
+            var picks = (got[0] || []).filter(function (d) { return /^\/?articles\.html#a-/.test(d.url || ''); }).map(function (d) {
+              /* whole words only: "bee" is not in "beetles" */
+              var stemOf = function (w) { return w.length > 4 ? w.replace(/(?:ies)$/, 'y').replace(/(?:ing|ed|es|s)$/, '') : w.replace(/s$/, ''); };
+              var bag = function (txt) { return String(txt || '').toLowerCase().split(/[^a-z0-9\u0900-\u097f]+/).map(stemOf); };
+              var head = bag(d.heading), hay = head.concat(bag(d.text));
+              var sc = want.reduce(function (n, w) { return n + (head.indexOf(w) > -1 ? 3 : hay.indexOf(w) > -1 ? 1 : 0); }, 0);
+              return { d: d, sc: sc };
+            }).filter(function (x) { return x.sc > 0; }).sort(function (x, y) { return y.sc - x.sc; }).slice(0, 3);
+            if (picks.length) { rows = picks.map(function (x) { return { title: x.d.heading, url: x.d.url, desc: '' }; }); articles = true; }
+          } catch (_) { /* the plain search below still answers */ }
+        }
         if (!a.chat) {
-          try { passage = FL.passageOf([a.q, a.question].filter(Boolean).join(' '), got[0], null, pageNow()); } catch (_) { passage = null; }
+          try { passage = FL.passageOf(a.topic === 'articles' ? a.q : [a.q, a.question].filter(Boolean).join(' '), got[0], null, pageNow()); } catch (_) { passage = null; }
           try { people = FL.peopleOf(a.question || a.q, got[1]); } catch (_) { people = []; }
         }
         /* the rules and the site's own paragraphs had nothing squarely:
@@ -650,7 +669,7 @@
            is shown if it is off, over its cap, unsure, or takes more than
            twelve seconds. Once it says it is off or over its cap it is not
            asked again on this page. */
-        if ((people && people.length) || !a.question || assistOff) return finish(a.id, { rows: rows, passage: passage, people: people, chat: !!a.chat });
+        if ((people && people.length) || !a.question || assistOff) return finish(a.id, { rows: rows, passage: passage, people: people, chat: !!a.chat, articles: articles });
         var stop = typeof AbortController === 'function' ? new AbortController() : null;
         var late = stop ? setTimeout(function () { stop.abort(); }, 20000) : 0;
         /* the whole conversation, so it can follow it (5 Dec 2026: the owner
@@ -660,9 +679,9 @@
           .then(function (w) {
             clearTimeout(late);
             if (w && !w.ok && (w.why === 'off' || w.why === 'cap')) assistOff = true;
-            finish(a.id, { rows: rows, passage: passage, people: [], written: w && w.ok ? w : null, chat: !!a.chat });
+            finish(a.id, { rows: rows, passage: passage, people: [], written: w && w.ok ? w : null, chat: !!a.chat, articles: articles });
           })
-          .catch(function () { clearTimeout(late); finish(a.id, { rows: rows, passage: passage, people: [], chat: !!a.chat }); });
+          .catch(function () { clearTimeout(late); finish(a.id, { rows: rows, passage: passage, people: [], chat: !!a.chat, articles: articles }); });
       }, function () { finish(a.id, { rows: rows }); });
     }
     waitOff();

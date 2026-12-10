@@ -861,6 +861,31 @@
     /* ---- starting something ---- */
     function begin(id, firstText) {
       if (id === 'shop') return shopStart(firstText || '');
+      /* "an article about crows", "what has she written on bees": the
+         articles themselves are searched, and the answer names the very
+         column (10 Dec 2026, owner: "ensure even the articles search to
+         work"); "show me her articles" alone still opens the page */
+      if (id === 'articles' && firstText) {
+        var subject = N.tokens(N.normalise(firstText)).filter(function (w) {
+          return !/^(articles?|columns?|writings?|written|write|writes|wrote|essays?|pieces?|lekh|लेख|her|she|hers|smt|shrimati|maneka|sanjay|gandhi|ji|by|about|on|of|the|a|an|any|is|are|there|show|me|find|read|did|does|do|has|have|had|what|which|where|can|i|you|please|pls|say|says|said|tell|give|list|all|some|in|for|to|from|and|or|newspaper|paper|papers)$/.test(w);
+        });
+        if (subject.length) {
+          S.phase = 'menu';
+          return out([msg(t('looking', lang()))], { action: { id: newId('search'), type: 'search', q: subject.join(' ') + ' article', topic: 'articles', question: firstText } });
+        }
+      }
+      /* "can I feed street dogs near my home?": the answer first, in the
+         site's own words (get-involved.html, The card.), then the card
+         (10 Dec 2026, owner: "answer everything perfectly") */
+      if (id === 'caregiver' && firstText && /\b(can|may|allowed|allow|legal|lawful|illegal|ok|okay|right|stop|ban|banned|sakta|sakti|sakte|kya|क्या|सकता|सकती|सकते)\b|\?/i.test(firstText)) {
+        var hiF = lang() === 'hi';
+        return out([
+          msg(hiF ? 'हाँ। सामुदायिक कुत्तों को खाना खिलाना कानूनी है। पशु जन्म नियंत्रण (ABC) नियम 2023 देखभाल करने वालों को मान्यता देते हैं, और अदालतों ने कहा है कि रेज़िडेंट एसोसिएशन इसे रोक नहीं सकती।'
+            : 'Yes. Feeding community dogs is lawful. The Animal Birth Control (ABC) Rules 2023 recognise caregivers, and the courts have held that a resident association cannot stop it.',
+            { links: [{ label: hiF ? 'पूरा पढ़ें: Get Involved' : 'Read more: Get Involved', href: 'get-involved.html#caregiver' }] }),
+          msg(L(PAGES.caregiver.say, lang()), { links: [{ label: L(PAGES.caregiver.title, lang()), href: PAGES.caregiver.href }], chips: [{ label: t('menuChip', lang()), value: '#menu' }] })
+        ]);
+      }
       if (PAGES[id]) {
         var p = PAGES[id];
         return out([msg(L(p.say, lang()), { links: [{ label: L(p.title, lang()), href: p.href }], chips: [{ label: t('menuChip', lang()), value: '#menu' }] })]);
@@ -1933,6 +1958,18 @@
          quotation and not always an answer (owner, 5 Dec 2026: "it is not
          smart yet"); when there is none, the paragraph below, as before. */
       var w = r.written;
+      /* her articles on what was asked: the answer (written, or the best
+         article's own summary) and up to three of them, each opening on its
+         article (10 Dec 2026) */
+      if (r.articles && (r.rows || []).length) {
+        var hiA = lang() === 'hi';
+        var lead = w && w.answer ? String(w.answer)
+          : (hiA ? 'श्रीमती मेनका संजय गांधी ने इस पर लिखा है। ये लेख उनके अख़बारों में छपे, और The Animal Papers में हैं:'
+            : 'Smt. Maneka Sanjay Gandhi has written on this. ' + (r.rows.length === 1 ? 'Her article, as the paper ran it:' : 'Her articles, as the papers ran them:'));
+        S.answered = S.deskQuestion || ''; S.lastSaid = lead.slice(0, 200);
+        return out([msg(lead, { links: r.rows.slice(0, 3).map(function (x) { return { label: x.title, href: String(x.url).replace(/^\//, '') }; }),
+          chips: [chip('articles', lang())].concat(chips) })]);
+      }
       if (w && (w.answer || w.task)) {
         var doIt = w.task && (FLOWS[w.task] || PAGES[w.task] || INFO[w.task]) ? [chip(w.task, lang())] : [];
         if (!w.answer && doIt.length && FLOWS[w.task]) return begin(w.task, S.deskQuestion || '');

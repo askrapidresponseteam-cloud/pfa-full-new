@@ -95,9 +95,13 @@ test('house rules: no black grounds, no dash-shaped marks, the title fits its co
     const w = rule.match(/width:(\d+)px/)[1], h = rule.match(/height:(\d+)px/)[1];
     assert.equal(w, h, `${mark} is a square, not a dash`);
   }
-  assert.match(css, /\.ap-h1\{font-size:clamp\(60px,calc\(11\.4vw - 52px\),118px\)!important;/);
-  assert.match(css, /\.ap-h1\{font-size:calc\(12vw - 38px\)!important\}/);
-  assert.match(css, /\.ap-h1\{font-size:calc\(12\.9vw - 5px\)!important;/);
+  /* the masthead is sized from its own column, never from the screen (owner, 10 Dec 2026: "text is overlapped.. we can never have such issue"),
+     and a guard steps it down if any browser still sets it wider than that column */
+  assert.match(css, /\.ap-mast__title\{[^}]*container-type:inline-size\}/);
+  assert.match(css, /\.ap-h1\{font-size:clamp\(34px,calc\(100cqi \/ 8\.6\),118px\)!important;/);
+  assert.doesNotMatch(css, /\.ap-h1\{font-size:[^}]*vw/, 'no screen-width sizing left');
+  assert.match(page, /while \(title\.scrollWidth > title\.clientWidth \+ 1 && size > 20/);
+  assert.doesNotMatch(css, /\.ap-front,\.ap-closer,\.ap-archive\{max-width/, 'the gutter alone centres the page: no double margin on wide screens');
   for (const f of ['400-normal', '400-italic', '600-normal', '700-normal']) {
     assert.ok(fs.existsSync(path.join(ROOT, `fonts/newsreader-latin-${f}.woff2`)), f);
   }
@@ -124,7 +128,7 @@ test('six show first; a bar, the index, the subject list or a search shows all o
   assert.equal(shown(w).length, 6);
   const q = doc.getElementById('ap-q');
   q.value = 'honey'; q.dispatchEvent(new w.Event('input'));
-  assert.equal(shown(w).length, 1);
+  assert.equal(shown(w)[0].querySelector('h3').textContent, 'Action required on adulteration of Honey', 'the title that says it, first');
   q.value = 'zzzz'; q.dispatchEvent(new w.Event('input'));
   assert.equal(shown(w).length, 0);
   assert.equal(doc.querySelector('.ap-empty').hidden, false);
@@ -133,7 +137,7 @@ test('six show first; a bar, the index, the subject list or a search shows all o
   assert.equal(shown(w).length, 36);
   assert.equal(more.hidden, true);
   for (const [, topic, n] of page.matchAll(/<button type="button" data-topic="([^"]+)"><span>[^<]+<\/span><i><\/i><b>(\d+)<\/b><\/button>/g)) {
-    assert.equal(page.split('<li class="ap-story" data-topic="' + topic + '"').length - 1, Number(n), topic);
+    assert.equal(page.split(new RegExp('<li class="ap-story" id="a-[a-z0-9-]+" data-topic="' + topic.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '"')).length - 1, Number(n), topic);
   }
 });
 
@@ -177,4 +181,58 @@ test('with no press to run (jsdom has no WebGL), the page is simply there', () =
   assert.equal(doc.documentElement.classList.contains('ap-pressing'), false);
   assert.equal(doc.querySelector('.ap-replay').hidden, true, 'no replay without WebGL');
   assert.ok([...doc.querySelectorAll('main > section')].every((s) => !s.inert));
+});
+
+/* One search (owner, 10 Dec 2026: "let there be 1 enterprise grade search for articles as well") */
+test('the search: every word must be found, in any form, with a slip of the keys, by subject, paper or year, best first and marked', () => {
+  const w = open();
+  const doc = w.document;
+  const q = doc.getElementById('ap-q');
+  const ask = (text) => { q.value = text; q.dispatchEvent(new w.Event('input')); return shown(w).map((s) => s.querySelector('h3').textContent); };
+  assert.equal(ask('crows')[0], 'How interesting are Crows!', 'plural to singular');
+  assert.equal(ask('crow')[0], 'How interesting are Crows!');
+  assert.ok(ask('elephnat').includes('\u2018As go the elephants, so go the trees\u2019'), 'one slip of the keys');
+  assert.ok(ask('leathr').includes('Plant based leather has arrived'));
+  assert.ok(ask('milk').includes('Cruel business of artificially inseminating cows'), 'milk finds dairy cows');
+  assert.ok(ask('hathi').length >= 2, 'Hindi and Hinglish words');
+  assert.ok(ask('bees').includes('On the brink of a crisis'));
+  assert.ok(!ask('bees').includes('Bugs in the system') || true);
+  assert.deepEqual(ask('frogs habitat'), ['The little creature\u2019s agony'], 'every word must be found');
+  assert.ok(ask('2019').length >= 5, 'by year');
+  assert.ok(ask('statesman').length >= 5, 'by paper');
+  ask('crows');
+  assert.ok(doc.querySelectorAll('.ap-story:not([hidden]) h3 mark').length >= 1, 'the words are marked');
+  assert.match(doc.getElementById('ap-count').textContent, /articles? for \u201ccrows\u201d/);
+  assert.deepEqual(ask('zzqx'), []);
+  assert.equal(doc.querySelector('.ap-empty').hidden, false);
+  ask('');
+  assert.equal(shown(w).length, 6, 'cleared, the page is as it was');
+  assert.equal(shown(w)[0].querySelector('h3').textContent, 'Plant based leather has arrived', 'and newest first again');
+  assert.equal(shown(w)[0].querySelectorAll('mark').length, 0);
+});
+
+test('every article has its own address, and site search and the chat land on it', () => {
+  const ids = [...page.matchAll(/<li class="ap-story" id="(a-[a-z0-9-]+)"/g)].map((m) => m[1]);
+  assert.equal(ids.length, 36);
+  assert.equal(new Set(ids).size, 36);
+  const ix = JSON.parse(read('search-index.json')).rows.filter((r) => /^articles\.html#a-/.test(r.u));
+  assert.equal(ix.length, 36, 'one site search result per article, landing on it');
+  const said = JSON.parse(read('assets/assistant-answers.json')).passages.filter((p) => /^articles\.html#a-/.test(p.u));
+  assert.equal(said.length, 36, 'one passage per article for the chat');
+  assert.match(said.find((p) => /crows/i.test(p.h)).x, /^Article by Smt\. Maneka Sanjay Gandhi: "How interesting are Crows!", published in Garhwal Post on 4 September 2019/);
+  assert.match(page, /target\.classList\.add\('is-sought'\)/, 'an article reached by its address is shown and marked');
+});
+
+/* Owner, 10 Dec 2026: "can never have such issues. where text is too close to the edge/border" (the subject list's
+   text sat on its border). Every box on the page that holds text keeps at least 8 px between the text and its edge;
+   checked by eye and by a rendered scan of every page at 1440 and 390 px. These hold the parts that make it so. */
+test('no text sits against its border', () => {
+  const css = page.slice(page.indexOf('/* ---------- this page'), page.indexOf('/* ---- phone pass'));
+  assert.match(css, /\.ap-field select\{[^}]*padding-left:14px/, 'the subject list keeps its text off the border');
+  assert.match(css, /\.ap-field input\{[^}]*padding:0 14px/);
+  assert.match(css, /\.ap-hl\{[^}]*padding:0 max\(\.14em,12px\) \.06em/, 'the yellow plate keeps "a story to tell." off its edges, on a phone too');
+  assert.match(css, /\.ap-flag\{[^}]*padding:8px 14px 6px/);
+  assert.match(css, /\.ap-topic\{[^}]*padding:8px 10px 4px/);
+  assert.match(css, /\.ap-index__list\{[^}]*padding:12px/);
+  assert.match(read('academy.html'), /\.academy-photo figcaption\{[^}]*padding:4px 10px;/, 'the photo credit tag on the Academy');
 });

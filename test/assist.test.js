@@ -61,13 +61,13 @@ test('what is sent: the question, the site\'s own paragraphs chosen by the serve
   assert.equal(sent.url, CONFIG.url);
   assert.equal(sent.headers['x-key'], 'secret-key');
   assert.equal(sent.body.model, 'small-model');
-  assert.equal(sent.body.max_tokens, 700);
+  assert.equal(sent.body.max_tokens, 1000);
   assert.equal(sent.body.system, A.SYSTEM);
   const text = sent.body.messages[0].content;
   assert.doesNotMatch(text, /98450|asha@example|PFA-CR-2026/, 'no number, email or reference leaves the server');
   assert.match(text, /\[number\].*\[email\].*\[reference\]/);
   assert.match(text, /PASSAGES:\n\[1\] /);
-  assert.equal((text.match(/^\[\d\] /gm) || []).length, 6, 'six paragraphs');
+  assert.equal((text.match(/^\[\d\] /gm) || []).length, 8, 'eight paragraphs');
   assert.match(text, /laws\.html|Animal law|What the law says/i, 'from the page that answers it');
   assert.match(text, /TASKS:\nreport: /);
   assert.ok(text.length + A.SYSTEM.length < 6500, `lean: ${text.length + A.SYSTEM.length} characters`);
@@ -166,9 +166,9 @@ test('the route: one visitor cannot run it up, and an administrator can see the 
 
 test('in the chat: asked only when its rules and the site had nothing, and it falls back to them when the server has no answer', () => {
   const ui = read('assets/assistant.js');
-  assert.match(ui, /if \(\(people && people\.length\) \|\| !a\.question \|\| assistOff\) return finish\(a\.id, \{ rows: rows, passage: passage, people: people, chat: !!a\.chat \}\);/, 'a person the site names, or no typed question, is answered as it is, and costs nothing');
+  assert.match(ui, /if \(\(people && people\.length\) \|\| !a\.question \|\| assistOff\) return finish\(a\.id, \{ rows: rows, passage: passage, people: people, chat: !!a\.chat, articles: articles \}\);/, 'a person the site names, or no typed question, is answered as it is, and costs nothing');
   assert.match(ui, /fetch\('\/api\/assist', \{ method: 'POST'/);
-  assert.match(ui, /\.catch\(function \(\) \{ clearTimeout\(late\); finish\(a\.id, \{ rows: rows, passage: passage, people: \[\], chat: !!a\.chat \}\); \}\);/, 'and with no answer from the server the chat goes on as before');
+  assert.match(ui, /\.catch\(function \(\) \{ clearTimeout\(late\); finish\(a\.id, \{ rows: rows, passage: passage, people: \[\], chat: !!a\.chat, articles: articles \}\); \}\);/, 'and with no answer from the server the chat goes on as before');
   /* the browser sends the question only: never paragraphs of its own choosing */
   assert.match(ui, /body: JSON\.stringify\(\{ q: a\.question, before: a\.before \|\| '', history: historyNow\(a\.question\) \}\)/);
   require('../assets/assistant-nlu.js');
