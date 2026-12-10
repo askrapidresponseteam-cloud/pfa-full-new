@@ -443,14 +443,16 @@
           }
           return box;
         }
-        /* Said sternly, on every form that asks how to reach the person
-           (owner, 7 Dec 2026: "PFA is not magician to go to people and do
-           stuffs ... frame this is stern way") */
+        /* Said sternly (owner, 7 Dec 2026: "frame this is stern way"), and
+           only where PFA has to reach the person to act: a cruelty report and
+           an inquiry (owner, 10 Dec 2026: "let this appear for inquiries and
+           cruelty reports. we dont need it for donations"). The page asks for
+           it with { warn: true }; every other form goes straight to the check. */
         var offerConfidential = Boolean(opts.confidential);
-        body.appendChild(el('div', { className: 'pfa-pv__warn', role: 'note', 'data-pfa-warning': '' }, [
+        var warn = opts.warn === true;
+        if (warn) body.appendChild(el('div', { className: 'pfa-pv__warn', role: 'note', 'data-pfa-warning': '' }, [
           el('h3', { text: 'Give your real mobile number and email, or nothing happens.' }),
           el('p', { text: 'PFA can act only if we can reach you. With a fake or wrong number or email, no one from PFA can call you to find the place or the animal, no advice or update reaches you, and your submission is closed with nothing done.' }),
-          el('p', { text: 'PFA is not a magician. Our people cannot turn up at an unknown place on the word of someone who cannot be reached.' }),
           el('p', {}, [el('strong', { text: 'A fake or wrong number wastes everyone\u2019s time, and an animal in need of help may not get it in time.' })]),
           el('p', { text: 'People for Animals means people who stand up for animals. Stand behind what you send with your real details. If you are not willing to, do not submit this form.' }),
           offerConfidential ? el('p', { text: 'Worried about being named? Tick \u201cKeep my details confidential\u201d below.' }) : null
@@ -512,8 +514,9 @@
             .catch(function () {});
         }
 
-        /* the hold: nothing closes, changes or sends until it ends */
-        var wait = holdMs();
+        /* the hold: nothing closes, changes or sends until it ends; it is there
+           so the warning is read, so it comes only with the warning */
+        var wait = warn ? holdMs() : 0;
         if (wait > 0) {
           var controls = [send, change, check, secret, closeX].filter(Boolean);
           locked = true;

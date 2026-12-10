@@ -247,8 +247,8 @@ test('every public form loads the preview and asks it before it sends, uploads o
     const b = html.indexOf(then, a);
     assert.ok(a > -1 && b > a, `${page}: ${first} must come before ${then}`);
   };
-  before('report.html', "window.PFAForms.preview(form, { title: 'Check your report", "window.PFAForms.submit('PFA-CR'");
-  before('ask.html', "window.PFAForms.preview(form, { title: 'Check your question", "window.PFAForms.submit('PFA-Q'");
+  before('report.html', "window.PFAForms.preview(form, { warn: true, title: 'Check your report", "window.PFAForms.submit('PFA-CR'");
+  before('ask.html', "window.PFAForms.preview(form, { warn: true, title: 'Check your question", "window.PFAForms.submit('PFA-Q'");
   before('careers.html', "window.PFAForms.preview(form, { title: 'Check your application", "window.PFAForms.submit('PFA-J'");
   before('wall.html', "window.PFAForms.preview(f, { title: 'Check your film", "window.PFAForms.submit('PFA-S'");
   /* since v1.541 the membership is sent by send(), which first sends the

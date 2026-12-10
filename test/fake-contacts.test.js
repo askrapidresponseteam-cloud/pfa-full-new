@@ -152,17 +152,19 @@ function boot(holdMs) {
 const click = (p, el) => el.dispatchEvent(new p.w.MouseEvent('click', { bubbles: true, cancelable: true }));
 const wait = (ms) => new Promise((r) => { setTimeout(r, ms); });
 
-test('the contact step warns sternly and cannot be closed, changed or sent until the hold ends', async () => {
+/* only where PFA has to reach the person to act (owner, 10 Dec 2026: "let this appear for inquiries and cruelty
+   reports. we dont need it for donations. and remove that magician sentence. sounds overly rude") */
+test('on a report or an inquiry the contact step warns sternly and cannot be closed, changed or sent until the hold ends', async () => {
   assert.match(PREVIEW, /var HOLD_MS = 8000;/, 'eight seconds on the site');
   const p = boot(400);
   let result = 'open';
-  p.w.PFAPreview.confirm(p.form, { confidential: true }).then((r) => { result = r; });
+  p.w.PFAPreview.confirm(p.form, { confidential: true, warn: true }).then((r) => { result = r; });
   click(p, p.$$('[data-pfa-preview] button').find((b) => b.textContent === 'Continue'));
   const warn = p.$('[data-pfa-warning]');
   assert.ok(warn, 'the warning is on the contact step');
   const words = warn.textContent;
   assert.match(words, /Give your real mobile number and email, or nothing happens\./);
-  assert.match(words, /PFA is not a magician/);
+  assert.doesNotMatch(words, /magician/i, 'not said: it sounded rude');
   assert.match(words, /wastes everyone.s time, and an animal in need of help may not get it in time/);
   assert.match(words, /People for Animals means people who stand up for animals/);
   assert.doesNotMatch(words, /[\u2013\u2014]/);
@@ -190,12 +192,29 @@ test('the contact step warns sternly and cannot be closed, changed or sent until
   assert.equal(p.w.PFAPreview.takeConfidential(), null);
 });
 
+test('a donation, or any form that does not ask for it, has no warning and no hold', async () => {
+  const p = boot(400);
+  let result = 'open';
+  p.w.PFAPreview.confirm(p.form, { confidential: true }).then((r) => { result = r; });
+  click(p, p.$$('[data-pfa-preview] button').find((b) => b.textContent === 'Continue'));
+  assert.equal(p.$('[data-pfa-warning]'), null, 'no warning');
+  assert.equal(p.$('.pfa-pv__go').disabled, false, 'no hold: it can be sent at once');
+  assert.doesNotMatch(p.$('.pfa-pv__go').textContent, /Read this first/);
+  click(p, p.$$('.pfa-pv__check input').find((i) => !i.hasAttribute('data-pfa-confidential')));
+  click(p, p.$('.pfa-pv__go'));
+  await wait(5);
+  assert.equal(result, true);
+  const pages = ['report.html', 'ask.html'];
+  for (const f of pages) assert.match(read(f), /window\.PFAForms\.preview\(form, \{ warn: true,/, `${f} asks for the warning`);
+  for (const f of ['donate.html', 'get-involved.html', 'careers.html', 'assets/micro.js', 'pfa-forms.js']) assert.doesNotMatch(read(f), /warn: true/, `${f} does not`);
+  assert.match(PREVIEW, /var wait = warn \? holdMs\(\) : 0;/, 'the hold comes only with the warning');
+});
+
 test('the confidential box is offered on the forms sent to PFA, not on payments; untouched it is not set', async () => {
   const p = boot(0);
   let result = 'open';
   p.w.PFAPreview.confirm(p.form, {}).then((r) => { result = r; });
   click(p, p.$$('[data-pfa-preview] button').find((b) => b.textContent === 'Continue'));
-  assert.ok(p.$('[data-pfa-warning]'), 'the warning on a payment too');
   assert.equal(p.$('[data-pfa-confidential]'), null, 'no confidential box where it was not asked for');
   click(p, p.$$('.pfa-pv__check input')[0]);
   click(p, p.$('.pfa-pv__go'));
@@ -257,7 +276,8 @@ test('the chat asks it before the details on a report or a question, warns the s
   assert.deepEqual(FL.FLOWS.report.fields.slice(-4), ['confidential', 'name', 'mobile', 'email']);
   assert.ok(FL.FLOWS.helpdesk.fields.indexOf('confidential') < FL.FLOWS.helpdesk.fields.indexOf('name'));
   const flows = read('assets/assistant-flows.js');
-  assert.match(flows, /A fake or wrong number or email wastes everyone\\'s time, and an animal in need of help may not get it in time\. PFA is not a magician/);
+  assert.match(flows, /A fake or wrong number or email wastes everyone\\'s time, and an animal in need of help may not get it in time\. If you cannot be reached, nothing can be done\./);
+  assert.doesNotMatch(flows, /magician/i);
   assert.match(flows, /if \(RF && RF\.fakeMobile && RF\.fakeMobile\(m\)\) return bad\(RF\.FAKE_MOBILE_MESSAGE/);
   assert.match(flows, /var fe = RE && RE\.fakeEmail \? RE\.fakeEmail\(e\) : null;/);
   /* the chat has the rules wherever it opens */
