@@ -101,6 +101,18 @@ test('the chat finds vet reads and names each read with its credit', () => {
   s.start();
   const o = s.hear('show me the vet reads');
   assert.ok(o.messages.some((m) => (m.links || []).some((l) => l.href === 'vet-reads.html')));
+  /* owner, 11 Dec 2026: "vet reads" must never be taken for "find a vet" */
+  for (const q of ['vet reads', 'vet read', 'what do vets say about heatstroke', 'reads for vets', 'tick articles', 'veterinary articles']) {
+    const t = FL.createSession({ now: () => Date.parse('2026-12-11T06:00:00Z') }); t.start();
+    let r = t.hear(q);
+    /* a question goes to the site search first (and Claude on the live site); with nothing found, the chat still offers Vet reads */
+    if (r.action && r.action.type === 'search') r = t.done(r.action.id, { rows: [] });
+    assert.ok(r.messages.some((m) => (m.links || []).some((l) => l.href === 'vet-reads.html')), q);
+  }
+  for (const q of ['vet near me', 'find a vet']) {
+    const t = FL.createSession({ now: () => Date.parse('2026-12-11T06:00:00Z') }); t.start();
+    assert.match(t.hear(q).messages.map((m) => m.text).join(' '), /PIN code/, q);
+  }
   const { vetReadPassages } = require('../scripts/build-answer-index.js');
   const ps = vetReadPassages(html);
   assert.equal(ps.length, 12);

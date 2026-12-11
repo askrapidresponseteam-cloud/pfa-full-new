@@ -129,10 +129,10 @@
       q.forEach(function (f) { f(T); });
     }
     if (window.PFA_THEATRE && window.PFA_THEATRE.mount) return ready();
-    if (!document.querySelector('link[href^="assets/theatre.css"]')) {
-      var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'assets/theatre.css'; document.head.appendChild(l);
+    if (!document.querySelector('link[href*="assets/theatre.css"]')) {
+      var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/assets/theatre.css'; document.head.appendChild(l);
     }
-    var s = document.createElement('script'); s.src = 'assets/theatre.js'; s.async = true;
+    var s = document.createElement('script'); s.src = '/assets/theatre.js'; s.async = true;
     s.onload = ready; s.onerror = ready;
     document.head.appendChild(s);
   }
@@ -534,11 +534,95 @@
   function part(list, idx, id, title, one, many) {
     if (!idx.length) return '';
     var more = idx.length - FIRST;
-    return '<section class="upd__part" id="' + id + '" aria-labelledby="' + id + '-title"><div class="upd__head"><h2 class="upd__title" id="' + id + '-title">' + esc(title) + '</h2>' +
-      '<p class="upd__count">' + idx.length + ' ' + (idx.length === 1 ? one : many) + '</p></div>' +
+    var band = id === 'videos' ? strip(list, idx) : '';
+    return '<section class="upd__part' + (band ? ' has-strip' : '') + '" id="' + id + '" aria-labelledby="' + id + '-title"><div class="upd__head"><h2 class="upd__title" id="' + id + '-title">' + esc(title) + '</h2>' +
+      '<p class="upd__count">' + idx.length + ' ' + (idx.length === 1 ? one : many) + '</p></div>' + band +
       '<ol class="upd__list" data-n="' + Math.min(idx.length, 3) + '">' + idx.map(function (i, k) { return card(list[i], i, k); }).join('') + '</ol>' +
       (more > 0 ? '<div class="upd__all"><button type="button" class="upd__more" data-all aria-expanded="false"><span class="upd__plus" aria-hidden="true">+</span>' + more + ' more ' + (more === 1 ? one : many) + '</button></div>' : '') +
       '</section>';
+  }
+  /* Videos as a strip on a wide screen (owner, 11 Dec 2026, with a
+     recording of a site whose stories open one at a time across a row:
+     "can the videos appear like this in the newsroom?"). One film lies open
+     across the row, its picture whole (a reel standing tall at the right,
+     a wide film filling the panel), its title, kind, date, words and a
+     Watch button over the same picture blurred; the others wait beside it
+     as narrow blurred slices. Pointing at a slice, moving to it with Tab or
+     pressing it opens it. A picture is never cut: it is shown whole, and
+     the blur fills what is left. On a phone the films are the cards. */
+  function strip(list, idx) {
+    if (idx.length < 2) return '';
+    var panels = idx.map(function (i, k) {
+      var u = list[i], m = u.media || {}, p = poster(u), ps = paras(u.body);
+      var tall = !!m.reel;
+      /* a YouTube film at its own wide shape, without the black bands of
+         its small cover; where a film has no large cover, the small one */
+      var big = !u.photo && m.kind === 'youtube' && p ? 'https://i.ytimg.com/vi/' + m.id + '/maxresdefault.jpg' : '';
+      var fit = big ? ' onload="if(this.naturalWidth&lt;400){this.onload=null;this.src=\'' + esc(p) + '\'}"' : '';
+      return '<li class="upd-strip__panel' + (tall ? ' is-tall' : ' is-wide') + (k === 0 ? ' is-open' : '') + '" data-k="' + k + '" data-id="' + esc(u.id) + '">' +
+        '<span class="upd-strip__blur" aria-hidden="true">' + (p ? '<img src="' + esc(p) + '" alt="" loading="lazy" decoding="async" onerror="' + SWAP + '">' : '') + '</span>' +
+        (p ? '<img class="upd-strip__pic" src="' + esc(big || p) + '" alt="" loading="lazy" decoding="async"' + fit + ' onerror="' + SWAP + '">' : '') +
+        '<button type="button" class="upd-strip__open" aria-expanded="' + (k === 0) + '" aria-label="' + esc('Show: ' + u.title) + '"></button>' +
+        '<div class="upd-strip__words">' +
+          '<h3 class="upd-strip__title">' + esc(u.title) + '</h3>' +
+          '<div class="upd-strip__foot">' +
+            '<p class="upd__meta"><span class="upd__tag" data-kind="' + esc(u.kind) + '">' + esc(u.kindLabel) + '</span><time datetime="' + esc(u.date) + '">' + esc(day(u.date)) + '</time></p>' +
+            (ps.length ? '<div class="upd-strip__body">' + ps.join('') + '</div>' : '') +
+            '<button type="button" class="upd-strip__watch" data-play="' + i + '"><span class="upd__chip">' + PLAY + '</span>' + esc(watchWord(u)) + '</button>' +
+          '</div>' +
+        '</div></li>';
+    }).join('');
+    return '<ol class="upd-strip" style="--n:' + idx.length + '">' + panels + '</ol>';
+  }
+  /* an update asked for by its address or from Latest: when the strip is
+     what is shown, its panel opens and the strip comes into view */
+  var stripOpen = null;
+  function stripShow(id) {
+    var box = feed && feed.querySelector('.upd-strip');
+    if (!box || !box.offsetParent || !stripOpen) return false;
+    var li = box.querySelector('[data-id="' + String(id).replace(/[^\w-]/g, '') + '"]');
+    if (!li) return false;
+    stripOpen(li);
+    setTimeout(function () { try { box.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) { box.scrollIntoView(); } }, 60);
+    return true;
+  }
+  function stripWire(scope) {
+    var box = scope && scope.querySelector('.upd-strip');
+    if (!box) return;
+    var panels = [].slice.call(box.children), t = 0;
+    stripOpen = function (li) { open(li); };
+    function open(li) {
+      if (!li || li.classList.contains('is-open')) return;
+      panels.forEach(function (o) {
+        var on = o === li;
+        o.classList.toggle('is-open', on);
+        o.querySelector('.upd-strip__open').setAttribute('aria-expanded', String(on));
+      });
+    }
+    panels.forEach(function (li) {
+      li.addEventListener('mouseenter', function () { clearTimeout(t); t = setTimeout(function () { open(li); }, 140); });
+      li.addEventListener('mouseleave', function () { clearTimeout(t); });
+      li.querySelector('.upd-strip__open').addEventListener('click', function () { open(li); var w = li.querySelector('.upd-strip__watch'); if (w) setTimeout(function () { try { w.focus({ preventScroll: true }); } catch (e) { w.focus(); } }, 380); });
+      li.addEventListener('focusin', function () { open(li); });
+    });
+  }
+  /* Videos with reels and wide films together (owner, 11 Dec 2026, the
+     NDTV film beside a reel left an empty block under it): reels pair up,
+     two to a row, each standing tall beside its words; a wide film takes a
+     row of its own, lying wide beside its words; a reel left over takes the
+     row with its words beside it. Worked out over what is shown, again when
+     + More shows the rest. */
+  function shapeVideos(scope) {
+    var box = scope && scope.querySelector('#videos .upd__list');
+    if (!box) return;
+    var items = [].slice.call(box.children).filter(function (li) { return !li.hidden; });
+    var reels = items.filter(function (li) { return li.querySelector(':scope > .upd__media--tall'); });
+    items.forEach(function (li) {
+      var tall = reels.indexOf(li) >= 0;
+      li.classList.toggle('upd__item--wide', !tall);
+      li.classList.toggle('upd__item--alone', tall && reels.length % 2 === 1 && li === reels[reels.length - 1]);
+    });
+    box.setAttribute('data-shaped', '');
   }
   function paintFeed(list) {
     if (!feed || !list.length) return;
@@ -551,6 +635,8 @@
       var vids = [], notes = [];
       list.forEach(function (u, i) { (playable(u) || framed(u) ? vids : notes).push(i); });
       feed.innerHTML = part(list, vids, 'videos', 'Videos', 'video', 'videos') + part(list, notes, 'notices', 'Notices', 'notice', 'notices');
+      shapeVideos(feed);
+      stripWire(feed);
       feed.removeAttribute('aria-label');
       if (nav) {
         /* named in the strap in the page's own order: after Top stories, which comes first */
@@ -593,6 +679,7 @@
       if (all) {
         var scope = all.closest('.upd__part') || feed;
         scope.querySelectorAll('[data-later]').forEach(function (li) { li.hidden = false; });
+        shapeVideos(feed);
         sizeFb();
         all.parentNode.hidden = true;
         var next = scope.querySelectorAll('.upd__item')[FIRST];
@@ -612,6 +699,7 @@
     list.forEach(function (u) { markSeen(u.id); });
     /* arrived from the bell: that update, shown and marked */
     var h = /^#u-([\w-]+)$/.exec(location.hash || '');
+    if (h && stripShow(h[1])) h = null;
     if (h) {
       var li = document.getElementById('u-' + h[1]);
       if (li) {
@@ -651,6 +739,7 @@
       var li = document.getElementById('u-' + a.getAttribute('data-latest'));
       if (!li) return;
       e.preventDefault();
+      if (stripShow(a.getAttribute('data-latest'))) return;
       /* an update kept under + More is shown first */
       if (li.hidden) { li.hidden = false; sizeFb(); }
       try { li.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (x) { li.scrollIntoView(); }

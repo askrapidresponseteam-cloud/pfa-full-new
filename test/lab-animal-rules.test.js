@@ -150,9 +150,10 @@ test('the home page has the bell beside Shop; since the appeal closed it holds t
   assert.equal(bell.getAttribute('data-until'), null, 'it stays');
   assert.match(bell.getAttribute('aria-label'), /updates/i, 'a screen reader is told what it opens');
   assert.ok(bell.querySelector('svg'));
-  /* the landing page only */
-  for (const f of fs.readdirSync(ROOT).filter((n) => n.endsWith('.html') && n !== 'index.html')) {
-    assert.doesNotMatch(read(f), /class="pfa-notification"/, `${f} has no bell`);
+  /* on every page since 11 Dec 2026 (owner: "let this appear on all pages"),
+     always right after Shop */
+  for (const f of fs.readdirSync(ROOT).filter((n) => n.endsWith('.html') && /<header class="site"/.test(read(n)))) {
+    assert.ok(new JSDOM(read(f)).window.document.querySelector('header.site .navlinks .shop + .pfa-notification[data-updates="bell"]'), `${f} has the bell after Shop`);
   }
   assert.match(read('assets/chrome.css'), /\.pfa-notification\{/);
 });

@@ -124,7 +124,12 @@ const SKIP = new Set(['submission-collage.html', 'admin.html', 'read.html']);
    button. have it on top like facebook") it is where "From PFA" lives:
    assets/updates.js gives it a red count of what is new and opens the
    latest updates under it, PFA Live first while a show is on or coming.
-   Without the script it is a plain link to the Newsroom's updates. */
+   Without the script it is a plain link to the Newsroom's updates.
+   On every page since 11 Dec 2026 (owner: "let this appear on all pages"):
+   a page whose PAGES entry says alert: false goes without; none does now.
+   Pages other than the home page and the Newsroom do not carry the script,
+   so chrome.js fetches it (and its styles) by their own fingerprint,
+   UPDATES_V, when the bell is on the page. */
 const ALERT = {
   href: 'newsroom.html#from-pfa',
   label: 'Updates from PFA',
@@ -232,7 +237,7 @@ function renderChrome(page) {
     .replace(/<!--[\s\S]*?-->\n?/, '')             // the explanatory comment at the top
     .replace('{{VISIBILITY}}\n', '')               // put back below, after rootify, which would rewrite its selectors
     .replace('{{ANNOUNCE}}\n', announceMarkup(spec.announce))
-    .replace(/[ \t]*\{\{ALERT\}\}\n/, spec.alert ? `      ${alertMarkup()}\n` : '')
+    .replace(/[ \t]*\{\{ALERT\}\}\n/, spec.alert !== false ? `      ${alertMarkup()}\n` : '')
     /* The four top-level items. They are signposts to a section, not the
        page itself, so they take .in-section and never aria-current: a page
        that is its own group's landing page (laws.html under Learn) would
@@ -369,6 +374,20 @@ function assistStamp() {
   ASSIST_FILES.forEach((f) => h.update(fs.readFileSync(path.join(ROOT, 'assets', f))));
   return h.digest('hex').slice(0, 10);
 }
+const UPDATES_FILES = ['updates.js', 'updates.css'];
+function updatesStamp() {
+  const h = crypto.createHash('sha256');
+  UPDATES_FILES.forEach((f) => h.update(fs.readFileSync(path.join(ROOT, 'assets', f))));
+  return h.digest('hex').slice(0, 10);
+}
+function stampUpdates({ check } = {}) {
+  const file = path.join(ROOT, 'assets', 'chrome.js');
+  const current = fs.readFileSync(file, 'utf8');
+  const next = current.replace(/var UPDATES_V = '[a-f0-9]*';/, `var UPDATES_V = '${updatesStamp()}';`);
+  if (next === current) return false;
+  if (!check) fs.writeFileSync(file, next);
+  return true;
+}
 function stampAssistant({ check } = {}) {
   const file = path.join(ROOT, 'assets', 'chrome.js');
   const current = fs.readFileSync(file, 'utf8');
@@ -430,6 +449,7 @@ function run({ check } = {}) {
   const stale = [];
   stampCard({ check }).forEach((s) => stale.push(s));
   if (stampAssistant({ check })) stale.push('assets/chrome.js (the assistant\'s fingerprint)');
+  if (stampUpdates({ check })) stale.push('assets/chrome.js (the bell\'s fingerprint)');
   stampCertificate({ check }).forEach((s) => stale.push(s));
   for (const page of pages()) {
     const file = path.join(ROOT, page);

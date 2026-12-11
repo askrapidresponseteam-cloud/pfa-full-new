@@ -358,7 +358,31 @@ test('videos in the Newsroom share one layout: every reel stands tall, and the f
   assert.match(js, /class="upd__media' \+ \(m\.reel \? ' upd__media--tall' : ''\) \+ '" data-play="/, 'an Instagram reel is tall, as a Facebook reel is');
   assert.match(css, /#videos \.upd__list:not\(\[data-n="1"\]\)\{grid-template-columns:repeat\(2,minmax\(0,1fr\)\)\}/, 'two to a row');
   assert.match(css, /#videos \.upd__list:not\(\[data-n="1"\]\) \.upd__item:has\(> \.upd__media\) > :not\(\.upd__media\)\{grid-column:2\}/, 'the words beside the film, never under it');
-  assert.match(css, /#videos \.upd__list:not\(\[data-n="1"\]\) \.upd__item:not\(\[hidden\]\):last-child:nth-child\(odd\)\{grid-column:1 \/ -1\}/, 'an odd one out leaves no half row empty');
+  assert.match(css, /#videos \.upd__list:not\(\[data-n="1"\]\):not\(\[data-shaped\]\) \.upd__item:not\(\[hidden\]\):last-child:nth-child\(odd\)\{grid-column:1 \/ -1\}/, 'an odd one out leaves no half row empty');
+});
+
+/* owner, 11 Dec 2026: the NDTV film (wide) beside two reels left an empty
+   block under the film; reels pair up, a wide film takes its own row */
+test('reels and wide films together: reels two to a row, a wide film in a row of its own, a reel left over across the row', () => {
+  const { JSDOM } = require('jsdom');
+  const js = fs.readFileSync(path.join(__dirname, '..', 'assets/updates.js'), 'utf8');
+  const css = fs.readFileSync(path.join(__dirname, '..', 'assets/updates.css'), 'utf8');
+  assert.match(css, /#videos \.upd__list\[data-shaped\]:not\(\[data-n="1"\]\)\{grid-auto-flow:row dense\}/);
+  assert.match(css, /\.upd__item--wide\{grid-column:1 \/ -1;/);
+  assert.match(css, /\.upd__item--alone\{grid-column:1 \/ -1;/);
+  const shape = new Function('return ' + /function shapeVideos\(scope\) \{[\s\S]*?\n  \}/.exec(js)[0])();
+  const dom = new JSDOM('<div id="f"><section id="videos"><ol class="upd__list" data-n="3">' +
+    '<li id="a"><button class="upd__media upd__media--tall"></button></li>' +
+    '<li id="b"><button class="upd__media"></button></li>' +
+    '<li id="c"><div class="upd__media upd__media--tall"></div></li></ol></section></div>');
+  const d = dom.window.document;
+  shape(d.getElementById('f'));
+  assert.ok(d.getElementById('b').classList.contains('upd__item--wide'));
+  assert.ok(!d.getElementById('a').classList.contains('upd__item--alone'));
+  assert.ok(!d.getElementById('c').classList.contains('upd__item--alone'));
+  d.getElementById('c').hidden = true;
+  shape(d.getElementById('f'));
+  assert.ok(d.getElementById('a').classList.contains('upd__item--alone'));
 });
 
 /* Hide and show, one update at a time (owner, 10 Dec 2026: "ensure there is
@@ -415,4 +439,19 @@ test('with every update hidden the Newsroom closes up: no Latest box, no Videos 
   assert.match(js, /function paintLatest\(list\) \{\n    if \(!latest \|\| !list\.length\) return;/);
   assert.match(js, /function part\(list, idx, id, title, one, many\) \{\n    if \(!idx\.length\) return '';/, 'an empty part is not drawn');
   assert.match(js, /if \(!x\[2\]\.length \|\| nav\.querySelector/, 'nor named in the strap');
+});
+
+/* owner, 11 Dec 2026, with a recording of stories opening one at a time
+   across a row: "can the videos appear like this in the newsroom?" */
+test('Videos on a wide screen: one film open across the row, the rest as slices; every picture whole; the cards on a phone', () => {
+  const js = fs.readFileSync(path.join(__dirname, '..', 'assets/updates.js'), 'utf8');
+  const css = fs.readFileSync(path.join(__dirname, '..', 'assets/updates.css'), 'utf8');
+  assert.match(js, /var band = id === 'videos' \? strip\(list, idx\) : '';/);
+  assert.match(js, /class="upd-strip__watch" data-play="' \+ i \+ '"/, 'Watch plays in the site\'s own player, as the cards do');
+  assert.match(js, /aria-expanded="' \+ \(k === 0\) \+ '" aria-label="' \+ esc\('Show: ' \+ u\.title\)/, 'each slice opens by keyboard and says what it holds');
+  assert.match(css, /\.upd-strip\{display:none\}\n@media \(min-width:900px\)\{/, 'a phone keeps the cards');
+  assert.match(css, /\.upd__part\.has-strip > \.upd__list,\.upd__part\.has-strip > \.upd__all\{display:none\}/);
+  assert.match(css, /\.upd-strip__pic\{[^}]*object-fit:contain/, 'the picture is never cut');
+  assert.match(css, /\.upd-strip__panel\.is-wide \.upd-strip__words\{width:360px\}/, 'a wide film lies beside its words, never under them');
+  assert.doesNotMatch(css, /\.upd-strip[^{]*\{[^}]*-webkit-line-clamp/, 'no words are cut off');
 });

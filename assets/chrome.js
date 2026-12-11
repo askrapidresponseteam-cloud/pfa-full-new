@@ -1722,7 +1722,7 @@
   if (document.documentElement.hasAttribute('data-no-assist')) return;
   var KEY = 'pfa.assist.v1';
   /* one fingerprint for the five files, written by npm run sync:chrome */
-  var ASSIST_V = '925c9abce2';
+  var ASSIST_V = 'ae4975028e';
   var FILES = ['/assets/field-rules.js', '/assets/assistant-nlu.js', '/assets/assistant-flows.js', '/assets/assistant-units.js', '/assets/india-districts.js', '/assets/assistant.js'].map(function (f) { return f + '?v=' + ASSIST_V; });
   var loading = null;
 
@@ -1842,5 +1842,25 @@
      above hides the button and any open chat at once, and nothing loads. */
   function off() { return document.documentElement.getAttribute('data-choice-assistant') === 'off'; }
 
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount, { once: true }); else mount();
+})();
+
+/* The bell on every page (owner, 11 Dec 2026: "let this appear on all
+   pages"). The home page and the Newsroom carry assets/updates.js; any other
+   page with the bell fetches it and its styles here, by their fingerprint
+   (UPDATES_V, written by scripts/sync-chrome.js), so the bell shows the same
+   count and the same latest updates everywhere. Until it loads, or if it
+   cannot, the bell is a plain link to the Newsroom's updates. */
+(function () {
+  'use strict';
+  var UPDATES_V = '4094f4bd91';
+  function mount() {
+    if (!document.querySelector('[data-updates="bell"]')) return;
+    if (document.querySelector('script[src*="assets/updates.js"]')) return;
+    if (!document.querySelector('link[href*="assets/updates.css"]')) {
+      var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/assets/updates.css?v=' + UPDATES_V; document.head.appendChild(l);
+    }
+    var s = document.createElement('script'); s.src = '/assets/updates.js?v=' + UPDATES_V; s.defer = true; document.body.appendChild(s);
+  }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount, { once: true }); else mount();
 })();

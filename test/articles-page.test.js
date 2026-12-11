@@ -27,7 +27,7 @@ function open() {
 }
 const shown = (w) => [...w.document.querySelectorAll('.ap-story')].filter((s) => !s.hidden);
 
-test('all 36 columns, newest first, each naming its subject, paper and day, opening on the paper\'s page', () => {
+test('all 56 columns, newest first, each naming its subject, paper and day, opening on the paper\'s page', () => {
   const doc = new JSDOM(page).window.document;
   const rows = [...doc.querySelectorAll('.ap-story')].map((li) => ({
     topic: li.getAttribute('data-topic'),
@@ -37,12 +37,12 @@ test('all 36 columns, newest first, each naming its subject, paper and day, open
     date: li.querySelector('.ap-stamp time').getAttribute('datetime'),
     go: li.querySelector('.ap-go')
   }));
-  assert.equal(rows.length, 36);
-  assert.equal(new Set(rows.map((r) => r.title.href)).size, 36, 'no column twice');
+  assert.equal(rows.length, 56);
+  assert.equal(new Set(rows.map((r) => r.title.href)).size, 56, 'no column twice');
   for (const href of ['https://garhwalpost.in/plant-based-leather-has-arrived/', 'https://garhwalpost.in/cruel-business-of-artificially-inseminating-cows/', 'https://kathmandupost.com/opinion/2016/12/25/healthy-eating', 'https://www.thestatesman.com/features/the-useful-house-lizard-1498333272.html']) {
     assert.ok(rows.some((r) => r.title.href === href), href);
   }
-  assert.deepEqual([...new Set(rows.map((r) => r.paper))].sort(), ['Garhwal Post', 'The Kathmandu Post', 'The Statesman']);
+  assert.deepEqual([...new Set(rows.map((r) => r.paper))].sort(), ['Garhwal Post', 'The Kathmandu Post', 'The Statesman', 'ThePrint']);
   rows.forEach((r) => {
     assert.equal(r.kicker, r.topic);
     assert.equal(r.go.href, r.title.href);
@@ -51,7 +51,7 @@ test('all 36 columns, newest first, each naming its subject, paper and day, open
       assert.equal(a.getAttribute('target'), '_blank');
       assert.equal(a.getAttribute('rel'), 'noopener');
     }
-    assert.match(r.title.href, /^https:\/\/(garhwalpost\.in|kathmandupost\.com|www\.thestatesman\.com)\//);
+    assert.match(r.title.href, /^https:\/\/(garhwalpost\.in|kathmandupost\.com|www\.thestatesman\.com|theprint\.in)\//);
   });
   const dates = rows.map((r) => r.date);
   assert.deepEqual(dates, dates.slice().sort().reverse(), 'newest first');
@@ -115,7 +115,7 @@ test('six show first; a bar, the index, the subject list or a search shows all o
   const more = doc.querySelector('.ap-morebtn');
   assert.equal(shown(w).length, 6);
   assert.equal(more.hidden, false);
-  assert.equal(count(), '36 articles · All subjects');
+  assert.equal(count(), '56 articles · All subjects');
   doc.querySelector('.ap-plate[data-topic="Birds"]').click();
   assert.equal(shown(w).length, 4);
   assert.ok(shown(w).every((s) => s.getAttribute('data-topic') === 'Birds'));
@@ -123,7 +123,7 @@ test('six show first; a bar, the index, the subject list or a search shows all o
   assert.equal(more.hidden, true);
   assert.equal(doc.querySelector('.ap-plate[data-topic="Birds"]').getAttribute('aria-pressed'), 'true');
   doc.querySelector('.ap-index__list button[data-topic="Coexistence"]').click();
-  assert.equal(count(), '1 article · Coexistence');
+  assert.equal(count(), '4 articles · Coexistence');
   doc.querySelector('.ap-clear').click();
   assert.equal(shown(w).length, 6);
   const q = doc.getElementById('ap-q');
@@ -134,7 +134,7 @@ test('six show first; a bar, the index, the subject list or a search shows all o
   assert.equal(doc.querySelector('.ap-empty').hidden, false);
   doc.querySelector('.ap-clear').click();
   more.click();
-  assert.equal(shown(w).length, 36);
+  assert.equal(shown(w).length, 56);
   assert.equal(more.hidden, true);
   for (const [, topic, n] of page.matchAll(/<button type="button" data-topic="([^"]+)"><span>[^<]+<\/span><i><\/i><b>(\d+)<\/b><\/button>/g)) {
     assert.equal(page.split(new RegExp('<li class="ap-story" id="a-[a-z0-9-]+" data-topic="' + topic.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '"')).length - 1, Number(n), topic);
@@ -213,12 +213,12 @@ test('the search: every word must be found, in any form, with a slip of the keys
 
 test('every article has its own address, and site search and the chat land on it', () => {
   const ids = [...page.matchAll(/<li class="ap-story" id="(a-[a-z0-9-]+)"/g)].map((m) => m[1]);
-  assert.equal(ids.length, 36);
-  assert.equal(new Set(ids).size, 36);
+  assert.equal(ids.length, 56);
+  assert.equal(new Set(ids).size, 56);
   const ix = JSON.parse(read('search-index.json')).rows.filter((r) => /^articles\.html#a-/.test(r.u));
-  assert.equal(ix.length, 36, 'one site search result per article, landing on it');
+  assert.equal(ix.length, 56, 'one site search result per article, landing on it');
   const said = JSON.parse(read('assets/assistant-answers.json')).passages.filter((p) => /^articles\.html#a-/.test(p.u));
-  assert.equal(said.length, 36, 'one passage per article for the chat');
+  assert.equal(said.length, 56, 'one passage per article for the chat');
   assert.match(said.find((p) => /crows/i.test(p.h)).x, /^Article by Smt\. Maneka Sanjay Gandhi: "How interesting are Crows!", published in Garhwal Post on 4 September 2019/);
   assert.match(page, /target\.classList\.add\('is-sought'\)/, 'an article reached by its address is shown and marked');
 });
