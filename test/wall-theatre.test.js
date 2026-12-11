@@ -220,11 +220,15 @@ test('previous and next: buttons, shift-arrows, N and P, the strip, and wrapping
 test('the Sound toggle, M and the arrow keys agree, and the choice is kept', () => {
   const p = page();
   openOnFile(p);
-  assert.equal(p.video.muted, true, 'a film starts muted, as browsers require for autoplay');
-  assert.equal(p.$('#thOff').classList.contains('on'), true, 'the toggle reads Off');
+  /* owner, 11 Dec 2026: "when video starts, by default let the audio be on" */
+  assert.equal(p.video.muted, false, 'a film starts with sound');
+  assert.equal(p.$('#thOn').classList.contains('on'), true, 'the toggle reads On');
+  p.$('#thSound').click();
+  assert.equal(p.video.muted, true);
+  assert.equal(p.$('#thOff').classList.contains('on'), true, 'and now Off');
   p.$('#thSound').click();
   assert.equal(p.video.muted, false);
-  assert.equal(p.$('#thOn').classList.contains('on'), true, 'and now On');
+  assert.equal(p.$('#thOn').classList.contains('on'), true, 'and On again');
   assert.equal(p.$('#thSound').getAttribute('aria-pressed'), 'true');
   p.key('m'); assert.equal(p.video.muted, true);
   p.$('#thSound').click(); assert.equal(p.video.muted, false);
@@ -395,7 +399,7 @@ test('an interrupted play is left alone: only a blocked autoplay is retried mute
      would silence films nobody asked to silence. */
   const p = page();
   const i = openOnFile(p);
-  p.$('#thSound').click();
+  /* sound is on from the start (11 Dec 2026) */
   let tries = 0;
   p.video.play = function () {
     tries += 1;
@@ -928,8 +932,8 @@ test('a film blocked for having sound on starts muted rather than not at all', (
   const p = page();
   const i = openOnFile(p);
   /* Sound on, the way a returning visitor arrives: the choice is remembered,
-     so the next film is loaded unmuted and a mobile browser refuses it. */
-  p.$('#thSound').click();
+     so the next film is loaded unmuted and a mobile browser refuses it.
+     Since 11 Dec 2026 every film starts with sound in any case. */
   assert.equal(p.$('#thSound').getAttribute('aria-pressed'), 'true', 'sound is on before the film loads');
   let tries = 0;
   p.video.play = function () {

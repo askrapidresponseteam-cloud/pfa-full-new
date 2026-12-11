@@ -249,6 +249,18 @@
   opacity:0;transform:translateY(6px);pointer-events:none;transition:opacity .2s,transform .2s,bottom .45s cubic-bezier(.2,.7,.2,1)}
 .th-toast.show{opacity:1;transform:none}
 .th-toast[hidden]{display:none}
+/* A frame from the film itself, over the embed until the film plays (11 Dec 2026) */
+#theatre .th-cover{position:absolute;inset:0;z-index:1;width:100%;height:100%;object-fit:contain;background:#000;pointer-events:none}
+#theatre .th-cover[hidden]{display:none}
+/* Tap for sound: one large button in the middle of the stage when a browser
+   held the sound back (11 Dec 2026) */
+#theatre .th-ask{position:absolute;left:50%;top:50%;z-index:8;transform:translate(-50%,-50%);display:inline-flex;align-items:center;gap:14px;min-height:64px;padding:0 30px 0 24px;border:0;border-radius:999px;background:#fff;color:#111;font:inherit;font-size:15px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;white-space:nowrap;cursor:pointer;box-shadow:0 10px 40px rgba(0,0,0,.45);animation:th-ask-in .35s ease-out}
+#theatre .th-ask svg{width:26px;height:26px;flex:none}
+#theatre .th-ask:hover{transform:translate(-50%,-50%) scale(1.04)}
+#theatre .th-ask:focus-visible{outline:3px solid #fff;outline-offset:4px}
+#theatre .th-ask[hidden]{display:none}
+@keyframes th-ask-in{from{opacity:0;transform:translate(-50%,-44%)}to{opacity:1;transform:translate(-50%,-50%)}}
+@media (prefers-reduced-motion:reduce){#theatre .th-ask{animation:none}}
 .tile .prog{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(255,255,255,.3)}
 .tile .prog i{display:block;height:100%;background:#fff}
 @media (max-width:860px){

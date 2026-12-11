@@ -89,12 +89,21 @@
     var m = u.media || {};
     if (u.noPicture) return '';
     if (u.photo) return u.photo;
-    if (m.kind === 'youtube') return 'https://i.ytimg.com/vi/' + m.id + '/hqdefault.jpg';
+    /* a frame from the film itself, a quarter of the way in, not the
+       channel's designed thumbnail (owner, 11 Dec 2026: "use frame from the
+       actual yt video not some made up frame") */
+    if (m.kind === 'youtube') return 'https://i.ytimg.com/vi/' + m.id + '/maxres1.jpg';
     if (m.kind === 'mux') return 'https://image.mux.com/' + m.id + '/thumbnail.webp?time=8&width=960';
     return '';
   }
+  /* each update's own address: the Newsroom, opened straight into it */
+  function watchLink(u) { return location.origin + '/newsroom.html#watch-' + u.id; }
+  document.addEventListener('load', function (e) {
+    var im = e.target;
+    if (im && im.tagName === 'IMG' && im.naturalWidth < 400 && /i\.ytimg\.com\/vi\/[\w-]+\/maxres1\.jpg$/.test(im.src)) im.src = im.src.replace(/maxres1\.jpg$/, 'mq1.jpg');
+  }, true);
   function film(u) {
-    var m = u.media || {}, f = { wall: 'long', title: u.title, credit: 'People for Animals · ' + day(u.date) };
+    var m = u.media || {}, f = { wall: 'long', title: u.title, credit: 'People for Animals · ' + day(u.date), link: watchLink(u), hash: 'watch-' + u.id };
     if (m.kind === 'youtube') f.yt = m.id;
     else if (m.kind === 'vimeo') f.vimeo = m.id;
     else if (m.kind === 'file') f.src = m.url;
@@ -132,18 +141,19 @@
     if (!document.querySelector('link[href*="assets/theatre.css"]')) {
       var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/assets/theatre.css'; document.head.appendChild(l);
     }
-    var s = document.createElement('script'); s.src = '/assets/theatre.js'; s.async = true;
+    var s = document.createElement('script'); s.src = '/assets/theatre.js'; s.async = true; s.setAttribute('data-lazy', '');
     s.onload = ready; s.onerror = ready;
     document.head.appendChild(s);
   }
-  function play(u, from) {
+  function play(u, from, at) {
     markSeen(u.id);
     var m = u.media || {};
-    if (framed(u)) return insta(u, from);
-    if (!playable(u)) return;
+    if (framed(u)) { insta(u, from); arrived(); return; }
+    if (!playable(u)) { arrived(); return; }
     var i = LIST.filter(playable).indexOf(u);
     withTheatre(function (t) {
-      if (t) { t.open(i, 'long'); return; }
+      if (t) { t.open(i, 'long', at > 0 ? at : undefined); arrived(); return; }
+      arrived();
       /* no player (the script did not load): the film where it lives */
       var link = m.kind === 'youtube' ? 'https://www.youtube.com/watch?v=' + m.id : m.kind === 'vimeo' ? 'https://vimeo.com/' + m.id : m.kind === 'file' ? m.url : '';
       if (link) window.open(link, '_blank', 'noopener');
@@ -555,13 +565,9 @@
     var panels = idx.map(function (i, k) {
       var u = list[i], m = u.media || {}, p = poster(u), ps = paras(u.body);
       var tall = !!m.reel;
-      /* a YouTube film at its own wide shape, without the black bands of
-         its small cover; where a film has no large cover, the small one */
-      var big = !u.photo && m.kind === 'youtube' && p ? 'https://i.ytimg.com/vi/' + m.id + '/maxresdefault.jpg' : '';
-      var fit = big ? ' onload="if(this.naturalWidth&lt;400){this.onload=null;this.src=\'' + esc(p) + '\'}"' : '';
       return '<li class="upd-strip__panel' + (tall ? ' is-tall' : ' is-wide') + (k === 0 ? ' is-open' : '') + '" data-k="' + k + '" data-id="' + esc(u.id) + '">' +
         '<span class="upd-strip__blur" aria-hidden="true">' + (p ? '<img src="' + esc(p) + '" alt="" loading="lazy" decoding="async" onerror="' + SWAP + '">' : '') + '</span>' +
-        (p ? '<img class="upd-strip__pic" src="' + esc(big || p) + '" alt="" loading="lazy" decoding="async"' + fit + ' onerror="' + SWAP + '">' : '') +
+        (p ? '<img class="upd-strip__pic" src="' + esc(p) + '" alt="" loading="lazy" decoding="async" onerror="' + SWAP + '">' : '') +
         '<button type="button" class="upd-strip__open" aria-expanded="' + (k === 0) + '" aria-label="' + esc('Show: ' + u.title) + '"></button>' +
         '<div class="upd-strip__words">' +
           '<h3 class="upd-strip__title">' + esc(u.title) + '</h3>' +
@@ -712,12 +718,48 @@
 
   var api = '/api/updates';
   fetch(api, { credentials: 'omit' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
-    if (!d) return;
+    if (!d) { arrived(); return; }
     LIST = onePicEach(Array.isArray(d.updates) ? d.updates.filter(function (u) { return u && u.id && u.title; }) : []);
     paintBell(LIST, d.live || null);
     paintFeed(LIST);
     paintLatest(LIST);
-  }).catch(function () { /* the page stays as it was */ });
+    arrive();
+  }).catch(function () { /* the page stays as it was */ arrived(); });
+
+  /* A film's own link plays it (owner, 11 Dec 2026: "the url should
+     actually play the video"): newsroom.html#watch-<id>, with ?t=95 for a
+     moment in it, opens straight into the film, on any page with the bell.
+     A link copied before films had their own addresses, #theatre-long?f=2
+     on a page with no film wall of its own, plays the second film from PFA. */
+  function arrive() {
+    var h = location.hash || '';
+    var w = /^#watch-([\w-]+)(?:\?t=(\d+))?$/.exec(h);
+    if (w) {
+      var u = LIST.filter(function (x) { return x.id === w[1]; })[0];
+      if (u) play(u, null, Number(w[2]) || 0); else arrived();
+      return;
+    }
+    var o = /^#theatre-long\?f=(\d+)(?:&t=(\d+))?$/.exec(h);
+    if (o && !document.querySelector('script[src*="assets/theatre.js"]:not([data-lazy])')) {
+      /* counted oldest first, so a link copied when there was one film keeps
+         naming that film however many are added after it */
+      var films = LIST.filter(playable).slice().sort(function (a, b) { return String(a.date).localeCompare(String(b.date)) || String(a.id).localeCompare(String(b.id)); });
+      var f = films[Number(o[1]) - 1];
+      if (!f) { arrived(); return; }
+      /* played where it was opened, at once, with no second page to load
+         (the home page stays hidden behind the film); the address becomes
+         the film's own first, so the player, when it mounts, does not also
+         read the old one */
+      try { history.replaceState(null, '', location.pathname + location.search + '#watch-' + f.id); } catch (e) {}
+      play(f, null, Number(o[2]) || 0);
+      return;
+    }
+    arrived();
+  }
+  /* the page behind a film's link stays hidden until the film is on the
+     screen (html.pfa-arriving, set in the page's head) */
+  function arrived() { document.documentElement.classList.remove('pfa-arriving'); }
+  window.addEventListener('hashchange', function () { if (/^#watch-/.test(location.hash || '') && LIST.length) arrive(); });
 
   /* The Newsroom's narrow box beside Top stories (29 Nov 2026, owner: "can
      it be arranged neatly like this", of Google News): the latest from PFA

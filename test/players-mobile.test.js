@@ -109,7 +109,8 @@ test('the theatre carries its own toast, inside the dialog, and that is where it
   const i = list.findIndex((it) => it.src);
   p.t.open(i, 'long');
   p.meta(300);
-  p.$('#thSound').click();
+  /* every film opens with sound since 11 Dec 2026; only a muted start needs the tap */
+  if (p.$('#thSound').getAttribute('aria-pressed') !== 'true') p.$('#thSound').click();
   p.video.play = function () {
     if (!this.muted) return Promise.reject(new p.w.DOMException('blocked', 'NotAllowedError'));
     this._paused = false; this.dispatchEvent(new p.w.Event('play')); return Promise.resolve();

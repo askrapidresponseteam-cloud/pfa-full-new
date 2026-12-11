@@ -217,7 +217,25 @@
        top bar, where it always was. M is its key, the up and down arrows
        trim the level, and a driven YouTube embed opens bare below so its own
        volume never sits beside this one. */
+    /* When a browser holds the sound back (a link opened cold, before any
+       tap on the page), the film plays muted and one large button in the
+       middle of the screen asks for the one tap that brings the sound in,
+       so nobody watches a silent film without knowing why (owner, 11 Dec
+       2026: "when video starts, by default let the audio be on"). */
+    var askBtn = null;
+    function askSound(){
+      if (!askBtn){
+        askBtn = document.createElement('button');
+        askBtn.type = 'button'; askBtn.className = 'th-ask';
+        askBtn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 9v6h4l5 4V5L7 9H3z"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M16 8.5a5 5 0 0 1 0 7M18.8 6a8.5 8.5 0 0 1 0 12"/></svg><span>Tap for sound</span>';
+        askBtn.addEventListener('click', function(e){ e.stopPropagation(); setSound(true); });
+        th.appendChild(askBtn);
+      }
+      askBtn.hidden = false;
+      try { askBtn.focus({ preventScroll: true }); } catch (e) {}
+    }
     function setSound(on){
+      if (on && askBtn) askBtn.hidden = true;
       P.setMute(!on);
       $('#thOff').classList.toggle('on', !on); $('#thOn').classList.toggle('on', on);
       $('#thSound').setAttribute('aria-pressed', String(on));
@@ -358,6 +376,38 @@
       });
       return ytApi;
     }
+    /* A frame from the film itself on the stage until the film is playing
+       (owner, 11 Dec 2026: "use frame from the actual yt video not some made
+       up frame before playing"). A YouTube embed shows the channel's
+       designed thumbnail until it starts; this covers it with a real frame
+       of the film (the film's own poster, or YouTube's frame from a quarter
+       of the way in) and goes as soon as the film moves. */
+    var coverEl = null, coverT = 0;
+    function cover(it){
+      clearTimeout(coverT);
+      if (!it || !it.yt){ if (coverEl) coverEl.hidden = true; return; }
+      if (!coverEl){
+        coverEl = document.createElement('img');
+        coverEl.className = 'th-cover'; coverEl.alt = ''; coverEl.decoding = 'async';
+        coverEl.addEventListener('load', function(){
+          /* no large frame for this film: YouTube's small one, still a real frame */
+          if (coverEl.naturalWidth < 400 && /\/maxres1\.jpg$/.test(coverEl.src)) coverEl.src = coverEl.src.replace(/maxres1\.jpg$/, 'mq1.jpg');
+        });
+      }
+      coverEl.src = it.poster || 'https://i.ytimg.com/vi/' + it.yt + '/maxres1.jpg';
+      coverEl.hidden = false;
+      stage.appendChild(coverEl);
+      /* if the player never reports (its script blocked), the frame steps aside */
+      coverT = setTimeout(function(){ if (coverEl) coverEl.hidden = true; }, 12000);
+    }
+    function uncover(){ clearTimeout(coverT); if (coverEl) coverEl.hidden = true; }
+    function heldBack(handle){
+      if (muted) return;
+      try { handle.player.mute(); handle.player.playVideo(); } catch (e) {}
+      setSound(false);
+      askSound();
+      say('Started with sound off. Tap for sound to turn it on.');
+    }
     function attachYt(frame, filmIndex){
       loadYtApi().then(function(ok){
         if (!ok || frame !== iframe || filmIndex !== cur) return;
@@ -385,17 +435,27 @@
               try { if (muted) handle.player.mute(); else { handle.player.unMute(); handle.player.setVolume(Math.round(volume * 100)); } } catch (e) {}
               try { if (rate !== 1) handle.player.setPlaybackRate(rate); } catch (e) {}
               poll(); paintPlay(); tick();
+              /* Opened with sound and still not started a moment later: the
+                 browser held it back for want of a tap. Start it muted and
+                 say so, rather than leave a still frame. */
+              if (!muted) setTimeout(function(){
+                if (frame !== iframe || handle.playing) return;
+                var st = -1; try { st = handle.player.getPlayerState(); } catch (e) {}
+                if (st === -1 || st === 5) heldBack(handle);
+              }, 2500);
             },
+            onAutoplayBlocked: function(){ if (frame === iframe) heldBack(handle); },
             onStateChange: function(e){
               if (frame !== iframe) return;
               var S = window.YT.PlayerState;
               handle.playing = e.data === S.PLAYING;
+              if (handle.playing) uncover();
               $('#thSpin').hidden = e.data !== S.BUFFERING;
               if (e.data === S.ENDED) onEnded();
               else paintPlay();
               poll(); tick();
             },
-            onError: function(){ if (frame === iframe) showError(); }
+            onError: function(){ if (frame === iframe) { uncover(); showError(); } }
           }
         });
         function poll(){
@@ -523,8 +583,14 @@
        link can be copied and a link can be opened. #theatre-long?f=3&t=95 is
        film 3 of the long wall at 1:35. Written with replaceState: changing
        film must not leave a history entry per film behind the Back button. */
+    /* A film that carries its own address (an update from PFA: owner,
+       11 Dec 2026, "the url should actually play the video ... and that url
+       should not end up on pfa landing page") is written and shared by that
+       address, which opens the Newsroom straight into the film, whatever
+       page it was played on and however the list has grown since. */
     function writeHash(){
-      try { history.replaceState(null, '', location.pathname + location.search + '#theatre-' + WHICH + '?f=' + (cur + 1)); } catch (e) {}
+      var it = LIST[cur] || {};
+      try { history.replaceState(null, '', location.pathname + location.search + '#' + (it.hash ? it.hash : 'theatre-' + WHICH + '?f=' + (cur + 1))); } catch (e) {}
     }
     function parseHash(h){
       var m = /^#theatre(?:-(long|short))?(?:\?(.*))?$/.exec(h || '');
@@ -533,7 +599,8 @@
       return { which: m[1] || 'long', f: Math.max(0, (parseInt(q.f, 10) || 1) - 1), t: Math.max(0, Math.floor(Number(q.t) || 0)) };
     }
     function shareLink(){
-      var c = clock();
+      var c = clock(), it = LIST[cur] || {};
+      if (it.link) return it.link + (c.known && c.t > 3 ? '?t=' + Math.floor(c.t) : '');
       return location.origin + location.pathname + '#theatre-' + WHICH + '?f=' + (cur + 1) + (c.known && c.t > 3 ? '&t=' + Math.floor(c.t) : '');
     }
 
@@ -568,6 +635,7 @@
       $('#thSpin').hidden = true;
       $('#thShield').hidden = true;
       if (iframe){ iframe.remove(); iframe = null; }
+      cover(it);
       $('#thIdx').textContent = pad(i + 1);
       $('#thTitle').textContent = it.title + (it.credit ? ' | ' + it.credit : '');
       Array.prototype.forEach.call(strip.children, function(b, k){ b.classList.toggle('is-now', k === i); });
@@ -626,7 +694,7 @@
           video.muted = true;
           var again = video.play();
           if (again && again.then) again.then(function(){
-            setSound(false); paintPlay(); say('Started with sound off. Tap Sound to turn it on.');
+            setSound(false); paintPlay(); askSound(); say('Started with sound off. Tap for sound to turn it on.');
           }).catch(function(){ video.muted = muted; paintPlay(); });
           else { setSound(false); paintPlay(); }
         });
@@ -891,7 +959,12 @@
          it muted and says so. The one exception is a YouTube film on an
          iPhone, which will not start at all unmuted: it starts muted, with
          the Sound control showing. */
-      if (phone() && muted){
+      /* Every film opens with sound (owner, 11 Dec 2026: "when video starts,
+         by default let the audio be on"), on a computer as on a phone. A
+         browser that will not start a film with sound on its own (a link
+         opened cold, with no tap on the page yet) is caught where the film
+         loads: it starts muted and says Tap Sound to turn it on. */
+      if (muted){
         var film = LIST[i || 0] || {};
         var ios = /iP(hone|ad|od)/.test(navigator.userAgent || '') || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
         if (film.src || !ios){
@@ -905,6 +978,8 @@
       $('#thClose').focus();
     }
     function close(){
+      if (askBtn) askBtn.hidden = true;
+      uncover();
       var was = clock(); if (was.known && LIST[cur]) saveProg(LIST[cur], was.t, was.d);
       card(null); $('#thHelp').hidden = true;
       if (isFull()) try { fullscreen(); } catch (e) {}
@@ -912,7 +987,7 @@
       clearTimeout(restT); restCursor(false);
       th.classList.remove('open'); th.hidden = true; document.body.classList.remove('theatre-lock'); wasOpen = false;
       video.pause(); if (iframe){ iframe.remove(); iframe = null; } yt = null;
-      if (/^#theatre/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search);
+      if (/^#(theatre|watch-)/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search);
       if (window.PFA_CHROME && PFA_CHROME.recolourCursor) PFA_CHROME.recolourCursor();
       if (lastFocus && lastFocus.focus) lastFocus.focus();
     }

@@ -455,3 +455,52 @@ test('Videos on a wide screen: one film open across the row, the rest as slices;
   assert.match(css, /\.upd-strip__panel\.is-wide \.upd-strip__words\{width:360px\}/, 'a wide film lies beside its words, never under them');
   assert.doesNotMatch(css, /\.upd-strip[^{]*\{[^}]*-webkit-line-clamp/, 'no words are cut off');
 });
+
+/* owner, 11 Dec 2026: "the url should actually play the video.. and when
+   video starts, by default let the audio be on. and that url should not end
+   up on pfa landing page." */
+test('a film from PFA has its own link, the Newsroom opened straight into it, and starts with sound', () => {
+  const js = fs.readFileSync(path.join(__dirname, '..', 'assets/updates.js'), 'utf8');
+  const th = fs.readFileSync(path.join(__dirname, '..', 'assets/theatre.js'), 'utf8');
+  assert.match(js, /function watchLink\(u\) \{ return location\.origin \+ '\/newsroom\.html#watch-' \+ u\.id; \}/, 'the link is the Newsroom, never the landing page');
+  assert.match(js, /link: watchLink\(u\), hash: 'watch-' \+ u\.id/);
+  assert.match(th, /if \(it\.link\) return it\.link \+ \(c\.known && c\.t > 3 \? '\?t=' \+ Math\.floor\(c\.t\) : ''\);/, 'Copy link copies that link, with the moment');
+  assert.match(js, /var w = \/\^#watch-\(\[\\w-\]\+\)\(\?:\\\?t=\(\\d\+\)\)\?\$\/\.exec\(h\);/, 'the link plays the film when it is opened');
+  assert.match(js, /if \(u\) play\(u, null, Number\(w\[2\]\) \|\| 0\); else arrived\(\);/);
+  assert.match(th, /\/\* Every film opens with sound[\s\S]{0,400}if \(muted\)\{/, 'every film opens with sound');
+  assert.match(th, /onAutoplayBlocked: function\(\)\{ if \(frame === iframe\) heldBack\(handle\); \}/, 'a browser that holds sound back still plays it, muted, and says so');
+  assert.match(th, /if \(\/\^#\(theatre\|watch-\)\/\.test\(location\.hash\)\)/, 'closing takes the film address off the page');
+  /* a link opened cold: one large button asks for the tap that brings the sound in */
+  assert.match(th, /function askSound\(\)\{[\s\S]{0,600}Tap for sound/);
+  assert.match(th, /setSound\(false\);\n      askSound\(\);/, 'a YouTube film held back asks for sound');
+  assert.match(th, /setSound\(false\); paintPlay\(\); askSound\(\);/, 'and so does a film of PFA\'s own');
+  assert.match(th, /function setSound\(on\)\{\n      if \(on && askBtn\) askBtn\.hidden = true;/);
+  /* the link copied before films had addresses (shared on 11 Dec 2026,
+     peopleforanimalsindia.org/#theatre-long?f=1) plays that film at once
+     where it is opened, under its own address, counted oldest first; the
+     page behind stays dark until the film is on the screen */
+  assert.doesNotMatch(js, /location\.replace\(/, 'no second page to load first');
+  assert.match(js, /history\.replaceState\(null, '', location\.pathname \+ location\.search \+ '#watch-' \+ f\.id\); \} catch \(e\) \{\}\n      play\(f, null, Number\(o\[2\]\) \|\| 0\);/);
+  for (const page of ['index.html', 'newsroom.html']) {
+    const html = fs.readFileSync(path.join(__dirname, '..', page), 'utf8');
+    const head = html.slice(0, html.indexOf('</head>'));
+    assert.match(head, /<script id="pfa-arriving">[^<]*watch-\[\\w-\]\+\|theatre-long[^<]*classList\.add\('pfa-arriving'\)[^<]*setTimeout/, page + ' stays dark behind a film link until the film is up');
+    assert.match(head, /html\.pfa-arriving body::before\{[^}]*position:fixed;inset:0/);
+  }
+  assert.match(js, /t\.open\(i, 'long', at > 0 \? at : undefined\); arrived\(\);/, 'lifted once the film is on the screen');
+  assert.match(js, /LIST\.filter\(playable\)\.slice\(\)\.sort\(function \(a, b\) \{ return String\(a\.date\)\.localeCompare\(String\(b\.date\)\)/);
+});
+
+/* owner, 11 Dec 2026: "use frame from the actual yt video not some made up
+   frame before playing" */
+test('a YouTube film is shown by a frame from the film itself, not the channel\'s designed thumbnail, before it plays', () => {
+  const js = fs.readFileSync(path.join(__dirname, '..', 'assets/updates.js'), 'utf8');
+  const th = fs.readFileSync(path.join(__dirname, '..', 'assets/theatre.js'), 'utf8');
+  const css = fs.readFileSync(path.join(__dirname, '..', 'assets/theatre.css'), 'utf8');
+  assert.match(js, /if \(m\.kind === 'youtube'\) return 'https:\/\/i\.ytimg\.com\/vi\/' \+ m\.id \+ '\/maxres1\.jpg';/);
+  assert.doesNotMatch(js, /hqdefault|maxresdefault/, 'the designed thumbnail is never used');
+  assert.match(js, /maxres1\\\.jpg\$\/\.test\(im\.src\)\) im\.src = im\.src\.replace\(\/maxres1\\\.jpg\$\/, 'mq1\.jpg'\)/, 'a film without a large frame gets the small real one');
+  assert.match(th, /coverEl\.src = it\.poster \|\| 'https:\/\/i\.ytimg\.com\/vi\/' \+ it\.yt \+ '\/maxres1\.jpg';/, 'the stage shows that frame until the film plays');
+  assert.match(th, /if \(handle\.playing\) uncover\(\);/);
+  assert.match(css, /#theatre \.th-cover\{position:absolute;inset:0;z-index:1;[^}]*object-fit:contain;[^}]*pointer-events:none\}/);
+});
