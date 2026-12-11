@@ -218,6 +218,23 @@
    ]
   },
   {
+   "id": "vet-reads",
+   "file": "vet-reads.html",
+   "title": "Vet reads",
+   "group": "Learn",
+   "menu": "Vet reads",
+   "modules": [
+    {
+     "id": "top",
+     "label": "Vet reads."
+    },
+    {
+     "id": "reads",
+     "label": "Vet reads, newest first"
+    }
+   ]
+  },
+  {
    "id": "academy",
    "file": "academy.html",
    "title": "Academy",
@@ -1696,6 +1713,20 @@
    "a-four-legged-warriors": "collection",
    "a-poor-cute-creatures": "collection",
    "a-animal-power": "collection"
+  },
+  "vet-reads": {
+   "v-brown-dog-ticks": "reads",
+   "v-household-poisons": "reads",
+   "v-rabies-vaccination-in-dogs": "reads",
+   "v-cat-spay-neuter-age": "reads",
+   "v-pain-in-cats": "reads",
+   "v-first-aid-limb-fractures": "reads",
+   "v-sterilisation-community-cats": "reads",
+   "v-the-vomiting-puppy": "reads",
+   "v-heatstroke-in-dogs": "reads",
+   "v-managing-wounds": "reads",
+   "v-top-ten-toxicoses": "reads",
+   "v-defeating-ticks": "reads"
   },
   "academy": {
    "deckStage": "top",

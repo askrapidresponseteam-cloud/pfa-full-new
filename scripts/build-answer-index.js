@@ -126,6 +126,28 @@ function articlePassages(html) {
   return out;
 }
 
+/* Vet reads (vet-reads.html, 11 Dec 2026): one passage per read, carrying
+   its credit, so the chat names the article and where it is from
+   ("pfa site to cite credits everywhere"). The summary and key points are
+   PFA's own words; the article is read at Today's Veterinary Practice. */
+function vetReadPassages(html) {
+  const out = [];
+  const re = /<li class="vr" id="(v-[a-z0-9-]+)" data-subject="([^"]+)">([\s\S]*?)<\/li>\s*(?=<li class="vr"|<\/ol>)/g;
+  let m;
+  while ((m = re.exec(html)) !== null) {
+    const body = m[3];
+    const title = plain((/<h2 class="vr__title">([\s\S]*?)<\/h2>/.exec(body) || [])[1] || '');
+    const by = plain((/<p class="vr__by">([\s\S]*?)<\/p>/.exec(body) || [])[1] || '');
+    const sum = plain((/<p class="vr__sum">([\s\S]*?)<\/p>/.exec(body) || [])[1] || '');
+    const issue = plain((/<p class="vr__src[^"]*"><b>[\s\S]*?<\/b><span>([\s\S]*?)<\/span>/.exec(body) || [])[1] || '');
+    const pts = [...body.matchAll(/<li>([\s\S]*?)<\/li>/g)].map((x) => plain(x[1])).join(' ');
+    if (!title) continue;
+    out.push({ t: 'Vet reads', u: `vet-reads.html#${m[1]}`, h: title,
+      x: `"${title}", ${by.replace(/^By /, 'by ')}, from Today's Veterinary Practice (${issue}), summarised by PFA: ${sum} ${pts} The full article is read at Today's Veterinary Practice; follow your own vet.` });
+  }
+  return out;
+}
+
 function build() {
   const docs = [];
   const pages = [];
@@ -137,12 +159,13 @@ function build() {
     const desc = plain((/<meta name="description" content="([^"]*)"/i.exec(html) || [])[1] || '');
     if (file !== 'index.html') pages.push({ u: file, t: title, l: labels[file] || '', d: desc });
     const seen = new Set();
-    const own = file === 'articles.html' ? articlePassages(html) : [];
+    const own = file === 'articles.html' ? articlePassages(html) : file === 'vet-reads.html' ? vetReadPassages(html) : [];
     for (const p of passages(html)) {
       if (seen.has(p.x)) continue;
       seen.add(p.x);
       /* the collection's tiles come one clean passage each (below), not run together */
       if (own.length && /Read it in .*opens in a new tab/.test(p.x)) continue;
+      if (file === 'vet-reads.html' && /Read the full article/.test(p.x)) continue;
       docs.push({ t: file === 'index.html' ? 'Home' : title, u: file, h: p.h, x: p.x });
     }
     for (const d of own) docs.push(d);
@@ -230,4 +253,4 @@ if (require.main === module) {
   }
 }
 
-module.exports = { build, passages, OUT };
+module.exports = { build, passages, vetReadPassages, OUT };

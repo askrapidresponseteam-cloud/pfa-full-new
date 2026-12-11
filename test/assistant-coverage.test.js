@@ -39,6 +39,7 @@ const WAYS = {
   'laws.html': ['what the law says', { link: 'laws.html' }],
   'library.html': ['show me the resources library', { link: 'library.html' }],
   'articles.html': ['maneka gandhi articles', { link: 'articles.html' }],
+  'vet-reads.html': ['vet reads on animal health', { link: 'vet-reads.html' }],
   'academy.html': ['animal first aid lessons in the academy', { link: 'academy.html' }],
   'behaviour.html': ['why does my dog keep barking', { link: 'behaviour.html' }],
   'pet-health.html': ['care guides for pet parents', { link: 'pet-health.html' }],
