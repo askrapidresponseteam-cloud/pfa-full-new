@@ -1,3 +1,7 @@
+## v1.706
+
+- **The library's Who is recognised shelf sits close and full.** Owner, 12 Dec 2026: "why so much gap and space". The Board's register is a wide page (a table laid sideways); it stood at the foot of a book's tall slot with an empty block above it, alone in a five-across row. A wide page is now marked as wide (scripts/build-library.js), and a shelf of only wide pages lets it keep its own shape; a shelf holding one document lays it across the shelf, the page beside its title, its whole description (no longer cut off after three lines), its facts and its Read and Download buttons. Shelves of books are as they were.
+
 ## v1.705
 
 - **Accept works in the Online internship review, and says why when it cannot.** Owner, 11 Dec 2026: "accept isnt working". Accept needs a score from 0 to 10; pressed without one, the server refused it and the reason was printed at the top of the pane, out of sight, so the press seemed to do nothing. Now the panel checks first: with no score, the score box lights up, takes the cursor, and "Give a score from 0 to 10 to accept it." appears right under the buttons (Ask for a revision likewise asks for a line of feedback). Anything the server says comes back under the buttons too, and after a review goes through, "Accepted; the intern has been emailed." is brought into view.

@@ -98,10 +98,31 @@
 .book__dl{display:inline-flex;align-items:center;gap:6px;padding:4px 0;border-bottom:1px solid var(--line);font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;transition:border-color .25s}
 .book__dl:hover{opacity:1;border-color:var(--ink)}
 
+/* A shelf holding one document (owner, 12 Dec 2026, of Who is recognised:
+   "why so much gap and space"): the document lies across the shelf, its
+   page beside its words, its whole description shown, instead of one narrow
+   column with the rest of the row empty. */
+.lib-grid:has(> .book:only-child){grid-template-columns:minmax(0,1fr)}
+@media (min-width:760px){
+  .lib-grid > .book:only-child{flex-direction:row;align-items:flex-start;gap:clamp(28px,3.2vw,52px)}
+  .lib-grid > .book:only-child .book__cover{flex:0 0 clamp(260px,32%,400px)}
+  .lib-grid > .book:only-child .book__body{padding-top:0;max-width:64ch}
+  .lib-grid > .book:only-child .book__title{font-size:clamp(22px,2vw,30px)}
+  .lib-grid > .book:only-child .book__blurb{display:block;-webkit-line-clamp:unset;overflow:visible;font-size:15px}
+  .lib-grid > .book:only-child .book__actions{margin-top:0}
+}
+
 /* ---------- the cover: the document's own first page ----------
    Covers keep their own proportions and stand on the shelf's baseline, as
    books do; the frame only reserves the room, so nothing jumps as they load. */
 .cover{position:relative;display:flex;align-items:flex-end;justify-content:center;aspect-ratio:5 / 7}
+/* A shelf of wide pages only (Who is recognised: the Board's register, a
+   table laid sideways, owner 12 Dec 2026: "why so much gap and space"): the
+   cover takes the page's own shape instead of a book's tall slot, so no
+   empty block sits between the heading and the document. Beside books, a
+   wide page still stands on the shelf line with them. */
+.lib-grid:not(:has(.cover:not(.cover--wide))) .cover--wide{aspect-ratio:auto;align-items:flex-start}
+.lib-grid:not(:has(.cover:not(.cover--wide))) .cover--wide .cover__img{width:100%;max-height:none}
 .cover__img{display:block;width:auto;height:auto;max-width:100%;max-height:100%;background:#fff;
   box-shadow:0 1px 1px rgba(17,17,17,.08),0 14px 30px -16px rgba(17,17,17,.5);transition:box-shadow .45s}
 .book__cover:hover .cover__img{box-shadow:0 1px 1px rgba(17,17,17,.08),0 24px 38px -18px rgba(17,17,17,.55)}

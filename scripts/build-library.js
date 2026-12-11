@@ -210,7 +210,10 @@ function downloadHref(item, meta) {
    is no PDF to take it from. */
 function cover(item, meta) {
   if (meta && meta.cover) {
-    return `<span class="cover"><img class="cover__img" src="${esc(meta.cover)}" width="${meta.coverW}" height="${meta.coverH}" alt="" loading="lazy" decoding="async"></span>`;
+    /* a page wider than it is tall (a register's table) is marked, so a row
+       of only such pages does not keep a book's tall slot empty above it */
+    const wide = meta.coverW && meta.coverH && meta.coverW > meta.coverH;
+    return `<span class="cover${wide ? ' cover--wide' : ''}"><img class="cover__img" src="${esc(meta.cover)}" width="${meta.coverW}" height="${meta.coverH}" alt="" loading="lazy" decoding="async"></span>`;
   }
   return `<span class="cover"><span class="cover__plate"><span class="cover__title">${esc(item.title)}</span><span class="cover__none">Cover to come</span></span></span>`;
 }
