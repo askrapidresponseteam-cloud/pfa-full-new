@@ -997,7 +997,11 @@ if (root.document && root.document.head) apply(read());
         wall: which.value === 'short' ? 'Short form, under a minute' : 'Long form, over three minutes',
         name: name.value.trim(),
         email: email.value.trim(),
-        notes: 'Consent given for PFA to show this on The Wall.'
+        /* what the sender wrote under "Anything we should know" goes with it
+           (11 Dec 2026: it was shown in the last look but never sent, so an
+           editor never saw where it was filmed or whether the animal is safe),
+           then the consent they gave */
+        notes: (function(){ var n = ($('#wallNote') && $('#wallNote').value || '').trim(); return (n ? n + '\n\n' : '') + 'Consent given for PFA to show this on The Wall.'; })()
       };
       if (mobileDigits) data.mobile = mobileDigits;
 

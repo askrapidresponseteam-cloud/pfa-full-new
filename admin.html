@@ -605,6 +605,9 @@ details.fold[open] > summary{margin-bottom:8px}
 .ip-rev label{display:grid;gap:6px;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
 .ip-rev input,.ip-rev textarea{width:100%;padding:8px 10px;border:1px solid var(--line);font:inherit;font-size:14px;background:var(--paper);color:var(--ink);text-transform:none;letter-spacing:0}
 .ip-acts{display:flex;flex-wrap:wrap;gap:8px}
+.ip-rsay{margin:10px 0 0;min-height:0}
+.ip-rsay:empty{display:none}
+.ip-rev input.is-bad,.ip-rev textarea.is-bad{border-color:#b3261e;outline:1px solid #b3261e}
 .ip-acts .press{width:auto;min-height:38px;padding:0 18px}
 .ip-bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:10px 0}
 .ip-bar label{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
@@ -5032,6 +5035,8 @@ window.addEventListener('unhandledrejection', function (event) {
     node.innerHTML = out.join('');
     if (W) W.after(node);
     if (said) say($('[data-ip-say]'), said.text, said.tone);
+    /* after a review the item leaves the list: the word that it went through is brought into view */
+    if (said && said.show) { var sn = $('[data-ip-say]'); if (sn && sn.scrollIntoView) try { sn.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) { sn.scrollIntoView(); } }
   }
   function ipReviewRow(w) {
     var open = ip.reviewing === w.internId + '|' + w.taskKey;
@@ -5044,7 +5049,11 @@ window.addEventListener('unhandledrejection', function (event) {
         + (w.note ? '<p class="ip-note">' + esc(w.note) + '</p>' : '')
         + (w.feedback ? '<p class="note">Last feedback: ' + esc(w.feedback) + '</p>' : '')
         + '<div class="ip-rev"><label>Score out of 10<input type="number" min="0" max="10" step="0.5" data-ip-score></label><label class="ip-rev__fb">Feedback for the intern<textarea rows="2" maxlength="1500" data-ip-fb placeholder="What was good, or what to change"></textarea></label></div>'
-        + '<div class="ip-acts"><button class="press" type="button" data-ip="accept">Accept</button><button class="ghost" type="button" data-ip="revise">Ask for a revision</button></div></div>' : '')
+        + '<div class="ip-acts"><button class="press" type="button" data-ip="accept">Accept</button><button class="ghost" type="button" data-ip="revise">Ask for a revision</button></div>'
+        /* what went wrong, said right under the buttons pressed (owner, 11 Dec
+           2026: "accept isnt working"; Accept without a score was refused,
+           and the reason was printed at the top of the pane, out of sight) */
+        + '<p class="say ip-rsay" data-ip-rsay role="status" aria-live="polite"></p></div>' : '')
       + '</div>';
   }
   function ipIssue() {
@@ -5087,13 +5096,30 @@ window.addEventListener('unhandledrejection', function (event) {
       return;
     }
     if (what === 'accept' || what === 'revise') {
-      var score = item.querySelector('[data-ip-score]').value;
-      var fb = item.querySelector('[data-ip-fb]').value;
+      var scoreEl = item.querySelector('[data-ip-score]'), fbEl = item.querySelector('[data-ip-fb]');
+      var score = scoreEl.value;
+      var fb = fbEl.value;
+      var here = item.querySelector('[data-ip-rsay]') || sayNode;
+      scoreEl.classList.remove('is-bad'); fbEl.classList.remove('is-bad');
+      /* checked here first, with the box to fix lit up and focused, so a
+         press is never met by silence */
+      var n = Number(score);
+      if (what === 'accept' && (String(score).trim() === '' || !(n >= 0 && n <= 10))) {
+        scoreEl.classList.add('is-bad'); scoreEl.focus();
+        say(here, 'Give a score from 0 to 10 to accept it.', 'bad');
+        return;
+      }
+      if (what === 'revise' && fb.trim().length < 5) {
+        fbEl.classList.add('is-bad'); fbEl.focus();
+        say(here, 'Say what needs to change, so the intern knows what to do.', 'bad');
+        return;
+      }
+      say(here, what === 'accept' ? 'Accepting...' : 'Sending it back...');
       b.disabled = true;
       api('/api/admin/internship', { method: 'POST', body: { action: 'review', internId: item.getAttribute('data-intern'), taskKey: item.getAttribute('data-task'), decision: what, score: score, feedback: fb } }).then(function () {
         ip.reviewing = '';
-        internshipPane({ text: what === 'accept' ? 'Accepted; the intern has been emailed.' : 'Sent back for a revision; the intern has been emailed.', tone: 'good' });
-      }).catch(function (err) { b.disabled = false; say(sayNode, err.message, 'bad'); });
+        internshipPane({ text: what === 'accept' ? 'Accepted; the intern has been emailed.' : 'Sent back for a revision; the intern has been emailed.', tone: 'good', show: true });
+      }).catch(function (err) { b.disabled = false; say(here, err.message, 'bad'); });
       return;
     }
     if (what === 'rrt') {
