@@ -137,9 +137,10 @@ test('every section in the rail is one the module list knows', () => {
   /* Live chat (16 Nov 2026) after Submissions: visitors waiting on a reply;
      Care Guides (16 Nov 2026) after The Wall: notes waiting to be read */
   /* Updates and PFA Live (26 Nov 2026) before Website: what the public sees */
+  /* Announcements (12 Dec 2026) after Updates: the home page's strip */
   /* Unit portals (29 Nov 2026) after the people directory: the PFA units themselves */
   /* Online internship named so, and On-site internship after it (2 Dec 2026) */
-  assert.deepEqual(tabs, ['overview', 'submissions', 'livechat', 'wall', 'mednotes', 'membership', 'caregivers', 'volunteers', 'internship', 'onsite', 'employees', 'directory', 'unitportals', 'birthdays', 'payments', 'shop', 'certificates', 'updates', 'live', 'partners', 'website', 'gifts', 'analytics', 'people', 'oldmembers'],
+  assert.deepEqual(tabs, ['overview', 'submissions', 'livechat', 'wall', 'mednotes', 'membership', 'caregivers', 'volunteers', 'internship', 'onsite', 'employees', 'directory', 'unitportals', 'birthdays', 'payments', 'shop', 'certificates', 'updates', 'announcements', 'live', 'partners', 'website', 'gifts', 'analytics', 'people', 'oldmembers'],
     'the rail is by people, then the rest, then the one kept apart');
   for (const [tab, label] of [['membership', 'Members'], ['caregivers', 'Caregivers'], ['internship', 'Online internship'], ['onsite', 'On-site internship'], ['employees', 'Job applicants'], ['people', 'Admins &amp; audit']]) {
     assert.match(panel, new RegExp(`data-tab="${tab}"[^>]*>${label}`), label);

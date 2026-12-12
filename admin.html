@@ -787,6 +787,7 @@ body label :is(small,.opt){font-size:inherit;line-height:inherit;vertical-align:
       <button class="tab" type="button" data-tab="shop">Shop orders<span class="pip" id="pipShop" hidden>0</span></button>
       <button class="tab" type="button" data-tab="certificates">Certificates and letters</button>
       <button class="tab" type="button" data-tab="updates">Updates</button>
+      <button class="tab" type="button" data-tab="announcements">Announcements</button>
       <button class="tab" type="button" data-tab="live">PFA Live</button>
       <button class="tab" type="button" data-tab="partners">Partners in giving</button>
       <button class="tab" type="button" data-tab="website">Website</button>
@@ -970,6 +971,7 @@ body label :is(small,.opt){font-size:inherit;line-height:inherit;vertical-align:
 
     <div class="pane" data-pane="gifts" role="region" aria-label="Seasonal gifts"></div>
     <div class="pane" data-pane="updates" role="region" aria-label="Updates"></div>
+    <div class="pane" data-pane="announcements" role="region" aria-label="Announcements"></div>
     <div class="pane" data-pane="unitportals" role="region" aria-label="Unit portals"></div>
     <div class="pane" data-pane="live" role="region" aria-label="PFA Live"></div>
     <div class="pane" data-pane="partners" role="region" aria-label="Partners in giving"></div>
@@ -1418,6 +1420,7 @@ window.addEventListener('unhandledrejection', function (event) {
     website:     { title: 'Website',       module: 'website',     needs: 'website' },
     gifts: { title: 'Seasonal gifts', module: 'gifts', needs: 'gifts' },
     updates: { title: 'Updates', module: 'updates', needs: 'updates' },
+    announcements: { title: 'Announcements', module: 'announcements', needs: 'announcements' },
     live: { title: 'PFA Live', module: 'live', needs: 'live' },
     partners: { title: 'Partners in giving', module: 'partners', needs: 'partners' },
     directory: { title: 'People directory', module: 'directory', needs: 'directory' },
@@ -1562,6 +1565,7 @@ window.addEventListener('unhandledrejection', function (event) {
     if (tab === 'website') return website();
     if (tab === 'gifts') return window.PFAGifts && window.PFAGifts.pane();
     if (tab === 'updates') return window.PFAUpdates && window.PFAUpdates.pane();
+    if (tab === 'announcements') return window.PFAAnnouncements && window.PFAAnnouncements.pane();
     if (tab === 'live') return window.PFALiveShow && window.PFALiveShow.pane();
     if (tab === 'partners') return window.PFAPartners && window.PFAPartners.pane();
     if (tab === 'directory') return window.PFADirectory && window.PFADirectory.pane();
@@ -6298,6 +6302,8 @@ window.addEventListener('unhandledrejection', function (event) {
 <script src="assets/admin-people.js"></script>
 <script src="assets/admin-gifts.js"></script>
 <script src="assets/admin-updates.js"></script>
+<script src="assets/announce.js"></script>
+<script src="assets/admin-announcements.js"></script>
 <script src="assets/admin-units.js"></script>
 <script src="assets/admin-subs.js"></script>
 <script src="assets/admin-live-show.js"></script>

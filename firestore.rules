@@ -83,6 +83,8 @@ service cloud.firestore {
     /* "From PFA" updates and PFA Live (26 Nov 2026): the server's alone;
        visitors read them through /api/updates and /api/live */
     match /siteUpdates/{id}           { allow read, write: if false; }
+    /* Announcements (12 Dec 2026): the server's alone; visitors read the one showing through /api/announcement */
+    match /siteAnnouncements/{id}     { allow read, write: if false; }
     /* Partners in giving (27 Nov 2026): the server's alone; visitors read them through /api/partners */
     match /partners/{id}              { allow read, write: if false; }
     match /siteMeta/{id}              { allow read, write: if false; }
