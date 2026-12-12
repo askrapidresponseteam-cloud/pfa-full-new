@@ -248,6 +248,18 @@
       q: ['achievements', 'pfa achievements', 'pfa work', 'our work', 'works', 'pfa works', 'what pfa has done', 'what has pfa done', 'pfa projects', 'projects',
         'pfa campaigns', 'campaigns won', 'track record', 'impact', 'pfa impact', 'pfa policies', 'policy wins'] },
 
+    /* Her columns, and the vets' reads (owner, 12 Dec 2026: "articles" found
+       only the Newsroom, as the page is called The Animal Papers). */
+    { t: 'Articles by Smt. Maneka Sanjay Gandhi: The Animal Papers', s: 'Explore', y: 'page', u: 'articles.html',
+      d: 'Her columns on birds, farm animals, wildlife, pollinators and kinder choices, as Garhwal Post, The Kathmandu Post, The Statesman and ThePrint ran them, with a search of every one.',
+      k: 'articles article columns column writings essays opinion newspaper papers read reading animal papers her writing',
+      q: ['articles', 'article', 'her articles', 'maneka articles', 'maneka gandhi articles', 'articles by maneka', 'articles by maneka gandhi',
+        'columns', 'her columns', 'maneka columns', 'writings', 'what she wrote', 'the animal papers', 'animal papers', 'read articles', 'opinion pieces'] },
+    { t: 'Vet reads', s: 'Explore', y: 'page', u: 'vet-reads.html',
+      d: "Useful reads on animal health from Today's Veterinary Practice, summarised by PFA, each linking to the full article.",
+      k: 'vet reads veterinary articles journal heatstroke poisoning parvovirus rabies ticks wounds sterilisation pain',
+      q: ['vet reads', 'vet articles', 'veterinary articles', 'vet reading', "today's veterinary practice", 'todays veterinary practice', 'articles for vets'] },
+
     /* ---- About ---- */
     { t: 'Founder: Smt. Maneka Sanjay Gandhi', s: 'About', y: 'page', u: 'founder.html',
       d: 'The person who started People for Animals, and what she set out to build.',

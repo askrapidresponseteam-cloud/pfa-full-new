@@ -669,7 +669,11 @@
            is shown if it is off, over its cap, unsure, or takes more than
            twelve seconds. Once it says it is off or over its cap it is not
            asked again on this page. */
-        if ((people && people.length) || !a.question || assistOff) return finish(a.id, { rows: rows, passage: passage, people: people, chat: !!a.chat, articles: articles });
+        /* a question the writer reads first (a.first) goes to it even when a
+           person on the site shares a word with it ("maneka" is asked back
+           about, not answered with a name); the rules answering after it
+           could not (a.noModel) do not ask it again */
+        if ((people && people.length && !a.first) || !a.question || assistOff || a.noModel) return finish(a.id, { rows: rows, passage: passage, people: a.first ? [] : people, chat: !!a.chat, articles: articles });
         var stop = typeof AbortController === 'function' ? new AbortController() : null;
         var late = stop ? setTimeout(function () { stop.abort(); }, 20000) : 0;
         /* the whole conversation, so it can follow it (5 Dec 2026: the owner
@@ -679,7 +683,7 @@
           .then(function (w) {
             clearTimeout(late);
             if (w && !w.ok && (w.why === 'off' || w.why === 'cap')) assistOff = true;
-            finish(a.id, { rows: rows, passage: passage, people: [], written: w && w.ok ? w : null, chat: !!a.chat, articles: articles });
+            finish(a.id, { rows: rows, passage: passage, people: a.first && !(w && w.ok) ? people : [], written: w && w.ok ? w : null, chat: !!a.chat, articles: articles });
           })
           .catch(function () { clearTimeout(late); finish(a.id, { rows: rows, passage: passage, people: [], chat: !!a.chat, articles: articles }); });
       }, function () { finish(a.id, { rows: rows }); });

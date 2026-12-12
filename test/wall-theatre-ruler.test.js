@@ -41,7 +41,8 @@ test('a YouTube film is opened through the player API, so the ruler can read and
      keys and the number keys. */
   assert.match(wall, /P\.seek\(\(f - i\) \* c\.d\)/, 'pressing the ruler seeks the film on the stage');
   assert.match(wall, /e\.player\.seekTo\(t, true\)/, 'and for a YouTube film that reaches the player');
-  assert.match(wall, /e\.data === S\.ENDED\) onEnded\(\)/, 'the end of a YouTube film is the end of a film');
+  /* its own end, within the last seconds; an advert's "ended" plays on (12 Dec 2026) */
+  assert.match(wall, /if \(e\.data === S\.ENDED\) \{[\s\S]{0,700}?\} else onEnded\(\);/, 'the end of a YouTube film is the end of a film');
   assert.match(wall, /load\(cur \+ 1\)/, 'and the next one follows');
   assert.match(wall, /if \(on\) e\.player\.mute\(\); else \{ e\.player\.unMute\(\)/, 'the sound toggle does not restart the film');
   assert.match(wall, /sc\.onerror = function\(\)\{ resolve\(false\); \}/, 'a blocked script leaves the film playing as a plain embed');

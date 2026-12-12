@@ -331,6 +331,13 @@ body.theatre-lock{overflow:hidden}
   .theatre.is-phone .th-mid #thMidPlay{width:64px;height:64px}
 }
 .theatre.is-phone.is-single #thNext{display:none}
+/* One film on its own (a film from PFA opened from its link, the Newsroom
+   or the bell; owner, 12 Dec 2026: "there is a glitch in the player. fix
+   holistically"): no strip of one picture, no ruler of one empty box, no
+   previous, next or autoplay to a film that is not there. The controls sit
+   low, over less of the film. */
+.theatre.is-single :is(#thStrip,#thRule,#thPrev,#thNext,#thAuto){display:none}
+.theatre.is-single .th-top .mark::after{display:none}
 
 /* ---------- the reel box on a phone (assets/reels.js adds .is-reel-phone) ----------
    Black and edge to edge, the bar floating over the reel, the reel itself

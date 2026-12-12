@@ -451,9 +451,23 @@
               handle.playing = e.data === S.PLAYING;
               if (handle.playing) uncover();
               $('#thSpin').hidden = e.data !== S.BUFFERING;
-              if (e.data === S.ENDED) onEnded();
+              poll();
+              /* The film moving again takes down an end or up-next card
+                 still showing (owner, 12 Dec 2026: "there is a glitch in the
+                 player"; "The end" sat over a film still playing at 11:24
+                 of 12:53). */
+              if (e.data === S.PLAYING || e.data === S.BUFFERING) endCardDown();
+              if (e.data === S.ENDED) {
+                /* YouTube also says "ended" when an advert in the film ends
+                   or the stream hiccups. Only the film's own end, within the
+                   last few seconds, ends it; any other carries on playing. */
+                if (handle.d > 0 && handle.t < handle.d - END_SLACK) {
+                  try { handle.player.playVideo(); } catch (er) {}
+                  paintPlay();
+                } else onEnded();
+              }
               else paintPlay();
-              poll(); tick();
+              tick();
             },
             onError: function(){ if (frame === iframe) { uncover(); showError(); } }
           }
@@ -489,11 +503,11 @@
         var mine = function(){ return frame === iframe; };
         pl.on('loaded', function(){ if (!mine()) return; handle.ready = true; pl.getDuration().then(function(d){ handle.d = Number(d) || 0; tick(); }).catch(function(){}); pl.setVolume(muted ? 0 : volume).catch(function(){}); if (rate !== 1) pl.setPlaybackRate(rate).catch(function(){}); paintPlay(); tick(); });
         pl.on('timeupdate', function(e){ if (!mine()) return; handle.ready = true; handle.t = Number(e.seconds) || 0; handle.d = Number(e.duration) || handle.d; tick(); });
-        pl.on('play', function(){ if (!mine()) return; handle.playing = true; $('#thSpin').hidden = true; paintPlay(); });
+        pl.on('play', function(){ if (!mine()) return; handle.playing = true; $('#thSpin').hidden = true; endCardDown(); paintPlay(); });
         pl.on('pause', function(){ if (!mine()) return; handle.playing = false; paintPlay(); });
         pl.on('bufferstart', function(){ if (mine()) $('#thSpin').hidden = false; });
         pl.on('bufferend', function(){ if (mine()) $('#thSpin').hidden = true; });
-        pl.on('ended', function(){ if (mine()) onEnded(); });
+        pl.on('ended', function(){ if (!mine()) return; if (handle.d > 0 && handle.t < handle.d - END_SLACK) { pl.play().catch(function(){}); return; } onEnded(); });
         pl.on('error', function(){ if (mine()) showError(); });
         yt = handle;
       });
@@ -513,10 +527,13 @@
     }
 
     /* ---- cards over the stage: up next, the end, an error ---- */
-    var nextTimer = null, nextLeft = 0;
+    var nextTimer = null, nextLeft = 0, endCard = false;
+    /* how near the film's last second an "ended" must come to be the end */
+    var END_SLACK = 3;
     function card(o){
       var box = $('#thCard');
       clearInterval(nextTimer);
+      endCard = !!(o && o.end);
       if (!o){ box.hidden = true; paintPlay(); return; }
       $('#thCardEyebrow').textContent = o.eyebrow || '';
       $('#thCardTitle').textContent = o.title || '';
@@ -531,6 +548,9 @@
       var first = acts.querySelector('button'); if (first) first.focus();
       paintPlay();
     }
+    /* an end or up-next card goes when the film is playing again; an error
+       card or the help stays */
+    function endCardDown(){ if (endCard && !$('#thCard').hidden) card(null); }
     function onEnded(){
       if (yt) yt.playing = false;
       saveProg(LIST[cur], 0, 0);          /* finished: nothing to resume */
@@ -539,7 +559,7 @@
       if (autoplay && LIST.length > 1){
         nextLeft = NEXT_IN;
         var text = function(){ return 'Playing in ' + nextLeft + ' second' + (nextLeft === 1 ? '' : 's') + '.'; };
-        card({ eyebrow: 'Up next \u00b7 ' + pad(((cur + 1) % LIST.length) + 1), title: next.title, text: text(), actions: [
+        card({ end: true, eyebrow: 'Up next \u00b7 ' + pad(((cur + 1) % LIST.length) + 1), title: next.title, text: text(), actions: [
           { label: 'Play now', primary: true, run: function(){ load(cur + 1); } },
           { label: 'Cancel', run: function(){ live('Autoplay cancelled'); } },
           { label: 'Replay', run: function(){ load(cur, { startAt: 0 }); } }
@@ -551,7 +571,7 @@
         }, 1000);
         live('Up next: ' + next.title);
       } else {
-        card({ eyebrow: 'The end', title: LIST[cur].title, text: LIST.length > 1 ? 'Autoplay is off.' : '', actions: [
+        card({ end: true, eyebrow: 'The end', title: LIST[cur].title, text: LIST.length > 1 ? 'Autoplay is off.' : '', actions: [
           { label: 'Replay', primary: true, run: function(){ load(cur, { startAt: 0 }); } }
         ].concat(LIST.length > 1 ? [{ label: 'Next film', run: function(){ load(cur + 1); } }] : []) });
       }
@@ -1246,7 +1266,7 @@
     });
 
     video.addEventListener('play', function(){ $('#thSpin').hidden = true; paintPlay(); });
-    video.addEventListener('playing', function(){ $('#thSpin').hidden = true; paintPlay(); });
+    video.addEventListener('playing', function(){ $('#thSpin').hidden = true; endCardDown(); paintPlay(); });
     video.addEventListener('pause', function(){ paintPlay(); if (!video.ended && video.duration) saveProg(LIST[cur], video.currentTime, video.duration); });
     video.addEventListener('waiting', function(){ if (!iframe) $('#thSpin').hidden = false; });
     video.addEventListener('stalled', function(){ if (!iframe && !video.paused) $('#thSpin').hidden = false; });

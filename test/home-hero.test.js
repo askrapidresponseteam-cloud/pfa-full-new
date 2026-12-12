@@ -43,7 +43,7 @@ function webpSize(file) {
 test('the headline and the buttons are as they were: Marcellus capitals, a filled door and an outlined one', () => {
   assert.match(HTML, /<h1 class="pfa-hero__title" id="heroTitle">A kinder world<br>for every animal<\/h1>/);
   assert.match(HTML, /\.pfa-hero__title\{margin:0;font-family:Marcellus,'Marcellus Fallback','Marcellus Fallback Times',serif;font-weight:400;text-transform:uppercase;white-space:nowrap;font-size:clamp\(30px,min\(10\.4cqi,max\(40px,7vw\)\),110px\);line-height:\.98;letter-spacing:\.01em;/);
-  assert.match(HTML, /<a class="pfa-hero__btn pfa-hero__btn--fill" href="search\.html" data-open-search>Enter PFA<\/a>/);
+  assert.match(HTML, /<a class="pfa-hero__btn pfa-hero__btn--fill" href="search\.html" data-open-search>Search<\/a>/, "Search, the button once called Enter PFA (owner, 12 Dec 2026: instead of enter pfa. can it be search)");
   assert.match(HTML, /<a class="pfa-hero__btn pfa-hero__btn--line" href="units\.html">Find a unit<\/a>/);
   assert.match(HTML, /\.pfa-hero__btn\{display:inline-block;border:1px solid #111;padding:15px 34px;font-size:13px;font-weight:700;letter-spacing:\.1em;text-transform:uppercase;/);
   assert.match(HTML, /\.pfa-hero__btn--fill\{background:#111;color:#fff\}/);
@@ -80,8 +80,8 @@ test('no new face: the landing page loads only what it did', () => {
    #membership on arrival). */
 test('Join now sits in the hero, under the two doors, and opens the membership form', () => {
   const acts = HTML.slice(HTML.indexOf('<div class="pfa-hero__acts">'), HTML.indexOf('</div>', HTML.indexOf('<div class="pfa-hero__acts">')));
-  const order = ['>Enter PFA<', '>Find a unit<', 'class="pfa-join"'].map((s) => acts.indexOf(s));
-  assert.ok(order.every((i) => i > 0) && order[0] < order[1] && order[1] < order[2], 'Enter PFA, Find a unit, then Join now');
+  const order = ['>Search<', '>Find a unit<', 'class="pfa-join"'].map((s) => acts.indexOf(s));
+  assert.ok(order.every((i) => i > 0) && order[0] < order[1] && order[1] < order[2], 'Search, Find a unit, then Join now');
   /* the owner's wording (7 Nov 2026, from a screenshot): "Become a member today." */
   assert.match(acts, /<a class="pfa-join" href="get-involved\.html#membership"[^>]*>.*<b>Join now<\/b><span>Become a member today\.<\/span>/);
   assert.match(HTML, /\.pfa-join\{grid-column:1\/-1;/, 'as wide as both doors');

@@ -132,7 +132,7 @@ const QUERIES = [
   ['foie gras', ['achievements.html', 'achievements.html#rec-053']], ['tonga horse', 'laws.html'],
   ['elephant in temple', ['laws.html', 'achievements.html']], ['zoo', ['laws.html', 'achievements.html', 'academy.html']],
   ['diwali crackers dog', ['fireworks.html', 'academy.html']], ['anti rabies vaccine', 'academy.html'], ['deworming puppies', 'academy.html'],
-  ['ticks on dog', ['academy.html', 'vet-reads.html']] /* Vet reads has two articles on ticks (11 Dec 2026) */, ['mange', 'academy.html'], ['can dogs eat chocolate', 'academy.html'], ['grapes toxic', 'academy.html'],
+  ['articles', 'articles.html'], ['her articles', 'articles.html'], ['maneka articles', 'articles.html'], ['columns', 'articles.html'], ['vet reads', 'vet-reads.html'], ['veterinary articles', 'vet-reads.html'] /* owner, 12 Dec 2026: articles found only the Newsroom */, ['ticks on dog', ['academy.html', 'vet-reads.html']] /* Vet reads has two articles on ticks (11 Dec 2026) */, ['mange', 'academy.html'], ['can dogs eat chocolate', 'academy.html'], ['grapes toxic', 'academy.html'],
   ['onion poisoning dog', 'academy.html'], ['dog in lift', 'laws.html'], ['rwa fine for feeding dogs', 'laws.html'],
   ['neighbour complains about barking', 'laws.html'], ['cattle on road', ['laws.html', 'academy.html', 'report.html']],
   ['who started pfa', 'founder.html'], ['when was pfa founded', ['founder.html', 'achievements.html']],

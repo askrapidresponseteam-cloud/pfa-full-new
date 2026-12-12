@@ -590,10 +590,10 @@
        question goes to it with the conversation, and the site's paragraph
        is only what is shown when it cannot (5 Dec 2026: the owner
        wants it to talk like a really capable assistant, with accurate answers) */
-    function smart() { try { return typeof o.smart === 'function' ? Boolean(o.smart()) : false; } catch (_) { return false; } }
-    function askWriter(s, chat) {
+    function smart() { if (S.modelSkip) return false; try { return typeof o.smart === 'function' ? Boolean(o.smart()) : false; } catch (_) { return false; } }
+    function askWriter(s, chat, first) {
       S.deskQuestion = s; S.deskTopic = '';
-      return out([msg(t('looking', lang()))], { action: { id: newId('search'), type: 'search', q: chat ? '' : N.searchText(s), question: s, chat: Boolean(chat), before: [S.answered, S.lastSaid].filter(Boolean).join(' | ').slice(0, 300) } });
+      return out([msg(t('looking', lang()))], { action: { id: newId('search'), type: 'search', q: chat ? '' : N.searchText(s), question: s, chat: Boolean(chat), first: Boolean(first), before: [S.answered, S.lastSaid].filter(Boolean).join(' | ').slice(0, 300) } });
     }
     /* Every public page by its own names, from the build (scripts/build-
        answer-index.js, owner 27 Nov 2026: "the chatbot always needs to get
@@ -751,7 +751,10 @@
 
     function lang() { return S.lang; }
     function out(messages, extra) {
-      return Object.assign({ lang: S.lang, messages: messages, action: null, input: inputNow() }, extra || {});
+      var o2 = Object.assign({ lang: S.lang, messages: messages, action: null, input: inputNow() }, extra || {});
+      /* the rules answering after the writer could not: no second call to it */
+      if (S.modelSkip && o2.action && o2.action.type === 'search') o2.action.noModel = true;
+      return o2;
     }
     function msg(text, more) { return Object.assign({ text: text }, more || {}); }
     function inputNow() {
@@ -1917,6 +1920,24 @@
       var n = ' ' + N.normalise(text).replace(/[^a-z0-9\u0900-\u097f ]+/g, ' ').replace(/\s+/g, ' ') + ' ';
       return Boolean(it && (it.p || []).some(function (ph) { return n.indexOf(' ' + String(ph).toLowerCase() + ' ') > -1; }));
     }
+    /* a task asked for in its own words and nothing more ("donate", "report
+       cruelty", "i want to volunteer"): started at once, not read by the
+       writer first */
+    var CMD_FILL = /^(i|im|id|want|wanna|would|like|to|please|pls|plz|me|a|an|the|my|make|do|give|start|now|can|help|with|for|karna|karni|hai|hain|mujhe|chahta|chahti|chahiye)$/;
+    function plainCommand(text, top) {
+      if (!top || !{ report: 1, donate: 1, member: 1, volunteer: 1, internship: 1, track: 1, receipt: 1, verify: 1, shop: 1, caregiver: 1, newunit: 1, nearby: 1, adopt: 1, event: 1 }[top.id]) return false;
+      var words = N.tokens(N.normalise(text));
+      if (!words.length || words.length > 5) return false;
+      if (taskPhrase(text, top.id) && words.length <= 4) return true;
+      var it = (N.INTENTS || []).filter(function (x) { return x.id === top.id; })[0];
+      var own = (it && it.w) || [];
+      var hit = false;
+      for (var i = 0; i < words.length; i++) {
+        if (own.indexOf(words[i]) > -1) { hit = true; continue; }
+        if (!CMD_FILL.test(words[i])) return false;
+      }
+      return hit;
+    }
     /* what was asked beyond the task's own words ("dollars" in "can i donate in dollars") */
     function beyondTask(text, ids) {
       var its = (N.INTENTS || []).filter(function (x) { return [].concat(ids).indexOf(x.id) > -1; });
@@ -1940,6 +1961,26 @@
     /* the one page that answers it, in a line, and the way to it; not a
        list of pages (owner, 15 Nov 2026: "instead of tons of links") */
     function searchDone(r, also) {
+      /* asked first and it could not answer (off, over its cap, unsure, or
+         the site does not cover it): the rules answer, as before */
+      if (S.ruleFallback && S.ruleFallback === (S.deskQuestion || '')) {
+        var rf = S.ruleFallback;
+        S.ruleFallback = '';
+        var w0 = r.written;
+        if (!(w0 && (w0.answer || w0.task) && w0.kind !== 'unknown')) {
+          S.modelSkip = true;
+          try {
+            var res = hearAsked(rf, rf, false);
+            /* "Looking it up" is on the screen already */
+            if (res && res.action && res.action.type === 'search') res.messages = (res.messages || []).filter(function (m) { return m.text !== t('looking', lang()); });
+            /* the writer found the site silent on it: the question goes on
+               the panel's list to teach (Live chat, Teach the chat), even
+               when the rules then had something near */
+            if (res && w0 && w0.kind === 'unknown' && !res.miss) res.miss = rf;
+            return res;
+          } finally { S.modelSkip = false; }
+        }
+      }
       var best = (r.rows || [])[0];
       var chips = (also || []).slice();
       /* not answered well enough? a person, if one is on; else the help desk */
@@ -1959,6 +2000,21 @@
          quotation and not always an answer (owner, 5 Dec 2026: "it is not
          smart yet"); when there is none, the paragraph below, as before. */
       var w = r.written;
+      /* one short question back, and the choices to tap; never two in a
+         row (owner, 12 Dec 2026: "dont ask clarify for every question"):
+         a second one is answered by the rules instead */
+      if (w && w.kind === 'clarify' && S.clarified && S.deskQuestion) {
+        S.clarified = false;
+        var rq = S.deskQuestion;
+        S.modelSkip = true;
+        try { return hearAsked(rq, rq, false); } finally { S.modelSkip = false; }
+      }
+      S.clarified = false;
+      if (w && w.kind === 'clarify' && w.answer && (w.options || []).length) {
+        S.clarified = true;
+        S.answered = S.deskQuestion || ''; S.lastSaid = String(w.answer).slice(0, 200);
+        return out([msg(w.answer, { chips: w.options.slice(0, 4).map(function (op) { return { label: op, value: op }; }).concat([{ label: t('menuChip', lang()), value: '#menu' }]) })]);
+      }
       /* her articles on what was asked: the answer (written, or the best
          article's own summary) and up to three of them, each opening on its
          article (10 Dec 2026) */
@@ -2271,6 +2327,21 @@
         if (!awoQ) return begin('awo', '');
         S.flow = 'awo'; S.step = 0; S.phase = 'ask'; S.data = { awoWhere: awoQ }; S.answered = s;
         return lookUp();
+      }
+      /* The writer reads it first (owner, 12 Dec 2026: "isnt this connected
+         to claude. can you not ask basic questions to clarify and then give
+         the perfect answer?"). Every question typed at the menu goes to it,
+         with the conversation, after only what is certain: a flow under
+         way, what PFA taught it, a unit's town, the Board's list. It
+         answers from the site's own text, asks one short question back
+         when the message could mean several things ("maneka": her contact,
+         her articles, who she is), or names a task. A plain command
+         ("donate", "report cruelty") still starts at once, and when the
+         writer is off, over its cap or cannot answer, the rules below
+         answer as before. */
+      if (smart() && s.charAt(0) !== '#' && !plainCommand(s, top)) {
+        S.ruleFallback = s;
+        return askWriter(s, false, true);
       }
       /* a question with a straight answer gets it, in one line */
       var fact = factOf(s, top && top.id);

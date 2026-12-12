@@ -36,7 +36,7 @@ test('a written answer that runs long keeps its whole sentences instead of being
   assert.equal(out.ok, true);
   assert.equal(out.answer, 'Yes. Feeding community dogs is lawful. The ABC Rules 2023 recognise caregivers, and the courts have held that a resident association cannot stop it.');
   assert.equal(p.calls[0].max_tokens, 1000);
-  assert.match(A.SYSTEM, /\{"kind":"answer\|chat\|unknown","use":\[[^\]]*\],"task":"id or empty","answer":"\.\.\."\}/, 'the short fields first, the answer last');
+  assert.match(A.SYSTEM, /\{"kind":"answer\|chat\|unknown\|clarify","use":\[[^\]]*\],"task":"id or empty","answer":"\.\.\.","options":\["\.\.\."\] only with clarify\}/, 'the short fields first, the answer, then the choices of a question back');
   assert.equal(A.salvage('{"kind":"answer","use":[1],"answer":"Short'), null, 'no whole sentence: nothing kept');
 });
 

@@ -70,7 +70,8 @@ test('what is sent: the question, the site\'s own paragraphs chosen by the serve
   assert.equal((text.match(/^\[\d\] /gm) || []).length, 8, 'eight paragraphs');
   assert.match(text, /laws\.html|Animal law|What the law says/i, 'from the page that answers it');
   assert.match(text, /TASKS:\nreport: /);
-  assert.ok(text.length + A.SYSTEM.length < 6500, `lean: ${text.length + A.SYSTEM.length} characters`);
+  /* 7500 since 12 Dec 2026: the rule on asking back when a message is unclear */
+  assert.ok(text.length + A.SYSTEM.length < 7500, `lean: ${text.length + A.SYSTEM.length} characters`);
   /* every paragraph it was given is the site's own, word for word */
   const site = JSON.parse(read('assets/assistant-answers.json')).passages.map((x) => x.x);
   for (const line of text.split('PASSAGES:\n')[1].split('\n\nTASKS:')[0].split('\n')) {
@@ -166,7 +167,7 @@ test('the route: one visitor cannot run it up, and an administrator can see the 
 
 test('in the chat: asked only when its rules and the site had nothing, and it falls back to them when the server has no answer', () => {
   const ui = read('assets/assistant.js');
-  assert.match(ui, /if \(\(people && people\.length\) \|\| !a\.question \|\| assistOff\) return finish\(a\.id, \{ rows: rows, passage: passage, people: people, chat: !!a\.chat, articles: articles \}\);/, 'a person the site names, or no typed question, is answered as it is, and costs nothing');
+  assert.match(ui, /if \(\(people && people\.length && !a\.first\) \|\| !a\.question \|\| assistOff \|\| a\.noModel\) return finish\(a\.id, \{ rows: rows, passage: passage, people: a\.first \? \[\] : people, chat: !!a\.chat, articles: articles \}\);/, 'a person the site names, or no typed question, is answered as it is, and costs nothing');
   assert.match(ui, /fetch\('\/api\/assist', \{ method: 'POST'/);
   assert.match(ui, /\.catch\(function \(\) \{ clearTimeout\(late\); finish\(a\.id, \{ rows: rows, passage: passage, people: \[\], chat: !!a\.chat, articles: articles \}\); \}\);/, 'and with no answer from the server the chat goes on as before');
   /* the browser sends the question only: never paragraphs of its own choosing */
@@ -220,10 +221,10 @@ test('a written answer is given in place of the quoted paragraph; without one, t
 });
 test('the page asks the server even when a paragraph was found, and stops once told it is off', () => {
   const page = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'assets', 'assistant.js'), 'utf8');
-  assert.match(page, /if \(\(people && people\.length\) \|\| !a\.question \|\| assistOff\) return finish/);
+  assert.match(page, /if \(\(people && people\.length && !a\.first\) \|\| !a\.question \|\| assistOff \|\| a\.noModel\) return finish/);
   assert.ok(page.includes("(w.why === 'off' || w.why === 'cap')) assistOff = true"));
   assert.match(page, /written: w && w\.ok \? w : null/);
-  assert.match(page, /passage: passage, people: \[\], written/);
+  assert.match(page, /passage: passage, people: a\.first && !\(w && w\.ok\) \? people : \[\], written/);
   assert.match(page, /20000/);
 });
 
@@ -272,7 +273,11 @@ test('in the chat: "didnt understand" is about its last reply, never a search; a
   for (const on of [true, false]) {
     const s = mk(on);
     let o = s.hear('what has pfa changed in policy');
-    o = s.done(o.action.id, { rows: [], passage: { text: 'Thirty years of rules rewritten.', url: '/policy.html', title: 'Policies' }, people: [] });
+    const found = { rows: [], passage: { text: 'Thirty years of rules rewritten.', url: '/policy.html', title: 'Policies' }, people: [] };
+    o = s.done(o.action.id, found);
+    /* with the writer on it was asked first; with no written answer the
+       rules answer, from the same search made without it */
+    if (o.action && o.action.type === 'search') { assert.equal(o.action.noModel, true); o = s.done(o.action.id, found); }
     for (const q of ['didnt understand', "i don't understand", 'what do you mean', 'samajh nahi aaya', 'explain simply']) {
       const r = s.hear(q);
       if (on) { assert.equal(r.action.type, 'search', q); assert.equal(r.action.chat, true, q); assert.equal(r.action.q, '', q + ': no site search'); }

@@ -169,6 +169,17 @@ function build() {
       docs.push({ t: file === 'index.html' ? 'Home' : title, u: file, h: p.h, x: p.x });
     }
     for (const d of own) docs.push(d);
+    /* the footer on every page carries where PFA is and how to reach it; as
+       a passage of its own, so the chat can answer "Maneka ma'am's contact"
+       or "PFA's phone number" in one line (12 Dec 2026) */
+    if (file === 'index.html') {
+      const foot = /<address class="pfa-footer__where" id="contact">([\s\S]*?)<\/address>/.exec(html);
+      if (foot) {
+        const txt = plain(foot[1].replace(/<\/div>/g, '. ')).replace(/\s*\u00b7\s*/g, ' or ').replace(/\s+\./g, '.').replace(/\.\s*\./g, '.').replace(/\s+/g, ' ').trim();
+        docs.push({ t: 'Contact People for Animals', u: 'index.html#contact', h: "Contact: PFA's head office and Smt. Maneka Sanjay Gandhi's office",
+          x: `People for Animals' head office, which is also the office of its founder Smt. Maneka Sanjay Gandhi, and the address, phones and email for both: ${txt}` });
+      }
+    }
   }
   /* a unit's own page, made by the unit (units/khamgaon.html, owner 30 Nov
      2026: "everytime an update goes, chat should know of it"): its words,
