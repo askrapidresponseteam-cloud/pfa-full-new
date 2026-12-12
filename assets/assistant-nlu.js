@@ -74,7 +74,11 @@
   /* plain English words that are one letter from a keyword and mean
      something else: "raise" is not "paise" (owner, 5 Dec 2026: "can u raise
      a ticket" opened a donation) */
-  var OWN_WORD = { raise: 1, raised: 1, raises: 1, raising: 1 };
+  /* words that are themselves, never a misspelling of a keyword: "eating"
+     is not "beating" (owner, 12 Dec 2026: "dog not eating and vomiting"
+     had started a cruelty report), "lying" is not "dying", "never" is not
+     "fever" */
+  var OWN_WORD = { raise: 1, raised: 1, raises: 1, raising: 1, eating: 1, heating: 1, seating: 1, lying: 1, never: 1 };
   function wordHits(word, key) {
     if (word === key) return true;
     if (OWN_WORD[word]) return false;
@@ -105,8 +109,15 @@
     { id: 'report', w: ['cruelty', 'cruel', 'abuse', 'abused', 'abusing', 'beat', 'beating', 'beaten', 'kill', 'killed', 'killing', 'poison', 'poisoned', 'torture', 'tortured', 'attack', 'attacked', 'stone', 'stones', 'stoning', 'chained', 'starving', 'starved', 'complaint', 'complain', 'report', 'harass', 'hitting', 'kicked', 'kicking', 'burnt', 'burned', 'maar', 'maara', 'mara', 'marte', 'peet', 'pitai', 'pita', 'zeher', 'zehar', 'jeher', 'jahar', 'shikayat', 'atyachar', 'zulm', 'julm', 'bandh', 'tadpa',
       'क्रूर', 'मार', 'पीट', 'ज़हर', 'जहर', 'शिकायत', 'अत्याचार', 'जुल्म', 'हत्या', 'बांध', 'रिपोर्ट'],
       p: ['report cruelty', 'someone is beating', 'is beating', 'ko maar', 'maar rahe', 'maar raha', 'peet rahe', 'मार रहे', 'मार रहा', 'पीट रहे', 'को मार'] },
-    { id: 'nearby', w: ['near', 'nearest', 'nearby', 'unit', 'units', 'vet', 'vets', 'hospital', 'clinic', 'ambulance', 'injured', 'injury', 'accident', 'bleeding', 'sick', 'emergency', 'helpline', 'paas', 'najdik', 'nazdeek', 'aspatal', 'doctor', 'ghayal', 'bimar', 'beemar', 'hadsa', 'chot', 'khoon',
-      'पास', 'नजदीक', 'नज़दीक', 'अस्पताल', 'डॉक्टर', 'घायल', 'बीमार', 'हादसा', 'चोट', 'एम्बुलेंस'],
+    /* a very ill animal (owner, 12 Dec 2026: "very ill dog should suggest to
+       take to vet"): to a vet now, the signs that cannot wait, what not to
+       do, and help near me. Cruelty words outscore it, and a tie goes to
+       the report above. */
+    { id: 'sick', w: ['ill', 'sick', 'sickly', 'unwell', 'dying', 'die', 'dies', 'vomit', 'vomiting', 'vomits', 'vomited', 'diarrhoea', 'diarrhea', 'fever', 'collapsed', 'collapse', 'weak', 'lethargic', 'seizure', 'seizures', 'fitting', 'unconscious', 'bimar', 'beemar', 'ulti', 'dast', 'bukhar', 'kamzor',
+      'बीमार', 'उल्टी', 'दस्त', 'बुखार', 'कमज़ोर', 'कमजोर', 'बेहोश'],
+      p: ['not eating', 'stopped eating', 'wont eat', 'not well', 'very ill', 'is dying', 'not drinking', 'cant stand', 'cannot stand', 'not moving', 'loose motion', 'kha nahi', 'nahi kha', 'kuch nahi kha', 'खा नहीं'] },
+    { id: 'nearby', w: ['near', 'nearest', 'nearby', 'unit', 'units', 'vet', 'vets', 'hospital', 'clinic', 'ambulance', 'injured', 'injury', 'accident', 'bleeding', 'emergency', 'helpline', 'paas', 'najdik', 'nazdeek', 'aspatal', 'doctor', 'ghayal', 'hadsa', 'chot', 'khoon',
+      'पास', 'नजदीक', 'नज़दीक', 'अस्पताल', 'डॉक्टर', 'घायल', 'हादसा', 'चोट', 'एम्बुलेंस'],
       p: ['near me', 'help near', 'pfa unit', 'mere paas', 'mere area'] },
     { id: 'donate', w: ['donate', 'donation', 'donating', 'contribute', 'contribution', 'fund', 'funds', 'sponsor', 'daan', 'chanda', 'paisa', 'paise', 'rupees', 'rupaye', 'support', '80g',
       'दान', 'चंदा', 'सहयोग'],

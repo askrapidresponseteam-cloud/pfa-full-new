@@ -1,3 +1,10 @@
+## v1.711
+
+- **A very ill animal: to a vet now.** Owner, 12 Dec 2026, with "very ill dog" answered by the Academy's snakebite lesson: "very ill dog should suggest to take to vet. consult. right?".
+  - The chat now answers ill, sick, unwell, dying, vomiting, diarrhoea, not eating, collapsed, weak, fever or fitting (in English, Hinglish and Hindi) with: a very ill animal needs a vet today, and now for the signs that cannot wait (collapse, struggling to breathe, fitting, bleeding, pale, blue or brick-red gums, a puppy vomiting with diarrhoea); until then nothing by mouth if vomiting, drowsy or fitting, no human painkillers (paracetamol, ibuprofen), never make it vomit or give salt. All in the Academy's own words, with its lesson "Is it an emergency?" and Find help near me first. Cruelty words still start a report, and "a vet near me" is still Find help near me.
+  - "Dog not eating and vomiting" had started a cruelty report: "eating" was read as a misspelling of "beating". Words like eating, lying and never are now never read as another word.
+  - The written answers are given the same lesson for these questions, so they say the same.
+
 ## v1.710
 
 - **The announcement banner is in the site's own type.** Owner, 12 Dec 2026: "font is not ok. for this ad. it doesnt align with the font of the rest of the website". The big words ("Bring your human.") and the name ("Pet Fed Delhi") are now in Marcellus capitals, as in the hero's "A kinder world for every animal"; the small words, the date, the button and "Pets go free." are in Helvetica Neue, labels and buttons in spaced capitals as everywhere else on the site. Arial is gone from it. The panel's preview draws it in the same type. On a narrow phone the button sits under the date so no word is left on a line of its own.

@@ -180,6 +180,18 @@ function build() {
           x: `People for Animals' head office, which is also the office of its founder Smt. Maneka Sanjay Gandhi, and the address, phones and email for both: ${txt}` });
       }
     }
+    /* a very ill animal (owner, 12 Dec 2026: "very ill dog should suggest to
+       take to vet"): the Academy's sixty-second check, under a heading in
+       the words people use, so the chat finds it for "very ill dog", "my
+       cat is vomiting" or "dog not eating" rather than a lesson on snakes */
+    if (file === 'academy.html') {
+      const g2 = /<details class="qa" id="g2"[\s\S]*?<\/details>/.exec(html);
+      if (g2) {
+        const txt = plain(g2[0]).replace(/\s+/g, ' ').trim().slice(0, 1400);
+        docs.push({ t: 'Academy: is it an emergency?', u: 'academy.html#g2', h: 'A very ill or sick animal (dying, vomiting, diarrhoea, not eating, collapsed, weak, fever, fitting, struggling to breathe): take it to a vet now',
+          x: 'A very ill animal needs a vet today, and at once if it has collapsed, is struggling to breathe, is fitting or bleeding, or its gums are pale, blue or brick red. Until the vet: nothing by mouth if it is vomiting, drowsy or fitting; no human painkillers (paracetamol, ibuprofen); never make it vomit or give salt. For a vet or a PFA unit near you, use Find help near me. ' + txt });
+      }
+    }
   }
   /* a unit's own page, made by the unit (units/khamgaon.html, owner 30 Nov
      2026: "everytime an update goes, chat should know of it"): its words,

@@ -372,6 +372,14 @@
     achievements: { href: 'achievements.html', title: { en: 'Policies and achievements', hi: 'नीतियाँ और उपलब्धियाँ' }, say: { en: 'Thirty years of changes People for Animals has made to India\'s animal law and to the systems that run it.', hi: 'भारत के पशु कानून और उसे चलाने वाली व्यवस्थाओं में People for Animals के तीस साल के बदलाव।' } },
     library: { href: 'library.html', title: { en: 'Resources library', hi: 'संसाधन पुस्तकालय' }, say: { en: 'Handbooks, laws, training manuals and policy briefs on animal welfare in India. Read any of them on the site, or download the original.', hi: 'भारत में पशु कल्याण पर पुस्तिकाएँ, कानून, प्रशिक्षण मैनुअल और नीति दस्तावेज़। साइट पर पढ़ें या मूल फ़ाइल डाउनलोड करें।' } },
     articles: { href: 'articles.html', title: { en: 'Articles', hi: 'लेख' }, say: { en: 'Smt. Maneka Sanjay Gandhi\'s columns on birds, farm animals, wildlife, pollinators and kinder choices, as Garhwal Post, The Kathmandu Post, The Statesman and ThePrint ran them. Each opens on the paper\'s own page.', hi: 'पक्षियों, खेत के जानवरों, वन्यजीवों, परागण करने वाले कीटों और दयालु विकल्पों पर श्रीमती मेनका संजय गांधी के लेख, जैसे गढ़वाल पोस्ट, द काठमांडू पोस्ट और द स्टेट्समैन ने छापे। हर लेख अख़बार के अपने पेज पर खुलता है।' } },
+    /* a very ill animal: the Academy's emergency lessons (academy.html 7.2,
+       "the numbers that mean vet now"; 7.x: nothing by mouth, no salt, no
+       human painkillers); answered in begin() with Find help near me */
+    sick: { href: 'academy.html#g2', title: { en: 'Is it an emergency?', hi: 'क्या यह आपातकाल है?' },
+      say: { en: 'A very ill animal needs a vet today, and now if it has collapsed, is struggling to breathe, is fitting, is bleeding, has pale, blue or brick-red gums, or is a puppy vomiting with diarrhoea. Call the vet on the way and say what you see.',
+        hi: 'बहुत बीमार जानवर को आज ही पशु चिकित्सक के पास ले जाएँ, और तुरंत, अगर वह गिर पड़ा है, साँस लेने में तकलीफ़ है, दौरे पड़ रहे हैं, खून बह रहा है, मसूड़े सफ़ेद, नीले या ईंट जैसे लाल हैं, या पिल्ला उल्टी और दस्त कर रहा है। रास्ते में डॉक्टर को फ़ोन करके बताएँ कि आप क्या देख रहे हैं।' },
+      until: { en: 'Until then: keep the animal quiet, shaded and still. Nothing by mouth if it is vomiting, drowsy or fitting. No human medicines: paracetamol and painkillers like ibuprofen can kill dogs and cats. Do not make it vomit, and never give salt.',
+        hi: 'तब तक: जानवर को शांत, छाँव में और स्थिर रखें। उल्टी, सुस्ती या दौरे में मुँह से कुछ न दें। इंसानों की दवा न दें: पैरासिटामॉल और आइबुप्रोफ़ेन जैसी दर्द की दवाएँ कुत्तों और बिल्लियों की जान ले सकती हैं। उल्टी न कराएँ, और नमक कभी न दें।' } },
     vetreads: { href: 'vet-reads.html', title: { en: 'Vet reads', hi: 'पशु चिकित्सा लेख' }, say: { en: 'Useful reads on animal health from Today\'s Veterinary Practice, a journal for vets: heatstroke, poisoning, parvovirus, rabies, ticks, wounds, sterilisation and pain in cats. Each has a short summary by PFA and a link to the full article at its source.', hi: 'Today\'s Veterinary Practice (पशु चिकित्सकों की पत्रिका) से पशु स्वास्थ्य पर उपयोगी लेख: लू, ज़हर, पार्वो, रेबीज़, किलनी, घाव, नसबंदी और बिल्लियों का दर्द। हर लेख का PFA का छोटा सार, और पूरा लेख पढ़ने के लिए उसके स्रोत का लिंक।' } },
     academy: { href: 'academy.html', title: { en: 'Academy: animal first aid', hi: 'अकादमी: पशु प्राथमिक उपचार' }, say: { en: 'Animal medicine and first aid, for India: how medicines and vaccines work, how to read a prescription and a dose, and first aid that helps. Fourteen modules, every claim cited.', hi: 'भारत के लिए पशु दवा और प्राथमिक उपचार: दवाएँ और टीके कैसे काम करते हैं, पर्चा और खुराक कैसे पढ़ें, और सही प्राथमिक उपचार। चौदह मॉड्यूल।' } },
     behaviour: { href: 'behaviour.html', title: { en: 'Behaviour, A to Z', hi: 'व्यवहार, A से Z' }, say: { en: 'Why dogs and cats do what they do, and what helps: 75 topics on rescue dogs and cats, puppies and kittens, fear, aggression, soiling, barking and old age.', hi: 'कुत्ते और बिल्लियाँ ऐसा क्यों करते हैं, और क्या मदद करता है: डर, आक्रामकता, भौंकना, बुढ़ापा और ऐसे 75 विषय।' } },
@@ -565,7 +573,7 @@
   /* what is left once the asking is taken out: "cinekind" */
   function navTopic(text) { return N.normalise(text).replace(/[?.!,]/g, ' ').replace(NAV_WORDS, ' ').replace(/\s+/g, ' ').trim(); }
 
-  var INTENT_TO = { eventsList: 'eventsList', report: 'report', nearby: 'nearby', donate: 'donate', member: 'member', volunteer: 'volunteer', internship: 'internship', caregiver: 'caregiver', track: 'track', receipt: 'receipt',
+  var INTENT_TO = { eventsList: 'eventsList', report: 'report', sick: 'sick', nearby: 'nearby', donate: 'donate', member: 'member', volunteer: 'volunteer', internship: 'internship', caregiver: 'caregiver', track: 'track', receipt: 'receipt',
     adopt: 'adopt', event: 'event', sgacc: 'sgacc', csr: 'csr', legacy: 'legacy', campaign: 'campaign', campus: 'campus', privacy: 'privacy', cinekind: 'cinekind', wall: 'wallstory', proof: 'proof', verify: 'verify', jobs: 'jobs', shop: 'shop', newunit: 'newunit', mednote: 'mednote', podcast: 'podcast', guides: 'guides', desk: 'helpdesk', newsroom: 'newsroom', achievements: 'achievements', library: 'library', articles: 'articles', vetreads: 'vetreads', academy: 'academy', behaviour: 'behaviour', someone: 'someone', fireworks: 'fireworks', quiz: 'quiz', gifts: 'gifts', partners: 'partners', founder: 'founder', picks: 'picks', lawpage: 'lawpage', unitlist: 'unitlist', law: 'law', question: 'helpdesk' };
 
   function titleOf(id, lang) {
@@ -888,6 +896,15 @@
             : 'Yes. Feeding community dogs is lawful. The Animal Birth Control (ABC) Rules 2023 recognise caregivers, and the courts have held that a resident association cannot stop it.',
             { links: [{ label: hiF ? 'पूरा पढ़ें: Get Involved' : 'Read more: Get Involved', href: 'get-involved.html#caregiver' }] }),
           msg(L(PAGES.caregiver.say, lang()), { links: [{ label: L(PAGES.caregiver.title, lang()), href: PAGES.caregiver.href }], chips: [{ label: t('menuChip', lang()), value: '#menu' }] })
+        ]);
+      }
+      /* a very ill animal: to a vet now, what not to do, and a vet or PFA unit near them */
+      if (id === 'sick') {
+        S.phase = 'menu';
+        var sk = PAGES.sick;
+        return out([
+          msg(L(sk.say, lang())),
+          msg(L(sk.until, lang()), { links: [{ label: L(sk.title, lang()), href: sk.href }], chips: [chip('nearby', lang()), { label: t('menuChip', lang()), value: '#menu' }] })
         ]);
       }
       if (PAGES[id]) {
