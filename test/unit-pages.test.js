@@ -194,3 +194,25 @@ test('a unit\'s own page says each thing once: its numbers, email, lead, name, a
     assert.match(html, /<section class="wrap appeal" id="call"/);
   }
 });
+
+/* owner, 12 Dec 2026, sending the new Khamgaon Journal with a screenshot of
+   its octagon cutting a dog's head off: "update the page. ensure no photo
+   gets clipped". Every photograph and film on the page is shown whole: no
+   octagon or slanted cut, no cover crop, no zoom on hover, the journal's film
+   tiles the films' own shape; no arrow characters; its films are files. */
+test('PFA Khamgaon’s journal: every photograph and film whole, no arrows, films as files', () => {
+  const html = read('units/khamgaon.html');
+  assert.match(html, /The Khamgaon journal\./);
+  const whole = /<style>\/\* Every photograph and film is shown whole[\s\S]*?<\/style><\/head>/.exec(html);
+  assert.ok(whole, 'the page ends its styles with the whole-photograph rules');
+  for (const rule of ['.hero-visual{clip-path:none!important}', '.action-icon{clip-path:none!important', '.action-icon img,#visitFilm{object-fit:contain!important',
+    '.feature-story>img,.case>img{height:auto!important', '.donation>img{object-fit:contain!important', '#track .tile.is-film{flex:0 0 calc(var(--height) * var(--ar,.56))}',
+    '#track video{object-fit:contain}', '#track .tile:hover video{transform:none}', '.action-card:hover img{transform:none}', '.rail img{width:auto!important;object-fit:contain!important}'])
+    assert.ok(whole[0].includes(rule), rule);
+  /* each film tile is given its film's own shape */
+  assert.match(html, /b\.classList\.add\('is-film'\);b\.style\.setProperty\('--ar',\[0\.5\d+,0\.5\d+,0\.5\d+,0\.74\d+\]\[i-3\]\)/);
+  /* what the eye reads carries no arrow characters */
+  const body = html.slice(html.indexOf('<body')).replace(/<style[\s\S]*?<\/style>/g, '');
+  assert.doesNotMatch(body, /[←-⇿↗⬀-⯿]/, 'no arrows in labels or buttons');
+  for (const m of html.matchAll(/\/media\/unit-pages\/khamgaon\/(film-[a-f0-9]+\.webm)/g)) assert.ok(fs.existsSync(path.join(ROOT, 'media/unit-pages/khamgaon', m[1])), m[1]);
+});

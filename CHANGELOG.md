@@ -1,3 +1,11 @@
+## v1.712
+
+- **PFA Khamgaon's page is the new Khamgaon Journal, with every photograph whole.** Owner, 12 Dec 2026, sending the journal with a screenshot of its octagon cutting a dog's head off: "update the page. ensure no photo gets clipped".
+  - units/khamgaon.html is the owner's new page: the black "Khamgaon journal" strip of photographs and films, the octagon tiles, the stories from the shelter, the gallery. Its 18 pictures, 5 films and font are files under media/unit-pages/khamgaon/ (the page itself 51 KB instead of 14 MB); the four pictures the new page no longer uses are gone.
+  - No photograph or film is cut: the octagon and the slanted hero cut are off, nothing is cropped to fill a box, nothing zooms on hover. Tall phone films in the journal stand in tiles of their own shape; the volunteer film and the two shelter photographs stand whole in matching frames; the story, ambulance and donation photographs show whole beside their words; the gallery's thumbnails keep their shape. Checked in a browser at four screen sizes: every image and film shown at its own shape.
+  - No arrow characters: Donate, Support this work and View photo lose theirs, and the journal's and the gallery's previous and next buttons are plain chevrons.
+  - Each thing said once: the unit's number is given in "Start with a call to us" only (the donation note points there), and the story's button reads "Help with this care" beside the one "Donate to Khamgaon".
+
 ## v1.711
 
 - **A very ill animal: to a vet now.** Owner, 12 Dec 2026, with "very ill dog" answered by the Academy's snakebite lesson: "very ill dog should suggest to take to vet. consult. right?".
