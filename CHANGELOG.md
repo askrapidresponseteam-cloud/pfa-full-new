@@ -1,3 +1,8 @@
+## v1.709
+
+- **The announcement folds to a slim bar instead of closing.** Owner, 12 Dec 2026: "why have u added the x mark. it should be a hide, like minus symbol. even on pressing that, it should leave one small bar that shows what it is about". Its corner button is now a minus. Pressed, the banner or strip folds to one slim bar in its own colours with the name (and, on a computer, when and where) and a plus that opens it again. The browser remembers it folded until it is opened again; anyone who had pressed the old cross now sees the slim bar rather than nothing. The hero below still ends where the first screen does.
+  - The panel's numbers now say how many made it small and how many opened it again, in place of "closed it".
+
 ## v1.708
 
 - **Announcements on the home page, run from the panel.** Owner, 12 Dec 2026, after the Pet Fed Delhi design: "implement and when past the date and time let the site not show it. also give admin the control to release new announcements like these, cms and keep track on how many clicked this on website. option to show and hide anytime".

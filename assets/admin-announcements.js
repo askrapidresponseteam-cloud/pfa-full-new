@@ -126,7 +126,10 @@
       var k = 'b' + (i + 1), ppl = n(s[k + 'People']);
       cells.push([n(s[k]), (n(s[k]) === 1 ? 'press' : 'presses') + ' of ' + b.label, ppl ? (ppl === 1 ? '1 person' : ppl + ' people') + ', ' + share(ppl) : '']);
     });
-    cells.push([n(s.closePeople), 'closed it', '']);
+    /* the minus folds it to a slim bar (until 12 Dec 2026 it was a cross that closed it) */
+    var small = n(s.minPeople) + n(s.closePeople);
+    cells.push([small, 'made it small', small ? share(small) : '']);
+    cells.push([n(s.showPeople), 'opened it again', '']);
     return '<div class="an-nums" aria-label="Numbers">' + cells.map(function (c) {
       return '<div class="an-num"><strong>' + c[0] + '</strong><span>' + esc(c[1]) + '</span>' + (c[2] ? '<span>' + esc(c[2]) + '</span>' : '') + '</div>';
     }).join('') + '</div>';

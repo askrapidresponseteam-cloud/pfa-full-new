@@ -131,6 +131,8 @@ test('counts: seen, opened, each button, closed, once per browser for people and
   await hit('b1', 1);
   await hit('b1', 0);
   await hit('b2', 1);
+  await hit('min', 1);
+  await hit('show', 1);
   await hit('close', 1);
   await hit('seen', 1, { 'user-agent': 'Googlebot/2.1' });
   await hit('drop-table', 1);
@@ -140,6 +142,7 @@ test('counts: seen, opened, each button, closed, once per browser for people and
   assert.equal(s.open, 1); assert.equal(s.openPeople, 1);
   assert.equal(s.b1, 2); assert.equal(s.b1People, 1);
   assert.equal(s.b2, 1); assert.equal(s.closePeople, 1);
+  assert.equal(s.minPeople, 1); assert.equal(s.showPeople, 1);
   assert.equal(Object.keys(db.dump()).filter((k) => k.includes('nope')).length, 0);
 });
 
@@ -195,7 +198,12 @@ test('the strip itself: under the header before the hero, gone past its end, clo
   assert.match(js, /slot\.parentNode\.insertBefore\(el, slot\)/);
   assert.match(js, /t >= e\) return false/, 'past its end it is not drawn');
   assert.match(js, /setTimeout\(function \(\) \{ drop\(\);/, 'and it leaves an open page at its end');
-  assert.match(js, /pfa-ann:closed:/);
+  assert.match(js, /pfa-ann:min:/, 'folded is remembered');
+  assert.match(js, /aria-label="Make this announcement small"/, 'a minus, not a cross');
+  assert.match(js, /<path d="M6 12h12"\/>/);
+  assert.doesNotMatch(js, /M6 6l12 12/, 'no cross anywhere');
+  assert.match(js, /class="pfa-ann__mini"/, 'folded, it leaves one slim bar saying what it is about');
+  assert.match(js, /pfa-ann__mini-name[^\n]*esc\(a\.title\)/);
   assert.match(js, /doNotTrack/);
   assert.match(js, /sendBeacon/);
   assert.match(js, /--pfa-ann-h/, 'the hero gives up the strip’s height');

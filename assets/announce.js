@@ -10,11 +10,16 @@
    ends where it did.
 
    Past its end time it is not shown, whatever this browser kept, and if the
-   page is open when the time comes it goes then. A visitor who closes it
-   does not see that one again.
+   page is open when the time comes it goes then.
+
+   Its corner button is a minus, not a cross (owner, 12 Dec 2026: "it should
+   be a hide, like minus symbol. even on pressing that, it should leave one
+   small bar that shows what it is about"): pressed, the announcement folds
+   to one slim bar with its name and when, and a plus there opens it again.
+   This browser remembers it folded until it is opened again.
 
    Counts, numbers only and never who: seen (once per browser), details
-   opened, each button pressed, closed. A browser that asks not to be
+   opened, each button pressed, made small, opened again. A browser that asks not to be
    tracked is not counted, as in the site's analytics. */
 (function () {
   'use strict';
@@ -32,8 +37,11 @@
     var s = Date.parse(a.startsAt || ''), e = Date.parse(a.endsAt || '');
     if (isFinite(s) && t < s) return false;
     if (isFinite(e) && t >= e) return false;
-    return store('pfa-ann:closed:' + a.id) !== '1';
+    return true;
   }
+  /* folded to its slim bar in this browser (a cross pressed before 12 Dec
+     2026, when it closed for good, now means folded) */
+  function folded(a) { return store('pfa-ann:min:' + a.id) === '1' || store('pfa-ann:closed:' + a.id) === '1'; }
 
   function count(a, e) {
     if (quiet || !a) return;
@@ -94,6 +102,20 @@
     '@media (max-width:1100px){.pfa-ann__in{grid-template-columns:repeat(var(--cols,3),minmax(0,1fr))}.pfa-ann__acts{grid-column:1/-1;flex-direction:row;flex-wrap:wrap}}',
     '@media (max-width:760px){.pfa-ann__open{padding:11px 6px 11px 16px;gap:12px}.pfa-ann__line{flex-direction:column;align-items:flex-start}.pfa-ann__name{font-size:18px}.pfa-ann__sub{font-size:14px}.pfa-ann__tag{display:none}.pfa-ann__more-word span{display:none}.pfa-ann__x{width:48px}.pfa-ann__in{grid-template-columns:1fr;padding:18px 16px 22px;gap:16px}.pfa-ann__acts{flex-direction:column}.pfa-ann__btn{width:100%;white-space:normal}}',
     '@media (prefers-reduced-motion:reduce){.pfa-ann__dot{animation:none}.pfa-ann__item,.pfa-ann__more-word svg{transition:none}}',
+    /* Folded: one slim bar with its name and when, and a plus to open it */
+    '.pfa-ann.is-min .pfa-ann__bar,.pfa-ann.is-min .pfa-ann__more{display:none}',
+    '.pfa-ann__mini{display:none}',
+    '.pfa-ann.is-min .pfa-ann__mini{display:flex;align-items:center;gap:14px;width:100%;box-sizing:border-box;min-height:44px;margin:0;padding:8px 16px 8px var(--gutter,58px);background:none;border:0;color:inherit;font:inherit;text-align:left;cursor:pointer}',
+    '.pfa-ann__mini-name{flex:none;font-family:Marcellus,"Marcellus Fallback",Georgia,serif;font-size:16px;letter-spacing:.05em;text-transform:uppercase;line-height:1.3}',
+    '.pfa-ann__mini-when{flex:1 1 auto;min-width:0;font-size:14px;line-height:1.4;color:var(--muted,#6a6a6a);overflow-wrap:anywhere}',
+    '.pfa-ann__mini-go{flex:none;margin-left:auto;display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;white-space:nowrap}',
+    '.pfa-ann__mini:focus-visible{outline:2px solid #111;outline-offset:-4px}',
+    '.pfa-ann--banner .pfa-ann__mini{color:#fff}',
+    '.pfa-ann--banner .pfa-ann__mini-name{font:bold 16px/1.3 Arial,sans-serif;letter-spacing:-.01em;text-transform:none}',
+    '.pfa-ann--banner .pfa-ann__mini-when{color:rgba(255,255,255,.85)}',
+    '.pfa-ann--banner .pfa-ann__mini-go{padding:6px 10px;background:var(--ann-accent);color:#06195b;letter-spacing:.08em}',
+    '.pfa-ann--banner .pfa-ann__mini:focus-visible{outline:3px solid var(--ann-accent)}',
+    '@media (max-width:760px){.pfa-ann.is-min .pfa-ann__mini{padding-left:16px;gap:10px}.pfa-ann__mini-when{display:none}.pfa-ann__mini-name{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}.pfa-ann__mini-go>span{display:none}.pfa-ann--banner .pfa-ann__mini-go{padding:7px}}',
     /* The banner (owner, 12 Dec 2026, the Pet Fed Delhi design: "this is the
        one"): its own colours, the picture in the middle fading into them,
        the big words on the left, the name and its button on the right. On
@@ -145,7 +167,8 @@
   ].join('');
 
   var CHEV = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
-  var CROSS = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+  var MINUS = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 12h12"/></svg>';
+  var PLUS = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 12h12M12 6v12"/></svg>';
 
   /* the line, or on the day it ends (in India) the last-day line */
   function lineOf(a) {
@@ -170,7 +193,12 @@
       h.push('<span class="pfa-ann__line"><span class="pfa-ann__name">' + esc(a.title) + '</span><span class="pfa-ann__sub">' + esc(String(line || '').replace(/\n/g, ' ')) + '</span></span>');
       if (more) h.push('<span class="pfa-ann__more-word"><span>Details</span>' + CHEV + '</span>');
     }
-    h.push('</button><button class="pfa-ann__x" type="button" aria-label="Close this announcement">' + CROSS + '</button></div>');
+    h.push('</button><button class="pfa-ann__x" type="button" aria-label="Make this announcement small" title="Make small">' + MINUS + '</button></div>');
+    /* folded: its name and when, on one slim bar */
+    var when = String(line || '').split('\n').join(' \u00B7 ');
+    h.push('<button class="pfa-ann__mini" type="button" aria-label="Show the announcement: ' + esc(a.title) + '">'
+      + '<span class="pfa-ann__mini-name">' + esc(a.title) + '</span><span class="pfa-ann__mini-when">' + esc(when) + '</span>'
+      + '<span class="pfa-ann__mini-go"><span>Show</span>' + PLUS + '</span></button>');
     if (more) {
       h.push('<div class="pfa-ann__more" id="pfaAnnMore" hidden><div class="pfa-ann__in" style="--cols:' + Math.max(1, rows.length) + '">');
       rows.forEach(function (r) {
@@ -195,7 +223,7 @@
   var el = null, shown = null, timer = 0;
   function measure() {
     if (!el) return;
-    var bar = el.querySelector('.pfa-ann__bar');
+    var bar = el.querySelector(el.classList.contains('is-min') ? '.pfa-ann__mini' : '.pfa-ann__bar');
     var h = bar ? Math.round(bar.getBoundingClientRect().height) + 1 : 0;
     if (h > 1) root.style.setProperty('--pfa-ann-h', h + 'px');
   }
@@ -242,7 +270,21 @@
         if (o.onOpen) o.onOpen();
       } else { box.classList.remove('is-open'); more.hidden = true; }
     });
-    box.querySelector('.pfa-ann__x').addEventListener('click', function () { if (o.onClose) o.onClose(); });
+    var fold = function (on) {
+      box.classList.toggle('is-min', on);
+      if (on && more) { open.setAttribute('aria-expanded', 'false'); box.classList.remove('is-open'); more.hidden = true; }
+    };
+    if (o.folded) fold(true);
+    box.querySelector('.pfa-ann__x').addEventListener('click', function () {
+      fold(true);
+      var m = box.querySelector('.pfa-ann__mini'); if (m) m.focus();
+      if (o.onMin) o.onMin();
+    });
+    box.querySelector('.pfa-ann__mini').addEventListener('click', function () {
+      fold(false);
+      var b = box.querySelector('.pfa-ann__open'); if (b) b.focus();
+      if (o.onShow) o.onShow();
+    });
     Array.prototype.forEach.call(box.querySelectorAll('[data-ann-b]'), function (b) {
       b.addEventListener('click', function (ev) { if (o.onButton) o.onButton(b.getAttribute('data-ann-b'), ev); });
     });
@@ -260,7 +302,9 @@
     el = build(a, document, {
       small: Math.min(innerWidth, 1200) * (window.devicePixelRatio || 1) <= 900,
       onOpen: function () { count(a, 'open'); },
-      onClose: function () { store('pfa-ann:closed:' + a.id, '1'); count(a, 'close'); drop(); },
+      folded: folded(a),
+      onMin: function () { store('pfa-ann:min:' + a.id, '1'); count(a, 'min'); measure(); },
+      onShow: function () { store('pfa-ann:min:' + a.id, null); store('pfa-ann:closed:' + a.id, null); count(a, 'show'); measure(); },
       onButton: function (k) { count(a, k); }
     });
     slot.parentNode.insertBefore(el, slot);
