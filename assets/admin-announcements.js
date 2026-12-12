@@ -306,7 +306,9 @@
       box.addEventListener('click', function () { setTimeout(fit, 50); setTimeout(fit, 600); });
     };
     if (f.contentDocument && f.contentDocument.readyState === 'complete' && f.getAttribute('data-ready')) draw();
-    else { f.onload = function () { f.setAttribute('data-ready', '1'); draw(); }; f.srcdoc = '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=' + width + '"></head><body></body></html>'; }
+    else { f.onload = function () { f.setAttribute('data-ready', '1'); draw(); }; f.srcdoc = '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=' + width + '">'
+      /* the site's Marcellus, from the panel's own fonts, so the preview is in the site's type */
+      + '<style>@font-face{font-family:Marcellus;font-display:block;src:url("' + location.origin + '/fonts/marcellus-latin.woff2") format("woff2")}</style></head><body></body></html>'; }
   }
   var prevTimer = 0;
   function preview() {

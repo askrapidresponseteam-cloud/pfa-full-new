@@ -1,3 +1,7 @@
+## v1.710
+
+- **The announcement banner is in the site's own type.** Owner, 12 Dec 2026: "font is not ok. for this ad. it doesnt align with the font of the rest of the website". The big words ("Bring your human.") and the name ("Pet Fed Delhi") are now in Marcellus capitals, as in the hero's "A kinder world for every animal"; the small words, the date, the button and "Pets go free." are in Helvetica Neue, labels and buttons in spaced capitals as everywhere else on the site. Arial is gone from it. The panel's preview draws it in the same type. On a narrow phone the button sits under the date so no word is left on a line of its own.
+
 ## v1.709
 
 - **The announcement folds to a slim bar instead of closing.** Owner, 12 Dec 2026: "why have u added the x mark. it should be a hide, like minus symbol. even on pressing that, it should leave one small bar that shows what it is about". Its corner button is now a minus. Pressed, the banner or strip folds to one slim bar in its own colours with the name (and, on a computer, when and where) and a plus that opens it again. The browser remembers it folded until it is opened again; anyone who had pressed the old cross now sees the slim bar rather than nothing. The hero below still ends where the first screen does.

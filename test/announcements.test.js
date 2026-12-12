@@ -273,3 +273,12 @@ test('the banner is drawn by the same code on the site and in the panel preview;
   const r2 = await call(h, 'POST', { action: 'uploaded', path: 'public/updates/x.jpg' });
   assert.equal(r2.json.url, 'u:public/updates/x.jpg');
 });
+
+test('the banner is in the site’s own type: Marcellus capitals for the big words and the name, Helvetica Neue for the rest, never Arial first', () => {
+  const js = read('assets/announce.js');
+  assert.match(js, /\.pfa-ann__big\{[^}]*Marcellus[^}]*text-transform:uppercase/);
+  assert.match(js, /\.pfa-ann__title\{[^}]*Marcellus[^}]*text-transform:uppercase/);
+  assert.match(js, /\.pfa-ann--banner\{[^}]*font-family:"Helvetica Neue"/);
+  assert.doesNotMatch(js, /font(-family)?:[^;'"]*\bArial,sans-serif/, 'no Arial-first type anywhere in the announcement');
+  assert.match(read('assets/admin-announcements.js'), /fonts\/marcellus-latin\.woff2/, 'the panel preview draws in Marcellus too');
+});
