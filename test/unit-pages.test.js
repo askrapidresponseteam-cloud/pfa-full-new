@@ -83,7 +83,8 @@ test('a unit\'s own page is kept as it is: PFA Khamgaon\'s, with its pictures as
   const html = read('units/khamgaon.html');
   assert.match(html, /<title>PFA Khamgaon \| Our work, our community<\/title>/);
   assert.match(html, /Ashha - The Hope/);
-  assert.match(html, /href="tel:\+919423118333"/);
+  assert.match(html, /href="tel:\+919921886333">Call 99218 86333</);
+  assert.doesNotMatch(html, /9423118333|94231 18333/, '94231 18333 is no longer the unit\u2019s (owner, 13 Dec 2026)');
   assert.doesNotMatch(html, /[\u2013\u2014]/, 'no long dashes');
   assert.doesNotMatch(html, /data:[a-z]+\/[a-z0-9+-]+;base64,/, 'pictures and the font are files, not inside the page');
   assert.ok(html.length < 80000, `the page itself is light (${html.length} bytes)`);
@@ -215,4 +216,22 @@ test('PFA Khamgaon’s journal: every photograph and film whole, no arrows, film
   const body = html.slice(html.indexOf('<body')).replace(/<style[\s\S]*?<\/style>/g, '');
   assert.doesNotMatch(body, /[←-⇿↗⬀-⯿]/, 'no arrows in labels or buttons');
   for (const m of html.matchAll(/\/media\/unit-pages\/khamgaon\/(film-[a-f0-9]+\.webm)/g)) assert.ok(fs.existsSync(path.join(ROOT, 'media/unit-pages/khamgaon', m[1])), m[1]);
+});
+
+/* owner, 13 Dec 2026, with PFA Khamgaon's UPI QR: "this is the scanner for
+   pfa khamgaon. pls update. and remove this phone number from pfa kham 94231
+   18333. So only +91 99218 86333 will be the contact." */
+test('PFA Khamgaon: one number, 99218 86333, everywhere; its UPI QR in the donation box, whole, with its UPI ID and, on a phone, its own payment link', () => {
+  const html = read('units/khamgaon.html');
+  assert.equal((html.match(/tel:\+91\d{10}/g) || []).filter((t, i, a) => a.indexOf(t) === i).join(), 'tel:+919921886333');
+  assert.doesNotMatch(html, /Alternative number/);
+  for (const f of ['units.html', 'assets/assistant-units.js', 'business-profiles/google-business-profiles.csv', 'assets/unit-pages.json', 'search-index.json'])
+    if (fs.existsSync(path.join(ROOT, f))) assert.doesNotMatch(read(f), /9423118333|94231 18333/, f);
+  const qr = /<img class="upi-qr" src="\/media\/unit-pages\/khamgaon\/(upi-qr-[a-f0-9]{10}\.png)" width="602" height="807" alt="UPI QR code for People for Animals, PFA Khamgaon">/.exec(html);
+  assert.ok(qr, 'the QR, whole (its own shape) and named for what it is');
+  assert.ok(fs.existsSync(path.join(ROOT, 'media/unit-pages/khamgaon', qr[1])));
+  assert.match(html, /<b>QR919921886333-0076@unionbankofindia<\/b>/);
+  assert.match(html, /class="btn light upi-app" href="upi:\/\/pay\?pa=QR919921886333-0076@unionbankofindia&amp;pn=PEOPLE%20FOR%20ANIMALS&amp;cu=INR&amp;tr=FINACLE_QRCODE&amp;mc=0000&amp;mode=02&amp;purpose=00&amp;sign=/, 'the same signed payment the QR holds');
+  assert.match(html, /@media \(hover:none\) and \(pointer:coarse\)\{\.upi-app\{display:flex/, 'the app button on phones only');
+  assert.ok(html.indexOf('class="upi"') < html.indexOf('Or plan a gift with the team') && html.indexOf('Or plan a gift with the team') < html.indexOf('data-frequency="monthly"'));
 });

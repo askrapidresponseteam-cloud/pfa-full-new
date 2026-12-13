@@ -1,3 +1,9 @@
+## v1.713
+
+- **PFA Khamgaon: one number, and its UPI QR.** Owner, 13 Dec 2026: "this is the scanner for pfa khamgaon. pls update. and remove this phone number from pfa kham 94231 18333. So only +91 99218 86333 will be the contact."
+  - 99218 86333 is the unit's only number: the page's "Start with a call to us" button calls it (the "Alternative number" line is gone), and the units list, the assistant's units, the Google Business Profile sheet and search carry only it.
+  - The donation box opens with "Give now by UPI": the unit's QR (People for Animals, Union Bank of India; checked to read QR919921886333-0076@unionbankofindia), whole and sharp, its UPI ID with a Copy button, and on a phone "Pay with a UPI app", which opens the same signed payment the QR holds. The gift form follows as "Or plan a gift with the team".
+
 ## v1.712
 
 - **PFA Khamgaon's page is the new Khamgaon Journal, with every photograph whole.** Owner, 12 Dec 2026, sending the journal with a screenshot of its octagon cutting a dog's head off: "update the page. ensure no photo gets clipped".
