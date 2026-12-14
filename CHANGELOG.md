@@ -1,3 +1,8 @@
+## v1.715
+
+- **The film player's "From PFA" title is in the site's own font.** Owner, 14 Dec 2026, with a screenshot of a film playing from the home page: "from pfa text doesnt follow the font family of the website".
+  - The player's stylesheet took its fonts from settings the home page never makes, so there its title fell back to plain Helvetica. It now carries the site's fonts itself: the title is Marcellus (the site's heading font) and the controls keep the body font, on the home page and on every other page that plays films. Checked in a browser on a computer and a phone.
+
 ## v1.714
 
 - **PFA Khamgaon: the donation box is just the UPI QR.** Owner, 14 Dec 2026: "what is the point of showing monthly or the other one.. when there is no payment gateway".

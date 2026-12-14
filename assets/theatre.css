@@ -22,7 +22,7 @@
 .wall__head .theatre-link{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;border-bottom:1px solid var(--ink);padding-bottom:2px;white-space:nowrap}
 
 .theatre{position:fixed;inset:0;z-index:90;background:var(--deep);color:#fff;display:none;flex-direction:column;
-  font-family:var(--body);text-transform:uppercase;letter-spacing:.06em;font-size:12px;
+  font-family:var(--body,'Helvetica Neue',Helvetica,Arial,sans-serif);text-transform:uppercase;letter-spacing:.06em;font-size:12px;
   --th-pad:clamp(16px,1.6vw,28px);--th-strip:clamp(96px,17vh,190px)}
 /* A fixed element with inset:0 is laid out against the large viewport, the
    one that assumes the browser's own bars are hidden. On a phone they are
@@ -47,7 +47,7 @@
 .th-top.away > *{pointer-events:none}
 .th-top > *{pointer-events:auto}
 .th-top .l{display:flex;gap:clamp(20px,3vw,64px);align-items:center;color:rgba(255,255,255,.85)}
-.th-top .mark{font-family:var(--display);font-size:clamp(20px,2.2vw,30px);letter-spacing:.04em;line-height:1;text-align:center;padding:0 24px}
+.th-top .mark{font-family:var(--display,Marcellus,'Marcellus Fallback','Marcellus Fallback Times',Georgia,'Times New Roman',serif);font-size:clamp(20px,2.2vw,30px);letter-spacing:.04em;line-height:1;text-align:center;padding:0 24px}
 .th-top .r{display:flex;justify-content:flex-end;align-items:center;gap:clamp(20px,2.4vw,40px)}
 /* 11 Nov 2026: at a laptop's width the Frame control ran into the name in
    the middle (Fill touched Lecture Theatre on the Academy); less room before
@@ -106,7 +106,7 @@
 .theatre.is-short .th-strip button{aspect-ratio:9/16}
 .theatre.is-short .th-top .mark::after{content:" · Short"}
 .theatre.is-long .th-top .mark::after{content:" · Long"}
-.th-top .mark::after{font-family:var(--body);font-size:11px;letter-spacing:.14em;vertical-align:middle;margin-left:4px;opacity:.7}
+.th-top .mark::after{font-family:var(--body,'Helvetica Neue',Helvetica,Arial,sans-serif);font-size:11px;letter-spacing:.14em;vertical-align:middle;margin-left:4px;opacity:.7}
 .th-stage::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(to bottom,rgba(0,0,0,.35),transparent 18%,transparent 80%,rgba(0,0,0,.45))}
 .th-caption{position:absolute;z-index:2;right:var(--th-pad);bottom:calc(var(--th-bottom,0px) + 12px);display:flex;gap:clamp(24px,5vw,120px);align-items:baseline;pointer-events:none;white-space:nowrap}
 .th-caption .t{letter-spacing:.06em}
@@ -124,7 +124,7 @@
 .th-rule{flex:0 0 auto;position:relative;height:56px;margin:14px var(--th-pad) 0;cursor:pointer}
 .th-rule svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .th-rule line{stroke:rgba(255,255,255,.5)}
-.th-rule text{fill:rgba(255,255,255,.55);font-size:11px;font-family:var(--body);letter-spacing:.06em}
+.th-rule text{fill:rgba(255,255,255,.55);font-size:11px;font-family:var(--body,'Helvetica Neue',Helvetica,Arial,sans-serif);letter-spacing:.06em}
 .th-rule .head{stroke:#fff;stroke-width:2}
 .th-rule .played{stroke:#fff;stroke-width:1}
 .th-rule .at{fill:#fff;font-size:11px;font-variant-numeric:tabular-nums}
@@ -220,7 +220,7 @@
 .th-card{position:absolute;inset:0;z-index:3;display:grid;place-items:center;padding:24px;background:rgba(10,10,10,.74);text-align:center}
 .th-card[hidden]{display:none}
 .th-card .eyebrow{color:rgba(255,255,255,.6);margin:0 0 10px}
-.th-card h3{font-family:var(--display);font-weight:400;font-size:clamp(22px,3vw,40px);line-height:1.1;text-transform:none;letter-spacing:.01em;margin:0 0 10px;max-width:22ch}
+.th-card h3{font-family:var(--display,Marcellus,'Marcellus Fallback','Marcellus Fallback Times',Georgia,'Times New Roman',serif);font-weight:400;font-size:clamp(22px,3vw,40px);line-height:1.1;text-transform:none;letter-spacing:.01em;margin:0 0 10px;max-width:22ch}
 .th-card p{margin:0 0 22px;color:rgba(255,255,255,.75)}
 .th-card .acts{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
 .theatre .th-card .acts button{padding:12px 18px;border:1px solid rgba(255,255,255,.7);font-weight:700;letter-spacing:.12em}
