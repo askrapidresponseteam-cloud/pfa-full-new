@@ -1,3 +1,9 @@
+## v1.714
+
+- **PFA Khamgaon: the donation box is just the UPI QR.** Owner, 14 Dec 2026: "what is the point of showing monthly or the other one.. when there is no payment gateway".
+  - The Monthly and One-off choice, the amount buttons and box, and "Get donation details" (which only opened an email) are gone, with the script that ran them. The giver scans the QR or copies the UPI ID and picks the amount in their own UPI app; on a phone "Pay with a UPI app" opens it directly.
+  - The QR is larger (240 pixels wide instead of 180), with its words under it, and "Prefer to call? The number is above" links to the call button. On a computer the photograph beside it fills the box's height, shown whole, so no blank space is left.
+
 ## v1.713
 
 - **PFA Khamgaon: one number, and its UPI QR.** Owner, 13 Dec 2026: "this is the scanner for pfa khamgaon. pls update. and remove this phone number from pfa kham 94231 18333. So only +91 99218 86333 will be the contact."

@@ -233,5 +233,8 @@ test('PFA Khamgaon: one number, 99218 86333, everywhere; its UPI QR in the donat
   assert.match(html, /<b>QR919921886333-0076@unionbankofindia<\/b>/);
   assert.match(html, /class="btn light upi-app" href="upi:\/\/pay\?pa=QR919921886333-0076@unionbankofindia&amp;pn=PEOPLE%20FOR%20ANIMALS&amp;cu=INR&amp;tr=FINACLE_QRCODE&amp;mc=0000&amp;mode=02&amp;purpose=00&amp;sign=/, 'the same signed payment the QR holds');
   assert.match(html, /@media \(hover:none\) and \(pointer:coarse\)\{\.upi-app\{display:flex/, 'the app button on phones only');
-  assert.ok(html.indexOf('class="upi"') < html.indexOf('Or plan a gift with the team') && html.indexOf('Or plan a gift with the team') < html.indexOf('data-frequency="monthly"'));
+  // no payment gateway, so no monthly, one-off or amount form: the QR is the way to give
+  for (const gone of ['data-frequency', 'data-amount', 'Get donation details', 'id="amount"', 'Or plan a gift', 'Donation%20to%20PFA']) assert.ok(!html.includes(gone), gone);
+  assert.ok(!/<form class="donation-form"/.test(html));
+  assert.match(html, /Prefer to call\? <a[^>]*href="#call">The number is above<\/a>/);
 });
