@@ -528,6 +528,8 @@
       var ext = /^https?:/.test(u.link) || /\.pdf$/i.test(u.link);
       acts += '<a class="upd__link" href="' + esc(u.link) + '"' + (ext ? ' target="_blank" rel="noopener"' : '') + '>' + esc(u.linkLabel || (ext ? 'Read the full story' : 'Find out more')) + '</a>';
     }
+    /* a card made to be passed on (owner, 17 Dec 2026: "make a short sharable card as well") */
+    if (u.card) acts += '<button type="button" class="upd__link upd__share" data-card="' + esc(u.card) + '" data-id="' + esc(u.id) + '" data-title="' + esc(u.title) + '"' + (/^https?:/.test(u.link) ? ' data-link="' + esc(u.link) + '" data-label="' + esc(u.linkLabel || 'Read more') + '"' : '') + '>Share the card</button>';
     /* a photograph found on Wikimedia Commons names its photographer and licence (lib/auto-picture.js) */
     var credit = u.photoCredit && !u.noPicture && m.kind !== 'facebook' ? '<p class="upd__credit">' + esc(u.photoCredit) + '</p>' : '';
     return '<li class="upd__item" id="u-' + esc(u.id) + '"' + ((pos == null ? i : pos) >= FIRST ? ' data-later hidden' : '') + '>' + media + credit +
@@ -549,8 +551,154 @@
   /* One section of the feed: its heading, the first three, the rest under
      + More. `idx` are the updates' places in the whole list, so a film
      still plays from the one player that holds them all. */
+  /* Notices read like a magazine front (owner, 17 Dec 2026, "isnt this
+     layout getting difficult to read and consume", with a magazine page:
+     "try this kinda layout"): the newest across the top, its words beside
+     its picture, the rest in columns with a fine rule between. Each shows
+     only a kicker, a headline in the site's display face and one sentence;
+     the rest of the words, the link and the card wait under + Read more. */
+  var MAG_FIRST = 4;
+  /* A book kept with an update (lib/site-updates.js bookOf), read here in
+     the page like a book: two pages side by side on a wide screen, the
+     cover and the last page alone; one page at a time on a phone, turned
+     by the chevrons, the arrow keys or a swipe. Its PDF to keep. Owner,
+     17 Dec 2026: "create a book and add it to notices". */
+  var BOOKS = {};
+  var CHEV_L = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 4.5 8 12l7.5 7.5" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
+  var CHEV_R = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 4.5 16 12l-7.5 7.5" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
+  var bookBox = null, bookNow = null, bookAt = 0, bookFrom = null;
+  function twoUp() { return window.innerWidth >= 900 && window.innerWidth > window.innerHeight; }
+  function spreads(n) {
+    if (!twoUp()) return Array.from({ length: n }, function (_, i) { return [i]; });
+    var out = [[0]];
+    for (var i = 1; i < n; i += 2) out.push(i + 1 < n ? [i, i + 1] : [i]);
+    return out;
+  }
+  function bookPaint() {
+    var b = bookNow.book, all = spreads(b.pages.length);
+    if (bookAt > all.length - 1) bookAt = all.length - 1;
+    var sp = all[bookAt];
+    bookBox.querySelector('.pfa-book__spread').innerHTML = sp.map(function (k) {
+      return '<img src="' + esc(b.pages[k]) + '" alt="Page ' + (k + 1) + ' of ' + b.pages.length + '" style="aspect-ratio:' + b.w + ' / ' + b.h + '" decoding="async">';
+    }).join('');
+    bookBox.querySelector('.pfa-book__spread').setAttribute('data-n', sp.length);
+    bookBox.querySelector('.pfa-book__at').textContent = sp.length > 1 ? 'Pages ' + (sp[0] + 1) + ' and ' + (sp[1] + 1) + ' of ' + b.pages.length : 'Page ' + (sp[0] + 1) + ' of ' + b.pages.length;
+    bookBox.querySelector('.pfa-book__prev').disabled = bookAt === 0;
+    bookBox.querySelector('.pfa-book__next').disabled = bookAt === all.length - 1;
+    /* the next spread is fetched before it is asked for */
+    (all[bookAt + 1] || []).forEach(function (k) { var im = new Image(); im.src = b.pages[k]; });
+  }
+  function bookTurn(d) {
+    var all = spreads(bookNow.book.pages.length), to = bookAt + d;
+    if (to < 0 || to > all.length - 1) return;
+    bookAt = to; bookPaint();
+  }
+  function bookShut() {
+    if (!bookBox || bookBox.hidden) return;
+    bookBox.hidden = true;
+    document.documentElement.classList.remove('pfa-book-open');
+    if (bookFrom && bookFrom.focus) { try { bookFrom.focus({ preventScroll: true }); } catch (e) { bookFrom.focus(); } }
+  }
+  function openBook(id, from) {
+    var u = BOOKS[id];
+    if (!u || !u.book) return;
+    if (!bookBox) {
+      bookBox = document.createElement('div');
+      bookBox.className = 'pfa-book';
+      bookBox.setAttribute('role', 'dialog');
+      bookBox.setAttribute('aria-modal', 'true');
+      bookBox.hidden = true;
+      bookBox.innerHTML = '<div class="pfa-book__bar"><p class="pfa-book__name"></p><p class="pfa-book__at" aria-live="polite"></p>' +
+        '<a class="pfa-book__pdf" download>Download the book</a><button type="button" class="pfa-close pfa-book__x">Close</button></div>' +
+        '<div class="pfa-book__stage"><button type="button" class="pfa-book__prev" aria-label="Previous page">' + CHEV_L + '</button>' +
+        '<div class="pfa-book__spread"></div><button type="button" class="pfa-book__next" aria-label="Next page">' + CHEV_R + '</button></div>';
+      document.body.appendChild(bookBox);
+      bookBox.querySelector('.pfa-book__x').addEventListener('click', bookShut);
+      bookBox.querySelector('.pfa-book__prev').addEventListener('click', function () { bookTurn(-1); });
+      bookBox.querySelector('.pfa-book__next').addEventListener('click', function () { bookTurn(1); });
+      bookBox.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') { e.preventDefault(); bookShut(); }
+        else if (e.key === 'ArrowRight') { e.preventDefault(); bookTurn(1); }
+        else if (e.key === 'ArrowLeft') { e.preventDefault(); bookTurn(-1); }
+        else if (e.key === 'Tab') {
+          var f = [].filter.call(bookBox.querySelectorAll('a[href], button:not([disabled])'), function (x) { return x.offsetParent !== null; });
+          if (!f.length) return;
+          if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f[f.length - 1].focus(); }
+          else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
+        }
+      });
+      var x0 = null, y0 = null;
+      bookBox.addEventListener('touchstart', function (e) { if (e.touches.length === 1) { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; } else x0 = null; }, { passive: true });
+      bookBox.addEventListener('touchend', function (e) {
+        if (x0 == null) return;
+        var t = e.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0; x0 = null;
+        if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) bookTurn(dx < 0 ? 1 : -1);
+      }, { passive: true });
+      window.addEventListener('resize', function () { if (bookBox && !bookBox.hidden) bookPaint(); });
+    }
+    bookNow = u; bookAt = 0; bookFrom = from || null;
+    bookBox.setAttribute('aria-label', 'Book: ' + (u.book.title || u.title));
+    bookBox.querySelector('.pfa-book__name').textContent = u.book.title || u.title;
+    var pdf = bookBox.querySelector('.pfa-book__pdf');
+    if (u.book.pdf) { pdf.href = u.book.pdf.charAt(0) === '/' ? u.book.pdf : '/' + u.book.pdf; pdf.hidden = false; } else pdf.hidden = true;
+    bookPaint();
+    bookBox.hidden = false;
+    document.documentElement.classList.add('pfa-book-open');
+    bookBox.querySelector('.pfa-book__x').focus();
+  }
+  document.addEventListener('click', function (e) {
+    var o = e.target.closest && e.target.closest('[data-book]');
+    if (o) { e.preventDefault(); openBook(o.getAttribute('data-book'), o); }
+  });
+  function splitFirst(t) {
+    t = String(t || '').trim();
+    var re = /([.!?])(\s+)(?=[A-Z0-9"'(\u0900-\u097f])/g, m;
+    while ((m = re.exec(t))) {
+      var before = t.slice(0, m.index);
+      if (/\b(Smt|Shri|Sh|Dr|Mr|Mrs|Ms|No|St|vs|Govt|Dept|Art|Sec|Prof|Hon|Jr|Sr|Ltd|Co)$/i.test(before) || /\b[A-Z]$/.test(before)) continue;
+      return [t.slice(0, m.index + 1), t.slice(m.index + 1).trim()];
+    }
+    return [t, ''];
+  }
+  function note(u, i, k) {
+    var ps = String(u.body || '').split(/\n{2,}/).map(function (x) { return x.trim(); }).filter(Boolean);
+    var first = splitFirst(ps[0] || '');
+    var restPs = (first[1] ? [first[1]] : []).concat(ps.slice(1));
+    var rest = restPs.map(function (x) { return '<p>' + esc(x).replace(/\n/g, '<br>') + '</p>'; }).join('');
+    var acts = '';
+    if (u.link) {
+      var ext = /^https?:/.test(u.link) || /\.pdf$/i.test(u.link);
+      acts += '<a class="upd__link" href="' + esc(u.link) + '"' + (ext ? ' target="_blank" rel="noopener"' : '') + '>' + esc(u.linkLabel || (ext ? 'Read the full story' : 'Find out more')) + '</a>';
+    }
+    if (u.card) acts += '<button type="button" class="upd__link upd__share" data-card="' + esc(u.card) + '" data-id="' + esc(u.id) + '" data-title="' + esc(u.title) + '"' + (/^https?:/.test(u.link) ? ' data-link="' + esc(u.link) + '" data-label="' + esc(u.linkLabel || 'Read more') + '"' : '') + '>Share the card</button>';
+    acts = acts ? '<div class="mag__acts">' + acts + '</div>' : '';
+    if (u.book) BOOKS[u.id] = u;
+    var fig = u.photo && !u.noPicture ? '<figure class="mag__pic">' + wholePic(u.photo, u.photoAlt) + '</figure>' : '';
+    if (fig && u.book) fig = '<button type="button" class="mag__picbtn" data-book="' + esc(u.id) + '" aria-label="Open the book ' + esc(u.book.title || u.title) + '">' + fig + '</button>';
+    var pic = fig ? fig + (u.photoCredit ? '<p class="mag__credit">' + esc(u.photoCredit) + '</p>' : '') : '';
+    var bookBtn = u.book ? '<button type="button" class="upd__link mag__book" data-book="' + esc(u.id) + '">Open the book</button>' : '';
+    var more = rest
+      ? '<div class="mag__rest upd__rest" id="upd-rest-' + i + '" hidden>' + rest + acts + '</div>' +
+        '<div class="mag__acts mag__acts--top"><button type="button" class="upd__more mag__more" aria-expanded="false" aria-controls="upd-rest-' + i + '"><span class="upd__plus" aria-hidden="true">+</span>Read more</button>' + bookBtn + '</div>'
+      : (acts || bookBtn ? '<div class="mag__acts mag__acts--top">' + bookBtn + acts.replace(/^<div class="mag__acts">|<\/div>$/g, '') + '</div>' : '');
+    return '<li class="upd__item mag__item' + (k === 0 ? ' mag__lead' : '') + '" id="u-' + esc(u.id) + '"' + (k >= MAG_FIRST ? ' data-later hidden' : '') + '>' +
+      (pic ? '<div class="mag__media">' + pic + '</div>' : '') +
+      '<div class="mag__text"><p class="mag__kicker"><span data-kind="' + esc(u.kind) + '">' + esc(u.kindLabel) + '</span><time datetime="' + esc(u.date) + '">' + esc(day(u.date)) + '</time></p>' +
+      '<h3 class="mag__name">' + esc(u.title) + '</h3>' +
+      (first[0] ? '<p class="mag__dek">' + esc(first[0]) + '</p>' : '') + more + '</div></li>';
+  }
+  function magazine(list, idx) {
+    return '<ol class="mag" data-n="' + Math.min(idx.length - 1, 3) + '">' + idx.map(function (i, k) { return note(list[i], i, k); }).join('') + '</ol>';
+  }
   function part(list, idx, id, title, one, many) {
     if (!idx.length) return '';
+    if (id === 'notices') {
+      var left = idx.length - MAG_FIRST;
+      return '<section class="upd__part upd__part--mag" id="' + id + '" aria-labelledby="' + id + '-title"><div class="upd__head"><h2 class="upd__title" id="' + id + '-title">' + esc(title) + '</h2>' +
+        '<p class="upd__count">' + idx.length + ' ' + (idx.length === 1 ? one : many) + '</p></div>' + magazine(list, idx) +
+        (left > 0 ? '<div class="upd__all"><button type="button" class="upd__more" data-all aria-expanded="false"><span class="upd__plus" aria-hidden="true">+</span>' + left + ' more ' + (left === 1 ? one : many) + '</button></div>' : '') +
+        '</section>';
+    }
     var more = idx.length - FIRST;
     var band = id === 'videos' ? strip(list, idx) : '';
     return '<section class="upd__part' + (band ? ' has-strip' : '') + '" id="' + id + '" aria-labelledby="' + id + '-title"><div class="upd__head"><h2 class="upd__title" id="' + id + '-title">' + esc(title) + '</h2>' +
@@ -679,7 +827,51 @@
     var at = /^#(videos|notices|from-pfa)$/.exec(location.hash || '');
     var to = at && document.getElementById(at[1]);
     if (to) setTimeout(function () { try { to.scrollIntoView({ block: 'start' }); } catch (e) { to.scrollIntoView(); } }, 60);
+    /* the card is fetched as the hand reaches for the button, so the share
+       sheet opens at once on the tap (a phone allows it only straight away) */
+    function cardBlob(btn) {
+      if (!btn._card) btn._card = fetch(btn.getAttribute('data-card')).then(function (r) { if (!r.ok) throw new Error('card'); return r.blob(); });
+      return btn._card;
+    }
+    ['pointerdown', 'focusin', 'mouseover'].forEach(function (ev) {
+      feed.addEventListener(ev, function (e) {
+        var sh = e.target.closest && e.target.closest('.upd__share');
+        if (sh) cardBlob(sh).then(function (b) { sh._blob = b; }, function () { sh._card = null; });
+      }, { passive: true });
+    });
+    function shareSaid(btn, words) {
+      btn.textContent = words;
+      clearTimeout(btn._said);
+      btn._said = setTimeout(function () { btn.textContent = 'Share the card'; }, 2600);
+    }
+    function shareCard(btn) {
+      var id = btn.getAttribute('data-id'), title = btn.getAttribute('data-title');
+      var url = location.origin + '/newsroom.html#u-' + id;
+      /* the Board's circular travels with the card, its link alive in the message */
+      var more = btn.getAttribute('data-link') ? '\n' + btn.getAttribute('data-label') + ': ' + btn.getAttribute('data-link') : '';
+      var name = btn.getAttribute('data-card').split('/').pop();
+      function go(b) {
+        var file = null;
+        try { file = new File([b], name, { type: b.type || 'image/jpeg' }); } catch (e) { file = null; }
+        if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
+          return navigator.share({ files: [file], title: title, text: title + more + '\n' + url }).catch(function (e) {
+            if (e && e.name === 'NotAllowedError') shareSaid(btn, 'Tap again to share');
+          });
+        }
+        /* a computer: the card is saved and the link copied, to paste beside it */
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(b); a.download = name;
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+        var copied = navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(url) : Promise.reject();
+        copied.then(function () { shareSaid(btn, 'Card saved, link copied'); }, function () { shareSaid(btn, 'Card saved'); });
+      }
+      if (btn._blob) { go(btn._blob); return; }
+      cardBlob(btn).then(function (b) { btn._blob = b; go(b); }, function () { btn._card = null; window.open(btn.getAttribute('data-card'), '_blank', 'noopener'); });
+    }
     feed.addEventListener('click', function (e) {
+      var sh = e.target.closest('.upd__share');
+      if (sh) { shareCard(sh); return; }
       var fbBox = e.target.closest('[data-fbplay]');
       if (fbBox && !fbBox.querySelector('.upd-fbwrap')) {
         var fu = list[+fbBox.getAttribute('data-fbplay')];

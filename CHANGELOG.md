@@ -1,3 +1,14 @@
+## v1.717
+
+- **Notices read like a magazine front, plus the "Be kind to all animals" advisory with a card to share.** Owner, 17 Dec 2026: "isnt this layout getting difficult to read and consume", with a magazine page, "try this kinda layout"; and with the Animal Welfare Board of India's advisory: "add this also. make a short sharable card as well", "use this poster instead", "awbi circular link should work".
+  - Notices: the newest across the top, its headline and one sentence beside its picture; the rest in columns with a fine rule between. Each shows a kicker (kind and date), a headline in Marcellus (the site's display face) and its first sentence; the rest of the words, its link and its card wait under + Read more. Pictures shown whole. Videos keep their own layout.
+  - "Be kind to all animals: Animal Welfare Board of India advisory", a third update that goes out with the release (lib/site-updates.js SEED), dated 17 Dec 2026, so the bell counts it as new. Its picture is PFA's green poster, shown whole.
+  - "Read the full AWBI circular" opens the Board's own copy on awbi.gov.in in a new tab (checked live).
+  - "Share the card": on a phone the share sheet opens with the poster card (1080 by 1350, with peopleforanimalsindia.org under it), the circular's link and the Newsroom link; on a computer the card is saved and the Newsroom link copied. An update keeps its card through an edit in the panel.
+  - "Stop the illegal transport and slaughter of animals: Animal Welfare Board of India letter", with the book In Transit. Owner: "create a book and add it to notices. but let it be somewhere down. we dont want animals to be killed at all.. this is sad". It is kept low (under the other notices, whatever its date) and says PFA wants no animal killed at all. "Open the book" (or its picture) opens the book in the page: two pages side by side on a wide screen with the cover alone, one page at a time on a phone, turned by chevrons, the arrow keys or a swipe, with "Download the book" (the PDF). "Read the Board's letter" opens the letter, kept on the site. An edit in the panel keeps the book and the low place.
+  - The two updates of v1.716 open with a shorter first sentence; a newer wording replaces one nobody has edited in the panel, never one that was edited or taken off.
+  - The chat puts an update first only when the question names it or asks what is new; one that only shares words with a question comes after the site's own pages.
+
 ## v1.716
 
 - **Two new updates in the Newsroom, counted in the bell.** Owner, 17 Dec 2026, with Ambika Shukla's newspaper piece on the draft lab animal rules and the Animal Welfare Board of India's winter advisory: "can you update in newsroom. and show notif in that bell icon".

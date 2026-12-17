@@ -11,6 +11,8 @@ const path = require('path');
 const { memoryFirestore } = require('./_memory-firestore');
 const U = require('../lib/site-updates');
 const A = require('../lib/assist');
+const BYID = Object.fromEntries(U.SEED.map((u) => [u.id, u]));
+const KIND = BYID['20261217-a5b1c7'], OPED = BYID['20261217-0bed1a'], WINTER = BYID['20261217-c01d26'], TRANSIT = BYID['20261217-b00c51'];
 
 const ROOT = path.join(__dirname, '..');
 const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
@@ -25,7 +27,7 @@ function webpSize(file) {
 }
 
 test('the two updates pass the panel\'s own check, in the site\'s words and rules', () => {
-  assert.equal(U.SEED.length, 2);
+  assert.equal(U.SEED.length, 4);
   for (const u of U.SEED) {
     const c = U.check(u);
     assert.ok(c.ok, c.message);
@@ -37,7 +39,11 @@ test('the two updates pass the panel\'s own check, in the site\'s words and rule
     assert.ok(!/Maneka Gandhi/.test(words));
     assert.ok(!/\d,\d{3}/.test(words), 'no commas in numbers');
   }
-  const [oped, awbi] = U.SEED;
+  const kind = KIND, oped = OPED, awbi = WINTER;
+  assert.equal(kind.kind, 'notice');
+  assert.match(kind.body, /Animal Welfare Board of India \(AWBI\)/);
+  assert.equal(kind.linkLabel, 'Read the full AWBI circular');
+  assert.match(kind.link, /^https:\/\/www\.awbi\.gov\.in\/uploads\/circular\//);
   assert.equal(oped.kind, 'news');
   assert.equal(awbi.kind, 'notice');
   /* every short form says what it stands for */
@@ -63,7 +69,7 @@ test('each picture ships with the site, is its own, and is 16 by 9, so its frame
 });
 
 test('the advisory is kept on the site and its link opens it', () => {
-  const awbi = U.SEED[1];
+  const awbi = WINTER;
   assert.ok(fs.existsSync(path.join(ROOT, awbi.link)));
   assert.deepEqual(U.readMore(awbi.link), { ok: true, link: awbi.link });
   assert.deepEqual(U.readMore('https://peopleforanimalsindia.org/' + awbi.link), { ok: true, link: awbi.link });
@@ -71,7 +77,7 @@ test('the advisory is kept on the site and its link opens it', () => {
   const pdf = fs.readFileSync(path.join(ROOT, awbi.link));
   assert.equal(pdf.toString('ascii', 0, 5), '%PDF-');
   assert.ok(!/outlook\.com/.test(pdf.toString('latin1')), 'no one\'s email left in the file');
-  assert.ok(fs.existsSync(path.join(ROOT, U.SEED[0].link)));
+  assert.ok(fs.existsSync(path.join(ROOT, OPED.link)));
 });
 
 test('written once into the panel\'s list; one taken off stays off', async () => {
@@ -79,29 +85,40 @@ test('written once into the panel\'s list; one taken off stays off', async () =>
   U._resetSeed();
   await U.ensureSeed(db, true);
   let list = await U.publicList(db, Date.parse('2026-12-17T08:00:00Z'));
-  assert.deepEqual(list.map((u) => u.id), ['20261217-0bed1a', '20261217-c01d26']);
-  assert.equal(list[0].date, '2026-12-17');
-  assert.equal(list[0].photo, '/img/updates/lab-animals-op-ed-ambika-shukla.webp');
-  assert.equal(list[1].kindLabel, 'Notice');
+  assert.deepEqual(list.map((u) => u.id), ['20261217-a5b1c7', '20261217-0bed1a', '20261217-c01d26', '20261217-b00c51']);
+  assert.equal(list[1].date, '2026-12-17');
+  assert.equal(list[1].photo, '/img/updates/lab-animals-op-ed-ambika-shukla.webp');
+  assert.equal(list[2].kindLabel, 'Notice');
+  assert.equal(list[0].card, '/img/updates/cards/awbi-be-kind-card.jpg');
+  assert.equal(list[1].card, '');
   await U.remove(db, 'admin@x', '20261217-c01d26', Date.now());
   U._resetSeed();
   await U.ensureSeed(db, true);
   list = await U.publicList(db, Date.now());
-  assert.deepEqual(list.map((u) => u.id), ['20261217-0bed1a']);
+  assert.deepEqual(list.map((u) => u.id), ['20261217-a5b1c7', '20261217-0bed1a', '20261217-b00c51']);
   /* and edited in the panel like any other, keeping its picture */
-  const again = await U.save(db, 'admin@x', Object.assign({}, U.SEED[0], { title: 'Ambika Shukla on the draft lab animal rules' }), Date.now());
+  const again = await U.save(db, 'admin@x', Object.assign({}, OPED, { title: 'Ambika Shukla on the draft lab animal rules' }), Date.now());
   assert.ok(again.ok, again.message);
-  assert.equal((await U.publicList(db, Date.now()))[0].title, 'Ambika Shukla on the draft lab animal rules');
+  assert.equal((await U.publicList(db, Date.now()))[1].title, 'Ambika Shukla on the draft lab animal rules');
+  /* the panel's form has no card: an edit keeps it */
+  const kind = Object.assign({}, KIND, { title: 'Be kind to all animals' }); delete kind.card;
+  assert.ok((await U.save(db, 'admin@x', kind, Date.now())).ok);
+  assert.equal((await U.publicList(db, Date.now()))[0].card, '/img/updates/cards/awbi-be-kind-card.jpg');
   U._resetSeed();
 });
 
 test('the chat knows them as soon as they are out', async () => {
   const list = U.SEED.map((u) => U.publicOf(Object.assign({}, u)));
   const now = Date.now();
-  assert.equal((await A.updatesFor(null, 'what does PFA say about the lab animal rules?', now, list))[0].heading, U.SEED[0].title);
-  assert.equal((await A.updatesFor(null, 'how do I keep stray dogs warm in winter', now, list))[0].heading, U.SEED[1].title);
+  assert.equal((await A.updatesFor(null, 'what does PFA say about the lab animal rules?', now, list))[0].heading, OPED.title);
+  assert.equal((await A.updatesFor(null, 'how do I keep stray dogs warm in winter', now, list))[0].heading, WINTER.title);
+  assert.equal((await A.updatesFor(null, 'AWBI advisory on kindness to animals and fireworks', now, list))[0].heading, KIND.title);
   assert.equal((await A.updatesFor(null, 'any news from PFA?', now, list)).length, 2);
   assert.equal((await A.updatesFor(null, 'how do I donate', now, list)).length, 0);
+  /* one that only shares words with the question never goes before the site's own pages */
+  const weak = await A.updatesFor(null, 'report cruelty to a dog', now, list);
+  assert.ok(weak.every((p) => !p.named));
+  assert.ok((await A.updatesFor(null, 'what does PFA say about the lab animal rules?', now, list))[0].named);
   assert.match((await A.updatesFor(null, 'winter stray advisory', now, list))[0].text, /^Read the advisory: media\/notices\//);
 });
 
@@ -115,4 +132,100 @@ test('every picture in the Newsroom, the bell and Latest is shown whole, never c
   assert.match(css, /\.pfa-bell__pic img\.pic-whole,\.nr-latest__pic img\.pic-whole,\.upd__media img\.pic-whole\{object-fit:contain;transform:none!important\}/);
   /* a document opens in a new tab */
   assert.match(js, /var ext = \/\^https\?:\/\.test\(u\.link\) \|\| \/\\\.pdf\$\/i\.test\(u\.link\)/);
+});
+
+test('the "Be kind" card is made to be passed on: a phone shares it, a computer saves it and copies the link', () => {
+  const card = KIND.card;
+  const f = path.join(ROOT, card);
+  const b = fs.readFileSync(f);
+  assert.equal(b[0], 0xff); assert.equal(b[1], 0xd8, 'a JPEG, which every chat app takes');
+  let i = 2, size = null;
+  while (i < b.length) { const m = b[i + 1]; const len = b.readUInt16BE(i + 2); if (m >= 0xc0 && m <= 0xc2) { size = [b.readUInt16BE(i + 7), b.readUInt16BE(i + 5)]; break; } i += 2 + len; }
+  assert.deepEqual(size, [1080, 1350], 'the 4:5 of a phone post');
+  assert.ok(b.length < 400000);
+  const js = read('assets/updates.js');
+  assert.match(js, /if \(u\.card\) acts \+= '<button type="button" class="upd__link upd__share"/);
+  assert.match(js, /navigator\.canShare\(\{ files: \[file\] \}\)/);
+  assert.match(js, /a\.download = name/);
+  assert.match(js, /location\.origin \+ '\/newsroom\.html#u-' \+ id/);
+  assert.match(js, /'Card saved, link copied'/);
+  /* the circular's link goes with the card */
+  assert.match(js, /data-link="' \+ esc\(u\.link\)/);
+  assert.match(js, /text: title \+ more \+ '\\n' \+ url/);
+});
+
+test('a newer wording replaces one nobody has edited; an edited one is left as it is', async () => {
+  const db = memoryFirestore();
+  U._resetSeed();
+  const old = Object.assign({}, OPED, { body: 'Old words.', photoPrint: '', hidden: false, createdAt: OPED.publishedAt, createdBy: 'site', updatedAt: OPED.publishedAt, updatedBy: 'site' });
+  delete old.id; delete old.rev;
+  await db.collection('siteUpdates').doc(OPED.id).set(old);
+  const mine = Object.assign({}, old, { updatedBy: 'admin@x', body: 'Edited in the panel.' });
+  await db.collection('siteUpdates').doc(WINTER.id).set(mine);
+  await U.ensureSeed(db, true);
+  const list = await U.publicList(db, Date.parse('2026-12-17T10:00:00Z'));
+  const by = Object.fromEntries(list.map((u) => [u.id, u]));
+  assert.equal(by[OPED.id].body, OPED.body);
+  assert.equal(by[WINTER.id].body, 'Edited in the panel.');
+  U._resetSeed();
+});
+
+test('Notices read like a magazine front: the newest across the top, the rest in columns, one sentence each, the rest under + Read more', () => {
+  const js = read('assets/updates.js');
+  const css = read('assets/updates.css');
+  assert.match(js, /if \(id === 'notices'\) \{/);
+  assert.match(js, /function splitFirst\(t\)/);
+  assert.match(js, /'<p class="mag__dek">' \+ esc\(first\[0\]\) \+ '<\/p>'/);
+  assert.match(js, /class="mag__rest upd__rest" id="upd-rest-' \+ i \+ '" hidden>' \+ rest \+ acts/);
+  assert.match(css, /\.mag__name\{margin:0;font-family:var\(--display,Marcellus/);
+  assert.match(css, /\.mag__pic img\.pic-whole\{[^}]*object-fit:contain/);
+  /* each first sentence is short enough to read at a glance */
+  const first = (t) => t.split(/\n\n/)[0].match(/^.+?[.!?](?=\s|$)/)[0];
+  for (const u of U.SEED) assert.ok(first(u.body).split(/\s+/).length <= 24, first(u.body));
+});
+
+test('the letter on illegal transport and slaughter sits low in Notices, whatever its date, with its book', async () => {
+  assert.equal(TRANSIT.low, true);
+  assert.ok(Date.parse(TRANSIT.publishedAt) > Date.parse(KIND.publishedAt), 'the newest of all');
+  assert.match(TRANSIT.body, /People for Animals wants no animal killed at all/);
+  assert.ok(TRANSIT.body.split(/\n\n/)[0].match(/^.+?[.!?](?=\s|$)/)[0].split(/\s+/).length <= 15);
+  const db = memoryFirestore();
+  U._resetSeed();
+  await U.ensureSeed(db, true);
+  const list = await U.publicList(db, Date.parse('2026-12-17T11:00:00Z'));
+  assert.equal(list[list.length - 1].id, TRANSIT.id, 'last, under the others');
+  const b = list[list.length - 1].book;
+  assert.equal(b.pages.length, 16);
+  assert.equal(b.pdf, 'media/notices/in-transit-reading-guide.pdf');
+  for (const pg of b.pages) assert.ok(fs.existsSync(path.join(ROOT, pg)), pg);
+  assert.ok(fs.existsSync(path.join(ROOT, b.pdf)));
+  assert.ok(fs.existsSync(path.join(ROOT, TRANSIT.link)));
+  /* an edit in the panel keeps its book and its place */
+  const ed = Object.assign({}, TRANSIT, { title: 'Stop the illegal transport and slaughter of animals' }); delete ed.book; delete ed.low;
+  assert.ok((await U.save(db, 'admin@x', ed, Date.now())).ok);
+  const after = await U.publicList(db, Date.now());
+  assert.equal(after[after.length - 1].id, TRANSIT.id);
+  assert.equal(after[after.length - 1].book.pages.length, 16);
+  U._resetSeed();
+  /* nothing but the site's own book pages */
+  assert.equal(U.bookOf({ pages: ['https://elsewhere.example/p.webp'] }), null);
+  assert.equal(U.bookOf({ pages: ['/media/books/x/../p.webp'] }), null);
+  assert.equal(U.bookOf({ pages: ['/media/books/x/page-01.webp'], pdf: 'javascript:alert(1)' }).pdf, '');
+  /* no file carries anyone's email */
+  for (const f of [b.pdf, TRANSIT.link]) assert.ok(!/@outlook\.com/.test(fs.readFileSync(path.join(ROOT, f)).toString('latin1')));
+});
+
+test('the book is read in the page: spreads on a wide screen, a page at a time on a phone, turned by chevrons, keys or a swipe', () => {
+  const js = read('assets/updates.js');
+  const css = read('assets/updates.css');
+  assert.match(js, /function openBook\(id, from\)/);
+  assert.match(js, /if \(!twoUp\(\)\) return Array\.from/);
+  assert.match(js, /var out = \[\[0\]\];/, 'the cover alone');
+  assert.match(js, /e\.key === 'ArrowRight'/);
+  assert.match(js, /addEventListener\('touchend'/);
+  assert.match(js, /<a class="pfa-book__pdf" download>Download the book<\/a>/);
+  assert.match(js, /class="upd__link mag__book" data-book="/);
+  assert.ok(!/[\u2190-\u21ff]/.test(js), 'chevrons are drawn, never arrow characters');
+  assert.match(css, /\.pfa-book__spread\[data-n="2"\] img\{max-width:50%\}/);
+  assert.match(css, /\.pfa-book__name\{margin:0;font-family:var\(--display,Marcellus/);
 });
