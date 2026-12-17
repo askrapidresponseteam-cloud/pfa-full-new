@@ -33,6 +33,10 @@ process.env.PFA_CRUELTY_REPORT = 'off';
 /* and the Monday internship quiz email (lib/quiz-report.js) */
 process.env.PFA_QUIZ_REPORT = 'off';
 process.env.PFA_INTERN_APPS_REPORT = 'off';
+/* The updates that ship with a release (lib/site-updates.js SEED) would
+   join every list a test builds. Off here; test/updates-seed.test.js
+   writes them itself. */
+process.env.PFA_SEED_UPDATES = 'off';
 
 /* Fixtures use example.com and 9876543210 everywhere, which the site now
    refuses as certainly fake (assets/field-rules.js), and a domain's mail

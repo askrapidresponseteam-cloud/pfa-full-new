@@ -1,3 +1,12 @@
+## v1.716
+
+- **Two new updates in the Newsroom, counted in the bell.** Owner, 17 Dec 2026, with Ambika Shukla's newspaper piece on the draft lab animal rules and the Animal Welfare Board of India's winter advisory: "can you update in newsroom. and show notif in that bell icon".
+  - They go out with this release as "From PFA" updates (lib/site-updates.js SEED), written once into the panel's Updates list, where they can be edited, hidden or taken off like any other; one taken off is never put back. Both are dated 17 Dec 2026, so the bell shows them as new to every visitor who has not opened them.
+  - News: "Ambika Shukla: removing protections for lab animals is a big mistake", a summary in the site's own words, with "About the draft rules" linking to the lab animal rules page. Its picture is the piece's headline, byline and illustration, not the whole newspaper page.
+  - Notice: "Keep stray animals warm this winter: Animal Welfare Board of India advisory", what to do in plain words, with "Read the advisory" opening the Board's letter, kept on the site (media/notices/) in a new tab.
+  - Every picture in the Newsroom's cards, the bell and the Latest box is now shown whole in its frame, the same picture blurred round it, never cut to fit.
+  - The chat knows each update as soon as it is out: a question that names one, or asks what is new, gets it as a passage.
+
 ## v1.715
 
 - **The film player's "From PFA" title is in the site's own font.** Owner, 14 Dec 2026, with a screenshot of a film playing from the home page: "from pfa text doesnt follow the font family of the website".

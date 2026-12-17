@@ -203,6 +203,11 @@ html.header-on-dark header.site .pfa-bell__count{box-shadow:none}
 @media (min-width:900px) and (prefers-reduced-motion:reduce){
   .upd-strip__panel,.upd-strip__pic,.upd-strip__words{transition:none}
 }
+
+/* a picture shown whole, the same picture blurred round it (assets/updates.js wholePic) */
+.pfa-bell__pic img.pic-blur,.nr-latest__pic img.pic-blur{object-fit:cover;filter:blur(5px)!important;transform:scale(1.5)!important}
+.upd__media img.pic-blur{object-fit:cover;filter:blur(16px)!important;transform:scale(1.2)!important}
+.pfa-bell__pic img.pic-whole,.nr-latest__pic img.pic-whole,.upd__media img.pic-whole{object-fit:contain;transform:none!important}
 /* ---- phone pass (scripts/mobile-pass.js): generated, do not edit ---- */
 @media (max-width:700px),(pointer:coarse){
   .pfa-bell__pic,

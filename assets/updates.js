@@ -64,6 +64,13 @@
      plate. The panel refuses a picture another update already has
      (lib/site-updates.js); this keeps the page right for anything older. */
   var SWAP = 'this.remove()';
+  /* A picture shown whole in its frame, never cut to fit (owner, 26 Oct and
+     27 Nov 2026: nothing clipped, at any size), the same picture blurred
+     filling round it; the bell's and Latest's small squares too. */
+  function wholePic(p, alt) {
+    return '<img class="pic-blur" src="' + esc(p) + '" alt="" aria-hidden="true" loading="lazy" decoding="async" onerror="' + SWAP + '">' +
+      '<img class="pic-whole" src="' + esc(p) + '" alt="' + esc(alt || '') + '" loading="lazy" decoding="async" onerror="' + SWAP + '">';
+  }
   function picKey(u) { return u.photo || (u.media && (u.media.kind === 'youtube' || u.media.kind === 'mux') ? u.media.kind + ':' + u.media.id : ''); }
   /* the picture stays with the update that had it first, the earliest dated */
   function onePicEach(list) {
@@ -406,7 +413,7 @@
       var go = playable(u) || framed(u), p = poster(u);
       html += '<li><a class="pfa-bell__row' + (fresh(u) ? ' is-new' : '') + '" href="newsroom.html#u-' + esc(u.id) + '" data-i="' + i + '">' +
         /* the picture, over the kind's word: a picture that fails leaves the word */
-        (p ? '<span class="pfa-bell__pic"><span>' + esc(u.kindLabel || 'News') + '</span><img src="' + esc(p) + '" alt="" loading="lazy" decoding="async" onerror="' + SWAP + '"></span>'
+        (p ? '<span class="pfa-bell__pic"><span>' + esc(u.kindLabel || 'News') + '</span>' + wholePic(p, '') + '</span>'
           : '<span class="pfa-bell__tag">' + esc(u.kindLabel || 'News') + '</span>') +
         '<span class="pfa-bell__text"><span class="pfa-bell__title">' + esc(u.title) + '</span>' +
         '<span class="pfa-bell__meta">' + (u.date ? esc(day(u.date)) + ' · ' : '') + esc(watchWord(u)) + '</span></span>' +
@@ -508,7 +515,7 @@
       media = '<button type="button" class="upd__media' + (m.reel ? ' upd__media--tall' : '') + '" data-play="' + i + '" aria-label="' + esc(watchWord(u) + ': ' + u.title) + '">' + still +
         '<span class="upd__play"><span class="upd__chip">' + PLAY + '</span>' + esc(watchWord(u)) + '</span></button>';
     } else if (u.photo && !u.noPicture) {
-      media = '<figure class="upd__media upd__media--still" style="margin:0">' + plate(u) + '<img src="' + esc(u.photo) + '" alt="' + esc(u.photoAlt || '') + '" loading="lazy" decoding="async" onerror="' + SWAP + '"></figure>';
+      media = '<figure class="upd__media upd__media--still" style="margin:0">' + plate(u) + wholePic(u.photo, u.photoAlt) + '</figure>';
     } else {
       media = '<figure class="upd__media upd__media--still" style="margin:0">' + plate(u) + '</figure>';
     }
@@ -517,7 +524,8 @@
     var acts = '';
     if (ps.length > 1) acts += '<button type="button" class="upd__more" aria-expanded="false" aria-controls="upd-rest-' + i + '"><span class="upd__plus" aria-hidden="true">+</span>Read more</button>';
     if (u.link) {
-      var ext = /^https?:/.test(u.link);
+      /* a web address, or a document such as a Board's advisory, opens in a new tab */
+      var ext = /^https?:/.test(u.link) || /\.pdf$/i.test(u.link);
       acts += '<a class="upd__link" href="' + esc(u.link) + '"' + (ext ? ' target="_blank" rel="noopener"' : '') + '>' + esc(u.linkLabel || (ext ? 'Read the full story' : 'Find out more')) + '</a>';
     }
     /* a photograph found on Wikimedia Commons names its photographer and licence (lib/auto-picture.js) */
@@ -770,7 +778,7 @@
       var go = playable(u) || framed(u), p = poster(u);
       return '<li><a href="#u-' + esc(u.id) + '" data-latest="' + esc(u.id) + '"><span><span class="upd__tag" data-kind="' + esc(u.kind) + '">' + esc(u.kindLabel || 'News') + '</span>' +
         '<span class="nr-latest__title">' + esc(u.title) + '</span><span class="nr-latest__when">' + esc(day(u.date)) + (go ? ' · ' + esc(watchWord(u)) : '') + '</span></span>' +
-        '<span class="nr-latest__pic" aria-hidden="true">' + esc(u.kindLabel || 'News') + (p ? '<img src="' + esc(p) + '" alt="" loading="lazy" decoding="async" onerror="' + SWAP + '">' : '') +
+        '<span class="nr-latest__pic" aria-hidden="true">' + esc(u.kindLabel || 'News') + (p ? wholePic(p, '') : '') +
         (go ? '<span class="nr-latest__play">' + PLAY + '</span>' : '') + '</span></a></li>';
     }).join('');
     latest.innerHTML = '<h2 class="nr-box__title" id="latest-title">Latest from PFA</h2><ol class="nr-latest">' + rows + '</ol>';
