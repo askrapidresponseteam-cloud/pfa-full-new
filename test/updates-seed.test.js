@@ -229,3 +229,36 @@ test('the book is read in the page: spreads on a wide screen, a page at a time o
   assert.match(css, /\.pfa-book__spread\[data-n="2"\] img\{max-width:50%\}/);
   assert.match(css, /\.pfa-book__name\{margin:0;font-family:var\(--display,Marcellus/);
 });
+
+test('In Transit\'s flashcards: the owner\'s ten cards, short forms spelt out, in the site\'s theme, a report through the site\'s own form', async () => {
+  const deck = TRANSIT.cards;
+  assert.equal(deck.length, 10);
+  const words = JSON.stringify(deck) + TRANSIT.cardsNote;
+  assert.ok(!/[\u2012-\u2015\u2190-\u21ff\u21bb\u2715\u00b6]/.test(words), 'no long dashes, arrows or symbols');
+  assert.match(words, /SDO \(Sub-Divisional Officer\)/);
+  assert.match(words, /FSSAI \(Food Safety and Standards Authority of India\)/);
+  assert.ok(!/Maneka Gandhi/.test(words));
+  assert.equal(TRANSIT.rev, 2, 'replaces the first wording on the site');
+  const pub = U.publicOf(Object.assign({}, TRANSIT));
+  assert.equal(pub.cards.length, 10);
+  assert.match(pub.cardsNote, /AC-02003\/2\/2025-AWBI/);
+  assert.equal(U.cardsOf([{ q: 'only a question' }]), null);
+  /* an edit in the panel keeps them */
+  const db = memoryFirestore();
+  U._resetSeed();
+  await U.ensureSeed(db, true);
+  const ed = Object.assign({}, TRANSIT); delete ed.cards; delete ed.cardsNote;
+  assert.ok((await U.save(db, 'admin@x', ed, Date.now())).ok);
+  const after = (await U.publicList(db, Date.now())).find((u) => u.id === TRANSIT.id);
+  assert.equal(after.cards.length, 10);
+  U._resetSeed();
+  const js = read('assets/updates.js');
+  const css = read('assets/updates.css');
+  assert.match(js, /function openCards\(id, from\)/);
+  assert.match(js, /class="upd__link mag__cards" data-cards="/);
+  assert.match(js, /<a href="\/report\.html">Report cruelty<\/a>/);
+  assert.ok(!/mailto:support@awbi/.test(js), 'no bare email report');
+  assert.match(css, /\.pfa-cards__q\{[^}]*font-family:var\(--display,Marcellus/);
+  assert.match(css, /\.pfa-cards\{[^}]*font-family:var\(--body/);
+  assert.ok(!/#b42b14|#c53519/i.test(css), 'none of the deck\'s own reds');
+});

@@ -1,3 +1,11 @@
+## v1.718
+
+- **In Transit flashcards in the Newsroom, in the site's own look.** Owner, 17 Dec 2026, with In-Transit-Cards.html: "update. and ensure the styling is in line with the theme".
+  - The notice on illegal transport and slaughter gets "Flashcards" beside "Open the book". The ten cards open in the page: a topic, a question in Marcellus, the answer on a tap with where it comes from in the Board's letter; turned by the chevrons, the dots, the arrow keys or a swipe, with "Start again" on the last card. Light background, white card, the site's type and black; none of the deck's own reds, dashes or arrow characters.
+  - Short forms spelt out (SDO, Sub-Divisional Officer; FSSAI, Food Safety and Standards Authority of India).
+  - The deck's own "Report cruelty" email box is left out: "Report cruelty" under the cards opens the site's own form, which records the report in the panel and tells gandhim, with every detail.
+  - The keys of the book and the cards work wherever the focus is while they are open.
+
 ## v1.717
 
 - **Notices read like a magazine front, plus the "Be kind to all animals" advisory with a card to share.** Owner, 17 Dec 2026: "isnt this layout getting difficult to read and consume", with a magazine page, "try this kinda layout"; and with the Animal Welfare Board of India's advisory: "add this also. make a short sharable card as well", "use this poster instead", "awbi circular link should work".

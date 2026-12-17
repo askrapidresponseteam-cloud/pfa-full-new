@@ -289,6 +289,49 @@ html.pfa-book-open,html.pfa-book-open body{overflow:hidden}
   .pfa-book__spread{max-width:calc(100% - 2 * 40px)}
   .pfa-book__prev,.pfa-book__next{flex-basis:36px;width:36px;height:36px}
 }
+
+/* flashcards (assets/updates.js openCards), in the site's light theme */
+.pfa-cards{position:fixed;inset:0;z-index:2147483000;display:flex;flex-direction:column;overflow-y:auto;background:#f2f1ed;color:#111;font-family:var(--body,'Helvetica Neue',Helvetica,Arial,sans-serif)}
+.pfa-cards[hidden]{display:none}
+.pfa-cards__bar{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:6px 22px;padding:max(10px,env(safe-area-inset-top)) clamp(14px,3vw,32px) 10px;border-bottom:1px solid #dcdcdc}
+.pfa-cards__name{margin:0;font-family:var(--display,Marcellus,'Marcellus Fallback',Georgia,'Times New Roman',serif);font-size:clamp(18px,2vw,24px);line-height:1.2}
+.pfa-cards__at{margin:0;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#5a5a5a;white-space:nowrap}
+.pfa-cards__stage{width:min(100%,680px);margin:0 auto;padding:clamp(16px,3vh,32px) clamp(14px,3vw,24px) max(20px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:18px}
+.pfa-cards__card{display:flex;flex-direction:column;min-height:clamp(260px,44svh,440px);padding:clamp(22px,5vw,40px);background:#fff;box-shadow:0 10px 26px rgba(0,0,0,.08);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.pfa-cards__topic{margin:0;font-size:11.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#5a5a5a}
+.pfa-cards__q{margin:20px 0 0;font-family:var(--display,Marcellus,'Marcellus Fallback',Georgia,'Times New Roman',serif);font-weight:400;font-size:clamp(26px,5.4vw,40px);line-height:1.15;letter-spacing:-.005em;overflow-wrap:break-word}
+.pfa-cards__card.is-back .pfa-cards__q{font-size:clamp(19px,3vw,24px);color:#5a5a5a}
+.pfa-cards__a{margin:18px 0 0;font-size:clamp(18px,2.6vw,21px);line-height:1.5;color:#111;overflow-wrap:break-word}
+.pfa-cards__a[hidden],.pfa-cards__src[hidden]{display:none}
+.pfa-cards__foot{margin-top:auto;padding-top:22px;display:flex;flex-direction:column;align-items:flex-start;gap:12px}
+.pfa-cards__src{margin:0;padding-top:14px;border-top:1px solid #dcdcdc;align-self:stretch;font-size:13px;line-height:1.45;color:#5a5a5a}
+.pfa-cards__flip,.pfa-cards__again{padding:0 0 3px;border:0;border-bottom:1px solid currentColor;background:none;color:#111;font:inherit;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;cursor:pointer;min-height:32px}
+.pfa-cards__nav{display:flex;align-items:center;justify-content:center;gap:10px}
+.pfa-cards__prev,.pfa-cards__next{flex:0 0 44px;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;border:1px solid #bdbdbd;border-radius:50%;background:#fff;color:#111;cursor:pointer}
+.pfa-cards__prev svg,.pfa-cards__next svg{width:20px;height:20px}
+.pfa-cards__prev:disabled,.pfa-cards__next:disabled{opacity:.3;cursor:default}
+.pfa-cards__end{margin:-6px 0 0;text-align:center}
+.pfa-cards__end[hidden]{display:none}
+.pfa-cards__again[hidden]{display:none}
+.pfa-cards__dots{display:flex;flex-wrap:wrap;justify-content:center;gap:0}
+.pfa-cards__dots button{display:inline-flex;align-items:center;justify-content:center;width:26px;height:32px;padding:0;border:0;background:none;cursor:pointer}
+.pfa-cards__dots i{display:block;width:8px;height:8px;border-radius:50%;background:#c4c4c4}
+.pfa-cards__dots [aria-current] i{background:#111;transform:scale(1.25)}
+.pfa-cards__note{margin:0;font-size:13px;line-height:1.5;color:#5a5a5a;text-align:center}
+.pfa-cards__note a{color:#111;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.pfa-cards__flip:focus-visible,.pfa-cards__again:focus-visible,.pfa-cards__prev:focus-visible,.pfa-cards__next:focus-visible,.pfa-cards__dots button:focus-visible,.pfa-cards__note a:focus-visible{outline:2px solid #111;outline-offset:3px}
+@media (max-width:640px){
+  .pfa-cards__bar{grid-template-columns:minmax(0,1fr) auto}
+  .pfa-cards__name{grid-column:1;grid-row:1}
+  .pfa-cards .pfa-cards__x{grid-column:2;grid-row:1;justify-self:end}
+  .pfa-cards__at{grid-column:1 / -1;grid-row:2}
+  .pfa-cards__dots button{width:22px}
+}
+@media (max-width:360px){
+  .pfa-cards__nav{gap:4px}
+  .pfa-cards__dots button{width:18px}
+  .pfa-cards__prev,.pfa-cards__next{flex-basis:40px;width:40px;height:40px}
+}
 /* ---- phone pass (scripts/mobile-pass.js): generated, do not edit ---- */
 @media (max-width:700px),(pointer:coarse){
   .pfa-bell__pic,

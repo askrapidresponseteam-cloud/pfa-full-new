@@ -616,7 +616,8 @@
       bookBox.querySelector('.pfa-book__x').addEventListener('click', bookShut);
       bookBox.querySelector('.pfa-book__prev').addEventListener('click', function () { bookTurn(-1); });
       bookBox.querySelector('.pfa-book__next').addEventListener('click', function () { bookTurn(1); });
-      bookBox.addEventListener('keydown', function (e) {
+      document.addEventListener('keydown', function (e) {
+        if (!bookBox || bookBox.hidden) return;
         if (e.key === 'Escape') { e.preventDefault(); bookShut(); }
         else if (e.key === 'ArrowRight') { e.preventDefault(); bookTurn(1); }
         else if (e.key === 'ArrowLeft') { e.preventDefault(); bookTurn(-1); }
@@ -646,9 +647,112 @@
     document.documentElement.classList.add('pfa-book-open');
     bookBox.querySelector('.pfa-book__x').focus();
   }
+  /* Flashcards kept with an update (lib/site-updates.js cardsOf): one card
+     at a time, the question first, the answer on a tap; turned by the
+     chevrons, the dots, the arrow keys or a swipe. In the site's own light
+     theme and type. Owner, 17 Dec 2026, with In Transit's cards: "update.
+     and ensure the styling is in line with the theme". A report goes to
+     the site's own Report cruelty form. */
+  var cardBox = null, cardNow = null, cardAt = 0, cardBack = false, cardFrom = null, cardSwiped = false;
+  function cardPaint(soft) {
+    var deck = cardNow.cards, c = deck[cardAt];
+    var face = cardBox.querySelector('.pfa-cards__card');
+    cardBox.querySelector('.pfa-cards__topic').textContent = c.t;
+    cardBox.querySelector('.pfa-cards__q').textContent = c.q;
+    var a = cardBox.querySelector('.pfa-cards__a');
+    a.textContent = c.a; a.hidden = !cardBack;
+    var src = cardBox.querySelector('.pfa-cards__src');
+    src.textContent = cardBack ? c.s : ''; src.hidden = !cardBack || !c.s;
+    face.classList.toggle('is-back', cardBack);
+    var flip = cardBox.querySelector('.pfa-cards__flip');
+    flip.textContent = cardBack ? 'Show the question' : 'Show the answer';
+    flip.setAttribute('aria-expanded', cardBack ? 'true' : 'false');
+    cardBox.querySelector('.pfa-cards__at').textContent = 'Card ' + (cardAt + 1) + ' of ' + deck.length;
+    cardBox.querySelector('.pfa-cards__prev').disabled = cardAt === 0;
+    var last = cardAt === deck.length - 1;
+    cardBox.querySelector('.pfa-cards__next').disabled = last;
+    cardBox.querySelector('.pfa-cards__again').hidden = !last;
+    cardBox.querySelector('.pfa-cards__end').hidden = !last;
+    cardBox.querySelector('.pfa-cards__dots').innerHTML = deck.map(function (_, j) {
+      return '<button type="button" data-card-go="' + j + '" aria-label="Card ' + (j + 1) + '"' + (j === cardAt ? ' aria-current="true"' : '') + '><i></i></button>';
+    }).join('');
+    if (!soft && face.animate) { try { face.animate([{ opacity: 0.55, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 190, easing: 'ease-out' }); } catch (e) { /* none */ } }
+  }
+  function cardGo(i) {
+    var n = cardNow.cards.length;
+    if (i < 0 || i > n - 1) return;
+    cardAt = i; cardBack = false; cardPaint();
+  }
+  function cardFlip() { cardBack = !cardBack; cardPaint(true); }
+  function cardShut() {
+    if (!cardBox || cardBox.hidden) return;
+    cardBox.hidden = true;
+    document.documentElement.classList.remove('pfa-book-open');
+    if (cardFrom && cardFrom.focus) { try { cardFrom.focus({ preventScroll: true }); } catch (e) { cardFrom.focus(); } }
+  }
+  function openCards(id, from) {
+    var u = BOOKS[id];
+    if (!u || !u.cards || !u.cards.length) return;
+    if (!cardBox) {
+      cardBox = document.createElement('div');
+      cardBox.className = 'pfa-cards';
+      cardBox.setAttribute('role', 'dialog');
+      cardBox.setAttribute('aria-modal', 'true');
+      cardBox.hidden = true;
+      cardBox.innerHTML = '<div class="pfa-cards__bar"><p class="pfa-cards__name"></p><p class="pfa-cards__at" aria-live="polite"></p><button type="button" class="pfa-close pfa-cards__x">Close</button></div>' +
+        '<div class="pfa-cards__stage"><div class="pfa-cards__card"><p class="pfa-cards__topic"></p><h2 class="pfa-cards__q"></h2>' +
+        '<p class="pfa-cards__a" aria-live="polite" hidden></p><div class="pfa-cards__foot"><p class="pfa-cards__src" hidden></p>' +
+        '<button type="button" class="pfa-cards__flip" aria-expanded="false">Show the answer</button></div></div>' +
+        '<div class="pfa-cards__nav"><button type="button" class="pfa-cards__prev" aria-label="Previous card">' + CHEV_L + '</button>' +
+        '<div class="pfa-cards__dots"></div><button type="button" class="pfa-cards__next" aria-label="Next card">' + CHEV_R + '</button></div>' +
+        '<p class="pfa-cards__end"><button type="button" class="pfa-cards__again" hidden>Start again</button></p>' +
+        '<p class="pfa-cards__note"><span class="pfa-cards__about"></span> Saw something on the road? <a href="/report.html">Report cruelty</a></p></div>';
+      document.body.appendChild(cardBox);
+      cardBox.querySelector('.pfa-cards__x').addEventListener('click', cardShut);
+      cardBox.querySelector('.pfa-cards__prev').addEventListener('click', function () { cardGo(cardAt - 1); });
+      cardBox.querySelector('.pfa-cards__next').addEventListener('click', function () { cardGo(cardAt + 1); });
+      cardBox.querySelector('.pfa-cards__again').addEventListener('click', function () { cardGo(0); cardBox.querySelector('.pfa-cards__flip').focus(); });
+      cardBox.querySelector('.pfa-cards__flip').addEventListener('click', function (e) { e.stopPropagation(); cardFlip(); });
+      cardBox.querySelector('.pfa-cards__card').addEventListener('click', function () { if (cardSwiped) { cardSwiped = false; return; } cardFlip(); });
+      cardBox.querySelector('.pfa-cards__dots').addEventListener('click', function (e) { var d = e.target.closest('[data-card-go]'); if (d) cardGo(+d.getAttribute('data-card-go')); });
+      /* keys work wherever the focus is while the cards are open (a tap on
+         the card itself leaves no focus inside) */
+      document.addEventListener('keydown', function (e) {
+        if (!cardBox || cardBox.hidden) return;
+        if (e.key === 'Escape') { e.preventDefault(); cardShut(); }
+        else if (e.key === 'ArrowRight') { e.preventDefault(); cardGo(cardAt + 1); }
+        else if (e.key === 'ArrowLeft') { e.preventDefault(); cardGo(cardAt - 1); }
+        else if (e.key === 'Tab') {
+          var f = [].filter.call(cardBox.querySelectorAll('a[href], button:not([disabled])'), function (x) { return x.offsetParent !== null; });
+          if (!f.length) return;
+          if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f[f.length - 1].focus(); }
+          else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
+        }
+      });
+      var x0 = null, y0 = null;
+      var face = cardBox.querySelector('.pfa-cards__card');
+      face.addEventListener('touchstart', function (e) { if (e.touches.length === 1) { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; } else x0 = null; }, { passive: true });
+      face.addEventListener('touchend', function (e) {
+        if (x0 == null) return;
+        var t = e.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0; x0 = null;
+        if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.5) { cardSwiped = true; setTimeout(function () { cardSwiped = false; }, 400); cardGo(cardAt + (dx < 0 ? 1 : -1)); }
+      }, { passive: true });
+    }
+    cardNow = u; cardAt = 0; cardBack = false; cardFrom = from || null;
+    var name = (u.book && u.book.title) || u.title;
+    cardBox.setAttribute('aria-label', 'Flashcards: ' + name);
+    cardBox.querySelector('.pfa-cards__name').textContent = name;
+    cardBox.querySelector('.pfa-cards__about').textContent = u.cardsNote || '';
+    cardPaint(true);
+    cardBox.hidden = false;
+    document.documentElement.classList.add('pfa-book-open');
+    cardBox.querySelector('.pfa-cards__flip').focus();
+  }
   document.addEventListener('click', function (e) {
     var o = e.target.closest && e.target.closest('[data-book]');
-    if (o) { e.preventDefault(); openBook(o.getAttribute('data-book'), o); }
+    if (o) { e.preventDefault(); openBook(o.getAttribute('data-book'), o); return; }
+    var k = e.target.closest && e.target.closest('[data-cards]');
+    if (k) { e.preventDefault(); openCards(k.getAttribute('data-cards'), k); }
   });
   function splitFirst(t) {
     t = String(t || '').trim();
@@ -672,11 +776,12 @@
     }
     if (u.card) acts += '<button type="button" class="upd__link upd__share" data-card="' + esc(u.card) + '" data-id="' + esc(u.id) + '" data-title="' + esc(u.title) + '"' + (/^https?:/.test(u.link) ? ' data-link="' + esc(u.link) + '" data-label="' + esc(u.linkLabel || 'Read more') + '"' : '') + '>Share the card</button>';
     acts = acts ? '<div class="mag__acts">' + acts + '</div>' : '';
-    if (u.book) BOOKS[u.id] = u;
+    if (u.book || u.cards) BOOKS[u.id] = u;
     var fig = u.photo && !u.noPicture ? '<figure class="mag__pic">' + wholePic(u.photo, u.photoAlt) + '</figure>' : '';
     if (fig && u.book) fig = '<button type="button" class="mag__picbtn" data-book="' + esc(u.id) + '" aria-label="Open the book ' + esc(u.book.title || u.title) + '">' + fig + '</button>';
     var pic = fig ? fig + (u.photoCredit ? '<p class="mag__credit">' + esc(u.photoCredit) + '</p>' : '') : '';
-    var bookBtn = u.book ? '<button type="button" class="upd__link mag__book" data-book="' + esc(u.id) + '">Open the book</button>' : '';
+    var bookBtn = (u.book ? '<button type="button" class="upd__link mag__book" data-book="' + esc(u.id) + '">Open the book</button>' : '') +
+      (u.cards && u.cards.length ? '<button type="button" class="upd__link mag__cards" data-cards="' + esc(u.id) + '">Flashcards</button>' : '');
     var more = rest
       ? '<div class="mag__rest upd__rest" id="upd-rest-' + i + '" hidden>' + rest + acts + '</div>' +
         '<div class="mag__acts mag__acts--top"><button type="button" class="upd__more mag__more" aria-expanded="false" aria-controls="upd-rest-' + i + '"><span class="upd__plus" aria-hidden="true">+</span>Read more</button>' + bookBtn + '</div>'
