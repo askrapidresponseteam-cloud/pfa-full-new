@@ -262,3 +262,23 @@ test('In Transit\'s flashcards: the owner\'s ten cards, short forms spelt out, i
   assert.match(css, /\.pfa-cards\{[^}]*font-family:var\(--body/);
   assert.ok(!/#b42b14|#c53519/i.test(css), 'none of the deck\'s own reds');
 });
+
+test('Ambika Shukla\'s article itself opens in the site\'s own Instagram frame, wide enough to read', async () => {
+  /* owner, 17 Dec 2026, with the post: "piece isnt visible in the newsroom site" */
+  assert.deepEqual(OPED.post, { kind: 'instagram', id: 'Dg9l4YWTDEY', label: 'Read the full article' });
+  assert.equal(OPED.rev, 3);
+  assert.equal(U.postOf({ kind: 'instagram', id: 'bad id!' }), null);
+  assert.equal(U.postOf({ kind: 'youtube', id: 'Dg9l4YWTDEY' }), null);
+  const db = memoryFirestore();
+  U._resetSeed();
+  await U.ensureSeed(db, true);
+  const ed = Object.assign({}, OPED); delete ed.post;
+  assert.ok((await U.save(db, 'admin@x', ed, Date.now())).ok);
+  assert.equal((await U.publicList(db, Date.now())).find((u) => u.id === OPED.id).post.id, 'Dg9l4YWTDEY', 'kept through an edit');
+  U._resetSeed();
+  const js = read('assets/updates.js');
+  const css = read('assets/updates.css');
+  assert.match(js, /class="upd__link mag__post" data-post="/);
+  assert.match(js, /insta\(\{ title: pu\.title, article: true, media: \{ kind: 'instagram', id: pu\.post\.id, reel: false \} \}, ps\)/);
+  assert.match(css, /\.upd-ig--article \.upd-ig__bar,\.upd-ig--article \.upd-ig__frame\{width:min\(100%,660px\)\}/);
+});

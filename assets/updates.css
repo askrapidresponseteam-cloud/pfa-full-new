@@ -154,6 +154,9 @@ html.header-on-dark header.site .pfa-bell__count{box-shadow:none}
 .upd-ig__x:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .upd-ig__frame{width:min(100%,420px)}
 .upd-ig:not(.upd-ig--fb) iframe{display:block;width:100%;height:min(780px,calc(100dvh - 90px));border:0;background:#fff}
+/* a post carrying a printed article: as wide as Instagram draws a post, so the print can be read */
+.upd-ig--article .upd-ig__bar,.upd-ig--article .upd-ig__frame{width:min(100%,660px)}
+.upd-ig--article iframe{height:min(900px,calc(100dvh - 90px))}
 /* a Facebook film: its player at exactly the width it was given, as tall as the film */
 .upd-ig--fb .upd-ig__bar,.upd-ig--fb .upd-ig__frame{width:var(--fbw,min(100%,420px))}
 .upd-ig--fb .upd-ig__frame{background:#000}

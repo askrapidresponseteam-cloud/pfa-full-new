@@ -185,6 +185,8 @@
     }
     igBack = from || null;
     ig.querySelector('.upd-ig__ttl').textContent = u.title;
+    /* a post that carries a printed article: wide, so it can be read */
+    ig.classList.toggle('upd-ig--article', !!u.article);
     ig.setAttribute('aria-label', fb ? 'Facebook film' : 'Instagram post');
     /* a Facebook film that is not a reel is wide; a reel or a post is tall */
     ig.classList.toggle('upd-ig--wide', fb && !m.reel);
@@ -752,7 +754,11 @@
     var o = e.target.closest && e.target.closest('[data-book]');
     if (o) { e.preventDefault(); openBook(o.getAttribute('data-book'), o); return; }
     var k = e.target.closest && e.target.closest('[data-cards]');
-    if (k) { e.preventDefault(); openCards(k.getAttribute('data-cards'), k); }
+    if (k) { e.preventDefault(); openCards(k.getAttribute('data-cards'), k); return; }
+    /* the full piece, in the site's own Instagram frame */
+    var ps = e.target.closest && e.target.closest('[data-post]');
+    var pu = ps && BOOKS[ps.getAttribute('data-post')];
+    if (pu && pu.post) { e.preventDefault(); markSeen(pu.id); insta({ title: pu.title, article: true, media: { kind: 'instagram', id: pu.post.id, reel: false } }, ps); }
   });
   function splitFirst(t) {
     t = String(t || '').trim();
@@ -776,11 +782,12 @@
     }
     if (u.card) acts += '<button type="button" class="upd__link upd__share" data-card="' + esc(u.card) + '" data-id="' + esc(u.id) + '" data-title="' + esc(u.title) + '"' + (/^https?:/.test(u.link) ? ' data-link="' + esc(u.link) + '" data-label="' + esc(u.linkLabel || 'Read more') + '"' : '') + '>Share the card</button>';
     acts = acts ? '<div class="mag__acts">' + acts + '</div>' : '';
-    if (u.book || u.cards) BOOKS[u.id] = u;
+    if (u.book || u.cards || u.post) BOOKS[u.id] = u;
     var fig = u.photo && !u.noPicture ? '<figure class="mag__pic">' + wholePic(u.photo, u.photoAlt) + '</figure>' : '';
     if (fig && u.book) fig = '<button type="button" class="mag__picbtn" data-book="' + esc(u.id) + '" aria-label="Open the book ' + esc(u.book.title || u.title) + '">' + fig + '</button>';
+    else if (fig && u.post) fig = '<button type="button" class="mag__picbtn" data-post="' + esc(u.id) + '" aria-label="' + esc(u.post.label) + '">' + fig + '</button>';
     var pic = fig ? fig + (u.photoCredit ? '<p class="mag__credit">' + esc(u.photoCredit) + '</p>' : '') : '';
-    var bookBtn = (u.book ? '<button type="button" class="upd__link mag__book" data-book="' + esc(u.id) + '">Open the book</button>' : '') +
+    var bookBtn = (u.post ? '<button type="button" class="upd__link mag__post" data-post="' + esc(u.id) + '">' + esc(u.post.label || 'Read the full article') + '</button>' : '') + (u.book ? '<button type="button" class="upd__link mag__book" data-book="' + esc(u.id) + '">Open the book</button>' : '') +
       (u.cards && u.cards.length ? '<button type="button" class="upd__link mag__cards" data-cards="' + esc(u.id) + '">Flashcards</button>' : '');
     var more = rest
       ? '<div class="mag__rest upd__rest" id="upd-rest-' + i + '" hidden>' + rest + acts + '</div>' +

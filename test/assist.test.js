@@ -302,3 +302,21 @@ test('a refusal says its kind and whether it is about credit; a dropped reply sa
   assert.equal(A.whyNot('{"answer":"x', [], 'max_tokens'), 'too-long');
   assert.equal(A.whyNot('{"answer":"PFA does this.","kind":"answer","use":[]}', [], 'end_turn'), 'uncited');
 });
+
+test('a greeting, a thank you or "who are you" is answered by the writer like a person, not with the menu again', async () => {
+  /* owner, 17 Dec 2026, after "hi" got the opening menu back */
+  for (const q of ['hi', 'Hi!', 'hello', 'thank you', 'नमस्ते', 'who are you?']) assert.equal(A.smallTalk(q), true, q);
+  for (const q of ['zxqv', '9845000001', 'report cruelty', 'hi can i adopt a dog']) assert.equal(A.smallTalk(q), false, q);
+  const db = memoryFirestore();
+  const p = provider({ kind: 'chat', answer: 'Hi! I can help you report cruelty, find help near you, donate or volunteer. What would you like to do?', use: [], task: '' });
+  const out = await ask(db, 'hi', p);
+  assert.equal(out.ok, true);
+  assert.equal(out.kind, 'chat');
+  assert.match(out.answer, /^Hi!/);
+  assert.equal(p.calls.length, 1);
+  /* it is told what the chat can do, and nothing that links anywhere */
+  assert.match(p.calls[0].body.messages[0].content, /report cruelty, find help near you, donate/);
+  assert.deepEqual(out.links, []);
+  /* a short message that is not small talk still asks nothing */
+  assert.deepEqual(await ask(db, 'xy', provider({ answer: 'x', use: [1] })).then((o) => o.why), 'nothing');
+});

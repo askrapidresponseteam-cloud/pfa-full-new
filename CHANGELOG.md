@@ -1,3 +1,8 @@
+## v1.719
+
+- **The chat answers "hi" like a person.** Owner, 17 Dec 2026, after "hi" got the opening menu back. The written answers were on (a question checked on the live site got one), but anything under three letters, and a greeting with no page of the site behind it, never reached the writer, so the rules gave the menu again. A greeting, a thank you, "who are you" or "what can you do", in English or Hindi, now goes to the writer with one short note of what the chat can do; it replies briefly and asks how it can help, with no facts and no links. Anything else that short still asks nothing.
+- **Ambika Shukla's article itself, in the Newsroom.** Owner: "ambika shukla's actual article ... piece isnt visible in the newsroom site", with the Instagram post PFA and Save Delhi NCR Dogs made of it. "Read the full article" (or the picture) opens that post in the site's own Instagram frame, 660 pixels wide on a computer so the print can be read; never a jump to Instagram. The summary stays under + Read more. An edit in the panel keeps it.
+
 ## v1.718
 
 - **In Transit flashcards in the Newsroom, in the site's own look.** Owner, 17 Dec 2026, with In-Transit-Cards.html: "update. and ensure the styling is in line with the theme".
