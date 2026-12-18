@@ -180,3 +180,35 @@ test('the panel shows the red notice on every page and looks again every three m
   assert.match(html, /A Reply to any copy comes to <b>' \+ esc\(r\.mailbox\) \+ '<\/b>\. The site reads it every two minutes/, 'the Replies box says how it works now');
   assert.doesNotMatch(html, /A Reply from the inbox goes to the person and a copy comes back/);
 });
+
+test('a website alert goes only to the site\'s builder, never gandhim or the panel\'s administrators, and an old one is not sent', async () => {
+  /* owner, 18 Dec 2026: "dont send this to gandhim and all. only to karthik.dhanya11@gmail.com" */
+  delete process.env.PFA_ALERT_EMAIL;
+  assert.deepEqual(await WATCH.recipients(), ['karthik.dhanya11@gmail.com']);
+  assert.deepEqual(WATCH.alertTo(), ['karthik.dhanya11@gmail.com']);
+  const mailer = require('../lib/caregiver-mail');
+  const saved = { u: process.env.PFA_SMTP_USER, p: process.env.PFA_SMTP_PASS, c: process.env.PFA_SENT_COPY };
+  Object.assign(process.env, { PFA_SMTP_USER: 'info@peopleforanimalsindia.org', PFA_SMTP_PASS: 'test-password', PFA_SENT_COPY: 'off' });
+  const sent = [];
+  mailer._setSmtpTransport(() => ({ async sendMail(m) { sent.push(m); return { messageId: m.messageId }; }, async verify() { return true; } }));
+  try {
+    const fresh = { kind: 'failing', error: 'AUTHENTICATIONFAILED', since: new Date().toISOString(), failStreak: 4, lastRunAt: new Date().toISOString(), mailbox: 'info@peopleforanimalsindia.org', at: new Date().toISOString() };
+    for (const to of ['gandhim@exmpls.sansad.in', 'admin@peopleforanimalsindia.org', 'info@peopleforanimalsindia.org']) {
+      await assert.rejects(mailer.deliver({ to, template: 'replies_stuck', payload: fresh }), (e) => e.code === 'ALERT_NOT_FOR_THIS_INBOX' && e.kind === 'recipient', to);
+      await assert.rejects(mailer.deliver({ to, template: 'replies_working', payload: { at: fresh.at } }), (e) => e.code === 'ALERT_NOT_FOR_THIS_INBOX', to);
+    }
+    assert.equal(sent.length, 0);
+    /* one that waited hours in the queue while mail was down is dropped */
+    const old = Object.assign({}, fresh, { at: new Date(Date.now() - 5 * 3600000).toISOString(), lastRunAt: new Date(Date.now() - 5 * 3600000).toISOString() });
+    await assert.rejects(mailer.deliver({ to: 'karthik.dhanya11@gmail.com', template: 'replies_stuck', payload: old }), (e) => e.code === 'ALERT_TOO_OLD');
+    /* queued before this rule, with no time of its own: its last check is its age */
+    const older = Object.assign({}, old); delete older.at;
+    await assert.rejects(mailer.deliver({ to: 'karthik.dhanya11@gmail.com', template: 'replies_stuck', payload: older }), (e) => e.code === 'ALERT_TOO_OLD');
+    await mailer.deliver({ to: 'karthik.dhanya11@gmail.com', template: 'replies_stuck', payload: fresh });
+    assert.equal(sent.length, 1);
+    assert.equal(sent[0].to, 'karthik.dhanya11@gmail.com');
+  } finally {
+    mailer._setSmtpTransport(null);
+    for (const [k, v] of [['PFA_SMTP_USER', saved.u], ['PFA_SMTP_PASS', saved.p], ['PFA_SENT_COPY', saved.c]]) { if (v === undefined) delete process.env[k]; else process.env[k] = v; }
+  }
+});

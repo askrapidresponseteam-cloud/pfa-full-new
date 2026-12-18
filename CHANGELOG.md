@@ -1,3 +1,9 @@
+## v1.720
+
+- **Website alerts go only to karthik.dhanya11@gmail.com.** Owner, 18 Dec 2026, with three "Website alert: replies are not being picked up" emails in three minutes: "dont send this to gandhim and all. only to karthik.dhanya11@gmail.com".
+  - The alert (and its "working again" email) went to every super administrator of the panel. It now goes only to karthik.dhanya11@gmail.com (or PFA_ALERT_EMAIL, when that is set), and the sending itself refuses it to any other address, so copies already queued for gandhim or anyone else never go.
+  - The three arrived together because they had waited in the queue while mail itself was down (sent at 3 am, 9 am and so on, delivered at once when mail came back). An alert more than three hours old is no longer sent: the newest says it better.
+
 ## v1.719
 
 - **The chat answers "hi" like a person.** Owner, 17 Dec 2026, after "hi" got the opening menu back. The written answers were on (a question checked on the live site got one), but anything under three letters, and a greeting with no page of the site behind it, never reached the writer, so the rules gave the menu again. A greeting, a thank you, "who are you" or "what can you do", in English or Hindi, now goes to the writer with one short note of what the chat can do; it replies briefly and asks how it can help, with no facts and no links. Anything else that short still asks nothing.
