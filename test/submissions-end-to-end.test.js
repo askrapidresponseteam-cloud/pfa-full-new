@@ -760,8 +760,8 @@ function withMailbox(fn) {
     const smtp = { sent: [], hosts: [], fail: {} };
     mailer._setSmtpTransport((options) => ({
       async sendMail(message) {
-        smtp.hosts.push(options.host);
-        const f = smtp.fail[options.host];
+        smtp.hosts.push(`${options.host}:${options.port}`);
+        const f = smtp.fail[`${options.host}:${options.port}`] || smtp.fail[options.host];
         if (f) throw Object.assign(new Error(f.message), { code: f.code, responseCode: f.responseCode });
         smtp.sent.push({ options, message });
         return { messageId: '<m' + smtp.sent.length + '@pfa>' };
@@ -809,12 +809,12 @@ test('with the GoDaddy mailbox set up, a submission goes to gandhim from info@, 
   assert.ok((await adminList()).includes(res.json.reference));
 }));
 
-test('if GoDaddy\'s server cannot be reached, Titan\'s is tried', withMailbox(async (smtp) => {
-  smtp.fail['smtpout.secureserver.net'] = { code: 'ETIMEDOUT', message: 'Connection timeout' };
+test('if GoDaddy\'s server cannot be reached on 465, it is tried on 587', withMailbox(async (smtp) => {
+  smtp.fail['smtpout.secureserver.net:465'] = { code: 'ETIMEDOUT', message: 'Connection timeout' };
   const res = await submit('PFA-Q', FORMS['PFA-Q'].data);
   assert.equal(res.statusCode, 200);
-  assert.deepEqual([...new Set(smtp.hosts)], ['smtpout.secureserver.net', 'smtp.titan.email']);
-  assert.ok(smtp.sent.some((m) => m.message.to === INBOX && m.options.host === 'smtp.titan.email'));
+  assert.deepEqual([...new Set(smtp.hosts)], ['smtpout.secureserver.net:465', 'smtpout.secureserver.net:587']);
+  assert.ok(smtp.sent.some((m) => m.message.to === INBOX && m.options.port === 587 && m.options.requireTLS === true));
 }));
 
 test('a wrong mailbox password is explained in plain words, and not retried on the other server', withMailbox(async (smtp) => {
@@ -822,8 +822,8 @@ test('a wrong mailbox password is explained in plain words, and not retried on t
   const res = await check('POST', {});
   assert.equal(res.json.ok, false);
   assert.match(res.json.results[0].problem, /did not accept the mailbox and password/);
-  assert.match(res.json.results[0].problem, /third-party email access/);
-  assert.deepEqual([...new Set(smtp.hosts)], ['smtpout.secureserver.net'], 'never retried on the other server');
+  assert.match(res.json.results[0].problem, /npm run check:mailbox/);
+  assert.deepEqual([...new Set(smtp.hosts)], ['smtpout.secureserver.net:465'], 'never retried on the other port');
   assert.equal(smtp.hosts.length, res.json.results.length, 'one attempt per inbox, no more');
   const seen = await check('GET');
   assert.equal(seen.json.via, 'smtp');

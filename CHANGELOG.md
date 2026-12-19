@@ -1,3 +1,11 @@
+## v1.725
+
+- **Mail goes only through GoDaddy's own servers, on two ports each, with more time to answer.** The mailbox check from the owner's Mac, 19 Dec 2026, with the right password: imap.secureserver.net opened the INBOX (497 emails) and smtpout.secureserver.net took the login, while imap.titan.email answered "invalid jwt" and smtp.titan.email "535 authentication failed". So the password was right all along, and this mailbox does not live on Titan's own servers.
+  - What the panel showed: from Google's servers GoDaddy's did not answer within the site's 10 to 15 seconds; the site then asked Titan's, which refused, and the panel reported that refusal as "GoDaddy did not accept the login" and "the mailbox is refusing the site's login".
+  - Titan's servers are no longer asked. Sending tries smtpout.secureserver.net on 465, then on 587; reading tries imap.secureserver.net on 993, then on 143. Each gets 20 (sending) or 30 (reading) seconds to answer instead of 10 or 15.
+  - When GoDaddy does not answer, the panel says so: "did not answer the site in time, on either port. The password is not the problem", and the email waits and goes again on its own. A refused login now points to the mailbox check.
+  - The mailbox check on the Mac no longer tries Titan's server either.
+
 ## v1.724
 
 - **The deploy checks the mailbox password from your own computer before storing it.** Owner, 19 Dec 2026, with the panel now saying sending was refused too, since 11:43 am: "same fucking error. this is unacceptable. find a way to solve this".

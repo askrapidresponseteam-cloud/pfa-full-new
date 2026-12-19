@@ -18,7 +18,7 @@ const readline = require('readline');
 const IMAP = require('../lib/imap-open');
 
 const USER = String(process.env.PFA_IMAP_USER || process.env.PFA_SMTP_USER || process.argv[2] || 'info@peopleforanimalsindia.org').trim();
-const SMTP_HOSTS = process.env.PFA_SMTP_HOST ? [process.env.PFA_SMTP_HOST] : ['smtpout.secureserver.net', 'smtp.titan.email'];
+const SMTP_HOSTS = process.env.PFA_SMTP_HOST ? [process.env.PFA_SMTP_HOST] : ['smtpout.secureserver.net'];
 
 function askHidden(question) {
   return new Promise((resolve) => {

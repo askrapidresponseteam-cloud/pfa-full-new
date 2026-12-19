@@ -129,18 +129,18 @@ test('C4b Resend pressed while the form request is still sending does not send t
 test('C5 a timeout after the message was handed over is not re-sent through the second server', async () => {
   const hosts = [];
   H.mailer._setSmtpTransport((o) => ({
-    async sendMail() { hosts.push(o.host); throw Object.assign(new Error('Timeout'), { code: 'ETIMEDOUT', command: 'CONN' }); },
+    async sendMail() { hosts.push(`${o.host}:${o.port}`); throw Object.assign(new Error('Timeout'), { code: 'ETIMEDOUT', command: 'CONN' }); },
     close() {}
   }));
   await assert.rejects(H.mailer.deliver({ to: INBOX, template: 'inbox_test', payload: { at: new Date().toISOString() } }), (e) => e.kind === 'unknown');
-  assert.deepEqual(hosts, ['smtpout.secureserver.net']);
+  assert.deepEqual(hosts, ['smtpout.secureserver.net:465']);
   hosts.length = 0;
   H.mailer._setSmtpTransport((o) => ({
-    async sendMail(m) { hosts.push(o.host); if (o.host === 'smtpout.secureserver.net') throw Object.assign(new Error('Connection timeout'), { code: 'ETIMEDOUT', command: 'CONN' }); return { messageId: m.messageId }; },
+    async sendMail(m) { hosts.push(`${o.host}:${o.port}`); if (o.port === 465) throw Object.assign(new Error('Connection timeout'), { code: 'ETIMEDOUT', command: 'CONN' }); return { messageId: m.messageId }; },
     close() {}
   }));
   await H.mailer.deliver({ to: INBOX, template: 'inbox_test', payload: { at: new Date().toISOString() } });
-  assert.deepEqual(hosts, ['smtpout.secureserver.net', 'smtp.titan.email']);
+  assert.deepEqual(hosts, ['smtpout.secureserver.net:465', 'smtpout.secureserver.net:587']);
 });
 
 test('C6 one message that cannot be parsed does not stop the others; it is set aside after a few runs', async () => {

@@ -724,15 +724,20 @@ function refusingLogin(host) {
   return Object.assign(new Error('Command failed'), { authenticationFailed: true, serverResponseCode: 'AUTHENTICATIONFAILED', responseText: `Invalid credentials (${host})` });
 }
 
-test('a server that refuses the login is not the end: the next one is tried, and the one that opens is used', async () => {
+/* 19 Dec 2026, from the owner's Mac with the right password:
+   imap.secureserver.net opened the INBOX and imap.titan.email answered
+   "invalid jwt". Only GoDaddy's server is asked: on 993, then on 143. */
+test('a port that does not answer is not the end: the other port is tried, and the one that opens is used', async () => {
   const IMAP = require('../lib/imap-open');
   const tried = [];
   const opened = await IMAP.open((options) => ({
-    async connect() { tried.push(options.host); if (options.host === 'imap.secureserver.net') throw refusingLogin(options.host); },
+    async connect() { tried.push(`${options.host}:${options.port}`); if (options.port === 993) throw Object.assign(new Error('Failed to establish connection in required time'), { code: 'ETIMEDOUT' }); },
     async logout() {}
   }));
-  assert.deepEqual(tried, ['imap.secureserver.net', 'imap.titan.email']);
-  assert.equal(opened.host, 'imap.titan.email');
+  assert.deepEqual(tried, ['imap.secureserver.net:993', 'imap.secureserver.net:143']);
+  assert.equal(opened.host, 'imap.secureserver.net');
+  assert.equal(opened.port, 143);
+  assert.deepEqual(IMAP.DEFAULT_HOSTS, ['imap.secureserver.net'], 'never Titan\'s own server, which does not hold this mailbox');
 });
 
 test('when every server refuses, the panel is told what each one said, not "Command failed"', async () => {
@@ -741,11 +746,11 @@ test('when every server refuses, the panel is told what each one said, not "Comm
   assert.equal(out.json.ok, false);
   assert.equal(out.json.authentication, true);
   assert.match(out.json.error, /GoDaddy did not accept the login/);
-  assert.match(out.json.error, /imap\.secureserver\.net: \[AUTHENTICATIONFAILED\] Invalid credentials/);
-  assert.match(out.json.error, /imap\.titan\.email: \[AUTHENTICATIONFAILED\]/);
+  assert.match(out.json.error, /imap\.secureserver\.net:993: \[AUTHENTICATIONFAILED\] Invalid credentials/);
+  assert.doesNotMatch(out.json.error, /titan/i);
   assert.doesNotMatch(out.json.error, /^Mailbox could not be read: Command failed$/);
   const status = await call(require('../lib/routes/inbound-mail'), { method: 'GET', headers: cron });
-  assert.match(status.json.lastError, /imap\.secureserver\.net: \[AUTHENTICATIONFAILED\]/, 'the panel shows the same words');
+  assert.match(status.json.lastError, /imap\.secureserver\.net:993: \[AUTHENTICATIONFAILED\]/, 'the panel shows the same words');
 });
 
 test('once the mailbox is open, a refusal is that mailbox\'s answer, reported as it is and not retried elsewhere', async () => {
@@ -974,7 +979,8 @@ test('a refused reading password is not the end: the sending password, proven by
     /* both refused everywhere: the message names both, and each answer says which */
     await assert.rejects(IMAP.open(() => ({ async connect() { throw refusingLogin('x'); }, async logout() {} })), (e) => {
       assert.match(e.message, /deploy again with it \(PFA_IMAP_PASS or PFA_SMTP_PASS\)/);
-      assert.match(e.message, /imap\.secureserver\.net \(PFA_IMAP_PASS\): \[AUTHENTICATIONFAILED\]/);
+      assert.match(e.message, /imap\.secureserver\.net:993 \(PFA_IMAP_PASS\): \[AUTHENTICATIONFAILED\]/);
+      assert.doesNotMatch(e.message, /:143/, 'a refused login is not tried again on the other port');
       return e.authentication === true;
     });
     /* the same password twice is tried once; a server that does not answer is not asked again */
@@ -982,23 +988,25 @@ test('a refused reading password is not the end: the sending password, proven by
     assert.equal(IMAP.passwords().length, 1);
     process.env.PFA_IMAP_PASS = 'old-password';
     const calls = [];
-    await assert.rejects(IMAP.open((options) => ({ async connect() { calls.push(options.host); throw Object.assign(new Error('Failed to establish connection in required time'), { code: 'ETIMEDOUT' }); }, async logout() {} })));
-    assert.deepEqual(calls, ['imap.secureserver.net', 'imap.titan.email']);
+    await assert.rejects(IMAP.open((options) => ({ async connect() { calls.push(`${options.host}:${options.port}`); throw Object.assign(new Error('Failed to establish connection in required time'), { code: 'ETIMEDOUT' }); }, async logout() {} })), (e) => {
+      assert.match(e.message, /did not answer the site in time, on either port\. The password is not the problem/);
+      return e.authentication === false;
+    });
+    assert.deepEqual(calls, ['imap.secureserver.net:993', 'imap.secureserver.net:143']);
   } finally {
     for (const [k, v] of [['PFA_IMAP_PASS', saved.i], ['PFA_SMTP_PASS', saved.s]]) { if (v === undefined) delete process.env[k]; else process.env[k] = v; }
   }
 });
 
 /* owner, 19 Dec 2026: "pw correct. still failing. pls fix properly" */
-test('a refused login says how to open the mailbox to other apps, in full', async () => {
+test('a refused login says how to prove the password, in full', async () => {
   const IMAP = require('../lib/imap-open');
   const before = { u: process.env.PFA_SMTP_USER, p: process.env.PFA_SMTP_PASS, i: process.env.PFA_IMAP_PASS };
   process.env.PFA_SMTP_USER = 'info@pfa.test'; process.env.PFA_SMTP_PASS = 'right'; delete process.env.PFA_IMAP_PASS;
   try {
     await assert.rejects(IMAP.open(() => ({ async connect() { throw Object.assign(new Error('Command failed'), { authenticationFailed: true, serverResponseCode: 'AUTHENTICATIONFAILED', responseText: 'i.760c7b92' }); }, async logout() {} })), (error) => {
-      assert.match(error.message, /Enable Titan on other apps/);
-      assert.match(error.message, /two-step sign-in off/);
-      assert.match(error.message, /imap\.titan\.email: \[AUTHENTICATIONFAILED\] i\.760c7b92$/, 'every server\'s answer, nothing cut');
+      assert.match(error.message, /npm run check:mailbox/);
+      assert.match(error.message, /imap\.secureserver\.net:993: \[AUTHENTICATIONFAILED\] i\.760c7b92$/, 'every answer, nothing cut');
       return true;
     });
   } finally {

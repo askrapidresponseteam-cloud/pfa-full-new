@@ -34,8 +34,10 @@ const { PLACE } = require('./_place');
 
 const INBOX = 'gandhim@exmpls.sansad.in';
 const PERSON = 'asha.rao@example.com';
-const HOST1 = 'smtpout.secureserver.net';
-const HOST2 = 'smtp.titan.email';
+/* a route is the server and its port: GoDaddy's server on 465, then 587
+   (owner's Mac, 19 Dec 2026: this mailbox is not on Titan's own servers) */
+const HOST1 = 'smtpout.secureserver.net:465';
+const HOST2 = 'smtpout.secureserver.net:587';
 const ENV = ['PFA_SMTP_USER', 'PFA_SMTP_PASS', 'PFA_SMTP_HOST', 'PFA_MAIL_API_KEY', 'PFA_SUBMISSIONS_INBOX', 'PUBLIC_SITE_URL', 'CRON_SECRET', 'PFA_ADMIN_TOKEN', 'PFA_IMAP_USER', 'PFA_CAPTURE_REPLIES'];
 const saved = {};
 let db;
@@ -54,8 +56,8 @@ test.beforeEach(() => {
   behave = null;
   mailer._setSmtpTransport((options) => ({
     async sendMail(message) {
-      smtp.hosts.push(options.host);
-      if (behave) await behave(options.host, message);
+      smtp.hosts.push(`${options.host}:${options.port}`);
+      if (behave) await behave(`${options.host}:${options.port}`, message);
       smtp.sent.push(Object.assign({ host: options.host }, message));
       return { messageId: message.messageId };
     },
