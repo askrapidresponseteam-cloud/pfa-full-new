@@ -232,3 +232,31 @@ test('sending tries each address of GoDaddy\'s sending server by itself too', as
     firebase._setDbForTests(null);
   }
 });
+
+/* 19 Dec 2026, 5:27 pm, v1.726 live: "imap.secureserver.net at 148.72.44.1
+   ... (its one address was tried)", silent on 993 and 143, while the same
+   name answered three other addresses everywhere else. */
+test('the address Google\'s resolver is dealt is not the only one: the regional name and the known addresses are tried after it', async () => {
+  REACH._setLookup(restoreLookup);   // the real gathering, over a stand-in resolver
+  const asked = [];
+  const restoreAsk = REACH._setAsk(async (name) => { asked.push(name); return name === 'imap.secureserver.net' ? ['148.72.44.1'] : name === 'imap.us-phx.vox.secureserver.net' ? ['216.69.141.86', '216.69.141.90'] : []; });
+  try {
+    assert.deepEqual(await REACH.addresses('imap.secureserver.net'), ['148.72.44.1', '216.69.141.86', '216.69.141.90', '68.178.176.1']);
+    assert.deepEqual(asked.sort(), ['imap.secureserver.net', 'imap.us-phx.vox.secureserver.net']);
+    const tried = [];
+    const seen = [];
+    const make = mailbox(['148.72.44.1'], tried);
+    const opened = await IMAP.open((options) => { seen.push(options); return make(options); });
+    assert.deepEqual(tried, ['148.72.44.1:993', '216.69.141.86:993']);
+    assert.equal(opened.address, '216.69.141.86');
+    assert.equal(seen[1].servername, 'imap.secureserver.net', 'still the certificate of the name the site asked for');
+    /* nothing answers the lookups at all: the known addresses still stand */
+    REACH._reset();
+    REACH._setAsk(async () => { throw new Error('no resolver'); });
+    assert.deepEqual(await REACH.addresses('imap.secureserver.net'), ['216.69.141.86', '216.69.141.90', '68.178.176.1']);
+    assert.deepEqual(await REACH.addresses('smtpout.secureserver.net'), ['216.69.141.32', '216.69.141.185']);
+    assert.deepEqual(await REACH.addresses('mail.example.org'), ['mail.example.org'], 'another server is left to its own name');
+  } finally {
+    REACH._setAsk(restoreAsk);
+  }
+});

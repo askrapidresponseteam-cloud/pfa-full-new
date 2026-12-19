@@ -1,3 +1,11 @@
+## v1.727
+
+- **The mailbox is reached whichever address GoDaddy's name service hands the site.** Owner, 19 Dec 2026, 5:27 pm, with v1.726 live and the panel now naming what it tried: "imap.secureserver.net at 148.72.44.1 ... (its one address was tried)", silent on 993 and on 143, the site calling from 34.96.40.153.
+  - That line is the cause. Asked from anywhere else, imap.secureserver.net answers GoDaddy's Phoenix servers (imap.us-phx.vox.secureserver.net: 216.69.141.86, 216.69.141.90, 68.178.176.1), and 148.72.44.1 is not among them. Google's Mumbai resolver was being handed a different, regional GoDaddy address that does not take the site's connections. The answer changes every minute or two on GoDaddy's side, which is why it worked, stopped and worked again with nothing changed on the site, and why the Mac always got through.
+  - The site now gathers every address worth trying: what the name answers on Google's resolver, what it answers on a public resolver asked over HTTPS, what GoDaddy's Phoenix name answers, and the Phoenix addresses themselves as the last resort. Each is tried by itself as in v1.726, the one that last worked first, so after the first good reading a run goes straight to the address that works.
+  - The certificate is checked against imap.secureserver.net on every address, so an address that is no longer GoDaddy's is refused, never trusted.
+  - Sending does the same with smtpout.secureserver.net and its Phoenix name.
+
 ## v1.726
 
 - **The mailbox is reached address by address, so one silent address no longer stops replies.** Owner, 19 Dec 2026, with the panel saying GoDaddy "did not answer the site in time, on either port" again at 4:25 pm after working from 1:43 pm, the password proven from the Mac: "password is fine. diagnose and fix like a pro. this was working till 16 dec. something else is causing issue and issue keep resolving and coming back up".
