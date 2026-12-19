@@ -42,6 +42,19 @@ const router = require('./api/index.js');
 
 const REGION = 'asia-south1';   // Mumbai, beside the Firestore database
 
+/* Where mail is sent and read from (lib/mail-gate.js). 19 Dec 2026: GoDaddy
+   was dropping every connection from the addresses Google's Mumbai servers
+   call from, on all four of its mail addresses, for hours at a time. The
+   same API is deployed once more in this region, and all mail goes out
+   through it. Iowa (us-central1), where the reading of the mailbox was
+   first tried from outside Mumbai (inboundMailCheckUS, below).
+   PFA_MAIL_GATE_REGION in functions/.env names another; PFA_MAIL_GATE=off
+   there sends mail from Mumbai directly, as before. */
+const MAIL_REGION = String(process.env.PFA_MAIL_GATE_REGION || '').trim() || 'us-central1';
+process.env.PFA_MAIL_GATE_REGION = MAIL_REGION;
+/* the two functions that run in MAIL_REGION connect to GoDaddy themselves */
+if (['mailgate', 'inboundmailcheckus'].includes(String(process.env.K_SERVICE || '').toLowerCase())) process.env.PFA_MAIL_GATE_HERE = '1';
+
 /* The secrets each function reads. Firebase mounts a secret from Secret
    Manager only into a function that names it here; one set with
    `firebase functions:secrets:set` and not named is simply absent, and
@@ -60,6 +73,26 @@ const SECRETS = [...new Set(String(process.env.PFA_FUNCTION_SECRETS || '').split
 exports.api = onRequest(
   { region: REGION, memory: '512MiB', timeoutSeconds: 60, invoker: 'public', secrets: SECRETS },
   async (request, response) => {
+    return router(request, response);
+  }
+);
+
+/* The mail gate: the same API, in MAIL_REGION. Only /api/mail-gate and the
+   reading of the mailbox are asked of it, both with the schedule's secret.
+   The header tells the caller it was the gate that answered. A reading can
+   file forty replies with their photographs, so it has the two minutes the
+   scheduled reading had. */
+exports.mailgate = onRequest(
+  { region: MAIL_REGION, memory: '512MiB', timeoutSeconds: 120, invoker: 'public', secrets: SECRETS },
+  async (request, response) => {
+    process.env.PFA_MAIL_GATE_HERE = '1';
+    /* nothing else of the API is served from here */
+    const path = String(request.path || request.url || '').split('?')[0].replace(/\/+$/, '');
+    if (request.method !== 'POST' || !/^\/api\/(mail-gate|inbound-mail)$/.test(path)) {
+      response.status(404).json({ code: 'NOT_FOUND' });
+      return undefined;
+    }
+    response.setHeader('x-pfa-mail-gate', MAIL_REGION);
     return router(request, response);
   }
 );
@@ -177,6 +210,10 @@ exports.caregiverEmailWorker = onSchedule(
 exports.inboundMailCheck = onSchedule(
   { region: REGION, schedule: 'every 2 minutes', timeZone: 'Asia/Kolkata', memory: '512MiB', cpu: 'gcf_gen1', timeoutSeconds: 110, secrets: SECRETS },
   async () => {
+    /* 19 Dec 2026: with the mail gate on, the reading belongs to
+       inboundMailCheckUS below, which calls GoDaddy from MAIL_REGION. This
+       one stays deployed and reads only when the gate is switched off. */
+    if (require('./lib/mail-gate.js').remote()) { console.log('inbound mail check: read from', MAIL_REGION); return; }
     const route = require('./lib/routes/inbound-mail.js');
     const token = String(process.env.CRON_SECRET || process.env.PFA_ADMIN_TOKEN || '');
     const request = {
@@ -187,6 +224,32 @@ exports.inboundMailCheck = onSchedule(
     try {
       await route(request, response);
       console.log('inbound mail check', response.statusCode, String(response._body).slice(0, 300));
+    } catch (error) {
+      console.error('inbound mail check failed', String(error && error.message).slice(0, 300));
+    }
+  }
+);
+
+/* The reading of replies, from MAIL_REGION (19 Dec 2026): the same route as
+   above, run where GoDaddy takes the connection, every two minutes. It
+   reads the mailbox itself (it is on the gate's side), files the replies,
+   saves the Sent copies and keeps the watch. One reading at a time is kept
+   by the same lease, so this and a Check now from the panel never overlap. */
+exports.inboundMailCheckUS = onSchedule(
+  { region: MAIL_REGION, schedule: 'every 2 minutes', timeZone: 'Asia/Kolkata', memory: '512MiB', cpu: 'gcf_gen1', timeoutSeconds: 180, secrets: SECRETS },
+  async () => {
+    process.env.PFA_MAIL_GATE_HERE = '1';
+    if (/^off$/i.test(String(process.env.PFA_MAIL_GATE || '').trim())) return;
+    const route = require('./lib/routes/inbound-mail.js');
+    const token = String(process.env.CRON_SECRET || process.env.PFA_ADMIN_TOKEN || '');
+    const request = {
+      method: 'POST', url: '/api/inbound-mail', query: {}, body: {},
+      headers: token ? { authorization: `Bearer ${token}` } : {}
+    };
+    const response = { statusCode: 200, _body: '', setHeader() {}, end(body) { this._body = body || ''; } };
+    try {
+      await route(request, response);
+      console.log('inbound mail check from', MAIL_REGION, response.statusCode, String(response._body).slice(0, 300));
     } catch (error) {
       console.error('inbound mail check failed', String(error && error.message).slice(0, 300));
     }

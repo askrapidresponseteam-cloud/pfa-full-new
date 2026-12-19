@@ -260,3 +260,157 @@ test('the address Google\'s resolver is dealt is not the only one: the regional 
     REACH._setAsk(restoreAsk);
   }
 });
+
+/* 19 Dec 2026, 5:59 pm, v1.727 live: "still shows". All four of GoDaddy's
+   addresses, Phoenix's included, were silent to Mumbai's own address. Mail
+   now goes out through the same API deployed in another region
+   (lib/mail-gate.js). */
+const GATE = require('../lib/mail-gate');
+const GATE_ENV = ['PFA_MAIL_GATE_REGION', 'PFA_MAIL_GATE_HERE', 'PFA_MAIL_GATE', 'PFA_MAIL_GATE_URL', 'GCLOUD_PROJECT', 'GOOGLE_CLOUD_PROJECT', 'CRON_SECRET', 'PFA_ADMIN_TOKEN'];
+function withGate(fn) {
+  return async () => {
+    const was = {};
+    for (const k of GATE_ENV) { was[k] = process.env[k]; delete process.env[k]; }
+    Object.assign(process.env, { PFA_MAIL_GATE_REGION: 'us-west1', GCLOUD_PROJECT: 'pfa-test', CRON_SECRET: 'cron-secret' });
+    const mailer = require('../lib/caregiver-mail');
+    const firebase = require('../lib/firebase');
+    firebase._setDbForTests(memoryFirestore());
+    const asked = [];
+    let answer = null;
+    const restore = GATE._setPost(async (url, options) => { asked.push({ url, options, body: JSON.parse(options.body) }); return answer(url, options); });
+    const direct = [];
+    mailer._setSmtpTransport((options) => ({ async sendMail(message) { direct.push(`${options.host}:${options.port}`); return { messageId: message.messageId }; }, close() {} }));
+    try {
+      await fn({ mailer, asked, direct, set: (a) => { answer = a; } });
+    } finally {
+      GATE._setPost(restore);
+      mailer._setSmtpTransport(null);
+      firebase._setDbForTests(null);
+      for (const k of GATE_ENV) { if (was[k] === undefined) delete process.env[k]; else process.env[k] = was[k]; }
+    }
+  };
+}
+const gateSays = (json, status) => async () => ({ status: status || 200, headers: { get: (n) => (n === 'x-pfa-mail-gate' ? 'us-west1' : null) }, json: async () => json });
+const ALERT = { to: 'karthik.dhanya11@gmail.com', template: 'replies_working', payload: { mailbox: 'info@pfa.test', panelUrl: 'https://pfa.test/admin', since: new Date().toISOString(), at: new Date().toISOString() } };
+
+test('an email is handed to the mail gate in the other region, with the schedule\'s secret, and nothing connects from here', withGate(async ({ mailer, asked, direct, set }) => {
+  assert.equal(GATE.remote(), true);
+  assert.equal(GATE.base(), 'https://us-west1-pfa-test.cloudfunctions.net/mailgate');
+  set(gateSays({ ok: true, sent: { providerId: '<x@pfa>', messageId: '<x@pfa>' } }));
+  const out = await mailer.deliver(ALERT);
+  assert.equal(out.messageId || out.providerId, '<x@pfa>');
+  assert.equal(asked.length, 1);
+  assert.equal(asked[0].url, 'https://us-west1-pfa-test.cloudfunctions.net/mailgate/api/mail-gate');
+  assert.equal(asked[0].options.headers.authorization, 'Bearer cron-secret');
+  assert.deepEqual(asked[0].body.send.to, ['karthik.dhanya11@gmail.com']);
+  assert.ok(asked[0].body.send.subject && asked[0].body.send.html, 'the finished email, not a template name');
+  assert.deepEqual(direct, []);
+}));
+
+test('what GoDaddy told the gate is what the site hears: a refused login is still a refused login', withGate(async ({ mailer, direct, set }) => {
+  set(gateSays({ ok: false, error: { message: 'Mailbox server refused: Invalid login: 535', code: 'EAUTH', responseCode: 535, command: 'AUTH PLAIN', kind: 'config' } }));
+  await assert.rejects(mailer.deliver(ALERT), (error) => { assert.match(error.message, /535/); assert.equal(error.responseCode, 535); return error.config === true; });
+  assert.deepEqual(direct, [], 'and it is not tried again from here');
+}));
+
+test('a gate that cannot be reached is never why an email does not go: the site sends directly', withGate(async ({ mailer, direct, set }) => {
+  set(async () => { throw new Error('fetch failed'); });
+  const w = console.warn; console.warn = () => {};
+  try { await mailer.deliver(ALERT); } finally { console.warn = w; }
+  assert.deepEqual(direct, [`${A}:465`]);
+  direct.length = 0;
+  /* nor an answer that did not come from the gate (a sign-in page, an error page) */
+  set(async () => ({ status: 200, headers: { get: () => null }, json: async () => ({ ok: true }) }));
+  await mailer.deliver(ALERT);
+  assert.deepEqual(direct, [`${A}:465`]);
+}));
+
+test('a gate that was asked and did not answer in time may have sent it: the email is not sent a second time from here', withGate(async ({ mailer, direct, set }) => {
+  set(async () => { throw Object.assign(new Error('The operation was aborted due to timeout'), { name: 'TimeoutError' }); });
+  const w = console.warn; console.warn = () => {};
+  try {
+    await assert.rejects(mailer.deliver(ALERT), (error) => error.uncertain === true);
+  } finally { console.warn = w; }
+  assert.deepEqual(direct, []);
+}));
+
+test('inside the gate, and with the gate switched off, mail connects directly', withGate(async ({ mailer, asked, direct }) => {
+  process.env.PFA_MAIL_GATE_HERE = '1';
+  assert.equal(GATE.remote(), false);
+  await mailer.deliver(ALERT);
+  delete process.env.PFA_MAIL_GATE_HERE;
+  process.env.PFA_MAIL_GATE = 'off';
+  assert.equal(GATE.remote(), false);
+  await mailer.deliver(ALERT);
+  delete process.env.PFA_MAIL_GATE;
+  delete process.env.CRON_SECRET;
+  assert.equal(GATE.remote(), false, 'no secret to open the gate with');
+  assert.equal(asked.length, 0);
+  assert.equal(direct.length, 2);
+}));
+
+test('the gate sends only for the schedule\'s secret, and only where it is the gate', withGate(async ({ direct }) => {
+  const route = require('../lib/routes/mail-gate');
+  const ask = (headers, body) => new Promise((resolve) => {
+    const out = { statusCode: 200 };
+    route({ method: 'POST', headers, body }, { set statusCode(v) { out.statusCode = v; }, get statusCode() { return out.statusCode; }, setHeader() {}, end(raw) { out.json = JSON.parse(raw); resolve(out); } });
+  });
+  const email = { send: { from: 'PFA <info@pfa.test>', to: ['asha@pfa.test'], subject: 'Hello', html: '<p>Hello</p>', text: 'Hello' } };
+  assert.equal((await ask({}, email)).statusCode, 401);
+  assert.equal((await ask({ authorization: 'Bearer wrong' }, email)).statusCode, 401);
+  assert.equal((await ask({ authorization: 'Bearer cron-secret' }, email)).statusCode, 404, 'the site\'s own function does not send for callers');
+  process.env.PFA_MAIL_GATE_HERE = '1';
+  assert.equal((await ask({ authorization: 'Bearer cron-secret' }, {})).statusCode, 400);
+  const sent = await ask({ authorization: 'Bearer cron-secret' }, email);
+  assert.equal(sent.json.ok, true);
+  assert.deepEqual(direct, [`${A}:465`]);
+}));
+
+test('a reading is passed on to the gate, and its answer is the panel\'s answer; Check now is passed on as pressed', withGate(async ({ asked, set }) => {
+  const { createHandler } = require('../lib/routes/inbound-mail.js')._private;
+  let local = 0;
+  const handler = createHandler({
+    getDb: () => ({}),
+    requireAdmin: async () => ({ uid: 'admin-1', email: 'admin@pfa.test' }),
+    inbound: { imapConfigured: () => true, status: async () => ({}), check: async () => { local += 1; return { fetched: 0, filed: 0, unmatched: 0, problems: [] }; }, file: async () => ({}) },
+    watch: async () => ({})
+  });
+  const run = (headers) => new Promise((resolve) => {
+    const out = { statusCode: 200 };
+    handler({ method: 'POST', url: '/api/inbound-mail', query: {}, body: {}, headers, on() {} }, { set statusCode(v) { out.statusCode = v; }, get statusCode() { return out.statusCode; }, setHeader() {}, end(raw) { out.json = JSON.parse(raw); resolve(out); } });
+  });
+  set(gateSays({ ok: true, fetched: 3, filed: 2, unmatched: 1, problems: [] }));
+  const scheduled = await run({ authorization: 'Bearer cron-secret' });
+  assert.equal(scheduled.json.filed, 2);
+  assert.equal(local, 0, 'nothing was read from Mumbai');
+  assert.equal(asked[0].url, 'https://us-west1-pfa-test.cloudfunctions.net/mailgate/api/inbound-mail');
+  assert.equal(asked[0].options.headers['x-pfa-check-now'], undefined);
+  const w = console.error; console.error = () => {};
+  try { await run({ authorization: 'Bearer firebase-id-token' }); } finally { console.error = w; }
+  assert.equal(asked[1].options.headers['x-pfa-check-now'], '1');
+  /* the gate not reached: read from here, as before */
+  set(async () => { throw new Error('fetch failed'); });
+  const cw = console.warn; console.warn = () => {};
+  try { await run({ authorization: 'Bearer cron-secret' }); } finally { console.warn = cw; }
+  assert.equal(local, 1);
+}));
+
+test('the wait after a silent server belongs to the place that was silenced: the gate asks at once', async () => {
+  const db = memoryFirestore();
+  const tried = [];
+  let clock = Date.parse('2026-12-19T12:30:00Z');
+  const now = () => clock;
+  INBOUND._setClient((options) => mailbox([A, B, C], tried)(options));
+  for (let i = 0; i < INBOUND.UNREACHABLE_BACKOFF_AFTER; i += 1) { await INBOUND.check(db, { now }); clock += 2 * 60000; }
+  assert.equal((await INBOUND.check(db, { now })).waiting, true, 'Mumbai waits');
+  const was = { h: process.env.PFA_MAIL_GATE_HERE, r: process.env.PFA_MAIL_GATE_REGION };
+  Object.assign(process.env, { PFA_MAIL_GATE_HERE: '1', PFA_MAIL_GATE_REGION: 'us-west1' });
+  try {
+    INBOUND._setClient((options) => mailbox([], tried)(options));
+    const out = await INBOUND.check(db, { now });
+    assert.notEqual(out.waiting, true);
+    assert.equal(out.error, undefined);
+  } finally {
+    for (const [k, v] of [['PFA_MAIL_GATE_HERE', was.h], ['PFA_MAIL_GATE_REGION', was.r]]) { if (v === undefined) delete process.env[k]; else process.env[k] = v; }
+  }
+});

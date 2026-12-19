@@ -1,3 +1,25 @@
+## v1.729
+
+- **The mail gate runs in Iowa (us-central1), with the scheduled reading there too.** Owner, 19 Dec 2026, 6:35 pm, with a patch written elsewhere (PFA-Mail-Fix: a US relay for sending, and a scheduled reading named inboundMailCheckUS in us-central1): "implement this as well".
+  - The patch and v1.728 are the same idea, built twice: mail leaves from a US region because GoDaddy drops Mumbai's connections. Two relays around the same sending would only get in each other's way, so the patch is not laid over v1.728; what it had and v1.728 lacked is taken in.
+  - Taken in: the reading of replies is scheduled in the US region itself, as inboundMailCheckUS, every two minutes, with no hop through Mumbai. If that function is already deployed it is updated in place, and the deploy has nothing to ask about deleting. Mumbai's own reading stays deployed and does nothing while the gate is on.
+  - This is a third scheduled job in Cloud Scheduler. Google gives three free for the whole billing account; if PFA's account already has others, this one is about 10 US cents a month.
+  - Taken in: one US region for all of it, us-central1 (v1.728 had Oregon), so the reading and the sending call GoDaddy from the same place.
+  - Kept from v1.728, in place of the patch's way: one deploy with nothing to paste afterwards (the patch needs the relay's address copied from the Cloud Run console and a second deploy); if the gate cannot be reached the site sends directly; an email handed over with no answer is retried from the queue and never sent twice.
+
+## v1.728
+
+- **All mail goes out through a second region, because GoDaddy is dropping Mumbai's connections.** Owner, 19 Dec 2026, 5:59 pm, with v1.727 live: "still shows". "i need the emails to be sent and received to perfection".
+  - What the panel showed this time settles it: all four of GoDaddy's addresses, the three in Phoenix included, each silent for 8 seconds, to the site calling from 34.96.40.105 (an hour before, 34.96.40.153). It is not one bad address at GoDaddy. GoDaddy is not taking connections from the addresses Google's Mumbai servers call from, for hours at a time. Nothing the site sends from Mumbai can get through while that lasts, whichever address or port it tries. The Mac gets through because it is not calling from there.
+  - So mail no longer leaves from Mumbai. The same API is deployed once more, as `mailgate`, in a US region (Oregon in this build; Iowa from v1.729), and it calls GoDaddy from that region's addresses:
+    - sending: the site builds the email as before and hands it to the gate, which sends it and answers what GoDaddy said. A refused login is still reported as a refused login;
+    - reading: every reading, the schedule's and Check now, is done by the gate, which files the replies, saves the Sent copies and keeps the watch.
+  - The site, the panel and the database stay in Mumbai; nothing else moves, and nothing is added to the bill beyond a few seconds of the free allowance.
+  - Safeguards: the gate serves only those two things and only for the schedule's secret; if the gate cannot be reached the site connects directly, as before; if the gate was asked and did not answer in time the email is not sent a second time from Mumbai, it is retried from the queue.
+  - The 10 minute wait after a silent server belongs to the place that was silenced, so the gate reads at once after this deploy.
+  - PFA_MAIL_GATE_REGION in functions/.env names another region; PFA_MAIL_GATE=off there goes back to sending from Mumbai.
+  - Not yet proven: that GoDaddy takes connections from the US region. It cannot be tried before it is deployed. If the panel still shows red after this, its message will name the address the gate called from, and the remaining route is to read and send through a mailbox GoDaddy forwards to.
+
 ## v1.727
 
 - **The mailbox is reached whichever address GoDaddy's name service hands the site.** Owner, 19 Dec 2026, 5:27 pm, with v1.726 live and the panel now naming what it tried: "imap.secureserver.net at 148.72.44.1 ... (its one address was tried)", silent on 993 and on 143, the site calling from 34.96.40.153.

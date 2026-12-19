@@ -164,7 +164,12 @@ test('every two minutes for replies, the watch every ten, the same two scheduled
   const ten = fn.slice(fn.indexOf('exports.caregiverEmailWorker'), fn.indexOf('exports.inboundMailCheck'));
   assert.match(ten, /schedule: 'every 10 minutes'/);
   assert.match(ten, /require\('\.\/lib\/reply-watch\.js'\)/, 'a stopped reading is noticed from the other job');
-  assert.equal((fn.match(/onSchedule\(/g) || []).length, 2, 'no third job: nothing added to the bill');
+  /* 19 Dec 2026: a third job, the reading from the mail gate's region
+     (inboundMailCheckUS), because GoDaddy drops Mumbai's connections; with
+     the gate on, Mumbai's own reading returns at once. No fourth. */
+  assert.equal((fn.match(/onSchedule\(/g) || []).length, 3);
+  assert.match(fn, /exports\.inboundMailCheckUS = onSchedule\(\s*\{ region: MAIL_REGION, schedule: 'every 2 minutes'/);
+  assert.match(fn, /if \(require\('\.\/lib\/mail-gate\.js'\)\.remote\(\)\) \{[^}]*return; \}/, 'Mumbai does not read as well while the gate is on');
   const route = fs.readFileSync(path.join(ROOT, 'lib', 'routes', 'inbound-mail.js'), 'utf8');
   assert.match(route, /summary\.watch = await \(deps\.watch \|\| WATCH\.watch\)\(db\);/, 'and after every reading');
 });
