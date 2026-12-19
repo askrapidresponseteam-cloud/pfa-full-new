@@ -1078,6 +1078,7 @@ html body .mnav:not([hidden]){display:block!important}
 'use strict';
 var KEY = 'pfa:visibility';
 var LOCKED = { index: 1, track: 2, search: 2 };
+var PARTNER = { 'online-vet': 1 };
 var NOTICE = 'This page is not available right now.';
 var HOME = 'Go to the home page';
 var CSS_ID = 'pfa-vis-css';
@@ -1137,7 +1138,7 @@ return ['a[href="' + f + '"]', 'a[href^="' + f + '#"]', 'a[href^="' + f + '?"]',
 function plan(state, page) {
 var s = clean(state);
 var here = String(page || 'index');
-var gone = s.pages.indexOf(here) > -1;
+var gone = s.pages.indexOf(here) > -1 && !PARTNER[here];
 var links = [];
 var own = [];
 var css = '';
@@ -1185,20 +1186,22 @@ var hash = u.slice(at + 1);
 var part = (anchors && anchors[page] && anchors[page][hash]) || hash;
 return s.modules.indexOf(page + '#' + part) > -1;
 }
+function keep(state) { var s = clean(state); s.partners = state && state.partners ? 1 : 0; return s; }
 function read() {
 try {
 var raw = root.localStorage.getItem(KEY);
-return raw ? clean(JSON.parse(raw)) : null;
+return raw ? keep(JSON.parse(raw)) : null;
 } catch (e) { return null; }
 }
 function save(state) {
-try { root.localStorage.setItem(KEY, JSON.stringify(clean(state))); } catch (e) {}
+try { root.localStorage.setItem(KEY, JSON.stringify(keep(state))); } catch (e) {}
 }
 function drop(node) { if (node && node.parentNode) node.parentNode.removeChild(node); }
 function apply(state) {
 var d = root.document;
 if (!d || !d.head) return null;
 applied = clean(state);
+if (!state || !state.partners) applied.pages = applied.pages.concat(Object.keys(PARTNER));
 var here = pageOf(root.location && root.location.pathname);
 var p = plan(applied, here);
 var html = d.documentElement;
@@ -1250,7 +1253,7 @@ return p;
 }
 root.PFA_VISIBILITY = {
 KEY: KEY, LOCKED: LOCKED, NOTICE: NOTICE,
-clean: clean, pageOf: pageOf, plan: plan, blocked: blocked, choicesFor: choicesFor,
+clean: clean, PARTNER: PARTNER, pageOf: pageOf, plan: plan, blocked: blocked, choicesFor: choicesFor,
 read: read, save: save, apply: apply,
 state: function () { return applied; }
 };
@@ -1267,6 +1270,7 @@ if (root.document && root.document.head) apply(read());
         <a href="units.html" data-nav="units.html">Our Work</a>
         <div class="menu">
           <a href="units.html" data-nav="units.html">Units: find help near you</a>
+          <a href="online-vet.html" data-nav="online-vet.html">Online vet consultation</a>
           <a href="report.html" data-nav="report.html">Report cruelty</a>
           <a href="newsroom.html" data-nav="newsroom.html">Newsroom and cases</a>
           <a href="achievements.html" data-nav="achievements.html">Policies and achievements</a>
@@ -1327,7 +1331,7 @@ if (root.document && root.document.head) apply(read());
     <button class="burger" type="button" aria-expanded="false" aria-controls="mnav" aria-label="Open the menu"><span class="burger__bars" aria-hidden="true"></span></button>
   </nav>
 </header>
-<script src="assets/chrome.js?v=be41dea933"></script>
+<script src="assets/chrome.js?v=a355f12ccc"></script>
 <script src="assets/theatre.js"></script>
 <script src="assets/reels.js"></script>
 

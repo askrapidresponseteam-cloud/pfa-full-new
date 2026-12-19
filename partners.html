@@ -545,6 +545,7 @@ html.pt-js .pt .reveal{opacity:1;transform:none}
 'use strict';
 var KEY = 'pfa:visibility';
 var LOCKED = { index: 1, track: 2, search: 2 };
+var PARTNER = { 'online-vet': 1 };
 var NOTICE = 'This page is not available right now.';
 var HOME = 'Go to the home page';
 var CSS_ID = 'pfa-vis-css';
@@ -604,7 +605,7 @@ return ['a[href="' + f + '"]', 'a[href^="' + f + '#"]', 'a[href^="' + f + '?"]',
 function plan(state, page) {
 var s = clean(state);
 var here = String(page || 'index');
-var gone = s.pages.indexOf(here) > -1;
+var gone = s.pages.indexOf(here) > -1 && !PARTNER[here];
 var links = [];
 var own = [];
 var css = '';
@@ -652,20 +653,22 @@ var hash = u.slice(at + 1);
 var part = (anchors && anchors[page] && anchors[page][hash]) || hash;
 return s.modules.indexOf(page + '#' + part) > -1;
 }
+function keep(state) { var s = clean(state); s.partners = state && state.partners ? 1 : 0; return s; }
 function read() {
 try {
 var raw = root.localStorage.getItem(KEY);
-return raw ? clean(JSON.parse(raw)) : null;
+return raw ? keep(JSON.parse(raw)) : null;
 } catch (e) { return null; }
 }
 function save(state) {
-try { root.localStorage.setItem(KEY, JSON.stringify(clean(state))); } catch (e) {}
+try { root.localStorage.setItem(KEY, JSON.stringify(keep(state))); } catch (e) {}
 }
 function drop(node) { if (node && node.parentNode) node.parentNode.removeChild(node); }
 function apply(state) {
 var d = root.document;
 if (!d || !d.head) return null;
 applied = clean(state);
+if (!state || !state.partners) applied.pages = applied.pages.concat(Object.keys(PARTNER));
 var here = pageOf(root.location && root.location.pathname);
 var p = plan(applied, here);
 var html = d.documentElement;
@@ -717,7 +720,7 @@ return p;
 }
 root.PFA_VISIBILITY = {
 KEY: KEY, LOCKED: LOCKED, NOTICE: NOTICE,
-clean: clean, pageOf: pageOf, plan: plan, blocked: blocked, choicesFor: choicesFor,
+clean: clean, PARTNER: PARTNER, pageOf: pageOf, plan: plan, blocked: blocked, choicesFor: choicesFor,
 read: read, save: save, apply: apply,
 state: function () { return applied; }
 };
@@ -734,6 +737,7 @@ if (root.document && root.document.head) apply(read());
         <a href="units.html" data-nav="units.html">Our Work</a>
         <div class="menu">
           <a href="units.html" data-nav="units.html">Units: find help near you</a>
+          <a href="online-vet.html" data-nav="online-vet.html">Online vet consultation</a>
           <a href="report.html" data-nav="report.html">Report cruelty</a>
           <a href="newsroom.html" data-nav="newsroom.html">Newsroom and cases</a>
           <a href="achievements.html" data-nav="achievements.html">Policies and achievements</a>
@@ -801,7 +805,7 @@ if (root.document && root.document.head) apply(read());
   <a class="pfa-tab" href="shop.html" data-tab="shop"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.6 3.5 3.5 6.3l1.9 4 2-.9v11.1h9.2V9.4l2 .9 1.9-4-5.1-2.8c-.5 1.5-1.8 2.4-3.4 2.4s-2.9-.9-3.4-2.4Z"/></svg><span class="pfa-tab__badge" aria-hidden="true"></span><span class="pfa-tab__label">Shop</span></a>
   <button class="pfa-tab pfa-tab--menu" type="button" data-tab="menu" aria-controls="mnav" aria-expanded="false"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span class="pfa-tab__label">Menu</span></button>
 </nav>
-<script src="assets/chrome.js?v=be41dea933"></script>
+<script src="assets/chrome.js?v=a355f12ccc"></script>
 
 <main class="pt" id="with-gratitude"><div class="opening" id="top"><section class="hero" id="opening" aria-label="With gratitude to Rosie’s Heroes"><div class="hero-image" role="img" aria-label="An Indian community dog resting calmly"></div><div class="shade"></div><div class="chapter-nav"><nav aria-label="Page chapters"><a href="#gift">01 THE GIFT</a><a href="#founder">02 THE FOUNDER</a><a href="#people">03 THE PEOPLE</a></nav><p>WITH GRATITUDE</p><div class="chapter-links"><a href="https://rosiesheroes.org/team/" target="_blank" rel="noopener">ROSIE’S HEROES</a><a class="partner" href="csr.html">PARTNER WITH PFA</a></div></div><div class="hero-label"><span class="kicker">ROSIE’S HEROES × PEOPLE FOR ANIMALS</span><h1 data-split>A little kindness.<br>A whole new journey.</h1></div><div class="hero-note"><span class="kicker">KHAMGAON, MAHARASHTRA</span><p>For every life that deserves<br>a way to safety.</p></div><div class="gift-scene"><div class="scene-title"><p class="kicker">TWIX’S HOPE ON WHEELS</p><h2>Kindness, set in motion.</h2></div><div class="scene-photos"><img class="scene-photo scene-side scene-left" src="media/partners/rosies-heroes/doors.webp" alt="Rear doors of the electric animal ambulance" width="1207" height="1600"><img class="scene-photo scene-side scene-right" src="media/partners/rosies-heroes/front.webp" alt="Front view of the animal rescue ambulance" width="1207" height="1600"><img class="scene-photo scene-main" src="media/partners/rosies-heroes/hope-on-wheels.webp" alt="Twix’s Hope on Wheels, donated by Rosie’s Heroes to PFA Khamgaon" width="1600" height="1207"></div><div class="scene-credit"><span>A GIFT FROM ROSIE’S HEROES</span><b>AN ELECTRIC RESCUE AMBULANCE FOR PFA KHAMGAON</b></div></div><div class="hero-bottom"><span>ROSIE’S HEROES / PFA KHAMGAON</span></div><span class="progress" aria-hidden="true"></span></section></div>
 <section class="gift-note" id="gift"><p class="kicker">01 / THE GIFT<br>25 NOVEMBER 2026</p><h2 data-split>A way to<br>reach care.</h2><div class="reveal"><p class="body">Rosie’s Heroes gave PFA Khamgaon an electric ambulance to bring injured and sick street animals to treatment. Its name is <em>Twix’s Hope on Wheels.</em></p><div class="details"><span>FROM<br>Livermore, California</span><span>TO<br>Khamgaon, Maharashtra</span></div></div></section>

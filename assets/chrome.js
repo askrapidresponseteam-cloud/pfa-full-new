@@ -825,10 +825,27 @@
     });
   }
 
+  /* A channel partner's service that is open, with its place in the menus
+     switched off in the panel (19 Dec 2026): the page and its cards stay,
+     its entries in the header and the phone menu go. Kept for the next
+     page, so the entry does not show for a moment before the answer comes. */
+  var MENUS = 'pfa:partner-menus';
+  function partnerMenus(list) {
+    var css = (Array.isArray(list) ? list : []).filter(function (x) { return x && x.nav === false && /^[a-z0-9][a-z0-9-]*$/.test(x.page); }).map(function (x) {
+      return 'header.site a[href^="' + x.page + '.html"],.mnav a[href^="' + x.page + '.html"]';
+    }).join(',');
+    var tag = document.getElementById('pfa-partner-menus');
+    if (!tag && css) { tag = document.createElement('style'); tag.id = 'pfa-partner-menus'; document.head.appendChild(tag); }
+    if (tag) tag.textContent = css ? css + '{display:none!important}' : '';
+  }
+  try { partnerMenus(JSON.parse(window.localStorage.getItem(MENUS) || '[]')); } catch (e) {}
+
   function take(data) {
     if (!data || data.unavailable || !Array.isArray(data.pages) || !Array.isArray(data.modules)) return;
     V.save(data);
     V.apply(data);
+    partnerMenus(data.partners);
+    try { window.localStorage.setItem(MENUS, JSON.stringify(data.partners || [])); } catch (e) {}
     retarget(V.state());
     measureAgain();
     try { window.dispatchEvent(new CustomEvent('pfa:visibility', { detail: V.state() })); } catch (e) {}

@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#ffffff">
+<title>Partner portal &#183; People for Animals</title>
+<!-- A channel partner's own portal (owner, 19 Dec 2026): the referrals
+     PFA's website sent this partner, how far each got, the integration
+     between the two, and reports. One page, signed in; everything it shows
+     comes from /api/partner/portal for the signed-in person's partner only. -->
+<link rel="preload" href="/fonts/marcellus-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/partner-portal.css">
+</head>
+<body>
+<div class="pp" id="pp">
+  <header class="pp-top">
+    <a class="pp-brand" href="/" aria-label="People for Animals home">
+      <span class="pp-brand-name">People for Animals</span>
+      <span class="pp-brand-sub" id="ppPartner">Partner portal</span>
+    </a>
+    <button class="pp-quiet" type="button" id="ppSignOut" hidden>Sign out</button>
+  </header>
+
+  <main class="pp-door" id="ppDoor" hidden>
+    <section class="pp-card" id="ppSignIn" hidden>
+      <h1>Sign in to the partner portal</h1>
+      <p class="pp-lede">For People for Animals' channel partners. PFA, or your own administrator, gives you access.</p>
+      <form id="ppSignInForm" novalidate>
+        <label class="pp-field"><span>Email</span><input type="email" name="email" autocomplete="username" required inputmode="email"></label>
+        <label class="pp-field"><span>Password</span><input type="password" name="password" autocomplete="current-password" required></label>
+        <label class="pp-check"><input type="checkbox" name="keep"><span>Keep me signed in on this device</span></label>
+        <p class="pp-msg" role="alert" hidden></p>
+        <button class="pp-btn" type="submit">Sign in</button>
+      </form>
+      <button class="pp-link" type="button" data-door="forgot">Forgot your password, or never set one?</button>
+    </section>
+
+    <section class="pp-card" id="ppForgot" hidden>
+      <h1>Get a password link</h1>
+      <p class="pp-lede">Give the email you were added with. If it has an account, a link to set a password is sent to it.</p>
+      <form id="ppForgotForm" novalidate>
+        <label class="pp-field"><span>Email</span><input type="email" name="email" autocomplete="username" required inputmode="email"></label>
+        <p class="pp-msg" role="alert" hidden></p>
+        <button class="pp-btn" type="submit">Send the link</button>
+      </form>
+      <button class="pp-link" type="button" data-door="signin">Back to sign in</button>
+    </section>
+
+    <section class="pp-card" id="ppSetup" hidden>
+      <h1>Set your password</h1>
+      <p class="pp-lede" id="ppSetupFor"></p>
+      <form id="ppSetupForm" novalidate>
+        <label class="pp-field"><span>New password</span><input type="password" name="password" autocomplete="new-password" required minlength="10"></label>
+        <label class="pp-field"><span>The same again</span><input type="password" name="again" autocomplete="new-password" required></label>
+        <p class="pp-hint">At least 10 characters. A short sentence you will remember works well.</p>
+        <p class="pp-msg" role="alert" hidden></p>
+        <button class="pp-btn" type="submit">Set the password</button>
+      </form>
+    </section>
+  </main>
+
+  <div class="pp-in" id="ppIn" hidden>
+    <nav class="pp-nav" id="ppNav" aria-label="Portal sections"></nav>
+    <p class="pp-say" id="ppSay" role="status"></p>
+    <main class="pp-main" id="ppMain"></main>
+  </div>
+  <noscript><p class="pp-lede" style="padding:24px">The partner portal needs JavaScript.</p></noscript>
+</div>
+<script src="/assets/firebase-config.js"></script>
+<script src="/assets/channel-insight.js"></script>
+<script src="/assets/partner-portal.js"></script>
+</body>
+</html>

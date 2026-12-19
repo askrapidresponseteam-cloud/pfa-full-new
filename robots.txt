@@ -3,6 +3,8 @@
 User-agent: *
 Disallow: /admin.html
 Disallow: /unit-portal/
+Disallow: /partner-portal/
+Disallow: /partner-kit/
 Disallow: /api/
 
 Sitemap: https://peopleforanimalsindia.org/sitemap.xml

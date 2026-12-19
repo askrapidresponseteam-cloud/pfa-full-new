@@ -47,7 +47,11 @@ function vercelRewrites() {
 
 function routeFor(url) {
   const m = /^\/api\/([a-z0-9/_-]+)/i.exec(url);
-  return m ? m[1].replace(/\/$/, '') : null;
+  if (!m) return null;
+  /* /api/v1/... is the partner platform's versioned API (19 Dec 2026):
+     api/index.js sends every address under it to the one route */
+  if (/^v1(\/|$)/i.test(m[1])) return 'channel/v1';
+  return m[1].replace(/\/$/, '');
 }
 
 /* ---- pages --------------------------------------------------------------- */

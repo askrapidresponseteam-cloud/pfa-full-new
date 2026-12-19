@@ -93,7 +93,10 @@ test('every page in the site\'s menu is listed here, so none can be added withou
   const header = fs.readFileSync(path.join(ROOT, 'assets', 'chrome-header.html'), 'utf8');
   const menu = [...header.matchAll(/\{\{CURRENT:([^|}]+)\|/g)].map((m) => m[1]);
   assert.ok(menu.length >= 30, `${menu.length} menu entries`);
-  assert.deepEqual(menu.filter((href) => !WAYS[href]), [], 'menu entries the chat does not know');
+  /* a channel partner's service is the one kind of page the chat does not
+     suggest: it can be switched off in the panel at any moment (19 Dec 2026) */
+  const partner = require('../lib/site-visibility').PARTNER_PAGES.map((p) => `${p}.html`);
+  assert.deepEqual(menu.filter((href) => !WAYS[href] && !partner.includes(href)), [], 'menu entries the chat does not know');
 });
 
 for (const [href, way] of Object.entries(WAYS)) {

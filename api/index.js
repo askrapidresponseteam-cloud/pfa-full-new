@@ -64,6 +64,10 @@ const ROUTES = {
   'caregiver/replace': './caregiver/replace.js',
   'inbound-mail': './inbound-mail.js',
   'mail-gate': './mail-gate.js',
+  /* the partner platform (19 Dec 2026): its panel section, the partner's own portal, and every /api/v1/... address */
+  'admin/channel-partners': './admin/channel-partners.js',
+  'partner/portal': './partner-portal.js',
+  'channel/v1': './channel/v1.js',
   'email-check': './email-check.js',
   'location-lookup': './location-lookup.js',
   'membership/photo': './membership/photo.js',
@@ -170,6 +174,9 @@ const LOADERS = {
   'caregiver/replace': () => require('../lib/routes/caregiver/replace.js'),
   'inbound-mail': () => require('../lib/routes/inbound-mail.js'),
   'mail-gate': () => require('../lib/routes/mail-gate.js'),
+  'admin/channel-partners': () => require('../lib/routes/admin/channel-partners.js'),
+  'partner/portal': () => require('../lib/routes/partner-portal.js'),
+  'channel/v1': () => require('../lib/routes/channel/v1.js'),
   'email-check': () => require('../lib/routes/email-check.js'),
   'location-lookup': () => require('../lib/routes/location-lookup.js'),
   'membership/photo': () => require('../lib/routes/membership/photo.js'),
@@ -239,7 +246,10 @@ module.exports = async function handler(request, response) {
   // Object.prototype, so /api/constructor and /api/__proto__ used to find a
   // "handler" that was not one and throw, where every other unknown route
   // returns the JSON 404 below.
-  const load = Object.prototype.hasOwnProperty.call(LOADERS, key) ? LOADERS[key] : null;
+  /* /api/v1/... is the partner platform's versioned API: its addresses carry
+     ids (a partner, a booking), so the whole family goes to one handler,
+     which reads the rest of the path itself (lib/routes/channel/v1.js). */
+  const load = Object.prototype.hasOwnProperty.call(LOADERS, key) ? LOADERS[key] : (/^v1\/[A-Za-z0-9/_-]{1,120}$/.test(key) ? LOADERS['channel/v1'] : null);
   if (!load) {
     response.statusCode = 404;
     response.setHeader('Content-Type', 'application/json; charset=utf-8');

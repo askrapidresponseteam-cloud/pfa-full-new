@@ -728,20 +728,15 @@ body label :is(small,.opt){font-size:inherit;line-height:inherit;vertical-align:
 <script>document.addEventListener('contextmenu',function(e){e.preventDefault();},true);</script>
 
 
-<!-- Sign in. One named person, one Firebase account, no shared password.
-     The token is minted by Google's Identity Toolkit REST endpoint directly,
-     so the panel loads no third-party script to let someone in. "Continue
-     with Google" is the one exception: Firebase's own sign-in library is
-     fetched from Google when that button is pressed, and only then. -->
+<!-- Sign in: one person, one Firebase account. The token comes from Google's
+     Identity Toolkit directly; only "Continue with Google" loads a script. -->
 <section class="signin" id="signin">
   <div class="box">
     <img alt="People for Animals" src="img/logo.png" width="231" height="79">
     <h1>Panel</h1>
     <p class="sub">Sign in with your PFA account.</p>
-    <!-- onsubmit="return false" and no name attributes are the belt and braces:
-         if the script below ever fails to attach its handler, a submit must not
-         navigate to admin.html?email=...&password=..., which would put the
-         password in the address bar, in history, and in the server log. -->
+    <!-- onsubmit="return false" and no name attributes: if the script fails, a
+         submit must never put the password in the address bar or a log. -->
     <form id="signinForm" novalidate onsubmit="return false">
       <div class="field">
         <label for="who">Email</label>
@@ -764,10 +759,7 @@ body label :is(small,.opt){font-size:inherit;line-height:inherit;vertical-align:
   <nav class="rail" aria-label="Panel sections">
     <div class="mark"><img src="img/logo.png" alt="People for Animals" width="231" height="79"></div>
 
-    <!-- Seven sections, not eleven (31 Aug 2026). Nothing was removed:
-         Donations lives inside Payments &amp; donations, Issue and Verify live
-         inside Colony cards, the Audit log inside People &amp; audit. A tab can
-         open a stack of panes, each still gated by its own module. -->
+    <!-- A tab can open a stack of panes, each gated by its own module. -->
     <div class="railgroup">
       <button class="tab" type="button" data-tab="overview">Overview</button>
       <button class="tab" type="button" data-tab="submissions">Submissions<span class="pip" id="pipWaiting" hidden>0</span></button>
@@ -790,6 +782,7 @@ body label :is(small,.opt){font-size:inherit;line-height:inherit;vertical-align:
       <button class="tab" type="button" data-tab="announcements">Announcements</button>
       <button class="tab" type="button" data-tab="live">PFA Live</button>
       <button class="tab" type="button" data-tab="partners">Partners in giving</button>
+      <button class="tab" type="button" data-tab="channels">Channel Partners</button>
       <button class="tab" type="button" data-tab="website">Website</button>
       <button class="tab" type="button" data-tab="gifts">Seasonal gifts</button>
       <button class="tab" type="button" data-tab="analytics">Analytics</button>
@@ -975,6 +968,7 @@ body label :is(small,.opt){font-size:inherit;line-height:inherit;vertical-align:
     <div class="pane" data-pane="unitportals" role="region" aria-label="Unit portals"></div>
     <div class="pane" data-pane="live" role="region" aria-label="PFA Live"></div>
     <div class="pane" data-pane="partners" role="region" aria-label="Partners in giving"></div>
+    <div class="pane" data-pane="channels" role="region" aria-label="Channel Partners"></div>
     <div class="pane" data-pane="directory" role="region" aria-label="People directory"></div>
     <!-- today's birthdays, the next 30 days and the card (11 Nov 2026): assets/admin-birthdays.js -->
     <div class="pane" data-pane="birthdays" role="region" aria-label="Birthdays"></div>
@@ -1423,6 +1417,7 @@ window.addEventListener('unhandledrejection', function (event) {
     announcements: { title: 'Announcements', module: 'announcements', needs: 'announcements' },
     live: { title: 'PFA Live', module: 'live', needs: 'live' },
     partners: { title: 'Partners in giving', module: 'partners', needs: 'partners' },
+    channels: { title: 'Channel Partners', module: 'channels', needs: 'channels' },
     directory: { title: 'People directory', module: 'directory', needs: 'directory' },
     unitportals: { title: 'Unit portals', module: 'unitportals', needs: 'unitportals' },
     birthdays: { title: 'Birthdays', module: 'directory', needs: 'directory' },
@@ -1568,6 +1563,7 @@ window.addEventListener('unhandledrejection', function (event) {
     if (tab === 'announcements') return window.PFAAnnouncements && window.PFAAnnouncements.pane();
     if (tab === 'live') return window.PFALiveShow && window.PFALiveShow.pane();
     if (tab === 'partners') return window.PFAPartners && window.PFAPartners.pane();
+    if (tab === 'channels') return window.PFAChannels && window.PFAChannels.pane();
     if (tab === 'directory') return window.PFADirectory && window.PFADirectory.pane();
     if (tab === 'unitportals') return window.PFAUnits && window.PFAUnits.pane();
     if (tab === 'birthdays') return window.PFABirthdays && window.PFABirthdays.pane();
@@ -4339,6 +4335,7 @@ window.addEventListener('unhandledrejection', function (event) {
     { title: 'On-site internship', line: 'Interns working in person', tab: 'onsite', words: 'interns onsite on-site attendance' },
     { title: 'Certificates and letters', line: 'Internship, volunteer, participation, recognition and donor certificates, and letters', tab: 'certificates', words: 'certificates certificate internship completion volunteer appreciation participation camp event recognition award donor issue withdraw' },
     { title: 'Updates', line: 'News and notices on the home page and the Newsroom', tab: 'updates', words: 'updates news notice notices announcement announcements post publish film video newsroom home what is new latest' },
+    { title: 'Channel Partners', line: 'Partner services, their switches and numbers', tab: 'channels', words: 'channel partner conbun vet consultation referral funnel webhook' },
     { title: 'Partners in giving', line: 'Donors\u2019 gifts and what they do', tab: 'partners', words: 'partners partner donor donors gift gifts grant rosie rosies heroes ambulance thank amount timeline instagram' },
     { title: 'PFA Live', line: 'The live show: go live, comments, questions', tab: 'live', words: 'live stream show broadcast maneka ki baat comments questions qna q&a mux youtube obs on air' },
     { title: 'Live chat', line: 'Answer visitors on the site\u2019s chat', tab: 'livechat', words: 'live chat visitors online available talk person reply help desk' },
@@ -6308,6 +6305,8 @@ window.addEventListener('unhandledrejection', function (event) {
 <script src="assets/admin-subs.js"></script>
 <script src="assets/admin-live-show.js"></script>
 <script src="assets/admin-partners.js"></script>
+<script src="assets/channel-insight.js"></script>
+<script src="assets/admin-channels.js"></script>
 <script src="assets/admin-directory.js"></script>
 <script src="assets/birthday-card.js"></script>
 <script src="assets/admin-birthdays.js"></script>

@@ -151,7 +151,7 @@ test('hiding a page and a section, then showing them again', async () => {
   assert.equal(stored().version, 2);
 
   const pub = await call(visibility);
-  assert.deepEqual(pub.json, { version: 2, pages: ['units'], modules: ['laws#part-a'], choices: { 'donate#monthly': 'off', 'manekas-picks#opening': '2', 'site#assistant': 'on' } }, 'the public site is told at once');
+  assert.deepEqual(pub.json, { version: 2, pages: ['online-vet', 'units'], modules: ['laws#part-a'], choices: { 'donate#monthly': 'off', 'manekas-picks#opening': '2', 'site#assistant': 'on' }, partners: [] }, 'the public site is told at once (online-vet: a channel partner\u2019s page, hidden until the panel has its service open; partners: the open ones, 19 Dec 2026)');
 
   res = await change({ kind: 'page', id: 'units', visible: true });
   assert.deepEqual(res.json.state.hidden.pages, {}, 'shown again: gone from the list, not stored as false');
@@ -282,7 +282,7 @@ test('a hand edit in the database cannot hide a locked page or slip anything odd
     version: 7
   });
   const pub = await call(visibility);
-  assert.deepEqual(pub.json, { version: 7, pages: ['laws'], modules: ['index#founder', 'laws#part-a'], choices: { 'donate#monthly': 'off', 'manekas-picks#opening': '2', 'site#assistant': 'on' } });
+  assert.deepEqual(pub.json, { version: 7, pages: ['laws', 'online-vet'], modules: ['index#founder', 'laws#part-a'], choices: { 'donate#monthly': 'off', 'manekas-picks#opening': '2', 'site#assistant': 'on' }, partners: [] });
 });
 
 /* ---- the public answer --------------------------------------------------- */
@@ -291,8 +291,8 @@ test('the public route: the shape, the cache header, HEAD, and nothing about who
   await change({ kind: 'page', id: 'events', visible: false });
   const res = await call(visibility);
   assert.equal(res.statusCode, 200);
-  assert.deepEqual(Object.keys(res.json).sort(), ['choices', 'modules', 'pages', 'version']);
-  assert.deepEqual(res.json, { version: 1, pages: ['events'], modules: [], choices: { 'donate#monthly': 'off', 'manekas-picks#opening': '2', 'site#assistant': 'on' } });
+  assert.deepEqual(Object.keys(res.json).sort(), ['choices', 'modules', 'pages', 'partners', 'version']);
+  assert.deepEqual(res.json, { version: 1, pages: ['events', 'online-vet'], modules: [], choices: { 'donate#monthly': 'off', 'manekas-picks#opening': '2', 'site#assistant': 'on' }, partners: [] });
   assert.equal(res.headers['cache-control'], 'public, max-age=0, s-maxage=10, stale-while-revalidate=30');
   assert.match(res.headers['content-type'], /application\/json/);
   assert.ok(!/priya|marks|updatedBy/.test(res.raw), 'the public answer names nobody');
@@ -317,9 +317,9 @@ test('each instance keeps the answer five seconds; a change made on it is served
 
   /* through the route: a change on this instance forgets the memory */
   V.forget();
-  assert.deepEqual((await call(visibility)).json.pages, []);
+  assert.deepEqual((await call(visibility)).json.pages, ['online-vet']);
   await change({ kind: 'page', id: 'wall', visible: false });
-  assert.deepEqual((await call(visibility)).json.pages, ['wall'], 'not five seconds late on the instance that made it');
+  assert.deepEqual((await call(visibility)).json.pages, ['online-vet', 'wall'], 'not five seconds late on the instance that made it');
 });
 
 test('it fails open: if the setting cannot be read, nothing is hidden and the edge keeps that only a moment', async () => {
@@ -337,7 +337,7 @@ test('it fails open: if the setting cannot be read, nothing is hidden and the ed
     /* and the failure is not remembered: the next ask reads again */
     firebase._setDbForTests(db);
     await db.collection('siteSettings').doc('visibility').set({ hidden: { pages: { quiz: true }, modules: {} }, version: 2 });
-    assert.deepEqual((await call(visibility)).json, { version: 2, pages: ['quiz'], modules: [], choices: { 'donate#monthly': 'off', 'manekas-picks#opening': '2', 'site#assistant': 'on' } });
+    assert.deepEqual((await call(visibility)).json, { version: 2, pages: ['online-vet', 'quiz'], modules: [], choices: { 'donate#monthly': 'off', 'manekas-picks#opening': '2', 'site#assistant': 'on' }, partners: [] });
   } finally {
     console.warn = warn;
   }

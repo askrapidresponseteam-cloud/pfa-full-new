@@ -43,6 +43,7 @@ const items = (nav) => [...nav.matchAll(/<a\s[^>]*data-nav="([^"]+)"[^>]*>([^<]*
 const NAV = [
   'units.html|Our Work',
   'units.html|Units: find help near you',
+  'online-vet.html|Online vet consultation',        /* a channel partner's service (19 Dec 2026): hidden by the site's visibility until the panel has it open */
   'report.html|Report cruelty',
   'newsroom.html|Newsroom and cases',
   'achievements.html|Policies and achievements',
@@ -143,6 +144,7 @@ const EXPECTED = {
   'rabies.html':       [null,                        'laws.html'], /* Care Guide 04, inside Care Guides (22 Nov 2026) */
   'series.html':       [null,                        'laws.html'], /* closed preview, in no menu */
   'gifts.html':        ['Seasonal gifts',            'get-involved.html'],
+  'online-vet.html':   ['Online vet consultation',   'units.html'],
   'privacy.html':      [null,                        null]
 };
 

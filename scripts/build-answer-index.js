@@ -148,11 +148,18 @@ function vetReadPassages(html) {
   return out;
 }
 
+const { PARTNER_PAGES } = require('../lib/site-visibility');
+
 function build() {
   const docs = [];
   const pages = [];
   const labels = labelsOf();
   for (const file of SEARCH.publicPages()) {
+    /* A channel partner's service is not the chat's to suggest (19 Dec 2026):
+       it can be switched off in the panel at any moment, and the chat's
+       index is made when the site is built. Site search does list it, and
+       leaves it out while it is off. */
+    if (PARTNER_PAGES.includes(file.replace(/\.html$/, ''))) continue;
     const html = fs.readFileSync(path.join(ROOT, file), 'utf8');
     if (/<meta name="robots" content="noindex/i.test(html)) continue;
     const title = plain((/<title>([\s\S]*?)<\/title>/i.exec(html) || [])[1] || file).replace(/\s*[|\u00b7]\s*People for Animals\s*$/i, '');

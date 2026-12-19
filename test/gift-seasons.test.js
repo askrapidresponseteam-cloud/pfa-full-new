@@ -222,7 +222,8 @@ test('the switch hides the page and every link to it, for someone with only Seas
   assert.equal(off.json.page.hidden, true);
   V.forget();
   const pub = await V.publicState({ getDb: () => db });
-  assert.deepEqual(pub.pages, ['gifts']);
+  /* online-vet: a channel partner's page, hidden until the panel has its service open (19 Dec 2026) */
+  assert.deepEqual(pub.pages, ['gifts', 'online-vet']);
   const page = require('../assets/site-visibility.js').PFA_VISIBILITY;
   const css = page.plan(page.clean(pub), 'index').css;
   assert.match(css, /a\[href="gifts\.html"\]/, 'the menu and footer links go with it');

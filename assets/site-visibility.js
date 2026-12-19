@@ -39,6 +39,16 @@
      says why (LOCKED in lib/site-visibility.js). 1: the page. 2: the page and
      every part of it. */
   var LOCKED = { index: 1, track: 2, search: 2 };
+  /* Pages of a channel partner's service (19 Dec 2026; PARTNER_PAGES in
+     lib/site-visibility.js keeps the same names). They answer for
+     themselves: when the service is off every link to the page goes, but
+     the page is not replaced by the notice, because it says so in its own
+     words and still opens a booking somebody already made. And they are
+     hidden until the server says otherwise: with no answer yet, or one kept
+     from before partners existed, no link is shown to a service nobody has
+     confirmed is open. Whether an open one is in the menus is the panel's
+     switch, applied by assets/chrome.js. */
+  var PARTNER = { 'online-vet': 1 };
   var NOTICE = 'This page is not available right now.';
   var HOME = 'Go to the home page';
   /* The three things this adds to a page, made here and found again by id. */
@@ -115,7 +125,7 @@
   function plan(state, page) {
     var s = clean(state);
     var here = String(page || 'index');
-    var gone = s.pages.indexOf(here) > -1;
+    var gone = s.pages.indexOf(here) > -1 && !PARTNER[here];
     var links = [];
     var own = [];
     var css = '';
@@ -183,14 +193,17 @@
     return s.modules.indexOf(page + '#' + part) > -1;
   }
 
+  /* The cleaned state with one more fact: whether the server had spoken for
+     the partners when it was made (state.partners, see PARTNER above). */
+  function keep(state) { var s = clean(state); s.partners = state && state.partners ? 1 : 0; return s; }
   function read() {
     try {
       var raw = root.localStorage.getItem(KEY);
-      return raw ? clean(JSON.parse(raw)) : null;
+      return raw ? keep(JSON.parse(raw)) : null;
     } catch (e) { return null; }
   }
   function save(state) {
-    try { root.localStorage.setItem(KEY, JSON.stringify(clean(state))); } catch (e) {}
+    try { root.localStorage.setItem(KEY, JSON.stringify(keep(state))); } catch (e) {}
   }
 
   function drop(node) { if (node && node.parentNode) node.parentNode.removeChild(node); }
@@ -202,6 +215,7 @@
     var d = root.document;
     if (!d || !d.head) return null;
     applied = clean(state);
+    if (!state || !state.partners) applied.pages = applied.pages.concat(Object.keys(PARTNER));
     var here = pageOf(root.location && root.location.pathname);
     var p = plan(applied, here);
     var html = d.documentElement;
@@ -254,7 +268,7 @@
 
   root.PFA_VISIBILITY = {
     KEY: KEY, LOCKED: LOCKED, NOTICE: NOTICE,
-    clean: clean, pageOf: pageOf, plan: plan, blocked: blocked, choicesFor: choicesFor,
+    clean: clean, PARTNER: PARTNER, pageOf: pageOf, plan: plan, blocked: blocked, choicesFor: choicesFor,
     read: read, save: save, apply: apply,
     state: function () { return applied; }
   };

@@ -188,6 +188,17 @@ exports.caregiverEmailWorker = onSchedule(
     } catch (error) {
       console.error('donor letters not sent by themselves', String(error && error.message).slice(0, 300));
     }
+    /* channel partners (19 Dec 2026): events kept for another try, bookings
+       left half way marked abandoned, live bookings asked about, and contact
+       details past their keeping period removed (lib/channel) */
+    try {
+      const { getDb } = require('./lib/firebase.js');
+      const retried = await require('./lib/channel/webhooks.js').retry(getDb(), {});
+      const tidied = await require('./lib/channel/bookings.js').tidy(getDb(), {});
+      if (retried || tidied.abandoned || tidied.cleared || tidied.synced) console.log('channel partners', JSON.stringify(Object.assign({ retried }, tidied)));
+    } catch (error) {
+      console.error('channel partners tick failed', String(error && error.message).slice(0, 300));
+    }
     try {
       const WATCH = require('./lib/reply-watch.js');
       const { getDb } = require('./lib/firebase.js');

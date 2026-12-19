@@ -1,0 +1,270 @@
+openapi: 3.0.3
+info:
+  title: People for Animals - Channel Partner API
+  version: 1.0.0
+  description: |
+    How a channel partner's systems and People for Animals' (PFA) website talk to each other.
+
+    Status of this document: a PROPOSED contract. Part 1 (what PFA offers) is built and live.
+    Part 2 (what PFA would call on the partner's side, for integration Model A) is a proposal
+    for the partner to confirm, change or decline, endpoint by endpoint. PFA assumes none of
+    Part 2 exists. A partner that offers none of it can still be integrated through Model B
+    (signed events) or Model C (a booking report), which need nothing from Part 2.
+
+    Three integration models:
+      A. Native API: the booking is made inside PFA's pages through the partner's API (Part 2),
+         and the partner sends signed events (Part 1).
+      B. Tracked redirect with signed events: PFA hands the visitor to the partner's own page with
+         a referral reference (pfa_ref) on the address; the partner sends signed events (Part 1).
+      C. Tracked redirect with a report: as B, but instead of events the partner uploads a booking
+         report (CSV) in the partner portal from time to time.
+
+    Money: PFA charges visitors nothing and collects nothing. The visitor pays the partner directly.
+    PFA never receives card, UPI or bank details.
+
+    Personal data: PFA sends the partner only the animal type, the issue described, and PFA's
+    references, and only after the visitor has agreed. PFA does not send the visitor's name, phone
+    or email, and the partner portal does not show them.
+servers:
+  - url: https://peopleforanimalsindia.org/api/v1
+    description: PFA (Part 1)
+  - url: https://api.partner.example
+    description: The partner (Part 2, proposed; the real address is agreed during onboarding)
+tags:
+  - name: Events to PFA
+    description: Part 1. Sent by the partner, signed.
+  - name: Partner portal data
+    description: Part 1. For the partner's signed-in people.
+  - name: Website
+    description: Part 1. Used by PFA's own pages. Listed for completeness.
+  - name: Partner API (proposed)
+    description: Part 2. Called by PFA in Model A only. To be confirmed by the partner.
+paths:
+  /partners/{partnerId}/webhooks:
+    post:
+      tags: [Events to PFA]
+      summary: Tell PFA that something happened to a booking
+      description: |
+        Signature: HMAC-SHA256 (a keyed hash), hex, of the string "<X-PFA-Timestamp>.<raw request body>"
+        under the signing secret from the partner portal. Send it as "v1=<hex>".
+
+        Rules PFA applies:
+          - a timestamp more than 300 seconds from PFA's clock is refused (401);
+          - an eventId already received is acknowledged and not applied twice (200, duplicate true);
+          - events may arrive in any order: a later state is never replaced by an earlier one;
+          - an event whose referral PFA does not know is kept and tried again (202), and shown in
+            the portal under Integration;
+          - a secret that was replaced keeps working for 24 hours.
+        Retry on any 5xx or network failure with the same eventId. Do not retry a 401.
+      parameters:
+        - { name: partnerId, in: path, required: true, schema: { type: string, example: conbun } }
+        - { name: X-PFA-Timestamp, in: header, required: true, schema: { type: string, example: "1797600000" }, description: Unix time in seconds }
+        - { name: X-PFA-Signature, in: header, required: true, schema: { type: string, example: "v1=5f1c...e9" } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Event' }
+      responses:
+        '200': { description: Processed, or a duplicate, content: { application/json: { schema: { $ref: '#/components/schemas/EventAck' } } } }
+        '202': { description: Kept and will be tried again (for example the referral is not known yet) }
+        '400': { description: The body is not JSON or has no eventId }
+        '401': { description: Signature or timestamp refused }
+        '404': { description: No such partner }
+        '429': { description: Too many requests }
+  /partners/referrals:
+    get:
+      tags: [Partner portal data]
+      summary: The partner's own referrals
+      description: The signed-in partner user's partner only. There is no partner id to pass.
+      security: [{ portalToken: [] }]
+      parameters:
+        - { name: from, in: query, schema: { type: string, format: date } }
+        - { name: to, in: query, schema: { type: string, format: date } }
+        - { name: service, in: query, schema: { type: string } }
+        - { name: q, in: query, schema: { type: string }, description: PFA's referral reference or the partner's booking number }
+      responses:
+        '200': { description: Referrals, newest first, content: { application/json: { schema: { type: object, properties: { total: { type: integer }, rows: { type: array, items: { $ref: '#/components/schemas/Referral' } } } } } } }
+        '401': { description: Not signed in }
+  /partners/analytics:
+    get:
+      tags: [Partner portal data]
+      summary: The partner's own numbers and funnel
+      security: [{ portalToken: [] }]
+      parameters:
+        - { name: from, in: query, schema: { type: string, format: date } }
+        - { name: to, in: query, schema: { type: string, format: date } }
+        - { name: service, in: query, schema: { type: string } }
+        - { name: by, in: query, schema: { type: string, enum: [service, location, campaign, source, placement, device, status, visitor] } }
+      responses:
+        '200': { description: Headline numbers, the 16 stages and a breakdown. A stage that cannot be reported has reported false and count null, never 0. }
+        '401': { description: Not signed in }
+  /partners/services:
+    get:
+      tags: [Website]
+      summary: Services open on PFA's website right now
+      responses:
+        '200': { description: Only services whose partner and service switches are on, confirmed, and not in sandbox }
+  /referrals:
+    post:
+      tags: [Website]
+      summary: Start a journey; PFA issues the referral reference
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [partnerId, serviceId]
+              properties:
+                partnerId: { type: string }
+                serviceId: { type: string }
+                visitorId: { type: string, description: A random id made by the visitor's browser }
+                sessionId: { type: string }
+                placement: { type: string, example: home }
+                sourcePage: { type: string }
+                campaign: { type: string }
+      responses:
+        '200': { description: The reference, content: { application/json: { schema: { type: object, properties: { ok: { type: boolean }, referralId: { type: string, example: PFA-R-7K2M9QXW4T } } } } } }
+        '409': { description: SERVICE_OFF. The service is switched off, unconfirmed or in sandbox. }
+  /referrals/events:
+    post:
+      tags: [Website]
+      summary: A step PFA's own page saw
+      description: Only stages PFA's page can itself see. Payment, booking confirmation, fulfilment, cancellation and refunds are refused here (403 NEEDS_PARTNER); they come only from the partner.
+      requestBody:
+        content:
+          application/json:
+            schema: { type: object, required: [referralId, event], properties: { referralId: { type: string }, event: { type: string, example: service_selected } } }
+      responses:
+        '200': { description: Recorded once }
+        '403': { description: NEEDS_PARTNER }
+  /bookings/{bookingId}:
+    get:
+      tags: [Website]
+      summary: The visitor's own booking
+      parameters:
+        - { name: bookingId, in: path, required: true, schema: { type: string, example: PFA-B-3N8RWQ2HXA } }
+        - { name: key, in: query, required: true, schema: { type: string }, description: Given to the visitor's browser when the booking was made }
+      responses:
+        '200': { description: Status as last confirmed by the partner }
+        '404': { description: No such booking, or the key is wrong }
+
+  /pfa/catalogue:
+    get:
+      tags: [Partner API (proposed)]
+      summary: Services the partner offers through PFA
+      security: [{ partnerKey: [] }]
+      responses:
+        '200': { description: 'A list of { serviceId, name, price, currency }' }
+  /pfa/availability:
+    get:
+      tags: [Partner API (proposed)]
+      summary: Can a consultation be taken now
+      security: [{ partnerKey: [] }]
+      parameters: [{ name: serviceId, in: query, schema: { type: string } }]
+      responses:
+        '200': { description: Availability, content: { application/json: { schema: { type: object, properties: { available: { type: boolean }, detail: { type: string, example: Vets are online now } } } } } }
+  /pfa/bookings:
+    post:
+      tags: [Partner API (proposed)]
+      summary: Create a booking for a PFA referral
+      security: [{ partnerKey: [] }]
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [pfaReferralId, serviceId]
+              properties:
+                pfaReferralId: { type: string, example: PFA-R-7K2M9QXW4T }
+                pfaBookingId: { type: string, example: PFA-B-3N8RWQ2HXA }
+                serviceId: { type: string }
+                animalType: { type: string, example: Dog }
+                issue: { type: string }
+                returnUrl: { type: string, description: Where to send the visitor after payment }
+      responses:
+        '200':
+          description: The partner's booking, and where the visitor pays the partner
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  externalRef: { type: string, description: The partner's own booking number }
+                  status: { type: string, enum: [pending_payment, confirmed] }
+                  payment: { type: object, properties: { url: { type: string, description: The partner's own checkout page }, amount: { type: number }, mode: { type: string, example: partner } } }
+  /pfa/bookings/{bookingId}:
+    get:
+      tags: [Partner API (proposed)]
+      summary: Booking status
+      security: [{ partnerKey: [] }]
+      parameters: [{ name: bookingId, in: path, required: true, schema: { type: string } }]
+      responses:
+        '200': { description: 'status is one of pending_payment, confirmed, in_progress, fulfilled, cancelled, refund_initiated, refunded', content: { application/json: { schema: { type: object, properties: { status: { type: string }, externalRef: { type: string } } } } } }
+  /pfa/bookings/{bookingId}/payment:
+    get:
+      tags: [Partner API (proposed)]
+      summary: Payment status
+      security: [{ partnerKey: [] }]
+      parameters: [{ name: bookingId, in: path, required: true, schema: { type: string } }]
+      responses:
+        '200': { description: 'status is one of initiated, paid, failed, refund_initiated, refunded', content: { application/json: { schema: { type: object, properties: { status: { type: string }, amount: { type: number } } } } } }
+  /pfa/bookings/{bookingId}/fulfilment:
+    get:
+      tags: [Partner API (proposed)]
+      summary: Has the consultation started or finished
+      security: [{ partnerKey: [] }]
+      parameters: [{ name: bookingId, in: path, required: true, schema: { type: string } }]
+      responses:
+        '200': { description: 'status is one of waiting, connecting, in_progress, fulfilled, no_show. room.url is the partner''s video room, shown inside PFA''s page.', content: { application/json: { schema: { type: object, properties: { status: { type: string }, note: { type: string }, vet: { type: string }, room: { type: object, properties: { url: { type: string } } }, documentUrl: { type: string } } } } } }
+  /pfa/bookings/{bookingId}/refund:
+    get:
+      tags: [Partner API (proposed)]
+      summary: Cancellation and refund status
+      security: [{ partnerKey: [] }]
+      parameters: [{ name: bookingId, in: path, required: true, schema: { type: string } }]
+      responses:
+        '200': { description: 'status is one of none, initiated, refunded' }
+components:
+  securitySchemes:
+    portalToken:
+      type: http
+      scheme: bearer
+      description: The signed-in partner user's token (the portal handles this itself)
+    partnerKey:
+      type: http
+      scheme: bearer
+      description: The API key the partner gives PFA. PFA keeps it sealed on its server and never shows it again.
+  schemas:
+    Event:
+      type: object
+      required: [eventId, type, referralId]
+      properties:
+        eventId: { type: string, description: Unique per event. The same id is never applied twice., example: evt_01HV8Z }
+        type:
+          type: string
+          enum: [booking.created, booking.confirmed, booking.cancelled, booking.rescheduled, payment.successful, payment.failed, service.completed, refund.initiated, refund.completed]
+        referralId: { type: string, description: PFA's reference, from pfa_ref on the handover address or pfaReferralId on the booking call, example: PFA-R-7K2M9QXW4T }
+        externalBookingId: { type: string, description: The partner's own booking number }
+        serviceId: { type: string }
+        amount: { type: number, description: In rupees. Needed on payment and refund events. }
+        currency: { type: string, example: INR }
+        occurredAt: { type: string, format: date-time }
+    EventAck:
+      type: object
+      properties:
+        ok: { type: boolean }
+        duplicate: { type: boolean }
+        state: { type: string, enum: [processed, failed] }
+    Referral:
+      type: object
+      properties:
+        referralId: { type: string }
+        serviceId: { type: string }
+        at: { type: string, format: date-time }
+        stageLabel: { type: string }
+        externalRef: { type: string }
+        bookingStatus: { type: string }
+        paymentStatus: { type: string }
+        verified: { type: boolean, description: True only once the partner itself has confirmed the booking }
+        lastAt: { type: string, format: date-time }

@@ -47,6 +47,14 @@
    ]
   },
   {
+   "id": "online-vet",
+   "file": "online-vet.html",
+   "title": "Online vet consultation",
+   "group": "Our Work",
+   "menu": "Online vet consultation",
+   "modules": []
+  },
+  {
    "id": "report",
    "file": "report.html",
    "title": "Report cruelty",

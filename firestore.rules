@@ -87,6 +87,29 @@ service cloud.firestore {
     match /siteAnnouncements/{id}     { allow read, write: if false; }
     /* Partners in giving (27 Nov 2026): the server's alone; visitors read them through /api/partners */
     match /partners/{id}              { allow read, write: if false; }
+    // Channel partners (19 Dec 2026, lib/channel): read and written by the
+    // server only. No browser, signed in or not, PFA's or a partner's, reads
+    // any of them directly: the panel and the partner's portal ask the API,
+    // which decides by role and, for a partner, by the partner in the
+    // account's own claim, so one partner can never read another's records.
+    match /channelPartners/{id}       { allow read, write: if false; }
+    match /partnerServices/{id}       { allow read, write: if false; }
+    match /partnerLocations/{id}      { allow read, write: if false; }
+    match /partnerUsers/{id}          { allow read, write: if false; }
+    match /partnerSetup/{id}          { allow read, write: if false; }
+    match /partnerIntegrations/{id}   { allow read, write: if false; }
+    match /partnerSecrets/{id}        { allow read, write: if false; }
+    match /partnerPlacements/{id}     { allow read, write: if false; }
+    match /referrals/{id}             { allow read, write: if false; }
+    match /referralEvents/{id}        { allow read, write: if false; }
+    match /partnerBookings/{id}       { allow read, write: if false; }
+    match /partnerWebhookEvents/{id}  { allow read, write: if false; }
+    match /partnerDailyMetrics/{id}   { allow read, write: if false; }
+    match /partnerDailyVisitors/{id}  { allow read, write: if false; }
+    match /partnerCampaigns/{id}      { allow read, write: if false; }
+    match /integrationErrors/{id}     { allow read, write: if false; }
+    match /reconciliationRuns/{id}    { allow read, write: if false; }
+    match /partnerAgreements/{id}     { allow read, write: if false; }
     match /siteMeta/{id}              { allow read, write: if false; }
     match /liveShow/{document=**}     { allow read, write: if false; }
     match /liveBlocks/{id}            { allow read, write: if false; }

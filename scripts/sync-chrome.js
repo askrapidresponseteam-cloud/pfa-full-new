@@ -63,6 +63,7 @@ const PAGES = {
   'careers.html':      { current: 'careers.html',     group: 'founder.html', announce: DEFAULT_ANNOUNCE },
   'ask.html':          { current: 'ask.html',         group: 'founder.html',     announce: DEFAULT_ANNOUNCE },
   'track.html':        { current: null,               group: null,               announce: DEFAULT_ANNOUNCE },
+  'online-vet.html':   { current: 'online-vet.html',  group: 'units.html',       announce: DEFAULT_ANNOUNCE }, /* a channel partner's service (19 Dec 2026): shown only while the panel's Channel Partners section has it open */
   'verify-certificate.html': { current: null,       group: null,               announce: DEFAULT_ANNOUNCE },
   'certificate.html':    { current: null,             group: null,                              announce: DEFAULT_ANNOUNCE }, /* one certificate online, reached from its own link (11 Nov 2026) */
   'card.html':           { current: null,             group: null,                              announce: DEFAULT_ANNOUNCE }, /* one card online, reached from its own link (15 Nov 2026) */

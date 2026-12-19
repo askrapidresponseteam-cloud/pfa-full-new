@@ -67,7 +67,10 @@ const head = (p) => String(p.t).split(/\s*:\s*/)[0];
 test('the chat\'s index carries every public page by its names, as built', () => {
   const built = BUILD.build();
   assert.deepEqual(IX.pages, built.pages, 'assets/assistant-answers.json is out of date: run node scripts/build-answer-index.js');
-  const pub = SEARCH.publicPages().filter((f) => f !== 'index.html'
+  /* a channel partner's service is not the chat's to suggest: it can be
+     switched off in the panel at any moment (19 Dec 2026) */
+  const partner = require('../lib/site-visibility').PARTNER_PAGES.map((p) => `${p}.html`);
+  const pub = SEARCH.publicPages().filter((f) => f !== 'index.html' && !partner.includes(f)
     && !/<meta name="robots" content="noindex/i.test(fs.readFileSync(path.join(ROOT, f), 'utf8')));
   /* and every unit page a unit made itself (30 Nov 2026: "everytime an update goes, chat should know of it") */
   const OWN = require('../scripts/build-unit-pages.js').OWN;

@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Partner onboarding guide &#183; People for Animals</title>
+<link rel="preload" href="/fonts/marcellus-latin.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:'Marcellus';font-style:normal;font-weight:400;font-display:swap;src:url("/fonts/marcellus-latin.woff2") format('woff2')}
+:root{--ink:#111;--muted:#6a6a6a;--line:#e4e2df;--display:Marcellus,Georgia,'Times New Roman',serif;--body:'Helvetica Neue',Helvetica,Arial,sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;background:#fff;color:var(--ink);font-family:var(--body);-webkit-font-smoothing:antialiased}
+main{max-width:860px;margin:0 auto;padding:clamp(28px,5vw,64px) 20px 80px}
+.k{margin:0 0 12px;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+h1,h2{font-family:var(--display);font-weight:400;text-transform:uppercase;letter-spacing:.01em;line-height:1.12;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,5vw,52px)}
+h2{font-size:clamp(22px,3vw,30px);margin-top:44px;padding-top:22px;border-top:1px solid var(--ink)}
+p,li{font-size:15px;line-height:1.65}
+p{margin:14px 0 0}
+ol,ul{margin:14px 0 0;padding-left:22px}
+li{margin:6px 0}
+a{color:inherit;text-underline-offset:4px}
+code,pre{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px}
+pre{margin:14px 0 0;padding:14px 16px;border:1px solid var(--line);background:#f6f5f3;overflow-x:auto;line-height:1.55}
+.wrap{overflow-x:auto;margin:16px 0 0;border:1px solid var(--line)}
+table{width:100%;border-collapse:collapse;font-size:14px;line-height:1.5}
+th,td{padding:10px 12px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+tr:last-child td{border-bottom:0}
+th{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+.note{margin:18px 0 0;padding:14px 16px;border:1px solid var(--line);font-size:14px;line-height:1.6}
+details{margin:14px 0 0;border:1px solid var(--line)}
+summary{display:flex;justify-content:space-between;align-items:center;min-height:50px;padding:0 16px;cursor:pointer;font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"";flex:none;box-sizing:border-box;width:23px;height:23px;border:1px solid var(--line,#ddd);background:linear-gradient(currentColor,currentColor) center/11px 1px no-repeat,linear-gradient(currentColor,currentColor) center/1px 11px no-repeat}
+details[open] summary::after{background:linear-gradient(45deg,transparent calc(50% - .6px),currentColor calc(50% - .6px),currentColor calc(50% + .6px),transparent calc(50% + .6px)) center/11px 11px no-repeat,linear-gradient(-45deg,transparent calc(50% - .6px),currentColor calc(50% - .6px),currentColor calc(50% + .6px),transparent calc(50% + .6px)) center/11px 11px no-repeat}
+details[open] summary{border-bottom:1px solid var(--line)}
+details>div{padding:4px 16px 18px}
+</style>
+</head>
+<body>
+<main>
+  <p class="k">People for Animals &#183; Channel partners</p>
+  <h1>Partner onboarding guide</h1>
+  <p>For a partner whose service People for Animals (PFA) offers on its website. It covers what PFA has built, what it needs from you, and how to go from sandbox to live. Nothing here assumes your systems already do anything: each part says what happens if you cannot offer it.</p>
+
+  <h2>1. How the partnership works</h2>
+  <ul>
+    <li>A visitor finds your service on PFA's website and starts there. PFA gives the journey a <b>referral reference</b>, such as <code>PFA-R-7K2M9QXW4T</code>.</li>
+    <li>The visitor pays <b>you</b>, directly. PFA charges nothing, collects nothing and never sees card or UPI (Unified Payments Interface) details.</li>
+    <li>PFA counts a booking only when <b>you</b> confirm it. Sending a visitor to your page is never counted as a booking.</li>
+    <li>PFA shares with you only the animal type, the issue described and PFA's references, after the visitor agrees. Not their name, phone or email.</li>
+    <li>PFA can switch your service, or the whole partnership, off and on at any moment. Bookings already made and all history are kept.</li>
+  </ul>
+
+  <h2>2. Choose an integration model</h2>
+  <div class="wrap"><table>
+    <thead><tr><th>Model</th><th>What the visitor sees</th><th>What you build</th><th>What PFA can report</th></tr></thead>
+    <tbody>
+      <tr><td><b>A. Native API</b></td><td>Booking, payment and the consultation inside PFA's page</td><td>The partner API in the specification, and signed events</td><td>Every stage</td></tr>
+      <tr><td><b>B. Tracked redirect with signed events</b></td><td>Details on PFA's page, then your own page</td><td>Read <code>pfa_ref</code> from the address; send signed events</td><td>Up to the handover, then whatever your events say</td></tr>
+      <tr><td><b>C. Tracked redirect with a report</b></td><td>Details on PFA's page, then your own page</td><td>Read <code>pfa_ref</code>; upload a booking report in the portal</td><td>Up to the handover, then whatever your report says</td></tr>
+    </tbody>
+  </table></div>
+  <p>API means application programming interface: a way for two systems to call each other. A stage you cannot report is shown to both of us as "Not reported", never as zero.</p>
+
+  <h2>3. Steps to go live</h2>
+  <ol>
+    <li><b>Confirm the service.</b> Its name, the price the visitor pays you, the wording, your support contact and your terms. PFA enters them and marks them confirmed. Nothing unconfirmed is shown to visitors.</li>
+    <li><b>Get portal access.</b> PFA adds your people. Each gets an emailed link to set a password at <a href="/partner-portal/">the partner portal</a>. Roles: Administrator (everything, including the signing secret), Operations User (numbers and report upload), Analytics Viewer (numbers only).</li>
+    <li><b>Make your signing secret.</b> Portal, Integration, "Make the signing secret". It is shown once. Store it as you would a password.</li>
+    <li><b>Carry the reference.</b> In Models B and C the visitor arrives at the address you gave PFA with <code>?pfa_ref=PFA-R-...</code> added. Keep that value with the booking you create.</li>
+    <li><b>Send events</b> (Models A and B), or <b>upload a report</b> (Model C). See below.</li>
+    <li><b>Try it in sandbox.</b> Portal, Integration, "Try the journey in sandbox". Everything made there is marked as a trial and never counted.</li>
+    <li><b>Go live.</b> PFA switches sandbox off and the partnership on. From then on the numbers are real.</li>
+  </ol>
+
+  <h2>4. Signed events</h2>
+  <p>Send a POST request with a JSON (JavaScript Object Notation) body to the address shown in the portal:</p>
+  <pre>POST https://peopleforanimalsindia.org/api/v1/partners/&lt;your partner id&gt;/webhooks
+Content-Type: application/json
+X-PFA-Timestamp: 1797600000
+X-PFA-Signature: v1=&lt;hex&gt;
+
+{"eventId":"evt_01HV8Z","type":"booking.confirmed","referralId":"PFA-R-7K2M9QXW4T",
+ "externalBookingId":"YOUR-BOOKING-1","amount":199,"currency":"INR","occurredAt":"2026-12-19T10:15:00Z"}</pre>
+  <p>The signature is an HMAC-SHA256 (a keyed hash that proves the sender holds the secret) of the text <code>&lt;timestamp&gt;.&lt;raw body&gt;</code>, written in hexadecimal:</p>
+  <pre>const crypto = require('crypto');
+const ts = String(Math.floor(Date.now() / 1000));
+const raw = JSON.stringify(event);            // send exactly these bytes
+const sig = crypto.createHmac('sha256', SIGNING_SECRET).update(ts + '.' + raw).digest('hex');
+// headers: X-PFA-Timestamp: ts, X-PFA-Signature: 'v1=' + sig</pre>
+  <div class="wrap"><table>
+    <thead><tr><th>Event type</th><th>Send it when</th></tr></thead>
+    <tbody>
+      <tr><td><code>booking.created</code></td><td>You have created the booking and payment is awaited</td></tr>
+      <tr><td><code>booking.confirmed</code></td><td>The booking is confirmed</td></tr>
+      <tr><td><code>payment.successful</code></td><td>You have received the payment (send <code>amount</code>)</td></tr>
+      <tr><td><code>payment.failed</code></td><td>A payment attempt failed</td></tr>
+      <tr><td><code>booking.rescheduled</code></td><td>The appointment moved</td></tr>
+      <tr><td><code>service.completed</code></td><td>The consultation took place</td></tr>
+      <tr><td><code>booking.cancelled</code></td><td>The booking was cancelled</td></tr>
+      <tr><td><code>refund.initiated</code>, <code>refund.completed</code></td><td>A refund started, and reached the customer</td></tr>
+    </tbody>
+  </table></div>
+  <details><summary>What PFA does with an event</summary><div>
+    <ul>
+      <li>A timestamp more than 5 minutes from PFA's clock is refused (status 401), so an old event cannot be replayed.</li>
+      <li>The same <code>eventId</code> is applied once however often it arrives. Retrying is always safe.</li>
+      <li>Events may arrive in any order. A later state is never replaced by an earlier one.</li>
+      <li>An event PFA cannot match yet is kept, tried again, and listed in the portal.</li>
+      <li>After you make a new secret, the one before it works for 24 hours, so you can change over without a gap.</li>
+      <li>Retry on any 5xx answer or network failure. Do not retry a 401: fix the signature.</li>
+    </ul>
+    <p>The portal's "Check a signature" tool tells you what PFA makes of an event without recording it.</p>
+  </div></details>
+
+  <h2>5. Booking report (Model C)</h2>
+  <p>A CSV (comma-separated values) file, uploaded in the portal under Reports, with this first line:</p>
+  <pre>referral_id,booking_id,booking_status,payment_status,amount,updated_at
+PFA-R-7K2M9QXW4T,YOUR-BOOKING-1,confirmed,paid,199,2026-12-19T10:15:00Z</pre>
+  <p><code>booking_status</code>: confirmed, fulfilled, cancelled or refunded. <code>payment_status</code>: paid, failed or refunded. Only referrals PFA issued to you are counted; uploading the same report twice changes nothing.</p>
+
+  <h2>6. Partner API (Model A only)</h2>
+  <p>The full proposal is in the <a href="/partner-kit/openapi.yaml">OpenAPI specification</a> (a standard, machine-readable description of an API). You tell PFA which of these you offer and at what address; PFA calls only those. You give PFA an API key, which PFA keeps sealed on its server.</p>
+  <div class="wrap"><table>
+    <thead><tr><th>Call</th><th>Purpose</th><th>If you do not offer it</th></tr></thead>
+    <tbody>
+      <tr><td>Availability</td><td>Is a vet free now</td><td>The page does not show live availability</td></tr>
+      <tr><td>Create a booking</td><td>Returns your booking number and your checkout address</td><td>Use Model B or C</td></tr>
+      <tr><td>Booking, payment, fulfilment, refund status</td><td>PFA asks while the visitor waits</td><td>PFA relies on your events alone</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>7. Tools</h2>
+  <ul>
+    <li><a href="/partner-kit/openapi.yaml">OpenAPI specification</a></li>
+    <li><a href="/partner-kit/pfa-partner-api.postman_collection.json">Postman collection</a> (Postman is a tool for sending test requests; the collection signs events for you)</li>
+    <li><a href="/partner-portal/">Partner portal</a></li>
+  </ul>
+  <p class="note">Questions go to your contact at People for Animals. Please never send a signing secret or an API key by email or chat: use the portal, or hand it over by a route PFA agrees with you.</p>
+</main>
+</body>
+</html>

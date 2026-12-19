@@ -1,0 +1,83 @@
+{
+  "info": {
+    "name": "PFA Channel Partner API",
+    "description": "People for Animals (PFA) channel partner integration. Set the collection variables: base (PFA's site), partnerId, signingSecret (from the partner portal, Integration) and referralId (a PFA-R-... reference from a sandbox journey). The pre-request script signs each event for you: HMAC-SHA256 of \"<timestamp>.<raw body>\".",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "base", "value": "https://peopleforanimalsindia.org" },
+    { "key": "partnerId", "value": "conbun" },
+    { "key": "signingSecret", "value": "" },
+    { "key": "referralId", "value": "PFA-R-XXXXXXXXXX" },
+    { "key": "externalBookingId", "value": "TEST-BOOKING-1" }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "if (pm.request.method === 'POST' && pm.request.url.toString().indexOf('/webhooks') > -1) {",
+          "  var ts = String(Math.floor(Date.now() / 1000));",
+          "  var raw = pm.variables.replaceIn(pm.request.body.raw);",
+          "  pm.request.body.update({ mode: 'raw', raw: raw });",
+          "  var sig = CryptoJS.HmacSHA256(ts + '.' + raw, pm.collectionVariables.get('signingSecret')).toString(CryptoJS.enc.Hex);",
+          "  pm.request.headers.upsert({ key: 'X-PFA-Timestamp', value: ts });",
+          "  pm.request.headers.upsert({ key: 'X-PFA-Signature', value: 'v1=' + sig });",
+          "}"
+        ]
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Services open now",
+      "request": { "method": "GET", "url": "{{base}}/api/v1/partners/services" }
+    },
+    {
+      "name": "2. Event: booking.confirmed",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{base}}/api/v1/partners/{{partnerId}}/webhooks",
+        "body": { "mode": "raw", "raw": "{\"eventId\":\"evt-{{$timestamp}}-1\",\"type\":\"booking.confirmed\",\"referralId\":\"{{referralId}}\",\"externalBookingId\":\"{{externalBookingId}}\",\"occurredAt\":\"{{$isoTimestamp}}\"}" }
+      }
+    },
+    {
+      "name": "3. Event: payment.successful",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{base}}/api/v1/partners/{{partnerId}}/webhooks",
+        "body": { "mode": "raw", "raw": "{\"eventId\":\"evt-{{$timestamp}}-2\",\"type\":\"payment.successful\",\"referralId\":\"{{referralId}}\",\"externalBookingId\":\"{{externalBookingId}}\",\"amount\":199,\"currency\":\"INR\",\"occurredAt\":\"{{$isoTimestamp}}\"}" }
+      }
+    },
+    {
+      "name": "4. Event: service.completed",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{base}}/api/v1/partners/{{partnerId}}/webhooks",
+        "body": { "mode": "raw", "raw": "{\"eventId\":\"evt-{{$timestamp}}-3\",\"type\":\"service.completed\",\"referralId\":\"{{referralId}}\",\"externalBookingId\":\"{{externalBookingId}}\",\"occurredAt\":\"{{$isoTimestamp}}\"}" }
+      }
+    },
+    {
+      "name": "5. Event: refund.completed",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{base}}/api/v1/partners/{{partnerId}}/webhooks",
+        "body": { "mode": "raw", "raw": "{\"eventId\":\"evt-{{$timestamp}}-4\",\"type\":\"refund.completed\",\"referralId\":\"{{referralId}}\",\"externalBookingId\":\"{{externalBookingId}}\",\"amount\":199,\"currency\":\"INR\",\"occurredAt\":\"{{$isoTimestamp}}\"}" }
+      }
+    },
+    {
+      "name": "6. Same event again (expect duplicate true)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{base}}/api/v1/partners/{{partnerId}}/webhooks",
+        "body": { "mode": "raw", "raw": "{\"eventId\":\"evt-fixed-duplicate-check\",\"type\":\"booking.confirmed\",\"referralId\":\"{{referralId}}\",\"externalBookingId\":\"{{externalBookingId}}\"}" }
+      }
+    }
+  ]
+}

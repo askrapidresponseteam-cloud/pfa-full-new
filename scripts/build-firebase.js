@@ -129,7 +129,9 @@ const PANEL_ASSETS = [
   /* Check the cards: preview and correct cards, one by one or all at once (17 Nov 2026) */
   'assets/admin-cardcheck.js',
   /* the Letter studio: letters and certificates on letterhead (20 Nov 2026) */
-  'assets/admin-letters.js'
+  'assets/admin-letters.js',
+  /* Channel Partners: partners, their switches and their numbers (19 Dec 2026) */
+  'assets/admin-channels.js', 'assets/channel-insight.js'
 ];
 
 /* ---- the whole site, for --full only ----------------------------------- */

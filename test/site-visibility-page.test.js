@@ -164,7 +164,8 @@ function pageDom(file, state) {
 }
 
 test('in a page: the last state seen hides a section and the links to a hidden page, and nothing else', () => {
-  const dom = pageDom('laws.html', { version: 4, pages: ['units'], modules: ['laws#part-a'] });
+  /* partners: [] is the server's word that no partner service is open (19 Dec 2026) */
+  const dom = pageDom('laws.html', { version: 4, pages: ['units'], modules: ['laws#part-a'], partners: [] });
   const d = dom.window.document;
   const style = d.getElementById('pfa-vis-css');
   assert.ok(style && style.parentNode === d.head, 'one <style> in <head>');
@@ -173,7 +174,7 @@ test('in a page: the last state seen hides a section and the links to a hidden p
   assert.deepEqual(hidden.map((el) => el.id), ['part-a'], 'exactly the Dogs section');
   const links = [...d.querySelectorAll(linkRule[0])];
   assert.ok(links.length >= 3, 'the menu entry, the footer entry and the button in the page');
-  assert.ok(links.every((a) => a.tagName === 'A' && /units\.html/.test(a.getAttribute('href'))), 'and only links to the hidden page');
+  assert.ok(links.every((a) => a.tagName === 'A' && /(units|online-vet)\.html/.test(a.getAttribute('href'))), 'and only links to the hidden page, and to the partner service that is not open');
   assert.ok(links.some((a) => a.closest('.pfa-footer')), 'the footer’s');
   assert.ok(links.some((a) => a.closest('.menu')), 'the header menu’s');
   assert.equal(d.getElementById('pfa-gone'), null, 'the laws page is not hidden');
@@ -181,7 +182,7 @@ test('in a page: the last state seen hides a section and the links to a hidden p
 });
 
 test('in a page: a hidden page shows a polite notice with the way home, noindex and its own title, and takes them back', () => {
-  const dom = pageDom('units.html', { version: 1, pages: ['units'], modules: [] });
+  const dom = pageDom('units.html', { version: 1, pages: ['units'], modules: [], partners: [{ page: 'online-vet', nav: true }] });
   const d = dom.window.document;
   const box = d.getElementById('pfa-gone');
   assert.ok(box, 'the notice is there');
@@ -192,20 +193,40 @@ test('in a page: a hidden page shows a polite notice with the way home, noindex 
   assert.ok(d.querySelector('meta#pfa-vis-robots[name="robots"][content="noindex"]'), 'and noindex');
   assert.match(d.title, /^Not available right now/);
   /* The answer changes while the page is open: everything comes back. */
-  dom.window.PFA_VISIBILITY.apply({ version: 2, pages: [], modules: [] });
+  dom.window.PFA_VISIBILITY.apply({ version: 2, pages: [], modules: [], partners: [{ page: 'online-vet', nav: true }] });
   assert.equal(d.getElementById('pfa-gone'), null);
   assert.equal(d.getElementById('pfa-vis-robots'), null);
   assert.equal(d.title, 'Animal rescue near you: PFA units across India | People for Animals');
   assert.equal(d.getElementById('pfa-vis-css').textContent, '');
 });
 
-test('in a page: no storage, broken storage or nonsense in storage is nothing hidden, never an error', () => {
+test('in a page: no storage, broken storage or nonsense in storage hides nothing of the site\'s own, never an error', () => {
+  /* Nothing of the site's own is hidden. The one thing that is: links to a
+     channel partner's service, which stay hidden until the server has said
+     the service is open (19 Dec 2026), so a first visit never offers a
+     service nobody has confirmed. */
   for (const raw of [null, '{', '"x"', '[]', JSON.stringify({ pages: 'units' })]) {
     const dom = new JSDOM(read('laws.html'), { url: 'https://pfa.test/laws', runScripts: 'outside-only', virtualConsole: new VirtualConsole() });
     if (raw !== null) dom.window.localStorage.setItem(V.KEY, raw);
     dom.window.eval(visibilityScript().replace(/^<script id="pfa-vis">\n/, '').replace(/\n<\/script>\n$/, ''));
-    assert.equal(dom.window.document.getElementById('pfa-vis-css'), null, String(raw));
+    const d = dom.window.document;
+    const style = d.getElementById('pfa-vis-css');
+    assert.ok(style, String(raw));
+    const hidden = [...d.querySelectorAll(rules(style.textContent)[0][0])];
+    assert.ok(hidden.length >= 1 && hidden.every((a) => /^online-vet\.html/.test(a.getAttribute('href'))), `${raw}: only the partner service's links`);
+    assert.equal(d.getElementById('pfa-gone'), null, String(raw));
+    assert.equal(dom.window.PFA_VISIBILITY.state().modules.length, 0);
   }
+});
+
+test('in a page: once the server says a partner service is open, its links show; its own page is never replaced by the notice', () => {
+  const open = pageDom('laws.html', { version: 1, pages: [], modules: [], partners: [{ page: 'online-vet', nav: true }] });
+  assert.equal(open.window.document.getElementById('pfa-vis-css'), null, 'nothing hidden');
+  const closed = pageDom('online-vet.html', { version: 1, pages: ['online-vet'], modules: [], partners: [] });
+  const d = closed.window.document;
+  assert.equal(d.getElementById('pfa-gone'), null, 'the page says so itself, and can still open a booking already made');
+  assert.equal(d.title, 'Online vet consultation | People for Animals');
+  assert.match(d.getElementById('pfa-vis-css').textContent, /online-vet\.html/, 'every link to it is hidden');
 });
 
 /* ---- chrome.js: the current answer, while the page is open --------------- */
@@ -214,7 +235,7 @@ test('chrome.js asks for the current state, keeps it, applies it, and points a m
   const dom = pageDom('laws.html', null);
   const w = dom.window;
   const asked = [];
-  let answer = { version: 5, pages: ['units'], modules: ['laws#part-b'] };
+  let answer = { version: 5, pages: ['online-vet', 'units'], modules: ['laws#part-b'], partners: [] };   /* as the server answers while no partner service is open */
   w.fetch = (url) => {
     asked.push(String(url));
     return Promise.resolve({ ok: true, json: () => Promise.resolve(answer) });
@@ -225,7 +246,7 @@ test('chrome.js asks for the current state, keeps it, applies it, and points a m
   const settle = () => new Promise((r) => setTimeout(r, 20));
   await settle();
   assert.ok(asked.includes('/api/site-visibility'));
-  assert.deepEqual(JSON.parse(w.localStorage.getItem(V.KEY)), { version: 5, pages: ['units'], modules: ['laws#part-b'], choices: {} }, 'kept for the next page');
+  assert.deepEqual(JSON.parse(w.localStorage.getItem(V.KEY)), { version: 5, pages: ['online-vet', 'units'], modules: ['laws#part-b'], choices: {}, partners: 1 }, 'kept for the next page, with the fact that the server had spoken for the partners');
   assert.match(w.document.getElementById('pfa-vis-css').textContent, /\[id="part-b"\]/, 'and applied to this one');
   assert.equal(told, 1, 'search is told');
   const ourWork = w.document.querySelector('header.site .navitem > a[data-nav="units.html"]');
@@ -240,7 +261,7 @@ test('chrome.js asks for the current state, keeps it, applies it, and points a m
   assert.equal(ourWork.getAttribute('href'), 'report.html');
 
   /* Shown again: the button goes home. */
-  answer = { version: 6, pages: [], modules: [] };
+  answer = { version: 6, pages: [], modules: [], partners: [{ page: 'online-vet', nav: true }] };
   w.dispatchEvent(new w.PageTransitionEvent('pageshow', { persisted: true }));
   await settle();
   assert.equal(ourWork.getAttribute('href'), 'units.html');
