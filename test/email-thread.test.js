@@ -973,7 +973,7 @@ test('a refused reading password is not the end: the sending password, proven by
     assert.equal(opened.passwordFrom, 'PFA_SMTP_PASS');
     /* both refused everywhere: the message names both, and each answer says which */
     await assert.rejects(IMAP.open(() => ({ async connect() { throw refusingLogin('x'); }, async logout() {} })), (e) => {
-      assert.match(e.message, /Check the password \(PFA_IMAP_PASS or PFA_SMTP_PASS\)/);
+      assert.match(e.message, /deploy again with it \(PFA_IMAP_PASS or PFA_SMTP_PASS\)/);
       assert.match(e.message, /imap\.secureserver\.net \(PFA_IMAP_PASS\): \[AUTHENTICATIONFAILED\]/);
       return e.authentication === true;
     });
@@ -987,4 +987,22 @@ test('a refused reading password is not the end: the sending password, proven by
   } finally {
     for (const [k, v] of [['PFA_IMAP_PASS', saved.i], ['PFA_SMTP_PASS', saved.s]]) { if (v === undefined) delete process.env[k]; else process.env[k] = v; }
   }
+});
+
+/* owner, 19 Dec 2026: "pw correct. still failing. pls fix properly" */
+test('a refused login says how to open the mailbox to other apps, in full', async () => {
+  const IMAP = require('../lib/imap-open');
+  const before = { u: process.env.PFA_SMTP_USER, p: process.env.PFA_SMTP_PASS, i: process.env.PFA_IMAP_PASS };
+  process.env.PFA_SMTP_USER = 'info@pfa.test'; process.env.PFA_SMTP_PASS = 'right'; delete process.env.PFA_IMAP_PASS;
+  try {
+    await assert.rejects(IMAP.open(() => ({ async connect() { throw Object.assign(new Error('Command failed'), { authenticationFailed: true, serverResponseCode: 'AUTHENTICATIONFAILED', responseText: 'i.760c7b92' }); }, async logout() {} })), (error) => {
+      assert.match(error.message, /Enable Titan on other apps/);
+      assert.match(error.message, /two-step sign-in off/);
+      assert.match(error.message, /imap\.titan\.email: \[AUTHENTICATIONFAILED\] i\.760c7b92$/, 'every server\'s answer, nothing cut');
+      return true;
+    });
+  } finally {
+    for (const [k, v] of [['PFA_SMTP_USER', before.u], ['PFA_SMTP_PASS', before.p], ['PFA_IMAP_PASS', before.i]]) { if (v === undefined) delete process.env[k]; else process.env[k] = v; }
+  }
+  assert.doesNotMatch(IMAP.OTHER_APPS, /[\u2013\u2014]/);
 });

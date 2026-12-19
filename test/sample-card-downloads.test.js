@@ -78,3 +78,19 @@ test('no long dashes in what was added', () => {
   assert.doesNotMatch(JS, /[\u2013\u2014]/);
   assert.doesNotMatch(DC, /[\u2013\u2014]/);
 });
+
+/* owner, 19 Dec 2026, with the PDF: "on preview it looks fine. but in pdf..
+   it has shifted a lil to the right..fix. and also it is not scrolling" */
+test('the picture and the PDF are the preview made larger: laid out at the width on screen', () => {
+  assert.match(JS, /var W = r\.width >= 200 \? Math\.round\(r\.width\) : PX\.w;/);
+  assert.match(JS, /st\.appendChild\(document\.createTextNode\(x\[0\] \+ flat\(W\)\)\);/);
+  assert.match(JS, /var k = \(across \|\| \(PX\.mm \/ 25\.4\) \* PX\.dpi\) \/ W;/);
+  assert.match(JS, /c\.width = Math\.round\(W \* k\); c\.height = Math\.round\(h \* k\);/);
+  assert.doesNotMatch(JS, /width:' \+ PX\.w \+ 'px/, 'never laid out again at another width');
+});
+
+test('the sample and the cards scroll together, so nothing under the sample is out of reach', () => {
+  assert.match(JS, /'<div class="ccx__scroll" data-ccx-scroll><div class="ccx__sample" data-ccx-sample hidden><\/div>'/);
+  assert.match(JS, /\.ccx__scroll\{flex:1 1 auto;min-height:0;overflow:auto;/);
+  assert.doesNotMatch(JS, /\.ccx__body\{flex:1 1 auto;overflow:auto/);
+});

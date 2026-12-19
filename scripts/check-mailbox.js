@@ -52,7 +52,7 @@ async function checkImap(host) {
 async function checkSmtp(host, pass) {
   const transport = require('nodemailer').createTransport({
     host, port: Number(process.env.PFA_SMTP_PORT) || 465, secure: (Number(process.env.PFA_SMTP_PORT) || 465) === 465,
-    auth: { user: USER, pass }, connectionTimeout: 15000, greetingTimeout: 15000, socketTimeout: 20000
+    auth: { user: USER, pass }, connectionTimeout: 30000, greetingTimeout: 30000, socketTimeout: 20000
   });
   try {
     await transport.verify();

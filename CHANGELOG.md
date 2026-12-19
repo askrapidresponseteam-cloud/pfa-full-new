@@ -1,3 +1,13 @@
+## v1.723
+
+- **The mailbox message names the real cause.** Owner, 19 Dec 2026, with the webmail opening on the same password: "pw correct. still failing. pls fix properly". GoDaddy's Professional Email is Titan, and a Titan mailbox turns every other app away (the site's reading included) until "Enable Titan on other apps" is switched on for that mailbox in its webmail, or while two-step sign-in is on. Titan then answers the right password exactly as a wrong one (AUTHENTICATIONFAILED), so "check the password" sent you the wrong way.
+  - The panel now says that first, with the steps: in the webmail, Settings (the gear), "Enable Titan on other apps" (already on when it shows "Configure 3rd party apps"), and two-step sign-in off or an app password. Then Check now.
+  - GoDaddy's server (imap.secureserver.net) is given 30 seconds to answer instead of 15: it did not answer in time from Google's network.
+  - The message is kept and shown in full, never cut.
+- **The sample card's PDF and 8K pictures match the preview, and Check the cards scrolls.** Owner, 19 Dec 2026, with the PDF: "on preview it looks fine. but in pdf.. it has shifted a lil to the right..fix. and also it is not scrolling".
+  - The pictures were made by laying the card out again 856 pixels wide. The design keeps a smallest size for its small type and the signature, so at the preview's width the words were larger beside the signature than in the PDF, and the signature looked shifted. Now the card is drawn at the width it has on screen and only then made larger, so the PDF, the 8K pictures and Download the front and back are the preview exactly (checked side by side).
+  - The sample sat above the scrolling part of the screen, so the signature settings below it could not be reached. The sample and the cards now scroll together under the title bar, with the sample card staying in view beside the settings.
+
 ## v1.722
 
 - **The mailbox stops "breaking for no reason".** Owner, 19 Dec 2026, with the panel saying replies could not be read while the info@ webmail and sending both worked: "why same issue. email box is fine.. it shouldnt keep breaking for no reason".

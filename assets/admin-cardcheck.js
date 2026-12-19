@@ -63,7 +63,7 @@
     '.ccx__sampleform .press{min-height:52px;padding:0 24px;font-size:16px;width:auto}.ccx__sampleform .press:disabled{opacity:.45}',
     '.ccx__sample .ccx__say[data-tone="bad"]{color:#a3251f}.ccx__sample .ccx__say[data-tone="good"]{color:#1f6b3a}',
     '@media (max-width:860px){.ccx__samplegrid{grid-template-columns:minmax(0,1fr)}}@media (max-width:480px){.ccx__sampleform{grid-template-columns:minmax(0,1fr)}}',
-    '.ccx__body{flex:1 1 auto;overflow:auto;padding:clamp(16px,3vw,40px)}',
+    '.ccx__scroll{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain}.ccx__body{padding:clamp(16px,3vw,40px)}',
     '.ccx__count{margin:0 0 16px;font-size:18px;color:var(--muted)}.ccx__count b{color:var(--ink)}',
     '.ccx__one{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px 44px;align-items:start;max-width:1200px}',
     '.ccx__card .dc{max-width:560px}',
@@ -269,8 +269,11 @@
       + '<div class="ccx__views" role="group" aria-label="How to look at them"><button type="button" data-ccx-view="one" aria-pressed="true">One by one</button><button type="button" data-ccx-view="all" aria-pressed="false">All at once</button></div>'
       + '<button type="button" class="ghost ccx__shut" data-ccx="sample" hidden>Sample card link</button>'
       + '<button type="button" class="ghost ccx__shut" data-ccx="close">Close</button></div>'
-      + '<div class="ccx__sample" data-ccx-sample hidden></div>'
-      + '<div class="ccx__body" data-ccx-body></div>';
+      /* the sample and the cards scroll together under the bar (owner, 19 Dec
+         2026: "it is not scrolling"): the sample sat outside the scrolling
+         part, so what did not fit the screen could not be reached */
+      + '<div class="ccx__scroll" data-ccx-scroll><div class="ccx__sample" data-ccx-sample hidden></div>'
+      + '<div class="ccx__body" data-ccx-body></div></div>';
     document.body.appendChild(root);
     sampleLoad();
     root.addEventListener('click', onClick);
@@ -355,7 +358,14 @@
     sheet.catch(function () { sheet = null; });
     return sheet;
   }
-  var FLAT = '.dc{max-width:none!important;width:' + PX.w + 'px!important;margin:0!important}'
+  /* the card at the width it is drawn on screen, so the picture is the
+     preview made larger, not the card laid out again: the design keeps a
+     smallest size for its small type and the signature (max(11px, ...)),
+     so laid out at another width the words and the signature moved apart.
+     Owner, 19 Dec 2026, with the PDF: "on preview it looks fine. but in
+     pdf.. it has shifted a lil to the right..fix" */
+  function flat(w) { return FLAT.replace('{W}', String(w)); }
+  var FLAT = '.dc{max-width:none!important;width:{W}px!important;margin:0!important}'
     + '.dc__stage{perspective:none!important;cursor:default}'
     + '.dc__turn,.dc__back{transform:none!important;transition:none!important}'
     + '.dc__face{backface-visibility:visible!important;-webkit-backface-visibility:visible!important;box-shadow:none!important}'
@@ -376,23 +386,24 @@
     }));
     return Promise.all([cardSheet(), inside]).then(function (x) {
       var stage = box.querySelector('.dc__stage');
-      var r = stage ? stage.getBoundingClientRect() : { width: 85.6, height: 54 };
-      var h = Math.round(PX.w * ((r.width > 0 && r.height > 0) ? r.height / r.width : 54 / 85.6));
+      var r = stage ? stage.getBoundingClientRect() : { width: 0, height: 0 };
+      var W = r.width >= 200 ? Math.round(r.width) : PX.w;
+      var h = Math.round(W * ((r.width > 0 && r.height > 0) ? r.height / r.width : 54 / 85.6));
       var holder = document.createElementNS('http://www.w3.org/1999/xhtml', 'div');
-      holder.setAttribute('style', 'width:' + PX.w + 'px;height:' + h + 'px;margin:0;padding:0');
+      holder.setAttribute('style', 'width:' + W + 'px;height:' + h + 'px;margin:0;padding:0');
       var st = document.createElementNS('http://www.w3.org/1999/xhtml', 'style');
-      st.appendChild(document.createTextNode(x[0] + FLAT));
+      st.appendChild(document.createTextNode(x[0] + flat(W)));
       holder.appendChild(st);
       holder.appendChild(copy);
-      var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + PX.w + '" height="' + h + '" viewBox="0 0 ' + PX.w + ' ' + h + '"><foreignObject x="0" y="0" width="' + PX.w + '" height="' + h + '">'
+      var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + W + '" height="' + h + '" viewBox="0 0 ' + W + ' ' + h + '"><foreignObject x="0" y="0" width="' + W + '" height="' + h + '">'
         + new window.XMLSerializer().serializeToString(holder) + '</foreignObject></svg>';
-      var k = (across || (PX.mm / 25.4) * PX.dpi) / PX.w;
+      var k = (across || (PX.mm / 25.4) * PX.dpi) / W;
       var paint = function () {
         return new Promise(function (ok, no) {
           var im = new Image();
           im.onload = function () {
             var c = document.createElement('canvas');
-            c.width = Math.round(PX.w * k); c.height = Math.round(h * k);
+            c.width = Math.round(W * k); c.height = Math.round(h * k);
             var ctx = c.getContext('2d');
             ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
             ctx.drawImage(im, 0, 0, c.width, c.height);
