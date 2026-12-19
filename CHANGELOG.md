@@ -1,3 +1,13 @@
+## v1.724
+
+- **The deploy checks the mailbox password from your own computer before storing it.** Owner, 19 Dec 2026, with the panel now saying sending was refused too, since 11:43 am: "same fucking error. this is unacceptable. find a way to solve this".
+  - The deploy command asks for the info@ password once, then runs `npm run check:mailbox` on the Mac: it logs in to GoDaddy's reading and sending servers with it and says which took it.
+  - Taken for sending (and reading): the deploy goes on and stores it on Firebase for both. If the panel still fails after that, the password is proven and GoDaddy is turning away Google's servers only.
+  - Taken for sending but not reading: the mailbox is closed to other apps for reading; it says where to switch that on, and the deploy goes on so sending works.
+  - Taken by none: nothing is deployed, so a password the mailbox refuses is never stored on the site; it says what to check in the webmail.
+  - No mail server reachable from the Mac: nothing is deployed; it says to check the connection.
+  - The check no longer names Vercel.
+
 ## v1.723
 
 - **The mailbox message names the real cause.** Owner, 19 Dec 2026, with the webmail opening on the same password: "pw correct. still failing. pls fix properly". GoDaddy's Professional Email is Titan, and a Titan mailbox turns every other app away (the site's reading included) until "Enable Titan on other apps" is switched on for that mailbox in its webmail, or while two-step sign-in is on. Titan then answers the right password exactly as a wrong one (AUTHENTICATIONFAILED), so "check the password" sent you the wrong way.

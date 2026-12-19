@@ -90,18 +90,39 @@ async function checkSmtp(host, pass) {
   const reader = reads.find((r) => r.ok);
   const sender = sends.find((r) => r.ok);
   console.log('');
+  /* Owner, 19 Dec 2026: "same fucking error. this is unacceptable. find a
+     way to solve this". Run from the owner's own computer before the deploy
+     stores the password, this tells apart the three causes the panel cannot:
+     the password, the mailbox closed to other apps, or GoDaddy turning away
+     Google's servers only. Exit 0 lets the deploy go on; 1 stops it, so a
+     password the mailbox refuses is never stored on the site. */
   if (reader && sender) {
-    console.log(`All good. The site reads through ${reader.host} and sends through ${sender.host} with this password.`);
-    console.log('If the panel still says the mailbox could not be read, the password stored on the site is not this one:');
-    console.log('  Vercel:   vercel env add PFA_SMTP_PASS production --sensitive --force --project pfa-full-website   (then deploy)');
-    console.log('  Firebase: npx firebase-tools functions:secrets:set PFA_SMTP_PASS --project pfa-new-website        (then deploy)');
-  } else if (!reader && sender) {
-    console.log('Sending works but reading does not, with the same password. GoDaddy is refusing IMAP for this mailbox.');
-    console.log('Sign in to the info@ webmail, open Settings, and turn on access for other email apps (IMAP), then run this again.');
-  } else if (!reader && !sender) {
-    console.log('No server accepted this password. Check it opens the info@ webmail, then run this again.');
-  } else {
-    console.log(`Reading works through ${reader.host}, sending did not. The panel's "Send a test email" will say why.`);
+    console.log(`\x1b[32mThe mailbox takes this password from this computer: reading through ${reader.host}, sending through ${sender.host}.\x1b[0m`);
+    console.log('The deploy now stores it on Firebase for both. If the panel still cannot read or send after it, GoDaddy is turning away');
+    console.log("Google's servers only, not the password: say so and the site's mail is moved off them.");
+    process.exit(0);
   }
-  process.exit(reader ? 0 : 1);
+  if (sender && !reader) {
+    console.log(`\x1b[33mSending works with this password (${sender.host}), reading does not: the mailbox is closed to other apps for reading.\x1b[0m`);
+    console.log('In the info@ webmail: Settings (the gear), "Enable Titan on other apps" (already on if it shows "Configure 3rd party apps"),');
+    console.log('and two-step sign-in off. The deploy goes on, so sending works now; press Check now in the panel after the switch.');
+    process.exit(0);
+  }
+  if (reader && !sender) {
+    console.log(`Reading works through ${reader.host}, sending did not. The deploy goes on; the panel's "Send a test email" will say why.`);
+    process.exit(0);
+  }
+  const away = /ENOTFOUND|ETIMEDOUT|ECONNREFUSED|ECONNRESET|EHOSTUNREACH|in required time|timed? ?out/i;
+  if (reads.concat(sends).every((r) => away.test(r.line))) {
+    console.log('\x1b[31mNo mail server could be reached from this computer, so the password was not tried. Nothing was deployed.\x1b[0m');
+    console.log('Check the internet connection (or a VPN or firewall in the way), then run the same command again.');
+    process.exit(1);
+  }
+  console.log('\x1b[31mNo mail server accepted this password from this computer either. So it is not the site, and nothing was deployed.\x1b[0m');
+  console.log('Either the password typed is not the one that opens the info@ webmail now, or the mailbox is closed to other apps:');
+  console.log('  1. Sign in to the info@ webmail with it.');
+  console.log('  2. Settings (the gear): "Enable Titan on other apps" (already on if it shows "Configure 3rd party apps"); two-step sign-in off.');
+  console.log('  3. If GoDaddy shows a sign-in alert or a locked account after many failed tries, clear it there, wait 15 minutes.');
+  console.log('Then run the same command again.');
+  process.exit(1);
 })().catch((error) => { console.error('The check itself failed:', error && error.message); process.exit(2); });
