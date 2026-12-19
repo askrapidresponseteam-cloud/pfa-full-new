@@ -20,6 +20,12 @@ for (const key of Object.keys(process.env)) {
    here; test/sent-copy.test.js turns it on with a stand-in mailbox. */
 process.env.PFA_SENT_COPY = 'off';
 
+/* The mail servers' addresses are looked up on the internet and tried by
+   number (lib/mail-reach.js). Off here, so a stand-in mailbox is handed the
+   server's name and nothing is looked up; test/mail-reach.test.js turns it
+   on with a stand-in resolver. */
+process.env.PFA_MAIL_DIRECT = 'off';
+
 /* The Monday digest (lib/weekly-digest.js, Monday to Wednesday, India time)
    and the monthly payments report (lib/finance-report.js, the 1st to the
    7th) ride along with every email worker run and add one more email to
