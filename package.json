@@ -1,5 +1,5 @@
 {
-  "name": "pfa-website-vercel",
+  "name": "pfa-website",
   "private": true,
   "version": "1.0.0",
   "description": "People for Animals website with server-side CCAvenue payments and Firebase persistence.",

@@ -589,7 +589,7 @@ test('the signature\'s size and place, in Check the cards, for both kinds of car
   const dg = read('assets/admin-digital-cards.js');
   assert.match(dg, /window\.PFADigitalCards = \{ look: look, regSlot: regSlot, regFill: regFill, sigFold: sigFold, sig: at \};/);
   assert.match(dg, /\.ccx \.dc\[data-kind="' \+ kind \+ '"\]/, 'the large card moves with the sliders');
-  assert.match(dg, /var both = pre === 'ccx' && kind === 'caregiver';/);
+  assert.match(dg, /var near = pre === 'ccx' \|\| pre === 'ccxs';\n    var both = near && kind === 'caregiver';/);
   assert.match(dg, /body: \{ card: 'caregiver', x: l\.x, y: l\.y, s: l\.s \|\| 100 \}/, 'the printed caregiver card saved with it');
   assert.match(dg, /'Size'|>Size</);
 });

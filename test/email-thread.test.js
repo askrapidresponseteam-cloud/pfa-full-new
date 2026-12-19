@@ -951,3 +951,40 @@ test('the copy in gandhim\'s inbox: their email and mobile each on a line of the
   assert.equal(bare(out[0].from), SITE_MAILBOX, 'from info@, not from gandhim');
   assert.match(out[0].text, /10 to 2 on Sundays/);
 });
+
+/* 19 Dec 2026 ("why same issue. email box is fine"): the mailbox was sending
+   and its webmail opened, but reading was refused for two days, because a
+   separate reading password (PFA_IMAP_PASS) was still the old one while the
+   sending password (PFA_SMTP_PASS) was right. The sending one is tried next. */
+test('a refused reading password is not the end: the sending password, proven by every email that goes out, is tried next', async () => {
+  const IMAP = require('../lib/imap-open');
+  const saved = { i: process.env.PFA_IMAP_PASS, s: process.env.PFA_SMTP_PASS };
+  try {
+    process.env.PFA_IMAP_PASS = 'old-password';
+    process.env.PFA_SMTP_PASS = 'right-password';
+    assert.deepEqual(IMAP.passwords().map((x) => x.from), ['PFA_IMAP_PASS', 'PFA_SMTP_PASS']);
+    const tried = [];
+    const opened = await IMAP.open((options) => ({
+      async connect() { tried.push(`${options.host} ${options.auth.pass}`); if (options.auth.pass !== 'right-password') throw refusingLogin(options.host); },
+      async logout() {}
+    }));
+    assert.deepEqual(tried, ['imap.secureserver.net old-password', 'imap.secureserver.net right-password']);
+    assert.equal(opened.host, 'imap.secureserver.net');
+    assert.equal(opened.passwordFrom, 'PFA_SMTP_PASS');
+    /* both refused everywhere: the message names both, and each answer says which */
+    await assert.rejects(IMAP.open(() => ({ async connect() { throw refusingLogin('x'); }, async logout() {} })), (e) => {
+      assert.match(e.message, /Check the password \(PFA_IMAP_PASS or PFA_SMTP_PASS\)/);
+      assert.match(e.message, /imap\.secureserver\.net \(PFA_IMAP_PASS\): \[AUTHENTICATIONFAILED\]/);
+      return e.authentication === true;
+    });
+    /* the same password twice is tried once; a server that does not answer is not asked again */
+    process.env.PFA_IMAP_PASS = 'right-password';
+    assert.equal(IMAP.passwords().length, 1);
+    process.env.PFA_IMAP_PASS = 'old-password';
+    const calls = [];
+    await assert.rejects(IMAP.open((options) => ({ async connect() { calls.push(options.host); throw Object.assign(new Error('Failed to establish connection in required time'), { code: 'ETIMEDOUT' }); }, async logout() {} })));
+    assert.deepEqual(calls, ['imap.secureserver.net', 'imap.titan.email']);
+  } finally {
+    for (const [k, v] of [['PFA_IMAP_PASS', saved.i], ['PFA_SMTP_PASS', saved.s]]) { if (v === undefined) delete process.env[k]; else process.env[k] = v; }
+  }
+});

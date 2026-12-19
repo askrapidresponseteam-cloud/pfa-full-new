@@ -34,10 +34,13 @@ const http = require('http');
 
 /* The old site, where every unit has its page. It was
    peopleforanimalsindia.org until that address became this site (Oct 2026);
-   it lives on, unchanged, at pf-acurrent.vercel.app (owner, 22 Oct 2026),
-   built from github.com/askrapidresponseteam-cloud/PFAcurrent.
-   PFA_OLD_SITE points it elsewhere, a local copy of that repository say. */
-const HOST = String(process.env.PFA_OLD_SITE || 'https://pf-acurrent.vercel.app').replace(/\/+$/, '');
+   its files are kept in github.com/askrapidresponseteam-cloud/PFAcurrent,
+   read from there. Nothing is on Vercel any more (owner, 26 Nov 2026 and
+   18 Dec 2026: "nothing on vercel. we are on firebase"). Every unit's
+   photograph is already kept in the project (media/units), so a deploy
+   reads nothing at all; PFA_OLD_SITE points it elsewhere, a local copy of
+   that repository say. */
+const HOST = String(process.env.PFA_OLD_SITE || 'https://raw.githubusercontent.com/askrapidresponseteam-cloud/PFAcurrent/HEAD').replace(/\/+$/, '');
 const OUT = path.join(__dirname, '..', 'media', 'units');
 const PAGE = path.join(__dirname, '..', 'units.html');
 const FORCE = process.argv.includes('--force');
@@ -103,14 +106,14 @@ async function main() {
   if (!units.length) { console.error('no UNITS found in units.html'); process.exit(1); }
   fs.mkdirSync(OUT, { recursive: true });
 
-  console.log(`\n${units.length} units in units.html; each photograph not already here is read from its unit's page on ${HOST}\n`);
+  console.log(`\n${units.length} units in units.html; their photographs are kept in the project (media/units), and one that is missing is read from the old site's files on GitHub.\n`);
 
   const manifest = [];
   const bySource = {};
   let ok = 0, had = 0, none = 0, failed = 0;
   /* What the last run learned, kept: a unit's photograph already here is not
-     asked for again, and the old site going away (26 Nov 2026: its Vercel
-     address answers 402, "there is no vercel anymore") never undoes what was
+     asked for again, and the old site going away (26 Nov 2026: its old
+     address answers 402) never undoes what was
      fetched while it was up. */
   let before = {};
   try { for (const r of JSON.parse(fs.readFileSync(path.join(OUT, 'manifest.json'), 'utf8'))) before[r.slug] = r; } catch (_) { before = {}; }

@@ -141,7 +141,9 @@
        pos and size of sign on membership and catc cards"): the card it moves
        is the large one beside it; a colony caregiver card's printed card is
        the same design, so the one setting is saved for both */
-    var both = pre === 'ccx' && kind === 'caregiver';
+    /* 'ccxs': the sample card in Check the cards (19 Dec 2026), the same setting */
+    var near = pre === 'ccx' || pre === 'ccxs';
+    var both = near && kind === 'caregiver';
     return '<details class="fold ct-sig" data-dgsig-fold="' + kind + '"' + (pre === 'dgs' ? '' : ' data-dgsig-here') + (both ? ' data-dgsig-both' : '') + '><summary>' + (pre === 'dgs' ? 'Signature position online' : 'Signature size and position') + '</summary><div class="ct-sig__body">'
       + (pre === 'dgs' ? '<div class="dg__peek" data-dg-peek="' + kind + '"></div>' : '')
       + sigRow(kind, 'x', 'Left / right', RANGE.x, l.x, pre)
@@ -152,7 +154,7 @@
       + '<div class="ct-sig__acts"><button class="press" type="button" data-dgsig-act="save" data-kind="' + kind + '"' + (changed ? '' : ' disabled') + '>' + (both ? 'Save for every card' : 'Save for every card online') + '</button>'
       + '<button class="ghost" type="button" data-dgsig-act="reset" data-kind="' + kind + '">Reset</button>'
       + '<p class="say" data-dgsig-say="' + kind + '" role="status" aria-live="polite"></p></div>'
-      + '<p class="ct-sig__note">Smt. Maneka Sanjay Gandhi\u2019s signature on every ' + (kind === 'member' ? 'membership card' : 'colony caregiver card') + (both ? ', online and printed' : ' online') + ', the card ' + (pre === 'ccx' ? 'beside it' : 'above') + ' following as you move it. Right and down are more, left and up are less; Size makes it larger or smaller. '
+      + '<p class="ct-sig__note">Smt. Maneka Sanjay Gandhi\u2019s signature on every ' + (kind === 'member' ? 'membership card' : 'colony caregiver card') + (both ? ', online and printed' : ' online') + ', the card ' + (near ? 'beside it' : 'above') + ' following as you move it. Right and down are more, left and up are less; Size makes it larger or smaller. '
       + (both ? '' : kind === 'member' ? 'The printed membership card has its own, under Preview card in Members\u2019 To do.' : 'The printed card keeps its own.') + '</p>'
       + '</div></details>';
   }

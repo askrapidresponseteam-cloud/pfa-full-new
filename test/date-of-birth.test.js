@@ -71,8 +71,8 @@ test('the People directory: one date of birth for each person, the latest given,
   assert.deepEqual(asha.categories.sort(), ['donor', 'member']);
   assert.equal(people.find((p) => p.name === 'Ravi Rao').dob, '', 'nothing made of a value that is not a date');
   const csv = DIR.csvOf(people);
-  assert.match(csv.split('\r\n')[0], /Email,Date of birth,Category/);
-  assert.match(csv, /asha@example\.com,12\/05\/1990,/);
+  assert.match(csv.split('\r\n')[0], /Email,Other emails,Date of birth,Category/);
+  assert.match(csv, /asha@example\.com,,12\/05\/1990,/);
   const panel = read('assets/admin-directory.js');
   assert.match(panel, /<th>Phone<\/th><th>Birthday<\/th><th>Category<\/th>/);
   assert.match(panel, /data-bday="' \+ esc\(p\.dob \|\| ''\) \+ '">' \+ \(p\.dob \? esc\(born\(p\.dob\)\) : '-'\)/);

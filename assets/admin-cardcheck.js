@@ -56,7 +56,7 @@
     '.ccx__sample p{margin:0;max-width:80ch}.ccx__samplelink a{text-decoration:underline;overflow-wrap:anywhere}',
     '.ccx__sample .ccx__pic{display:flex;flex-wrap:wrap;gap:10px}.ccx__sample .ccx__say:empty{display:none}',
     '.ccx__samplegrid{display:grid;grid-template-columns:minmax(0,440px) minmax(0,1fr);gap:20px 32px;align-items:start;margin:6px 0 0}',
-    '.ccx__samplecard{min-width:0}',
+    '.ccx__samplecard{min-width:0}.ccx__samplecol{min-width:0}.ccx__samplecol .ccx__dl{margin:14px 0 0}',
     '.ccx__sampleform{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 16px;min-width:0;max-width:640px}',
     '.ccx__sampleform label{display:grid;gap:6px;font-size:14px;font-weight:600;min-width:0}.ccx__sampleform label:first-child,.ccx__sampleform .ccx__pic{grid-column:1 / -1}',
     '.ccx__sampleform input{height:48px;padding:0 12px;border:1px solid var(--ink);border-radius:0;font:inherit;font-size:16px;font-weight:400;color:var(--ink);background:#fff;min-width:0;width:100%;box-sizing:border-box}',
@@ -105,6 +105,10 @@
     '.ccx :is(.ghost,.press){text-transform:none;letter-spacing:0}',
     '.ccx__pic{display:flex;flex-wrap:wrap;gap:12px;margin:16px 0 0}.ccx__pic .ghost{min-height:52px;padding:0 22px;font-size:16px}.ccx .checks:empty{display:none}',
     '.ccx__all-acts{display:flex;flex-wrap:wrap;gap:12px}',
+    /* the nudge buttons on one line under the slider, not wrapped into the 200px column */
+    '.ccx__sig .ct-sig__nudge{grid-column:1 / -1}',
+    /* side by side, the sample card stays in view while the signature setting below the form is scrolled */
+    '@media (min-width:861px){.ccx__samplegrid>.ccx__samplecol:first-child{position:sticky;top:16px}}',
     '.ccx__sig{margin:18px 0 0;max-width:560px}.ccx__sig .ct-sig__note{font-size:14px;line-height:1.55}',
     /* large and plain, as the rest of this screen: the name above its slider */
     '.ccx__sig summary{font-size:16px;min-height:44px}.ccx__sig .ct-sig__row{grid-template-columns:minmax(0,1fr) 200px;gap:6px 16px;margin:0 0 12px}.ccx__sig .ct-sig__row label{grid-column:1 / -1;font-size:15px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--ink)}',
@@ -190,15 +194,30 @@
     box.innerHTML = '<p><b>Sample ' + (kind === 'caregiver' ? 'colony caregiver card' : 'membership card') + ', to share with anyone.</b> The real design on its own page, marked Sample and never Verified. Only a super administrator sees this.</p>'
       + '<p class="ccx__samplelink"><a href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">' + esc(url.replace(/^https?:\/\//, '')) + '</a></p>'
       + '<p class="ccx__pic"><button type="button" class="ghost" data-ccx="sample-copy">Copy link</button><button type="button" class="ghost" data-ccx="sample-new">Make a new link</button></p>'
-      + '<div class="ccx__samplegrid"><div class="ccx__samplecard" data-ccx-samplecard></div>'
-      + '<div class="ccx__sampleform">'
+      + '<div class="ccx__samplegrid"><div class="ccx__samplecol"><div class="ccx__samplecard" data-ccx-samplecard></div>'
+      /* owner, 19 Dec 2026: "need option to download sample card in 8k png
+         and pdf as well. + option to change size and pos of signature" */
+      + '<p class="ccx__pic ccx__dl"><button type="button" class="ghost" data-ccx="sample-8k-front">Front, 8K PNG</button><button type="button" class="ghost" data-ccx="sample-8k-back">Back, 8K PNG</button><button type="button" class="ghost" data-ccx="sample-pdf">PDF, both sides</button></p>'
+      + '</div>'
+      + '<div class="ccx__samplecol"><div class="ccx__sampleform">'
       + SFIELDS[kind].map(function (x) { return '<label><span>' + x[1] + (x[0] === 'validUntil' ? ' (empty: three years from today)' : '') + '</span><input ' + (x[0] === 'validUntil' ? 'type="date"' : 'type="text" maxlength="' + (x[0] === 'name' ? 80 : 60) + '"') + ' data-ccx-samplefield="' + x[0] + '" value="' + esc(f[x[0]]) + '"></label>'; }).join('')
       + '<p class="ccx__pic"><button type="button" class="ghost" data-ccx="sample-photo">' + (has ? 'Change the photograph' : 'Add a photograph') + '</button>'
       + (has ? '<button type="button" class="ghost" data-ccx="sample-nophoto">Remove the photograph</button>' : '')
       + '<input type="file" accept="image/png,image/jpeg,image/webp" data-ccx-samplefile hidden></p>'
       + '<p class="ccx__pic"><button type="button" class="press" data-ccx="sample-save"' + (SAMPLE.busy ? ' disabled' : '') + '>Save the sample</button><button type="button" class="ghost" data-ccx="sample-reset">Put back to Your Name</button></p>'
+      + '</div>'
+      /* the signature on the card's back: the same setting as every card of
+         this kind, beside the sample so the change is seen as it is made */
+      + (window.PFADigitalCards && window.PFADigitalCards.sigFold ? '<div class="ccx__sig">' + window.PFADigitalCards.sigFold(kind === 'member' ? 'member' : 'caregiver', 'ccxs') + '</div>' : '')
       + '</div></div>'
       + '<p class="ccx__say" data-ccx-samplesay role="status" aria-live="polite" data-tone="' + esc(SAMPLE.tone) + '">' + esc(SAMPLE.said) + '</p>';
+    var fold = box.querySelector('.ccx__sig details');
+    /* opening the signature setting turns the sample over to its back,
+       where the signature is */
+    if (fold) fold.addEventListener('toggle', function () {
+      var card = box.querySelector('[data-ccx-samplecard]');
+      if (fold.open && card) card.setAttribute('data-side', 'back');
+    });
     sampleDraw();
   }
   function samplePhoto(file) {
@@ -207,7 +226,8 @@
     jpegOf(file).then(function (url) { var f = sampleForm(); f.newPhoto = url; f.removePhoto = false; SAMPLE.said = 'The photograph shows on the sample when you save.'; SAMPLE.tone = ''; samplePaint(); },
       function (e) { sampleSay((e && e.message) || 'That file could not be opened as a picture.', 'bad'); });
   }
-  function sampleDo(what) {
+  function sampleDo(what, button) {
+    if (what === 'sample-8k-front' || what === 'sample-8k-back' || what === 'sample-pdf') { sampleDownload(what, button); return; }
     if (what === 'sample') { SAMPLE.open = !SAMPLE.open; SAMPLE.said = ''; SAMPLE.tone = ''; samplePaint(); return; }
     var kind = sampleKind();
     var url = SAMPLE.links[kind];
@@ -343,8 +363,8 @@
     + '.dc__face{transition:none!important}'
     + '.dc[data-side="front"] .dc__back,.dc[data-side="back"] .dc__front{display:none!important}'
     + '.dc__acts,.dc__hint,.dc__noprint{display:none!important}';
-  /* one side of a drawn card, as a PNG blob */
-  function picture(box, side) {
+  /* one side of a drawn card, as a canvas `across` pixels wide */
+  function canvasOf(box, side, across) {
     var copy = box.cloneNode(true);
     copy.setAttribute('data-side', side);
     copy.removeAttribute('data-ccx-card');
@@ -366,7 +386,7 @@
       holder.appendChild(copy);
       var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + PX.w + '" height="' + h + '" viewBox="0 0 ' + PX.w + ' ' + h + '"><foreignObject x="0" y="0" width="' + PX.w + '" height="' + h + '">'
         + new window.XMLSerializer().serializeToString(holder) + '</foreignObject></svg>';
-      var k = (PX.mm / 25.4) * PX.dpi / PX.w;
+      var k = (across || (PX.mm / 25.4) * PX.dpi) / PX.w;
       var paint = function () {
         return new Promise(function (ok, no) {
           var im = new Image();
@@ -384,12 +404,121 @@
       };
       /* drawn twice: the first pass lets the browser take in the fonts and pictures */
       return paint().then(function () { return new Promise(function (ok) { setTimeout(ok, 250); }); }).then(paint);
-    }).then(function (c) {
-      return new Promise(function (ok, no) {
-        try { c.toBlob(function (blob) { if (blob) ok(blob); else no(new Error('The picture could not be saved.')); }, 'image/png'); } catch (e) { no(new Error('The picture could not be saved in this browser.')); }
-      });
     });
   }
+  function pngOf(c) {
+    return new Promise(function (ok, no) {
+      try { c.toBlob(function (blob) { if (blob) ok(blob); else no(new Error('The picture could not be saved.')); }, 'image/png'); } catch (e) { no(new Error('The picture could not be saved in this browser.')); }
+    });
+  }
+
+  /* ---- the card as a PDF ----------------------------------------------------
+     Owner, 19 Dec 2026: "need option to download sample card in 8k png and
+     pdf as well". Two pages the size of the card itself (85.6 mm across),
+     the front then the back, each drawn at 1200 dots to the inch, see-through
+     outside the rounded corners as the PNG is (no white edge). Written here,
+     by hand, as PDF 1.4: nothing is sent anywhere and no library is loaded. */
+  var PDF_DPI = 1200;
+  function deflate(bytes) {
+    if (typeof window.CompressionStream !== 'function') return Promise.resolve(null);
+    var cs = new window.CompressionStream('deflate');
+    var out = new Response(new Blob([bytes]).stream().pipeThrough(cs)).arrayBuffer();
+    return out.then(function (b) { return new Uint8Array(b); });
+  }
+  function jpegBytes(c) {
+    return new Promise(function (ok, no) {
+      var w = document.createElement('canvas'); w.width = c.width; w.height = c.height;
+      var x = w.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, w.width, w.height); x.drawImage(c, 0, 0);
+      w.toBlob(function (b) { if (!b) return no(new Error('The PDF could not be made in this browser.')); b.arrayBuffer().then(function (a) { ok(new Uint8Array(a)); }, no); }, 'image/jpeg', 0.95);
+    });
+  }
+  /* a side as the PDF's picture: colour and its see-through mask, each
+     deflated; or, in a browser that cannot deflate, a JPEG on white */
+  function pdfImage(c) {
+    var w = c.width, h = c.height;
+    var px = c.getContext('2d').getImageData(0, 0, w, h).data;
+    var rgb = new Uint8Array(w * h * 3), alpha = new Uint8Array(w * h);
+    for (var i = 0, j = 0, k = 0; i < px.length; i += 4) { rgb[j++] = px[i]; rgb[j++] = px[i + 1]; rgb[j++] = px[i + 2]; alpha[k++] = px[i + 3]; }
+    return Promise.all([deflate(rgb), deflate(alpha)]).then(function (z) {
+      if (z[0] && z[1]) return { w: w, h: h, rgb: z[0], alpha: z[1] };
+      return jpegBytes(c).then(function (jpg) { return { w: w, h: h, jpeg: jpg }; });
+    });
+  }
+  function pdfOf(sides, wPt, hPt) {
+    var enc = new TextEncoder();
+    var parts = [], at = 0, offsets = [];
+    var put = function (x) { var b = typeof x === 'string' ? enc.encode(x) : x; parts.push(b); at += b.length; };
+    var obj = function (n, dict, stream) {
+      offsets[n] = at;
+      put(n + ' 0 obj\n' + dict + '\n');
+      if (stream) { put('stream\n'); put(stream); put('\nendstream\n'); }
+      put('endobj\n');
+    };
+    var n = sides.length;
+    /* 1 catalog, 2 pages, then per side: page, contents, image, mask */
+    var pageNo = function (i) { return 3 + i * 4; };
+    put('%PDF-1.4\n%\u00e2\u00e3\u00cf\u00d3\n');
+    obj(1, '<< /Type /Catalog /Pages 2 0 R >>');
+    obj(2, '<< /Type /Pages /Count ' + n + ' /Kids [' + sides.map(function (_, i) { return pageNo(i) + ' 0 R'; }).join(' ') + '] >>');
+    var W = wPt.toFixed(3), H = hPt.toFixed(3);
+    sides.forEach(function (im, i) {
+      var p = pageNo(i);
+      var draw = enc.encode('q ' + W + ' 0 0 ' + H + ' 0 0 cm /Im' + i + ' Do Q');
+      obj(p, '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + W + ' ' + H + '] /Resources << /XObject << /Im' + i + ' ' + (p + 2) + ' 0 R >> >> /Contents ' + (p + 1) + ' 0 R >>');
+      obj(p + 1, '<< /Length ' + draw.length + ' >>', draw);
+      if (im.jpeg) {
+        obj(p + 2, '<< /Type /XObject /Subtype /Image /Width ' + im.w + ' /Height ' + im.h + ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + im.jpeg.length + ' >>', im.jpeg);
+        obj(p + 3, '<< >>');
+      } else {
+        obj(p + 2, '<< /Type /XObject /Subtype /Image /Width ' + im.w + ' /Height ' + im.h + ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /FlateDecode /SMask ' + (p + 3) + ' 0 R /Length ' + im.rgb.length + ' >>', im.rgb);
+        obj(p + 3, '<< /Type /XObject /Subtype /Image /Width ' + im.w + ' /Height ' + im.h + ' /ColorSpace /DeviceGray /BitsPerComponent 8 /Filter /FlateDecode /Length ' + im.alpha.length + ' >>', im.alpha);
+      }
+    });
+    var count = 3 + n * 4;
+    var xref = at;
+    var lines = ['xref', '0 ' + count, '0000000000 65535 f '];
+    for (var k = 1; k < count; k += 1) lines.push(String(offsets[k]).padStart(10, '0') + ' 00000 n ');
+    put(lines.join('\n') + '\ntrailer\n<< /Size ' + count + ' /Root 1 0 R >>\nstartxref\n' + xref + '\n%%EOF\n');
+    return new Blob(parts, { type: 'application/pdf' });
+  }
+  /* the card in `box` as a PDF: the front, then the back */
+  function cardPdf(box) {
+    var across = Math.round((PX.mm / 25.4) * PDF_DPI);
+    var sides = [];
+    return canvasOf(box, 'front', across).then(pdfImage).then(function (f) { sides.push(f); return canvasOf(box, 'back', across); }).then(pdfImage).then(function (b) {
+      sides.push(b);
+      var wPt = PX.mm / 25.4 * 72;
+      return pdfOf(sides, wPt, wPt * sides[0].h / sides[0].w);
+    });
+  }
+  function save(blob, name) {
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+  }
+  /* 8K: 7680 pixels across, the width of an 8K screen */
+  var EIGHT_K = 7680;
+  function sampleDownload(what, button) {
+    var box = root.querySelector('[data-ccx-samplecard]');
+    if (!box || !box.querySelector('.dc__stage')) { sampleSay('The card is still being drawn. Try again in a moment.', 'bad'); return; }
+    var kind = sampleKind();
+    var stem = 'PFA-' + (kind === 'member' ? 'membership' : 'caregiver') + '-card-sample';
+    var words = button.textContent;
+    button.disabled = true; button.textContent = what === 'sample-pdf' ? 'Making the PDF\u2026' : 'Making the picture\u2026';
+    var made = what === 'sample-pdf'
+      ? cardPdf(box).then(function (blob) { save(blob, stem + '.pdf'); return 'Saved: the card as a PDF, front and back, the size of the card, at 1200 dots to the inch.'; })
+      : canvasOf(box, what === 'sample-8k-back' ? 'back' : 'front', EIGHT_K).then(pngOf).then(function (blob) {
+        var side = what === 'sample-8k-back' ? 'back' : 'front';
+        save(blob, stem + '-' + side + '-8K.png');
+        return 'Saved: the ' + side + ' of the card, as an 8K picture (PNG, 7680 pixels across).';
+      });
+    made.then(function (said) { sampleSay(said, 'good'); }, function (e) { sampleSay((e && e.message) || 'It could not be made just now.', 'bad'); })
+      .then(function () { button.disabled = false; button.textContent = words; });
+  }
+  /* one side of a drawn card, as a PNG blob, 600 dots to the inch */
+  function picture(box, side) { return canvasOf(box, side).then(pngOf); }
   function download(side, button) {
     var box = root.querySelector('[data-ccx-card]');
     var item = S.items[S.at];
@@ -764,7 +893,7 @@
     if (b.hasAttribute('data-ccx-change')) { S.at = Number(b.getAttribute('data-ccx-change')) || 0; S.view = 'one'; paint(); return; }
     var what = b.getAttribute('data-ccx');
     if (what === 'close') return close();
-    if (what && what.indexOf('sample') === 0) return sampleDo(what);
+    if (what && what.indexOf('sample') === 0) return sampleDo(what, b);
     if (what === 'prev') return move(-1);
     if (what === 'next') return move(1);
     if (what === 'issue') return issueNow();

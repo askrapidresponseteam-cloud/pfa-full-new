@@ -159,3 +159,35 @@ test('C6 one message that cannot be parsed (or fetched) does not stop the readin
   assert.equal(state().lastUid, 6, 'both set aside after five runs, and the reading moves on');
   assert.deepEqual(state().parked.map((p) => [p.uid, p.stage]), [[4, 'parse'], [6, 'fetch']]);
 });
+
+/* 19 Dec 2026 ("it shouldnt keep breaking for no reason"): a mailbox that
+   keeps refusing the login is not asked every two minutes, which only gets
+   the login locked out; a person pressing Check now always asks. */
+test('a login refused again and again is asked only every half hour by the schedule, and at once by a person', async () => {
+  let asked = 0;
+  const refuse = async () => { asked += 1; throw Object.assign(new Error('GoDaddy did not accept the login'), { authentication: true }); };
+  const t0 = Date.parse('2026-12-19T05:00:00.000Z');
+  let now = t0;
+  for (let i = 0; i < INBOUND.AUTH_BACKOFF_AFTER; i += 1) { await INBOUND.check(db, { read: refuse, now: () => now }); now += 2 * 60000; }
+  assert.equal(asked, INBOUND.AUTH_BACKOFF_AFTER);
+  const waiting = await INBOUND.check(db, { read: refuse, now: () => now });
+  assert.equal(waiting.waiting, true);
+  assert.equal(asked, INBOUND.AUTH_BACKOFF_AFTER, 'not asked again two minutes later');
+  const state = (await db.collection('counters').doc('inboundMail').get()).data();
+  assert.equal(state.runningUntil, '', 'the lease is let go');
+  assert.match(state.lastError, /did not accept the login/, 'the panel still shows the problem');
+  /* a person asks at once */
+  await INBOUND.check(db, { read: refuse, now: () => now, force: true });
+  assert.equal(asked, INBOUND.AUTH_BACKOFF_AFTER + 1);
+  /* half an hour after the last try the schedule asks again; once it works, every two minutes again */
+  now += INBOUND.AUTH_EVERY_MINUTES * 60000 + 1;
+  await INBOUND.check(db, { read: async () => ({ messages: [], uidValidity: 1, lastUid: 0 }), now: () => now });
+  const ok = (await db.collection('counters').doc('inboundMail').get()).data();
+  assert.equal(ok.failStreak, 0);
+  assert.equal(ok.lastAuthFailed, false);
+  /* a failure that is not a refused login (a timeout) never slows the schedule */
+  const timeout = async () => { asked += 1; throw new Error('Failed to establish connection in required time'); };
+  const before = asked;
+  for (let i = 0; i < INBOUND.AUTH_BACKOFF_AFTER + 2; i += 1) { now += 2 * 60000; await INBOUND.check(db, { read: timeout, now: () => now }); }
+  assert.equal(asked - before, INBOUND.AUTH_BACKOFF_AFTER + 2);
+});

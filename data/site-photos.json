@@ -1,101 +1,101 @@
 {
-  "about": "Photographs and documents the microsites (campus, sgacc, csr, legacy, campaign, careers) use, taken from PFA's own old site, which lives on at pf-acurrent.vercel.app (repository askrapidresponseteam-cloud/PFAcurrent) since peopleforanimalsindia.org became this site in Oct 2026. Since v1.647 (27 Nov 2026) they are in the release zip, resized, taken from that repository, because a deploy removes the previous tree and the old site could not always be reached; scripts/fetch-site-photos.js (npm run media:site) still fetches any that are missing. Every frame that shows one turns into a plain plate with its caption if the file is not there, so a page never shows a broken image; scripts/audit-site.js and scripts/check-media.js accept a missing file only if it is listed here.",
+  "about": "Photographs and documents the microsites (campus, sgacc, csr, legacy, campaign, careers) use, taken from PFA's own old site, whose files are kept in the repository askrapidresponseteam-cloud/PFAcurrent since peopleforanimalsindia.org became this site in Oct 2026. Since v1.647 (27 Nov 2026) they are in the release zip, resized, taken from that repository, because a deploy removes the previous tree and the old site could not always be reached; scripts/fetch-site-photos.js (npm run media:site) still fetches any that are missing. Every frame that shows one turns into a plain plate with its caption if the file is not there, so a page never shows a broken image; scripts/audit-site.js and scripts/check-media.js accept a missing file only if it is listed here.",
   "photos": [
     {
       "file": "media/site/sgacc/centre-01.jpg",
-      "from": "https://pf-acurrent.vercel.app/front/img/center1.jpg",
+      "from": "https://raw.githubusercontent.com/askrapidresponseteam-cloud/PFAcurrent/HEAD/front/img/center1.jpg",
       "what": "The Sanjay Gandhi Animal Care Centre, from the old site's gallery \"Glimpse of the flagship animal hospital cum shelter\""
     },
     {
       "file": "media/site/sgacc/centre-02.jpg",
-      "from": "https://pf-acurrent.vercel.app/front/img/center2.jpg",
+      "from": "https://raw.githubusercontent.com/askrapidresponseteam-cloud/PFAcurrent/HEAD/front/img/center2.jpg",
       "what": "The Sanjay Gandhi Animal Care Centre, from the old site's gallery \"Glimpse of the flagship animal hospital cum shelter\""
     },
     {
       "file": "media/site/sgacc/centre-03.jpg",
-      "from": "https://pf-acurrent.vercel.app/front/img/center4.jpeg",
+      "from": "https://raw.githubusercontent.com/askrapidresponseteam-cloud/PFAcurrent/HEAD/front/img/center4.jpeg",
       "what": "The Sanjay Gandhi Animal Care Centre, from the old site's gallery \"Glimpse of the flagship animal hospital cum shelter\""
     },
     {
       "file": "media/site/sgacc/centre-04.jpg",
-      "from": "https://pf-acurrent.vercel.app/front/img/center5.jpeg",
+      "from": "https://raw.githubusercontent.com/askrapidresponseteam-cloud/PFAcurrent/HEAD/front/img/center5.jpeg",
       "what": "The Sanjay Gandhi Animal Care Centre, from the old site's gallery \"Glimpse of the flagship animal hospital cum shelter\""
     },
     {
       "file": "media/site/sgacc/centre-05.jpg",
-      "from": "https://pf-acurrent.vercel.app/front/img/center6.jpeg",
+      "from": "https://raw.githubusercontent.com/askrapidresponseteam-cloud/PFAcurrent/HEAD/front/img/center6.jpeg",
       "what": "The Sanjay Gandhi Animal Care Centre, from the old site's gallery \"Glimpse of the flagship animal hospital cum shelter\""
     },
     {
       "file": "media/site/sgacc/centre-06.jpg",
-      "from": "https://pf-acurrent.vercel.app/front/img/gallery9.jpg",
+      "from": "https://raw.githubusercontent.com/askrapidresponseteam-cloud/PFAcurrent/HEAD/front/img/gallery9.jpg",
       "what": "The Sanjay Gandhi Animal Care Centre, from the old site's gallery \"Glimpse of the flagship animal hospital cum shelter\""
     },
     {
       "file": "media/site/sgacc/centre-07.jpg",
-      "from": "https://pf-acurrent.vercel.app/front/img/gallery10.jpg",
+      "from": "https://raw.githubusercontent.com/askrapidresponseteam-cloud/PFAcurrent/HEAD/front/img/gallery10.jpg",
       "what": "The Sanjay Gandhi Animal Care Centre, from the old site's gallery \"Glimpse of the flagship animal hospital cum shelter\""
     },
     {
       "file": "media/site/sgacc/centre-08.jpg",
-      "from": "https://pf-acurrent.vercel.app/front/img/gallery11.jpg",
+      "from": "https://raw.githubusercontent.com/askrapidresponseteam-cloud/PFAcurrent/HEAD/front/img/gallery11.jpg",
       "what": "The Sanjay Gandhi Animal Care Centre, from the old site's gallery \"Glimpse of the flagship animal hospital cum shelter\""
     },
     {
       "file": "media/site/sgacc/centre-09.jpg",
-      "from": "https://pf-acurrent.vercel.app/front/img/gallery12.jpg",
+      "from": "https://raw.githubusercontent.com/askrapidresponseteam-cloud/PFAcurrent/HEAD/front/img/gallery12.jpg",
       "what": "The Sanjay Gandhi Animal Care Centre, from the old site's gallery \"Glimpse of the flagship animal hospital cum shelter\""
     },
     {
       "file": "media/site/sgacc/centre-10.jpg",
-      "from": "https://pf-acurrent.vercel.app/front/img/gallery13.jpg",
+      "from": "https://raw.githubusercontent.com/askrapidresponseteam-cloud/PFAcurrent/HEAD/front/img/gallery13.jpg",
       "what": "The Sanjay Gandhi Animal Care Centre, from the old site's gallery \"Glimpse of the flagship animal hospital cum shelter\""
     },
     {
       "file": "media/site/campus/campus.jpg",
-      "from": "https://pf-acurrent.vercel.app/front/img/pfa-main-focus.jpg",
+      "from": "https://raw.githubusercontent.com/askrapidresponseteam-cloud/PFAcurrent/HEAD/front/img/pfa-main-focus.jpg",
       "what": "The PFA Campus banner on the old site's PFA Campus page"
     },
     {
       "file": "media/site/campaign/gau-seva-01.jpg",
-      "from": "https://pf-acurrent.vercel.app/uploads/campaign/540585601-1663585282.jpeg",
+      "from": "https://raw.githubusercontent.com/askrapidresponseteam-cloud/PFAcurrent/HEAD/uploads/campaign/540585601-1663585282.jpeg",
       "what": "The old site's \"Gau Seva Ab Aur Bhi Asaan\" campaign"
     },
     {
       "file": "media/site/campaign/gau-seva-02.jpg",
-      "from": "https://pf-acurrent.vercel.app/uploads/campaign/366330273-1663585282.jpeg",
+      "from": "https://raw.githubusercontent.com/askrapidresponseteam-cloud/PFAcurrent/HEAD/uploads/campaign/366330273-1663585282.jpeg",
       "what": "The old site's \"Gau Seva Ab Aur Bhi Asaan\" campaign"
     },
     {
       "file": "media/site/campaign/gau-seva-03.jpg",
-      "from": "https://pf-acurrent.vercel.app/uploads/campaign/112764791-1663585282.jpeg",
+      "from": "https://raw.githubusercontent.com/askrapidresponseteam-cloud/PFAcurrent/HEAD/uploads/campaign/112764791-1663585282.jpeg",
       "what": "The old site's \"Gau Seva Ab Aur Bhi Asaan\" campaign"
     },
     {
       "file": "media/site/campaign/gau-seva-04.jpg",
-      "from": "https://pf-acurrent.vercel.app/uploads/campaign/1077292000-1663585331.jpeg",
+      "from": "https://raw.githubusercontent.com/askrapidresponseteam-cloud/PFAcurrent/HEAD/uploads/campaign/1077292000-1663585331.jpeg",
       "what": "The old site's \"Gau Seva Ab Aur Bhi Asaan\" campaign"
     },
     {
       "file": "media/site/campaign/gau-seva-05.jpg",
-      "from": "https://pf-acurrent.vercel.app/uploads/campaign/888857807-1663601916.jpeg",
+      "from": "https://raw.githubusercontent.com/askrapidresponseteam-cloud/PFAcurrent/HEAD/uploads/campaign/888857807-1663601916.jpeg",
       "what": "The old site's \"Gau Seva Ab Aur Bhi Asaan\" campaign"
     },
     {
       "file": "media/site/campaign/gau-seva-06.jpg",
-      "from": "https://pf-acurrent.vercel.app/uploads/campaign/1504042491-1663601916.jpeg",
+      "from": "https://raw.githubusercontent.com/askrapidresponseteam-cloud/PFAcurrent/HEAD/uploads/campaign/1504042491-1663601916.jpeg",
       "what": "The old site's \"Gau Seva Ab Aur Bhi Asaan\" campaign"
     },
     {
       "file": "media/site/campaign/gau-seva-07.jpg",
-      "from": "https://pf-acurrent.vercel.app/uploads/campaign/927403368-1663601916.jpeg",
+      "from": "https://raw.githubusercontent.com/askrapidresponseteam-cloud/PFAcurrent/HEAD/uploads/campaign/927403368-1663601916.jpeg",
       "what": "The old site's \"Gau Seva Ab Aur Bhi Asaan\" campaign"
     }
   ],
   "documents": [
     {
       "file": "media/site/campus/pfa-campus-guide.pdf",
-      "from": "https://pf-acurrent.vercel.app/front/img/PFA-Campus.pdf",
+      "from": "https://raw.githubusercontent.com/askrapidresponseteam-cloud/PFAcurrent/HEAD/front/img/PFA-Campus.pdf",
       "what": "The PFA Campus Guide, linked from the old site's PFA Campus page"
     }
   ]

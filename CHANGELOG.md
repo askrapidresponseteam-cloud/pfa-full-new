@@ -1,3 +1,23 @@
+## v1.722
+
+- **The mailbox stops "breaking for no reason".** Owner, 19 Dec 2026, with the panel saying replies could not be read while the info@ webmail and sending both worked: "why same issue. email box is fine.. it shouldnt keep breaking for no reason".
+  - Reading and sending use the same info@ password, but the site kept them as two settings (PFA_IMAP_PASS for reading, PFA_SMTP_PASS for sending). When the password was typed in at the last deploy, only the sending one changed; reading went on trying the old one, and Titan refused it.
+  - Now the deploy sets both from the one password you type, and reading tries the sending password too when its own is refused. Either way it reads with the password that works.
+  - The panel tried to log in every two minutes even after Titan refused it, hundreds of times a day, which can get a mailbox's logins blocked for a while. After 5 refusals in a row it now tries once every 30 minutes until a log-in works. "Check now" in the panel always tries straight away.
+- **One phone number or one email is one person in the People directory.** Owner, 19 Dec 2026: "hope same person is not having 2 records. like if mobile number is same of 2 names. have it as 1 person record. use the latest. same logic for email id".
+  - Before, two records with the same phone but different names (a family on one phone, or a name typed differently) stayed two lines. Now any shared phone (either number given) or email makes them one line, whatever the names, and along the chain: a phone shared with one record and that record's email shared with a third is still one person.
+  - The line shows the latest of everything: name, phone, email, address and date of birth. A later name that is only a shorter form of an earlier one ("Asha" after "Asha Rao") keeps the fuller name.
+  - Other names the same person came under show beneath the name ("Also given as ..."), other emails beneath the email, other phones beneath the phone; all are searchable. The Excel download gets "Other names" and "Other emails" columns.
+  - Birthdays, letters and donor certificates read the same list, so they follow the same rule.
+- **The sample card downloads as an 8K picture or a PDF, and its signature can be moved and sized.** Owner, 19 Dec 2026: "need option to download sample card in 8k png and pdf as well. + option to change size and pos of signature".
+  - Under the sample card in Check the cards: "Front, 8K PNG" and "Back, 8K PNG" (7680 pixels across, see-through outside the rounded corners), and "PDF, both sides": two pages the size of the card (85.6 mm across), front then back, drawn at 1200 dots to the inch. Made in the browser; nothing is sent anywhere.
+  - "Signature size and position" beside the sample: left and right, up and down and size, with the card turning to its back as it opens and following each change. Saved for every card of that kind, as the same setting on each card.
+  - On a computer the card stays in view while the setting is scrolled.
+
+## v1.721
+
+- **Nothing in the deploy names Vercel.** Owner, 18 Dec 2026, reading the deploy's output: "nothing on vercel. we are on firebase. remember." The site is deployed to Firebase only; the deploy still printed the project's old package name (pfa-website-vercel) and the old site's former Vercel address as the place unit photographs come from. Now the package is pfa-website, and the old site's photographs and pages are read, when one is ever missing, from its files on GitHub (askrapidresponseteam-cloud/PFAcurrent); all 80 unit photographs and the microsites' photographs are already kept in the project, so a deploy reads nothing from anywhere. The units list for review links each unit's old page on GitHub.
+
 ## v1.720
 
 - **Website alerts go only to karthik.dhanya11@gmail.com.** Owner, 18 Dec 2026, with three "Website alert: replies are not being picked up" emails in three minutes: "dont send this to gandhim and all. only to karthik.dhanya11@gmail.com".

@@ -3,10 +3,10 @@
 /* PFA's old site is where the unit photographs and the microsites' photographs
    were first taken from. It was peopleforanimalsindia.org, and that address
    has been this site since Oct 2026, so every fetch from it failed and a tree
-   without those files could not be completed at deploy. The old site lives on,
-   unchanged, at pf-acurrent.vercel.app (owner, 22 Oct 2026: "units you can
-   stream from https://pf-acurrent.vercel.app/units.html;
-   https://github.com/askrapidresponseteam-cloud/PFAcurrent"). */
+   without those files could not be completed at deploy. Its files are kept in
+   https://github.com/askrapidresponseteam-cloud/PFAcurrent and read from
+   there; nothing is on Vercel (owner, 18 Dec 2026: "nothing on vercel. we
+   are on firebase. remember."). */
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -15,7 +15,8 @@ const path = require('node:path');
 
 const ROOT = path.join(__dirname, '..');
 const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
-const OLD_SITE = 'https://pf-acurrent.vercel.app';
+const OLD_SITE = 'https://raw.githubusercontent.com/askrapidresponseteam-cloud/PFAcurrent/HEAD';
+const OLD_PAGES = 'https://github.com/askrapidresponseteam-cloud/PFAcurrent/blob/HEAD';
 
 test('the photographs are fetched from where the old site lives now', () => {
   const site = JSON.parse(read('data/site-photos.json'));
@@ -25,10 +26,15 @@ test('the photographs are fetched from where the old site lives now', () => {
   const units = JSON.parse(read('media/units/manifest.json'));
   assert.equal(units.length, 80);
   for (const u of units) {
-    assert.ok(u.page.startsWith(OLD_SITE + '/units/details/'), `${u.city}: ${u.page}`);
+    assert.ok(u.page.startsWith(OLD_PAGES + '/units/details/'), `${u.city}: ${u.page}`);
     if (u.source) assert.ok(u.source.startsWith(OLD_SITE + '/uploads/unit/'), `${u.city}: ${u.source}`);
   }
-  assert.match(read('scripts/fetch-unit-photos.js'), /process\.env\.PFA_OLD_SITE \|\| 'https:\/\/pf-acurrent\.vercel\.app'/);
+  assert.match(read('scripts/fetch-unit-photos.js'), /process\.env\.PFA_OLD_SITE \|\| 'https:\/\/raw\.githubusercontent\.com\/askrapidresponseteam-cloud\/PFAcurrent\/HEAD'/);
+  /* nothing the deploy reads or prints names Vercel */
+  for (const f of ['data/site-photos.json', 'media/units/manifest.json']) assert.doesNotMatch(read(f), /vercel/i, f);
+  assert.doesNotMatch(read('scripts/fetch-unit-photos.js').replace(/\/\*[\s\S]*?\*\//g, ''), /vercel/i);
+  assert.doesNotMatch(read('scripts/fetch-site-photos.js').replace(/\/\*[\s\S]*?\*\//g, ''), /vercel/i);
+  assert.equal(JSON.parse(read('package.json')).name, 'pfa-website');
 });
 
 test('nothing on the site still points at the old site\'s files on this site\'s own address', () => {

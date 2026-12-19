@@ -26,7 +26,20 @@ function setOne(name, value) {
   return r.status === 0;
 }
 
-function main(env) {
+/* One mailbox, one password (owner, 19 Dec 2026: "why same issue. email box
+   is fine"). The reading password PFA_IMAP_PASS, when it exists, overrides
+   the sending one, and was left on the old password when only the sending
+   one was set again: the mailbox kept sending while replies could not be
+   read. So setting the sending password sets the reading one with it,
+   unless the deploy names a reading password of its own. */
+function withMailboxPair(env) {
+  const out = Object.assign({}, env);
+  if (String(out.PFA_SET_PFA_SMTP_PASS || '').trim() && !String(out.PFA_SET_PFA_IMAP_PASS || '').trim()) out.PFA_SET_PFA_IMAP_PASS = out.PFA_SET_PFA_SMTP_PASS;
+  return out;
+}
+
+function main(given) {
+  const env = withMailboxPair(given);
   const wanted = Object.keys(env).filter((k) => k.startsWith('PFA_SET_')).sort();
   if (!wanted.length) return 0;
   for (const k of wanted) {
@@ -39,5 +52,5 @@ function main(env) {
   return 0;
 }
 
-module.exports = { main };
+module.exports = { main, withMailboxPair };
 if (require.main === module) process.exit(main(process.env));

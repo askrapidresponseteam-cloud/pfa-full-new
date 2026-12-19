@@ -80,7 +80,7 @@
     if (D.district && p.district !== D.district) return false;
     var words = D.q.toLowerCase().split(' ').filter(Boolean);
     if (!words.length) return true;
-    var hay = [p.name, p.mobile, p.otherMobiles.join(' '), p.email, p.address, p.district, p.state, p.pin, born(p.dob), p.records.map(function (r) { return r.id; }).join(' ')].join(' ').toLowerCase();
+    var hay = [p.name, (p.otherNames || []).join(' '), p.mobile, p.otherMobiles.join(' '), p.email, (p.otherEmails || []).join(' '), p.address, p.district, p.state, p.pin, born(p.dob), p.records.map(function (r) { return r.id; }).join(' ')].join(' ').toLowerCase();
     return words.every(function (w) { return hay.indexOf(w) !== -1; });
   }
 
@@ -103,7 +103,7 @@
     if (D.district && districts.indexOf(D.district) === -1) D.district = '';
     var rows = people.filter(matches);
     var out = [];
-    out.push('<p class="dr-line"><b>' + people.length + (people.length === 1 ? ' person' : ' people') + '</b>, each listed once: one who is a member and a volunteer is one line with both. '
+    out.push('<p class="dr-line"><b>' + people.length + (people.length === 1 ? ' person' : ' people') + '</b>, each listed once: one phone number or email is one person, shown with the latest name and details they gave, and one who is a member and a volunteer is one line with both. '
       + 'From the website’s members, colony caregivers, volunteers, interns, job applicants, donors, shop customers and unit applicants. '
       + 'The old website’s members are kept apart, in their own section.</p>');
     out.push('<div class="dr-cats" role="group" aria-label="Category"><button type="button" data-dr-cat="" aria-pressed="' + String(!D.cat) + '">Everyone <b>' + people.length + '</b></button>'
@@ -134,7 +134,9 @@
           + '<td data-place>' + esc(p.district || '-') + (p.district ? star : '') + '</td>'
           + '<td><b>' + esc(p.name || 'No name given') + '</b>'
           + (p.email ? '<span class="detail">' + esc(p.email) + '</span>' : '')
-          + (p.sharesWith.length ? '<span class="detail">Shares a phone or email with ' + esc(p.sharesWith.join(', ')) + '</span>' : '') + '</td>'
+          + ((p.otherEmails || []).length ? '<span class="detail">Also ' + esc(p.otherEmails.join(', ')) + '</span>' : '')
+          /* one person, whatever names the same phone or email came under (owner, 19 Dec 2026) */
+          + ((p.otherNames || []).length ? '<span class="detail">Also given as ' + esc(p.otherNames.join(', ')) + '</span>' : '') + '</td>'
           + '<td class="dr-addr">' + esc(p.address || '-') + '</td>'
           + '<td class="dr-tel">' + (p.mobile ? '<a href="tel:+91' + esc(p.mobile) + '">' + esc(phone(p.mobile)) + '</a>' : '-')
           + (p.otherMobiles.length ? '<span class="detail">Also ' + esc(p.otherMobiles.map(phone).join(', ')) + '</span>' : '') + '</td>'

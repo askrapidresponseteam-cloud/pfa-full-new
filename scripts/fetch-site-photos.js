@@ -5,9 +5,9 @@
    ------------------------------------------------------------------------
    data/site-photos.json names each file, where it comes from on the old
    site, and what it shows. The old site was peopleforanimalsindia.org until
-   that address became this site (Oct 2026); it lives on, unchanged, at
-   pf-acurrent.vercel.app (owner, 22 Oct 2026), built from
-   github.com/askrapidresponseteam-cloud/PFAcurrent. PFA_OLD_SITE points the
+   that address became this site (Oct 2026); its files are kept in
+   github.com/askrapidresponseteam-cloud/PFAcurrent and read from there
+   (nothing is on Vercel: owner, 18 Dec 2026). PFA_OLD_SITE points the
    fetch at another copy of it (a local one, say) without editing the list. The release zip does not
    carry them (the sandbox that builds it cannot reach that site), so
    DEPLOY.command first copies media/site/ from the live tree when it has it,
@@ -53,9 +53,11 @@ function get(url, redirectsLeft = 3) {
 
 /* Where a listed file is fetched from: as listed, or the same path on
    PFA_OLD_SITE when that is set. */
+const OLD_FILES = 'https://raw.githubusercontent.com/askrapidresponseteam-cloud/PFAcurrent/HEAD';
 function sourceOf(from) {
   const other = String(process.env.PFA_OLD_SITE || '').replace(/\/+$/, '');
   if (!other) return from;
+  if (String(from).startsWith(OLD_FILES + '/')) return other + String(from).slice(OLD_FILES.length);
   const u = new URL(from);
   return other + u.pathname + u.search;
 }

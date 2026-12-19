@@ -46,7 +46,7 @@ function rec(id, kind, day, fields, status = 'new') {
 const RECORDS = [
   rec('PFA-MEM-2026-00001', 'PFA-MEM', 1, { name: 'asha rao', mobile: '+91 98765 43210', email: 'Asha@X.in', address: '12 Car Street', city: 'Udupi', district: 'Udupi', state: 'Karnataka', pin: '576101' }),
   rec('PFA-V-2026-00004', 'PFA-V', 2, { name: 'Asha', mobile: '09876543210', email: 'asha@x.in' }, 'approved'),
-  rec('PFA-DON-2026-00009', 'PFA-DON', 3, { name: 'Ravi Rao', mobile: '9876543210', address: '12 Car Street, Udupi, 576101' }),
+  rec('PFA-DON-2026-00009', 'PFA-DON', 3, { name: 'Ravi Rao', mobile: '9876500001', address: '12 Car Street, Udupi, 576101' }),
   rec('PFA-SHP-2026-00002', 'PFA-SHP', 4, { name: 'Meera K', mobile: '9900112233', address: 'Meera K, 4/232 Ashraya, Kundapur, Udupi, Karnataka 576222' }),
   rec('PFA-CG-2026-00003', 'PFA-CG', 5, { name: 'Junk', mobile: '9000000001' }, 'spam'),
   rec('PFA-VI-2026-00006', 'PFA-VI', 6, { name: 'Meera K', mobile: '9900112233', email: 'meera@x.in', state: 'Karnataka', district: 'Udupi', address: '4/232 Ashraya', city: 'Kundapur', pincode: '576222' }, 'approved'),
@@ -86,7 +86,7 @@ function call({ token, url = '/api/admin/directory', query } = {}) {
   });
 }
 
-test('one line per person, every category on it; a family on one phone stays two people', () => {
+test('one line per person, every category on it', () => {
   const people = D.merge(RECORDS.map(([id, d]) => D.entryOf(id, d)));
   const names = people.map((p) => p.name).sort();
   assert.deepEqual(names, ['Asha Rao', 'Dr. Naveen Kumar', 'Kavya N', 'Kiran S', 'Meera K', 'Ravi Rao']);
@@ -97,17 +97,47 @@ test('one line per person, every category on it; a family on one phone stays two
   assert.deepEqual(asha.records.map((r) => r.id), ['PFA-V-2026-00004', 'PFA-MEM-2026-00001'], 'newest first');
   const ravi = people.find((p) => p.name === 'Ravi Rao');
   assert.deepEqual(ravi.categories, ['donor']);
-  assert.deepEqual(ravi.sharesWith, ['Asha Rao'], 'the same phone, another person: kept, and said');
-  assert.deepEqual(asha.sharesWith, ['Ravi Rao']);
   const meera = people.find((p) => p.name === 'Meera K');
   assert.deepEqual(meera.categories, ['intern', 'customer'], 'an accepted intern is an intern; she also bought from the shop');
   assert.equal(people.find((p) => p.name === 'Kiran S').categories[0], 'internapplicant');
   assert.ok(!names.includes('Junk'), 'spam is left out');
   assert.ok(!names.includes('A reporter'), 'a cruelty report is a case, not a person in the directory');
-  /* every number is on one line only */
+  /* every number and every email is on one line only */
   const seen = new Map();
-  for (const p of people) for (const m of [p.mobile].concat(p.otherMobiles)) if (m) seen.set(`${m}|${p.name}`, (seen.get(`${m}|${p.name}`) || 0) + 1);
+  for (const p of people) for (const m of [p.mobile].concat(p.otherMobiles, p.email, p.otherEmails)) if (m) seen.set(m, (seen.get(m) || 0) + 1);
   assert.ok([...seen.values()].every((n) => n === 1));
+});
+
+/* owner, 19 Dec 2026: "hope same person is not having 2 records. like if
+   mobile number is same of 2 names. have it as 1 person record. use the
+   latest. same logic for email id" */
+test('one phone or one email is one person, whatever the names: the latest of everything', () => {
+  const people = D.merge([
+    rec('PFA-MEM-2026-00101', 'PFA-MEM', 1, { name: 'Lakshmi Bhat', mobile: '9811111111', email: 'lb@x.in', address: '1 Temple Road', city: 'Udupi', district: 'Udupi', state: 'Karnataka', pin: '576101', dob: '1980-01-02' }),
+    rec('PFA-DON-2026-00102', 'PFA-DON', 2, { name: 'Suresh Bhat', mobile: '+91 98111 11111' }),
+    rec('PFA-V-2026-00103', 'PFA-V', 3, { name: 'S. Bhat', mobile: '9822222222', email: 'LB@x.in', address: '9 Lake View', city: 'Manipal', district: 'Udupi', state: 'Karnataka', pin: '576104', dob: '1979-03-04' }),
+    rec('PFA-J-2026-00104', 'PFA-J', 4, { name: 'Ganesh', mobile: '9833333333', email: 'other@x.in' }),
+    rec('PFA-SHP-2026-00105', 'PFA-SHP', 5, { name: 'Ganesh Pai', email: 'other@x.in' }),
+    rec('PFA-SHP-2026-00106', 'PFA-SHP', 6, { name: 'Ganesh', email: 'other@x.in' })
+  ].map(([id, d]) => D.entryOf(id, d)));
+  assert.equal(people.length, 2, 'a shared phone, then a shared email along the chain: one person each');
+  const bhat = people.find((p) => p.records.length === 3);
+  assert.equal(bhat.name, 'S. Bhat', 'the latest name');
+  assert.deepEqual(bhat.otherNames, ['Suresh Bhat', 'Lakshmi Bhat']);
+  assert.equal(bhat.mobile, '9822222222', 'the latest phone');
+  assert.deepEqual(bhat.otherMobiles, ['9811111111']);
+  assert.equal(bhat.email, 'lb@x.in');
+  assert.equal(bhat.address, '9 Lake View, Manipal 576104', 'the latest address');
+  assert.equal(bhat.dob, '1979-03-04', 'the latest date of birth');
+  assert.deepEqual(bhat.categories, ['member', 'volunteer', 'donor']);
+  assert.deepEqual(bhat.records.map((r) => r.id), ['PFA-V-2026-00103', 'PFA-DON-2026-00102', 'PFA-MEM-2026-00101']);
+  const ganesh = people.find((p) => p !== bhat);
+  assert.equal(ganesh.name, 'Ganesh Pai', 'a later shorter form of the same name keeps the fuller one');
+  assert.deepEqual(ganesh.otherNames, [], 'nothing else to show');
+  assert.equal(ganesh.mobile, '9833333333');
+  const csv = D.csvOf(people).split('\r\n');
+  assert.equal(csv[0], '\ufeffState,District,Name,Other names,Address,PIN code,Phone number,Other phones,Email,Other emails,Date of birth,Category,Records');
+  assert.match(D.csvOf([bhat]), /S\. Bhat,Suresh Bhat; Lakshmi Bhat,/);
 });
 
 test('state and district as chosen, or read from the PIN code; the address on one line', () => {
@@ -149,7 +179,7 @@ test('the route: its own module, the people and their counts, and a logged downl
   assert.equal(csv.headers['content-type'], 'text/csv; charset=utf-8');
   assert.match(csv.headers['content-disposition'], /attachment; filename="PFA-people-directory-\d{4}-\d{2}-\d{2}\.csv"/);
   const lines = csv.raw.replace(/^\ufeff/, '').trim().split('\r\n');
-  assert.equal(lines[0], 'State,District,Name,Address,PIN code,Phone number,Other phones,Email,Date of birth,Category,Records', 'in the owner\'s order, with the date of birth (11 Nov 2026)');
+  assert.equal(lines[0], 'State,District,Name,Other names,Address,PIN code,Phone number,Other phones,Email,Other emails,Date of birth,Category,Records', 'in the owner\'s order, with the date of birth (11 Nov 2026)');
   assert.equal(lines.length, 2, 'only what was filtered');
   assert.match(lines[1], /^Karnataka,Udupi,Asha Rao,/);
   assert.match(lines[1], /"Member, Volunteer"/);
