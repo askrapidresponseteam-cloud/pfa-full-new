@@ -1,3 +1,16 @@
+## v1.733
+
+- **Why reading breaks and sending doesn't: the site was knocking on the mailbox far too often.** Owner, 20 Dec 2026: "all was ok till 16 dec. something broke after that.. it is not that the emails dont go at all. it is something weird." Sending goes to GoDaddy's sending server (smtpout.secureserver.net) and has worked throughout; only the reading server (imap.secureserver.net) stops answering. From 16 Dec the reading offered an old password every two minutes for two days, over a thousand refused logins, and GoDaddy's guard started dropping the site's connections. What kept it coming back since:
+  - Every email the site sent opened its own login to put its copy in Sent, none waiting for the last. A batch like the internship reminders was dozens of logins in the same moment.
+  - Once the server went quiet, every new email knocked again on all 4 addresses and the second port, and the Sent step knocked on every two-minute run even while the reading was meant to be waiting. The guard never got the quiet it needs to lift the block.
+- Now (lib/sent-copy.js, lib/routes/inbound-mail.js, lib/inbound-mail.js, lib/imap-open.js):
+  - Sending makes no mailbox login. Each copy is kept in the database and the reading of replies puts every waiting copy into Sent in one login, within about two minutes. PFA_SENT_COPY_NOW=on brings the old way back.
+  - The Sent copies go only after a reading that got in; while the server is silent nothing extra knocks.
+  - While the server is silent, a scheduled try is one connection to one address on port 993 (a different address each time), not 5. After 3 silent tries it asks every 10 minutes, after about an hour every 30. Check now still tries everything at once.
+  - Normal days: one login every two minutes, plus at most one for the Sent copies, instead of one per email on top.
+- Together with v1.732 (PFA's own fixed address), what GoDaddy sees from PFA is one address, logging in gently.
+- Tests: test/sent-copy.test.js (twenty emails, no login while sending, one login into Sent), test/mail-reach.test.js (one quiet try, rotating, 30-minute wait).
+
 ## v1.732
 
 - **Mail gets PFA's own fixed address: the cause of "GoDaddy is not answering", fixed at its root.** Owner, 20 Dec 2026: "why the fuck is this problem not getting fixed for once". Every banner since 16 Dec named an address in 34.96.x. That is not a Mumbai or a US address: it is the pool Google's functions share with every other Google customer, and GoDaddy blocks and unblocks that pool on its own. Moving the mail to the US (v1.728, v1.729) kept the same pool, which is why it worked for an evening and broke again. Google's own advice for a reputation-sensitive endpoint is a dedicated address.

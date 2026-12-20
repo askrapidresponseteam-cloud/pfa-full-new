@@ -16,7 +16,7 @@ const { memoryFirestore } = require('./_memory-firestore');
 const firebase = require('../lib/firebase');
 const SENT = require('../lib/sent-copy');
 
-const ENV = ['PFA_SMTP_USER', 'PFA_SMTP_PASS', 'PFA_SENT_COPY', 'PFA_IMAP_USER', 'PFA_IMAP_PASS'];
+const ENV = ['PFA_SMTP_USER', 'PFA_SMTP_PASS', 'PFA_SENT_COPY', 'PFA_IMAP_USER', 'PFA_IMAP_PASS', 'PFA_SENT_COPY_NOW'];
 const saved = {};
 let db;
 let box;
@@ -47,7 +47,9 @@ function mailbox(options) {
 test.beforeEach(() => {
   for (const k of ENV) saved[k] = process.env[k];
   for (const k of ENV) delete process.env[k];
-  Object.assign(process.env, { PFA_SMTP_USER: 'info@peopleforanimalsindia.org', PFA_SMTP_PASS: 'test-password' });
+  /* the at-once attempt these were written for; the default since 20 Dec
+     2026 (no login while sending) is held in test/sent-copy.test.js */
+  Object.assign(process.env, { PFA_SMTP_USER: 'info@peopleforanimalsindia.org', PFA_SMTP_PASS: 'test-password', PFA_SENT_COPY_NOW: 'on' });
 });
 
 test.afterEach(async () => {

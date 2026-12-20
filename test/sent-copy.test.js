@@ -41,7 +41,11 @@ function mailbox(options = {}) {
 }
 
 test.beforeEach(() => {
-  for (const k of ['PFA_SMTP_USER', 'PFA_SMTP_PASS', 'PFA_SENT_COPY', 'PFA_MAIL_API_KEY']) SAVED[k] = process.env[k];
+  for (const k of ['PFA_SMTP_USER', 'PFA_SMTP_PASS', 'PFA_SENT_COPY', 'PFA_MAIL_API_KEY', 'PFA_SENT_COPY_NOW']) SAVED[k] = process.env[k];
+  /* the at-once path, which these tests were written for; the default since
+     20 Dec 2026 (kept, then put in Sent by the reading) is held in
+     test/mail-gentle.test.js */
+  process.env.PFA_SENT_COPY_NOW = 'on';
   process.env.PFA_SMTP_USER = 'info@peopleforanimalsindia.org';
   process.env.PFA_SMTP_PASS = 'test-password';
   delete process.env.PFA_SENT_COPY;
@@ -213,4 +217,28 @@ test('on Vercel the function is kept alive until the copy is in Sent', async () 
     assert.equal(await held[0], true, 'and it finished with the copy in Sent');
     assert.equal(box.sent.length, 1);
   } finally { delete globalThis[key]; }
+});
+
+/* 20 Dec 2026 ("something broke after 16 Dec ... it is something weird"):
+   each email opened its own login to the mailbox for its Sent copy, a
+   batch all at once, and while GoDaddy dropped connections every email
+   knocked again. Now an email makes no login at all: its copy is kept and
+   the reading of replies puts every waiting copy into Sent in one login. */
+test('by default sending makes no mailbox login: twenty emails are kept, then go into Sent in one login', async () => {
+  delete process.env.PFA_SENT_COPY_NOW;
+  for (let i = 0; i < 20; i += 1) await send();
+  await SENT.settle(2000);
+  assert.equal(smtp.length, 20, 'all twenty went');
+  assert.equal(box.sessions, 0, 'not one login to the mailbox while sending');
+  assert.equal(pending().length, 20, 'every copy kept for the reading');
+  const out = await SENT.flush(db, { settleAfterMs: 0 });
+  assert.equal(out.saved, 20);
+  assert.equal(box.sessions, 1, 'all twenty in one login');
+  assert.equal(box.sent.length, 20);
+  assert.deepEqual(pending(), []);
+});
+
+test('the Sent copies wait while the mailbox is silent: only a reading that got in opens it for them', () => {
+  const route = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'lib', 'routes', 'inbound-mail.js'), 'utf8');
+  assert.match(route, /if \(!summary\.error && summary\.waiting !== true\) \{\s+try \{ summary\.sentCopies = await SENT\.flush\(db/);
 });

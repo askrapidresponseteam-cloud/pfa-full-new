@@ -414,3 +414,34 @@ test('the wait after a silent server belongs to the place that was silenced: the
     for (const [k, v] of [['PFA_MAIL_GATE_HERE', was.h], ['PFA_MAIL_GATE_REGION', was.r]]) { if (v === undefined) delete process.env[k]; else process.env[k] = v; }
   }
 });
+
+test('while the server is silent a scheduled try is one connection, a different address each time; after an hour, every 30 minutes', async () => {
+  const db = memoryFirestore();
+  const tried = [];
+  let clock = Date.parse('2026-12-20T05:51:00Z');
+  const now = () => clock;
+  INBOUND._setClient((options) => mailbox([A, B, C], tried)(options));
+  const run = (extra) => INBOUND.check(db, Object.assign({ now }, extra));
+  await run();
+  assert.ok(tried.length >= 3, 'the first failure tries every address');
+  const tries = [];
+  for (let i = 2; i <= INBOUND.UNREACHABLE_LONG_AFTER; i += 1) {
+    clock += INBOUND.silentEveryMs(i - 1) + 1000;
+    const before = tried.length;
+    const out = await run();
+    assert.equal(out.waiting, undefined);
+    assert.equal(tried.length - before, 1, `try ${i}: one connection, not one per address and port`);
+    tries.push(tried[tried.length - 1]);
+  }
+  assert.ok(new Set(tries).size === 3, 'the quiet tries go round all three addresses');
+  assert.ok(tries.every((t) => t.endsWith(':993')), 'on the usual port only');
+  clock += 11 * 60000;
+  assert.equal((await run()).waiting, true, 'after about an hour of silence, ten minutes is no longer enough');
+  clock += 20 * 60000;
+  const before = tried.length;
+  await run();
+  assert.equal(tried.length - before, 1, 'thirty minutes on, one quiet try');
+  const pressed = tried.length;
+  await run({ force: true });
+  assert.ok(tried.length - pressed >= 3, 'Check now still tries every address');
+});
