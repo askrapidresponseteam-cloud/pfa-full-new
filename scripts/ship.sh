@@ -472,6 +472,7 @@ deploy_firebase() {
   node scripts/build-firebase.js \
     && node scripts/rrt-referral-key.js \
     && node scripts/firebase-secrets.js \
+    && node scripts/mail-network.js \
     && npm --prefix functions install --no-audit --no-fund --silent \
     && npx --yes firebase-tools deploy --only functions,hosting${PANEL_ONLY} --project "$PROJECT" 2>&1 | tee "$FB_LOG"
   return "${PIPESTATUS[0]}"
@@ -494,7 +495,7 @@ until deploy_firebase; do
   if [ "$FB_TRY" -ge 3 ]; then
     rm -f "$FB_LOG"
     fail "Deploying the admin panel to Firebase failed three times. The website itself is pushed; only the panel at pfa-new-website.web.app is behind.
-  Run this in a few minutes:  cd $LIVE && node scripts/build-firebase.js && node scripts/firebase-secrets.js && npm --prefix functions install --no-audit --no-fund && npx firebase-tools deploy --only functions,hosting --project $PROJECT"
+  Run this in a few minutes:  cd $LIVE && node scripts/build-firebase.js && node scripts/firebase-secrets.js && node scripts/mail-network.js && npm --prefix functions install --no-audit --no-fund && npx firebase-tools deploy --only functions,hosting --project $PROJECT"
   fi
   echo "  the Firebase deploy did not finish (try $FB_TRY of 3)"
   fb_pause

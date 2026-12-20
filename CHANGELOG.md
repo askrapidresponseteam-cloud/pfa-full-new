@@ -1,3 +1,13 @@
+## v1.732
+
+- **Mail gets PFA's own fixed address: the cause of "GoDaddy is not answering", fixed at its root.** Owner, 20 Dec 2026: "why the fuck is this problem not getting fixed for once". Every banner since 16 Dec named an address in 34.96.x. That is not a Mumbai or a US address: it is the pool Google's functions share with every other Google customer, and GoDaddy blocks and unblocks that pool on its own. Moving the mail to the US (v1.728, v1.729) kept the same pool, which is why it worked for an evening and broke again. Google's own advice for a reputation-sensitive endpoint is a dedicated address.
+  - The two mail functions (mailgate, inboundMailCheckUS) now send all their traffic into PFA's own network, pfa-mail, in us-central1, whose Cloud NAT gives them one reserved address that nobody else uses. NAT is network address translation: it makes outgoing connections leave from that one address. The rest of the website is untouched.
+  - scripts/mail-fixed-address.sh makes the network once (installing the gcloud command line and asking for a Google sign-in if needed); running it again changes nothing. Google bills the reserved address and the gateway by the hour, about 5 US dollars a month for PFA's mail.
+  - Every deploy checks the network is there (scripts/mail-network.js) and only then moves the two functions onto it, so a deploy never points a function at a network that does not exist. Without it, mail goes out as before.
+  - The panel's mail line names the address the site called from, so it will show PFA's own address once this is on.
+  - firebase-functions 6 to 7: the first version with the direct network setting.
+- test/mail-fixed-address.test.js holds it.
+
 ## v1.731
 
 - **Rapid Response on every acknowledgement.** Owner, 20 Dec 2026: "let this RRT thing go out in emails when people write to people for animals". The letter that tells someone their report, question, application or request has reached PFA now ends, under "One more thing", with a band in a calm blue: "4 crore Indians love animals. Now they can find each other."

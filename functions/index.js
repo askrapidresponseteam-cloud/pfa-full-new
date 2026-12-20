@@ -52,6 +52,20 @@ const REGION = 'asia-south1';   // Mumbai, beside the Firestore database
    there sends mail from Mumbai directly, as before. */
 const MAIL_REGION = String(process.env.PFA_MAIL_GATE_REGION || '').trim() || 'us-central1';
 process.env.PFA_MAIL_GATE_REGION = MAIL_REGION;
+/* PFA's own fixed address for mail (20 Dec 2026). The cause of every
+   "GoDaddy is not answering" since 16 Dec: Google's functions call out from
+   a pool of addresses shared with every other customer (34.96.x), and
+   GoDaddy blocks and unblocks that pool on its own; moving the mail to the
+   US kept the same pool. Google's own advice for a reputation-sensitive
+   endpoint is a dedicated address: the two mail functions send all their
+   traffic into PFA's own network (pfa-mail), whose Cloud NAT gives it one
+   reserved address that nobody else uses. scripts/mail-fixed-address.sh
+   makes that network once; every deploy (scripts/mail-network.js) writes
+   PFA_MAIL_STATIC=on into functions/.env only when it is really there, so
+   a deploy never points a function at a network that does not exist. */
+const MAIL_NET = /^on$/i.test(String(process.env.PFA_MAIL_STATIC || '').trim())
+  ? { networkInterface: { network: 'pfa-mail', subnetwork: 'pfa-mail-us' }, vpcEgress: 'ALL_TRAFFIC' }
+  : {};
 /* the two functions that run in MAIL_REGION connect to GoDaddy themselves */
 if (['mailgate', 'inboundmailcheckus'].includes(String(process.env.K_SERVICE || '').toLowerCase())) process.env.PFA_MAIL_GATE_HERE = '1';
 
@@ -83,7 +97,7 @@ exports.api = onRequest(
    file forty replies with their photographs, so it has the two minutes the
    scheduled reading had. */
 exports.mailgate = onRequest(
-  { region: MAIL_REGION, memory: '512MiB', timeoutSeconds: 120, invoker: 'public', secrets: SECRETS },
+  Object.assign({ region: MAIL_REGION, memory: '512MiB', timeoutSeconds: 120, invoker: 'public', secrets: SECRETS }, MAIL_NET),
   async (request, response) => {
     process.env.PFA_MAIL_GATE_HERE = '1';
     /* nothing else of the API is served from here */
@@ -247,7 +261,8 @@ exports.inboundMailCheck = onSchedule(
    saves the Sent copies and keeps the watch. One reading at a time is kept
    by the same lease, so this and a Check now from the panel never overlap. */
 exports.inboundMailCheckUS = onSchedule(
-  { region: MAIL_REGION, schedule: 'every 2 minutes', timeZone: 'Asia/Kolkata', memory: '512MiB', cpu: 'gcf_gen1', timeoutSeconds: 180, secrets: SECRETS },
+  /* a whole CPU when on PFA's own network: the network needs the second-generation environment */
+  Object.assign({ region: MAIL_REGION, schedule: 'every 2 minutes', timeZone: 'Asia/Kolkata', memory: '512MiB', cpu: MAIL_NET.networkInterface ? 1 : 'gcf_gen1', timeoutSeconds: 180, secrets: SECRETS }, MAIL_NET),
   async () => {
     process.env.PFA_MAIL_GATE_HERE = '1';
     if (/^off$/i.test(String(process.env.PFA_MAIL_GATE || '').trim())) return;
