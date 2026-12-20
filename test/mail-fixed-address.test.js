@@ -72,7 +72,7 @@ test('the deploy writes the switch into functions/.env and keeps every other lin
 
 test('the deploy runs the check before Firebase deploys, and the setup script makes what the functions use', () => {
   const ship = fs.readFileSync(path.join(ROOT, 'scripts', 'ship.sh'), 'utf8');
-  assert.match(ship, /node scripts\/firebase-secrets\.js \\\n\s+&& node scripts\/mail-network\.js \\\n\s+&& npm --prefix functions install/);
+  assert.match(ship, /node scripts\/firebase-secrets\.js \\\n\s+&& PFA_PROJECT="\$PROJECT" node scripts\/mail-network\.js \\\n\s+&& npm --prefix functions install/);
   const setup = fs.readFileSync(path.join(ROOT, 'scripts', 'mail-fixed-address.sh'), 'utf8');
   for (const name of ['networks create pfa-mail', 'subnets create pfa-mail-us', 'addresses create pfa-mail-ip', 'routers create pfa-mail-router', 'nats create pfa-mail-nat']) assert.ok(setup.includes(name), name);
   assert.match(setup, /--nat-external-ip-pool=pfa-mail-ip/, 'the NAT uses the reserved address, not one of Google\u2019s');

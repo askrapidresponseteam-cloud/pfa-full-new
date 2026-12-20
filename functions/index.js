@@ -238,7 +238,7 @@ exports.inboundMailCheck = onSchedule(
     /* 19 Dec 2026: with the mail gate on, the reading belongs to
        inboundMailCheckUS below, which calls GoDaddy from MAIL_REGION. This
        one stays deployed and reads only when the gate is switched off. */
-    if (require('./lib/mail-gate.js').remote()) { console.log('inbound mail check: read from', MAIL_REGION); return; }
+    if (MAIL_NET.networkInterface || require('./lib/mail-gate.js').remote()) { console.log('inbound mail check: read from', MAIL_REGION); return; }
     const route = require('./lib/routes/inbound-mail.js');
     const token = String(process.env.CRON_SECRET || process.env.PFA_ADMIN_TOKEN || '');
     const request = {

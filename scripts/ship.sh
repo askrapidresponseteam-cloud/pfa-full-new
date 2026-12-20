@@ -472,7 +472,7 @@ deploy_firebase() {
   node scripts/build-firebase.js \
     && node scripts/rrt-referral-key.js \
     && node scripts/firebase-secrets.js \
-    && node scripts/mail-network.js \
+    && PFA_PROJECT="$PROJECT" node scripts/mail-network.js \
     && npm --prefix functions install --no-audit --no-fund --silent \
     && npx --yes firebase-tools deploy --only functions,hosting${PANEL_ONLY} --project "$PROJECT" 2>&1 | tee "$FB_LOG"
   return "${PIPESTATUS[0]}"
@@ -502,6 +502,9 @@ until deploy_firebase; do
   FB_TRY=$((FB_TRY + 1))
 done
 rm -f "$FB_LOG"
+
+step "Verifying live mail egress"
+PFA_PROJECT="$PROJECT" node scripts/mail-network.js --verify-deployed || fail "Firebase deployed, but live mail routing could not be verified. Run node scripts/mail-network.js --diagnose. Do not repeatedly redeploy."
 
 step "Locking the file store (Storage rules)"
 # storage.rules refuses every browser read and write on the bucket that keeps

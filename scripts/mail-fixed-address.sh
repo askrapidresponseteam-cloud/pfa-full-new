@@ -61,4 +61,6 @@ fi
 IP="$("${G[@]}" compute addresses describe pfa-mail-ip --region "$REGION" --format='value(address)' 2>/dev/null)"
 say ""
 say "PFA's fixed mail address: ${IP:-unknown}"
-say "The next deploy moves the two mail functions onto it. The panel's mail line will name this address."
+say "Verifying the complete network before allowing deployment..."
+node "$(dirname "$0")/mail-network.js" || exit 1
+say "The next deploy moves the two mail functions onto it. Verify after deployment with node scripts/mail-network.js --diagnose."

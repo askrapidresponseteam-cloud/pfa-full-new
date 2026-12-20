@@ -14,7 +14,9 @@ const path = require('node:path');
 const { execFileSync } = require('node:child_process');
 
 const ship = fs.readFileSync(path.join(__dirname, '..', 'scripts', 'ship.sh'), 'utf8');
-const block = ship.slice(ship.indexOf('fb_pause() {'), ship.indexOf('rm -f "$FB_LOG"\n\nstep "Locking the file store'));
+/* up to the end of the retry loop only: the step after it (Verifying live
+   mail egress, 20 Dec 2026) asks Google Cloud for real and is not run here */
+const block = ship.slice(ship.indexOf('fb_pause() {'), ship.indexOf('rm -f "$FB_LOG"\n\nstep "Verifying live mail egress"'));
 
 function run(refusals, answer) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'fbtry-'));

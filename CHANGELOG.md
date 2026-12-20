@@ -1,3 +1,14 @@
+## v1.735
+
+- **Emails go out even when GoDaddy's servers don't answer.** Owner, 20 Dec 2026: "send them should send - use the best service/ functions to ensure they are sent". With an email service key set (PFA_MAIL_API_KEY, Resend), every email is sent first over HTTPS from info@peopleforanimalsindia.org, which GoDaddy's mail servers cannot drop. GoDaddy's SMTP (the mail-sending protocol) takes over for any email the service refuses, is over its daily allowance for (100 a day on the free plan, then GoDaddy until it resets), or is down for. An email the service may already have taken is never sent a second way; acknowledgements and receipts carry the service's send-once key. Every email still gets its copy in info@'s Sent folder, and replies still come to info@. PFA_MAIL_ROUTE=smtp puts GoDaddy first again; with no key, nothing changes. The panel's Email box says which way mail goes. test/mail-service-first.test.js.
+- The Rapid Response band is on every acknowledgement to the person who wrote in ("Your report is in" and the rest), checked in the live Sent folder (PFA-CR-2026-00223). The copy to PFA's own inbox never carried it.
+- **Mail reliability hotfix, on top of v1.734** (the owner's base, 20 Dec 2026). Three tests brought in line: the deploy's retry test no longer runs the live mail check (it asked Google Cloud for real), the Mumbai reading is quiet while the fixed address is on, and this heading.
+
+- The incident began on 16 December and has recurred across multiple mail fixes. This patch does not assume the provider has blocked an IP or claim that changing regions resolves it. It verifies the reserved IP, VPC, subnet, Cloud NAT address pool and routing of both running mail services and stops deployment rather than silently downgrading on a failed Google Cloud lookup.
+- Both the normal npm deploy and ship script run this preflight, and verify the active revisions after deployment. The live IMAP error distinguishes an authentication refusal from a connection timeout and reports a reserved-vs-observed egress mismatch.
+- Manual recovery attempts during a silent-server outage use one probe rather than a burst of addresses; repeated clicks within two minutes of a failed attempt wait. If the Firestore lease cannot be acquired, no mailbox connection is opened. A fixed-egress deployment does not fall back to Mumbai for inbound IMAP when the gate is down.
+- Read-only investigation and recovery procedure: MAIL-INCIDENT-2026-12-16.md.
+
 ## v1.734
 
 - **Online vet consultation: the form is the site's own, and every unhappy path is handled.** Owner, 20 Dec 2026: "the font of /online-vet should match the rest of the site. and can we actually manage to not give name and number to conbun. just 1 consult id? ... manage edge case, unhappy paths etc like swiggy".

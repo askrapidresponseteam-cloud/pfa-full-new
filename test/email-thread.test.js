@@ -989,7 +989,7 @@ test('a refused reading password is not the end: the sending password, proven by
     process.env.PFA_IMAP_PASS = 'old-password';
     const calls = [];
     await assert.rejects(IMAP.open((options) => ({ async connect() { calls.push(`${options.host}:${options.port}`); throw Object.assign(new Error('Failed to establish connection in required time'), { code: 'ETIMEDOUT' }); }, async logout() {} })), (e) => {
-      assert.match(e.message, /is not answering the website's server\. The password is not the problem/);
+      assert.match(e.message, /is not answering the website's server\. No authentication response was received/);
       return e.authentication === false;
     });
     assert.deepEqual(calls, ['imap.secureserver.net:993', 'imap.secureserver.net:143']);

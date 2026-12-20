@@ -169,7 +169,7 @@ test('every two minutes for replies, the watch every ten, the same two scheduled
      the gate on, Mumbai's own reading returns at once. No fourth. */
   assert.equal((fn.match(/onSchedule\(/g) || []).length, 3);
   assert.match(fn, /exports\.inboundMailCheckUS = onSchedule\([\s\S]{0,200}?\{ region: MAIL_REGION, schedule: 'every 2 minutes'/);
-  assert.match(fn, /if \(require\('\.\/lib\/mail-gate\.js'\)\.remote\(\)\) \{[^}]*return; \}/, 'Mumbai does not read as well while the gate is on');
+  assert.match(fn, /if \((MAIL_NET\.networkInterface \|\| )?require\('\.\/lib\/mail-gate\.js'\)\.remote\(\)\) \{[^}]*return; \}/, 'Mumbai does not read as well while the gate is on (or the fixed address is)');
   const route = fs.readFileSync(path.join(ROOT, 'lib', 'routes', 'inbound-mail.js'), 'utf8');
   assert.match(route, /summary\.watch = await \(deps\.watch \|\| WATCH\.watch\)\(db\);/, 'and after every reading');
 });

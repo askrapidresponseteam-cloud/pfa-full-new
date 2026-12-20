@@ -105,8 +105,8 @@ test('when no address answers, the message names each one, how long it waited, a
   await assert.rejects(IMAP.open(mailbox([A, B, C], tried), { budgetMs: 60000 }), (error) => {
     assert.equal(error.code, 'IMAP_UNREACHABLE');
     assert.equal(error.authentication, false);
-    assert.match(error.message, /^GoDaddy's mail server is not answering the website's server \(all 3 of its addresses were tried, each by itself\)\. The password is not the problem/);
-    assert.match(error.message, /The site was calling from 203\.0\.113\.9\./);
+    assert.match(error.message, /^GoDaddy's mail server is not answering the website's server \(all 3 of its addresses were tried, each by itself\)\. No authentication response was received/);
+    assert.match(error.message, /DNS egress probe observed 203\.0\.113\.9\./);
     for (const a of [A, B, C]) assert.match(error.message, new RegExp(`imap\\.secureserver\\.net at ${a.replace(/\./g, '\\.')}:993: Failed to establish connection in required time \\(after \\d+ s\\)`));
     assert.doesNotMatch(error.message, /[\u2013\u2014]/);
     return true;
@@ -171,7 +171,7 @@ test('the reading keeps the address and password that worked, and uses them firs
   assert.deepEqual(tried, [`${B}:993`]);
 });
 
-test('a server that stays silent is asked every ten minutes, not every two; "Check now" always asks; one answer ends it', async () => {
+test('a server that stays silent is asked every ten minutes, not every two; "Check now" can request a bounded probe; one answer ends it', async () => {
   const db = memoryFirestore();
   const tried = [];
   let clock = Date.parse('2026-12-19T11:00:00Z');
@@ -191,7 +191,7 @@ test('a server that stays silent is asked every ten minutes, not every two; "Che
   assert.equal(tried.length, asked);
   assert.match(held.error, /not answering/, 'the panel still shows the problem meanwhile');
   const pressed = await run({ force: true });
-  assert.ok(tried.length > asked, 'a person pressing Check now always asks');
+  assert.equal(tried.length - asked, 1, 'a person pressing Check now can request a bounded probe');
   assert.match(pressed.error, /not answering/);
   clock += INBOUND.UNREACHABLE_EVERY_MINUTES * 60000;
   dead = [A];
@@ -442,6 +442,10 @@ test('while the server is silent a scheduled try is one connection, a different 
   await run();
   assert.equal(tried.length - before, 1, 'thirty minutes on, one quiet try');
   const pressed = tried.length;
+  const held = await run({ force: true });
+  assert.equal(held.waiting, true, 'repeated clicks do not start another connection');
+  assert.equal(tried.length, pressed);
+  clock += 2 * 60000;
   await run({ force: true });
-  assert.ok(tried.length - pressed >= 3, 'Check now still tries every address');
+  assert.equal(tried.length - pressed, 1, 'manual recovery checks use one probe');
 });
