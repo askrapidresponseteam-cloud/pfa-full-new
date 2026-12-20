@@ -119,28 +119,48 @@ test('the partner id never changes, and a second partner needs no code', async (
   assert.equal((await CAT.listServices(w.db, 'petcare')).length, 1);
 });
 
-test('sandbox: only a preview link shows the service, and what it makes is a trial', async () => {
+test('the panel\u2019s two switches decide: on means on the website, and a visitor never meets the mock partner', async () => {
+  /* 20 Dec 2026 (owner): "online consult button and the whole booking flow
+     should appear on the pfa site right, when it is enabled on admin side" */
   const w = await world({ sandboxOpen: true });
-  assert.equal((await w.api('GET', '/api/v1/partners/services?page=online-vet')).json.services.length, 0, 'active, but sandbox: not for visitors');
+  assert.equal((await CAT.getIntegration(w.db, 'conbun')).sandbox, true, 'the partner is still in test mode');
+  const list = await w.api('GET', '/api/v1/partners/services?page=online-vet');
+  assert.equal(list.json.services.length, 1, 'partner on and service on: it is on the website');
+  assert.equal(list.json.services[0].preview, false);
+  assert.deepEqual((await CAT.hidden(w.db, NOW)).pages, [], 'with its page and menu entry');
+  const real = await w.api('POST', '/api/v1/referrals', { partnerId: 'conbun', serviceId: 'online-vet', visitorId: 'visitor-real-0001' });
+  assert.equal(real.json.sandbox, false);
+  const b = await w.api('POST', '/api/v1/bookings', Object.assign({ referralId: real.json.referralId }, visitor));
+  assert.equal(b.statusCode, 200);
+  assert.equal(b.json.booking.sandbox, false, 'a visitor\u2019s booking is real');
+  assert.match(b.json.next.handover.url, /^https:\/\/conbun\.com\/\?pfa_ref=PFA-R-/, 'and goes to the partner itself, never to the mock');
+  assert.notEqual((await w.api('POST', `/api/v1/bookings/${b.json.booking.bookingId}/sandbox`, { key: b.json.key, step: 'pay' })).statusCode, 200, 'nobody can fake its payment');
+  /* switched off: gone at once */
+  await CAT.setServiceActive(w.db, 'conbun', 'online-vet', false, NOW);
+  assert.equal((await w.api('GET', '/api/v1/partners/services?page=online-vet')).json.services.length, 0);
+  await CAT.setServiceActive(w.db, 'conbun', 'online-vet', true, NOW);
+  await CAT.setPartnerStatus(w.db, 'conbun', 'suspended', '', NOW);
+  assert.equal((await w.api('GET', '/api/v1/partners/services?page=online-vet')).json.services.length, 0);
+});
+
+test('a preview link runs the whole journey against the mock partner, and nothing it makes is counted', async () => {
+  const w = await world({ live: true });
   const key = PREVIEW.make('conbun', NOW);
   const list = await w.api('GET', `/api/v1/partners/services?page=online-vet&preview=${key}`);
-  assert.equal(list.json.services.length, 1);
   assert.equal(list.json.services[0].preview, true);
-  assert.equal((await w.api('GET', '/api/v1/partners/services?page=online-vet&preview=' + 'x'.repeat(32))).json.services.length, 0, 'a made-up key opens nothing');
-  assert.equal((await w.api('POST', '/api/v1/referrals', { partnerId: 'conbun', serviceId: 'online-vet' })).statusCode, 409);
+  assert.equal((await w.api('GET', '/api/v1/partners/services?page=online-vet&preview=' + 'x'.repeat(32))).json.services[0].preview, false, 'a made-up key is a normal visit');
   const r = await w.api('POST', '/api/v1/referrals', { partnerId: 'conbun', serviceId: 'online-vet', preview: key, visitorId: 'visitor-trial-0001' });
   assert.equal(r.json.sandbox, true);
   const b = await w.api('POST', '/api/v1/bookings', Object.assign({ referralId: r.json.referralId }, visitor));
   assert.equal(b.json.booking.sandbox, true);
-  const id = b.json.booking.bookingId;
-  const paid = await w.api('POST', `/api/v1/bookings/${id}/sandbox`, { key: b.json.key, step: 'pay' });
-  assert.equal(paid.json.booking.payment.status, 'paid');
+  const paid = await w.api('POST', `/api/v1/bookings/${b.json.booking.bookingId}/sandbox`, { key: b.json.key, step: 'pay' });
+  assert.equal(paid.json.booking.payment.status, 'paid', 'the in-page payment and consultation can be walked through');
   const real = await INSIGHT.summary(w.db, { from: '2026-12-01', to: '2026-12-31' }, { now: NOW });
   assert.equal(real.now.referrals, 0, 'a trial is in no real number');
   assert.equal(real.now.paid, 0);
   const trial = await INSIGHT.summary(w.db, { from: '2026-12-01', to: '2026-12-31', sandbox: true }, { now: NOW });
   assert.equal(trial.now.referrals, 1);
-  assert.equal(trial.sandbox, true, 'and the trial view says it is one');
+  assert.equal(trial.sandbox, true);
 });
 
 test('a live booking cannot use the sandbox steps', async () => {
@@ -401,8 +421,7 @@ test('the panel: every change is in the audit log, viewers cannot change, financ
   const on = await manager('POST', '/api/admin/channel-partners', { action: 'status', partnerId: 'conbun', status: 'active', reason: 'agreement signed' });
   assert.equal(on.statusCode, 200);
   const row = on.json.partners[0].services[0];
-  assert.equal(row.open, false, 'still closed');
-  assert.match(row.why.join(' '), /sandbox/, 'and the panel says why');
+  assert.equal(row.open, true, 'both switches on: on the website');
   const status = log.find((e) => e.action === 'partner-status');
   assert.equal(status.by, 'pm@pfa.test');
   assert.match(status.detail, /draft to active/);

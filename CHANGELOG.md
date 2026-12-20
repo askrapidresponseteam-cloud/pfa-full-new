@@ -1,3 +1,19 @@
+## v1.731
+
+- **Rapid Response on every acknowledgement.** Owner, 20 Dec 2026: "let this RRT thing go out in emails when people write to people for animals". The letter that tells someone their report, question, application or request has reached PFA now ends, under "One more thing", with a band in a calm blue: "4 crore Indians love animals. Now they can find each other."
+  - The hook is what the reader gets, never what they must give (owner: "the hook has to always be what one will get not give"): ask your district for the vet locals trust, a foster for a week, a lift to the clinic, backup when a feeder is harassed, pet boarding nearby. Worded as what one can ask for, not a promise.
+  - Two store buttons of one size, Google Play and App Store, straight to the app's pages, and one share button, "Send the link on WhatsApp", with a ready message and rapid-response.in, under "Bring one person."
+  - It comes after the letter, so the reference, the 112 line and Track your report stay first. The plain-text copy carries it too. Pictures come from the site (img/mail); a mail app that hides pictures still shows every word and every link.
+  - Says, as the founder page does, that Rapid Response is an independent community initiative by RapidResponse Labs. Alerts and staff emails do not carry it.
+- **Website alerts no longer say "Your working again since".** The large line of a letter is said as the reader's own ("Your reference"); an alert's large line now keeps its own words: "Working again since", "Problem".
+  - Owner, 20 Dec 2026: "use sos for things that cant wait ... always say what you will be able to help with and what you request from others in the note". The band says SOS is for what can't wait (a dog hit by a vehicle and bleeding, a feeder being attacked right now), and that every note should say what you can do yourself and what you need from others.
+- **Channel Partners: the panel's switches alone decide.** Owner, 20 Dec 2026: "online consult button and the whole booking flow should appear on the pfa site right, when it is enabled on admin side". The partner on and the service on now means it is on the website, with its page, menu entry and cards. Two hidden conditions that kept it off are gone: the "partner has confirmed the details" tick, and sandbox.
+  - A visitor's journey never runs against the mock partner. With Conbun giving nothing yet (tracked redirect), a visitor gives the animal's details on PFA's page and continues to Conbun's own site with PFA's reference; payment and the consultation happen there. The in-page payment and video come with Conbun's API.
+  - "Preview the journey" on each partner card opens the whole in-page flow (payment, video, prescription) against the mock partner, for PFA and the partner to see. Nothing it makes is counted.
+  - Sandbox is now "Partner test mode" in the panel: it only keeps the partner's own test events apart. It hides nothing from visitors.
+- **The chat offers the vet consultation while it is on.** "vet consult", "online vet", "talk to a vet online" and the like answer with the service, its fee and a "Consult a vet now" button, read live from the panel's switches; once it is off, the chat no longer offers it.
+- test/rrt-in-acknowledgements.test.js and test/channel-partners.test.js hold all of it.
+
 ## v1.730
 
 - **Channel Partners: a partner's service on PFA's website, switched from the panel, counted honestly.** Owner, 19 Dec 2026, with a 20-section specification and a prototype of the journey: "Whole spec in one go". Built as a platform, not a Conbun page: Conbun (online vet consultation) is the first partner, and the next is added in the panel with no code. The guide is CHANNEL-PARTNERS.md.

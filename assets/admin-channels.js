@@ -124,19 +124,20 @@
     var live = p.status === 'active';
     return '<article class="cp-card"><div class="cp-head"><div class="cp-logo">' + (p.logo ? '<img src="' + esc(p.logo) + '" alt="">' : esc((p.name || '?').charAt(0))) + '</div>'
       + '<div><h3>' + esc(p.name) + '</h3><p>ID ' + esc(p.partnerId) + ' &middot; ' + esc(x.modelLabel) + '</p></div>'
-      + '<div class="cp-acts"><span class="cp-pill" data-s="' + esc(p.status) + '">' + statusWord(p.status) + '</span>' + (x.integration.sandbox ? '<span class="cp-pill" data-s="sandbox">Sandbox</span>' : health(x.integration.health)) + '</div></div>'
+      + '<div class="cp-acts"><span class="cp-pill" data-s="' + esc(p.status) + '">' + statusWord(p.status) + '</span>' + health(x.integration.health) + '</div></div>'
       + (p.status === 'archived' ? '' : '<div class="cp-row"><div><b>The whole partner</b><small>' + (live ? 'On. Switch off to take every one of its services off the website at once. History and bookings already made are kept.' : 'Off. Nothing of this partner is offered on the website.') + '</small></div>' + toggle(live ? 'On' : 'Off', 'master', live, ' data-id="' + esc(p.partnerId) + '"') + '</div>')
       + '<div class="cp-rows">' + (x.services.length ? x.services.map(function (s) {
-        return '<div class="cp-row"><div><b>' + esc(s.service.name) + '</b><small>' + (s.open ? 'Open on the website now.' : 'Not on the website: ' + esc(s.why.join('; ')) + '.') + '</small></div>'
+        return '<div class="cp-row"><div><b>' + esc(s.service.name) + '</b><small>' + (s.open ? 'On the website now' + (s.service.page ? ': ' + esc(s.service.page) + '.html, with its menu entry and cards' : '') + '.' : 'Not on the website: ' + esc(s.why.join('; ')) + '.') + '</small></div>'
           + '<div class="cp-acts"><span class="cp-pill" data-s="' + (s.open ? 'open' : '') + '">' + (s.open ? 'Open' : 'Closed') + '</span>' + toggle(s.service.active ? 'On' : 'Off', 'service-switch', s.service.active, ' data-id="' + esc(p.partnerId) + '" data-service="' + esc(s.service.serviceId) + '"') + '</div></div>';
       }).join('') : '<p class="cp-role">No services yet. Open the partner to add one.</p>') + '</div>'
-      + '<div class="cp-acts">' + button('Open', 'open', 'cp-b--ink', ' data-id="' + esc(p.partnerId) + '"') + button('Numbers', 'numbers-of', '', ' data-id="' + esc(p.partnerId) + '"') + '</div></article>';
+      + '<div class="cp-acts">' + button('Open', 'open', 'cp-b--ink', ' data-id="' + esc(p.partnerId) + '"') + button('Numbers', 'numbers-of', '', ' data-id="' + esc(p.partnerId) + '"')
+      + (x.services[0] && x.services[0].service.page ? button('Preview the journey', 'preview', '', ' data-id="' + esc(p.partnerId) + '" data-service="' + esc(x.services[0].service.serviceId) + '"') : '') + '</div></article>';
   }
   function partnersView() {
     var d = S.data;
     return '<p class="cp-role">You are signed in as ' + esc(d.role.label) + '. ' + (d.role.manage ? 'A switch takes effect on the website within about ten seconds, with nothing to redeploy.' : 'You can look, not change.') + '</p>'
       + d.partners.map(partnerCard).join('')
-      + (can() ? sec('new', 'Add a partner', '<div class="cp-grid" data-form="create">' + field('Partner ID', input('partnerId', '', ' maxlength="31" placeholder="for example petcare"'), 'Small letters, numbers, hyphens. It can never be changed.') + field('Name', input('name', '', ' maxlength="80"')) + '</div><div class="cp-acts">' + button('Add as a draft', 'create', 'cp-b--ink') + '</div><p class="cp-role">A new partner starts as a draft, in sandbox, with nothing shown to visitors.</p>') : '');
+      + (can() ? sec('new', 'Add a partner', '<div class="cp-grid" data-form="create">' + field('Partner ID', input('partnerId', '', ' maxlength="31" placeholder="for example petcare"'), 'Small letters, numbers, hyphens. It can never be changed.') + field('Name', input('name', '', ' maxlength="80"')) + '</div><div class="cp-acts">' + button('Add as a draft', 'create', 'cp-b--ink') + '</div><p class="cp-role">A new partner starts as a draft, switched off, so nothing is shown to visitors until you switch it on.</p>') : '');
   }
 
   /* ---- one partner */
@@ -154,8 +155,8 @@
       + field('Partner\u2019s page to hand over to', input('handover', s.handover, ' maxlength="300" placeholder="https://"'), 'Models B and C: where the visitor continues. PFA\u2019s reference is added to it.')
       + field('What the visitor is told', area('summary', s.summary, 400), '', true)
       + field('What is shared with the partner', area('shares', s.shares, 300), 'Shown to the visitor before they agree.', true)
-      + '<label class="cp-check cp-f--wide"><input type="checkbox" data-k="confirmed"' + (s.confirmed ? ' checked' : '') + (can() ? '' : ' disabled') + '><span>The partner has confirmed this name, price and wording. A service is never shown to visitors until this is ticked.</span></label></div>'
-      + (can() ? '<div class="cp-acts">' + button(x ? 'Save the service' : 'Add the service', 'service', 'cp-b--ink', ' data-id="' + esc(id) + '"') + (x && S.one && S.oneSandbox ? button('Preview link', 'preview', '', ' data-id="' + esc(id) + '" data-service="' + esc(s.serviceId) + '"') : '') + '</div>' : '')
+      + '</div>'
+      + (can() ? '<div class="cp-acts">' + button(x ? 'Save the service' : 'Add the service', 'service', 'cp-b--ink', ' data-id="' + esc(id) + '"') + (x && s.page ? button('Preview the journey', 'preview', '', ' data-id="' + esc(id) + '" data-service="' + esc(s.serviceId) + '"') : '') + '</div>' : '')
       + (x ? '<p class="cp-sub">Where it shows on the website</p><div class="cp-rows">' + Object.keys(S.data.placements).map(function (k) {
         return '<div class="cp-row"><div><b>' + esc(S.data.placements[k].label) + '</b><small>' + esc(S.data.placements[k].where) + '</small></div>' + toggle(pl[k] ? 'Shown' : 'Hidden', 'placement', pl[k], ' data-id="' + esc(id) + '" data-service="' + esc(s.serviceId) + '" data-place="' + k + '"') + '</div>';
       }).join('') + '</div><p class="cp-role">Site search follows the service: while it is off, search does not find it. The chat does not suggest partner services.</p>' : ''));
@@ -164,7 +165,6 @@
     var o = S.one; var x = entry(S.oneId);
     if (!o || !x) return '<p class="cp-role">Loading.</p>';
     var p = o.partner; var id = p.partnerId; var m = can();
-    S.oneSandbox = x.integration.sandbox;
     var models = Object.keys(S.data.models).map(function (k) { return '<option value="' + k + '"' + (p.model === k ? ' selected' : '') + '>' + esc(S.data.models[k].label) + '</option>'; }).join('');
     var c = p.contact || {};
     var details = '<div class="cp-grid" data-form="details">' + field('Name', input('name', p.name, ' maxlength="80"')) + field('Website', input('website', p.website, ' placeholder="https://"'))
@@ -186,7 +186,7 @@
 
     var ig = x.integration; var ep = ig.endpoints || {};
     var names = { catalogue: 'Service catalogue', locations: 'Locations', availability: 'Availability', createBooking: 'Create a booking', bookingStatus: 'Booking status', paymentStatus: 'Payment status', fulfilmentStatus: 'Fulfilment status', refundStatus: 'Cancellation and refund status' };
-    var integration = '<div class="cp-row"><div><b>Sandbox</b><small>' + (ig.sandbox ? 'On: a mock partner answers, nothing is shown to visitors, and nothing made here is counted as real.' : 'Off: this is the live partnership.') + '</small></div>' + toggle(ig.sandbox ? 'Sandbox' : 'Live', 'sandbox', ig.sandbox, ' data-id="' + esc(id) + '"') + '</div>'
+    var integration = '<div class="cp-row"><div><b>Partner test mode</b><small>' + (ig.sandbox ? 'On: events the partner sends are kept apart as its tests and are not counted. Visitors are not affected.' : 'Off: events the partner sends are counted.') + '</small></div>' + toggle(ig.sandbox ? 'On' : 'Off', 'sandbox', ig.sandbox, ' data-id="' + esc(id) + '"') + '</div>'
       + '<div class="cp-acts">' + health(ig.health) + (ig.health && ig.health.lastOkAt ? '<span class="cp-role">Last good answer ' + esc(V.when(ig.health.lastOkAt)) + '</span>' : '') + (ig.health && ig.health.lastError ? '<span class="cp-role">Last error: ' + esc(ig.health.lastError) + '</span>' : '') + '</div>'
       + '<p class="cp-sub">Where the partner sends signed events (webhook)</p><code class="cp-code">' + esc(o.webhookUrl) + '</code>'
       + '<p class="cp-role">Signing secret: ' + (o.secrets.webhook.set ? 'set, ends ' + esc(o.secrets.webhook.last4) + ', made ' + esc(V.when(o.secrets.webhook.createdAt)) : 'not made yet') + '. Partner\u2019s API key: ' + (o.secrets.api.set ? 'stored, ends ' + esc(o.secrets.api.last4) : 'not stored') + '.</p>'
@@ -231,7 +231,7 @@
         + '<div class="cp-acts">' + button('Save the arrangement', 'agreement', 'cp-b--ink', ' data-id="' + esc(id) + '"') + '</div>';
 
     return '<div class="cp-acts">' + button('All partners', 'back') + '</div>'
-      + '<div class="cp-head"><div class="cp-logo">' + (p.logo ? '<img src="' + esc(p.logo) + '" alt="">' : esc((p.name || '?').charAt(0))) + '</div><div><h3>' + esc(p.name) + '</h3><p>ID ' + esc(id) + ' (never changes) &middot; ' + esc(x.modelLabel) + '</p></div><div class="cp-acts"><span class="cp-pill" data-s="' + esc(p.status) + '">' + statusWord(p.status) + '</span>' + (ig.sandbox ? '<span class="cp-pill" data-s="sandbox">Sandbox</span>' : '') + '</div></div>'
+      + '<div class="cp-head"><div class="cp-logo">' + (p.logo ? '<img src="' + esc(p.logo) + '" alt="">' : esc((p.name || '?').charAt(0))) + '</div><div><h3>' + esc(p.name) + '</h3><p>ID ' + esc(id) + ' (never changes) &middot; ' + esc(x.modelLabel) + '</p></div><div class="cp-acts"><span class="cp-pill" data-s="' + esc(p.status) + '">' + statusWord(p.status) + '</span></div></div>'
       + sec('status', 'Status: activate, suspend, archive', status)
       + sec('details', 'Details, contact and terms', details)
       + x.services.map(function (s) { return serviceForm(id, s); }).join('') + (m ? serviceForm(id, null) : '')
@@ -337,7 +337,7 @@
     open: function (el) { S.shown = ''; loadOne(el.getAttribute('data-id')); },
     back: function () { S.view = 'partners'; S.shown = ''; tell(''); draw(); reload(); },
     'numbers-of': function (el) { S.f.partner = el.getAttribute('data-id'); S.f.service = ''; S.view = 'numbers'; loadNumbers(); },
-    create: function (el) { var v = form('create', el); act({ action: 'create', partner: { partnerId: v.partnerId, name: v.name } }, 'Added as a draft, in sandbox.', function (d) { if (d && d.created) loadOne(d.created); }); },
+    create: function (el) { var v = form('create', el); act({ action: 'create', partner: { partnerId: v.partnerId, name: v.name } }, 'Added as a draft, switched off.', function (d) { if (d && d.created) loadOne(d.created); }); },
     update: function (el) {
       var v = form('details', el); var id = el.getAttribute('data-id');
       var file = node().querySelector('[data-logo]');
@@ -355,8 +355,11 @@
     },
     service: function (el) { var v = form('service', el); act({ action: 'service', partnerId: el.getAttribute('data-id'), service: v }, 'Service saved.', function () { S.open['svc-' + v.serviceId] = true; S.open['svc-new'] = false; }); },
     preview: function (el) {
-      S.busy = true; draw();
-      post({ action: 'preview', partnerId: el.getAttribute('data-id'), serviceId: el.getAttribute('data-service') }).then(function (d) { S.busy = false; tell('Preview link (good today and tomorrow, for PFA and the partner only): ' + d.url); draw(); }, fail);
+      /* opened at once, in a new tab: the whole journey against the mock partner, nothing real or counted */
+      var tab = window.open('', '_blank');
+      post({ action: 'preview', partnerId: el.getAttribute('data-id'), serviceId: el.getAttribute('data-service') }).then(function (d) {
+        if (tab) { tab.opener = null; tab.location.href = d.url; } else tell('Preview: ' + d.url);
+      }, function (e) { if (tab) tab.close(); fail(e); });
     },
     integration: function (el) {
       var v = form('integration', el); var endpoints = {};
@@ -392,7 +395,7 @@
     master: function (el) { act({ action: 'status', partnerId: el.getAttribute('data-id'), status: el.checked ? 'active' : 'suspended', reason: '' }, el.checked ? 'The partner is on.' : 'The partner is off. Every one of its services is off the website.'); },
     'service-switch': function (el) { act({ action: 'service-switch', partnerId: el.getAttribute('data-id'), serviceId: el.getAttribute('data-service'), active: el.checked }, el.checked ? 'The service is on.' : 'The service is off the website.'); },
     placement: function (el) { var p = {}; p[el.getAttribute('data-place')] = el.checked; act({ action: 'placement', partnerId: el.getAttribute('data-id'), serviceId: el.getAttribute('data-service'), placement: p }, 'Placement saved.'); },
-    sandbox: function (el) { act({ action: 'integration', partnerId: el.getAttribute('data-id'), integration: { sandbox: el.checked } }, el.checked ? 'Sandbox is on. Nothing of this partner is shown to visitors.' : 'Sandbox is off. This is now the live partnership.'); },
+    sandbox: function (el) { act({ action: 'integration', partnerId: el.getAttribute('data-id'), integration: { sandbox: el.checked } }, el.checked ? 'Partner test mode is on: the partner\u2019s events are kept apart as tests.' : 'Partner test mode is off: the partner\u2019s events are counted.'); },
     'user-active': function (el) { act({ action: 'user-set', partnerId: el.getAttribute('data-id'), uid: el.getAttribute('data-uid'), role: el.getAttribute('data-role'), active: el.checked }, el.checked ? 'Switched on.' : 'Switched off. They can no longer sign in.'); },
     'user-role': function (el) { act({ action: 'user-set', partnerId: el.getAttribute('data-id'), uid: el.getAttribute('data-uid'), role: el.value }, 'Role changed.'); }
   };

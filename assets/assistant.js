@@ -51,6 +51,13 @@
   var liveBar, liveTimer = null, online = false, onlineAt = 0;
   /* monthly giving is offered only while the panel has it on: the choice
      arrives with the rest of what the site shows (assets/site-visibility.js) */
+  /* channel partner services open right now (assets/assistant-flows.js,
+     partnerAnswer): read once a page, kept only while the page is open */
+  var partnerList = [];
+  try {
+    if (window.fetch) fetch('/api/v1/partners/services', { headers: { Accept: 'application/json' } }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) { if (j && j.ok && Array.isArray(j.services)) partnerList = j.services; }).catch(function () {});
+  } catch (_) { /* no list, no offer */ }
+  function partnersNow() { return partnerList; }
   function monthly() {
     try { var v = window.PFA_VISIBILITY && window.PFA_VISIBILITY.state(); return Boolean(v && v.choices && v.choices['donate#monthly'] === 'on'); } catch (_) { return false; }
   }
@@ -931,7 +938,7 @@
     var kept = load();
     var lang = (doc.documentElement.getAttribute('lang') || '').indexOf('hi') === 0 ? 'hi' : 'en';
     if (kept && kept.state) {
-      session = FL.createSession({ state: kept.state, monthly: monthly, live: liveOnline, bag: shopBag, docs: docsNow, pages: pagesNow, page: pageNow, taught: taughtNow, smart: smartNow }); docsNow(); taughtNow();
+      session = FL.createSession({ state: kept.state, monthly: monthly, live: liveOnline, bag: shopBag, docs: docsNow, pages: pagesNow, page: pageNow, taught: taughtNow, smart: smartNow, partners: partnersNow }); docsNow(); taughtNow();
       log = kept.log || [];
       log.forEach(function (x, i) { draw(x.who === 'me' ? { text: x.text, cid: x.cid, n: x.n, st: x.st === 'sending' ? 'failed' : x.st } : x.m, x.who, i === log.length - 1); });
       /* a payment page opened and came back, or the tab was reloaded mid-send:
@@ -943,7 +950,7 @@
       if (kept.state.phase === 'live') { if (kept.state.live && kept.state.live.id) poll(); else show(session.tap('#endlive'), null); }
       logEl.scrollTop = logEl.scrollHeight;
     } else {
-      session = FL.createSession({ lang: lang, monthly: monthly, live: liveOnline, bag: shopBag, docs: docsNow, pages: pagesNow, page: pageNow, taught: taughtNow, smart: smartNow }); docsNow(); taughtNow();
+      session = FL.createSession({ lang: lang, monthly: monthly, live: liveOnline, bag: shopBag, docs: docsNow, pages: pagesNow, page: pageNow, taught: taughtNow, smart: smartNow, partners: partnersNow }); docsNow(); taughtNow();
       show(session.start(), null);
     }
   }
