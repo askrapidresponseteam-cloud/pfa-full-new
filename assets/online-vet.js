@@ -20,7 +20,18 @@
                       a mock partner answers, and everything is marked a trial
 
    A booking can be opened again on the same device (its number and key are
-   kept in the browser), also after the service is switched off. */
+   kept in the browser), also after the service is switched off.
+
+   When something goes wrong (owner, 20 Dec 2026: "manage edge case,
+   unhappy paths etc like swiggy"), the page says what is true and what to
+   do, and never asks anyone to pay twice:
+     a double tap or a lost answer    the same booking comes back, not a second
+     the partner could not take it    nothing was charged; try again in place
+     a paid consultation already open on the number   open it, or book another
+     back from paying, no answer yet  "Checking your payment", then the way to help
+     another phone                    Check my booking: reference and mobile
+     a vet slow to join               after five minutes, what happens and help
+     anything else                    Help with this booking, on every booking screen */
 (function () {
   'use strict';
   var root = document.getElementById('ovApp');
@@ -33,7 +44,8 @@
   var from = /^[a-z][a-z0-9-]{0,30}$/.test(qs.get('from') || '') ? qs.get('from') : 'page';
   var ANIMALS = ['Dog', 'Cat', 'Bird', 'Other'];
   var S = { view: 'loading', service: null, referralId: '', avail: null, booking: null, key: '', partner: null, next: null,
-    form: { animal: 'Dog', issue: '', name: '', phone: '', email: '', consent: false }, problems: {}, error: '', busy: false, scenario: 'normal', started: false, waitFrom: 0, dropped: false };
+    form: { animal: 'Dog', issue: '', name: '', phone: '', email: '', consent: false }, problems: {}, error: '', busy: false, scenario: 'normal', started: false, waitFrom: 0, dropped: false,
+    attempt: '', back: false, openPaid: null, find: { reference: '', phone: '' }, helpKind: '', helpNote: '', helped: null, checkFrom: 0, longWait: false };
   var timer = null;
 
   function esc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -62,7 +74,11 @@
   function tell(event) { if (S.referralId) api('POST', 'referrals/events', { referralId: S.referralId, event: event }).catch(function () {}); }
   function price() { return S.service && S.service.price ? rupees(S.service.price.amount) : ''; }
   function partnerName() { return S.service ? S.service.partner.name : (S.partner ? S.partner.name : 'the partner'); }
-  function contact() { return '<p class="ov-help">Need help with this page? <a class="ov-link" href="ask.html">Contact PFA</a>.</p>'; }
+  function contact() { return '<p class="ov-help">Already booked? <button type="button" class="ov-text" data-act="find">Check your booking</button>. Need help with this page? <a class="ov-link" href="ask.html">Contact PFA</a>.</p>'; }
+  /* on every screen of a booking: help with this one, like an order's Help */
+  function helpLine() { return S.booking ? '<p class="ov-help">Something not right? <button type="button" class="ov-text" data-act="help">Get help with this booking</button></p>' : contact(); }
+  function support() { return S.partner && S.partner.support ? '<p class="ov-note"><b>' + esc(partnerName()) + ' support, for payment and refunds</b><br>' + esc(S.partner.support) + '</p>' : ''; }
+  function payUrl() { return (S.next && S.next.payment && S.next.payment.url) || (S.booking && S.booking.links && S.booking.links.payment) || ''; }
   function saved() { try { return JSON.parse(kept('local', 'pfa:ov:booking') || 'null'); } catch (e) { return null; } }
 
   /* ---- the pieces every view is made of */
@@ -87,7 +103,7 @@
   }
   function testPanel() {
     if (!preview || !S.service || !S.service.preview) return '';
-    var names = { normal: 'A consultation that goes through', offline: 'No vet online', paymentfail: 'Payment fails once', reassign: 'First vet does not join', refund: 'No vet joins, refunded', drop: 'The call drops once' };
+    var names = { normal: 'A consultation that goes through', offline: 'No vet online', paymentfail: 'Payment fails once', reassign: 'First vet does not join', refund: 'No vet joins, refunded', drop: 'The call drops once', paystuck: 'Payment not confirmed for a while' };
     return '<div class="ov-test"><p><b>Trial controls.</b> A mock partner answers. No payment, vet or record is real, and nothing here is counted.</p><div class="ov-test__row"><label class="ov-small" for="ovScenario">What should happen</label><select id="ovScenario">'
       + Object.keys(names).map(function (k) { return '<option value="' + k + '"' + (S.scenario === k ? ' selected' : '') + '>' + names[k] + '</option>'; }).join('')
       + '</select>' + button('Start again', 'restart', true) + button('Fill example details', 'example', true) + '</div></div>';
@@ -144,7 +160,7 @@
       return crumb() + '<div class="ov-mid"><p class="ov-kicker">Your booking</p><h1>Where it stands</h1><p class="ov-lede">What ' + esc(partnerName()) + ' has confirmed to PFA so far.</p>'
         + rows([['PFA reference', b.referralId], ['Booking', words[b.status] || b.status], ['Payment', pay[b.payment.status] || b.payment.status], ['PFA charges', rupees(0)]])
         + (S.partner && S.partner.support ? '<p class="ov-note"><b>Help with the consultation, payment or a refund</b><br>' + esc(S.partner.support) + (S.partner.website ? ' <a class="ov-link" href="' + esc(S.partner.website) + '" target="_blank" rel="noopener">' + esc(partnerName()) + '</a>' : '') + '</p>' : '')
-        + '<div class="ov-acts">' + button('Look again', 'refresh') + (S.service ? button('Book another consultation', 'restart', true) : '<a class="ov-btn ov-btn--light" href="units.html">Find help near you</a>') + '</div>' + contact() + '</div>';
+        + '<div class="ov-acts">' + button('Look again', 'refresh') + (S.service ? button('Book another consultation', 'restart', true) : '<a class="ov-btn ov-btn--light" href="units.html">Find help near you</a>') + '</div>' + helpLine() + '</div>';
     },
     /* booked here: the partner's checkout (or, in a trial, its stand-in) */
     pay: function () {
@@ -153,24 +169,26 @@
       return crumb() + steps(1) + '<div class="ov-two"><section><div class="ov-head"><p class="ov-kicker">Payment</p><h1>Confirm your consultation</h1><p class="ov-lede">PFA does not charge for this service. The whole fee of ' + price() + ' is paid directly to ' + esc(partnerName()) + '.</p></div>'
         + '<div class="ov-part"><p>Your booking</p>' + rows([['PFA reference', b.referralId], ['Animal', b.animal], ['Name', b.name], ['Issue', b.issue]]) + '</div>'
         + '<p class="ov-err" role="alert">' + esc(S.error) + '</p><div class="ov-acts">'
-        + (trial ? button('Pay ' + price() + ' (trial, no money moves)', 'pay') : '<a class="ov-btn" href="' + esc(S.next && S.next.payment && S.next.payment.url ? S.next.payment.url : '#') + '" data-act="left">Pay ' + price() + ' to ' + esc(partnerName()) + '</a>')
-        + '</div>' + (trial ? '<p class="ov-small" style="margin-top:13px">A trial payment: no bank details are asked for and nothing is charged.</p>' : '<p class="ov-small" style="margin-top:13px">You pay on ' + esc(partnerName()) + '\u2019s secure page. PFA never sees your card or UPI details.</p>') + contact() + '</section>' + summary() + '</div>';
+        + (trial ? button('Pay ' + price() + ' (trial, no money moves)', 'pay') : '<a class="ov-btn" href="' + esc(payUrl() || '#') + '" data-act="left">Pay ' + price() + ' to ' + esc(partnerName()) + '</a>')
+        + '</div>' + (trial ? '<p class="ov-small" style="margin-top:13px">A trial payment: no bank details are asked for and nothing is charged.</p>' : '<p class="ov-small" style="margin-top:13px">You pay on ' + esc(partnerName()) + '\u2019s secure page. PFA never sees your card or UPI details.</p>') + helpLine() + '</section>' + summary() + '</div>';
     },
     paying: function () { return crumb() + steps(1) + '<div class="ov-mid"><div class="ov-spin" aria-hidden="true"></div><p class="ov-kicker">Payment</p><h1>Checking the payment</h1><p class="ov-lede" role="status">Waiting for ' + esc(partnerName()) + ' to confirm. Keep this page open.</p></div>'; },
     payfail: function () {
-      return crumb() + steps(1) + '<div class="ov-mid"><p class="ov-kicker">Payment</p><h1>The payment did not go through</h1><p class="ov-lede">' + esc(partnerName()) + ' could not confirm the payment, so the consultation is not booked. You can try again.</p>'
-        + rows([['PFA reference', S.booking.referralId], ['Amount', price()], ['Status', 'Not confirmed']]) + '<div class="ov-acts">' + button('Try the payment again', 'topay') + '</div>' + contact() + '</div>';
+      return crumb() + steps(1) + '<div class="ov-mid"><p class="ov-kicker">Payment</p><h1>The payment did not go through</h1><p class="ov-lede">' + esc(partnerName()) + ' says the payment failed, so the consultation is not booked. Your details are saved: you can try again.</p>'
+        + rows([['PFA reference', S.booking.referralId], ['Amount', price()], ['Status', 'Failed, nothing booked']]) + '<div class="ov-acts">' + button('Try the payment again', 'topay') + '</div>'
+        + '<p class="ov-small" style="margin-top:14px">If money left your account for the failed try, it is returned to you automatically.</p>' + helpLine() + '</div>';
     },
     paid: function () {
       var b = S.booking;
       return crumb() + steps(2) + '<div class="ov-mid"><p class="ov-kicker">Booking confirmed</p><h1>Payment received</h1><p class="ov-lede">' + esc(partnerName()) + ' has confirmed your payment. Next, you are connected to a veterinarian who is free.</p>'
         + rows([['PFA reference', b.referralId], ['Paid to ' + partnerName(), rupees(b.payment.amount || (S.service && S.service.price ? S.service.price.amount : 0))], ['PFA charges', rupees(0)], ['Animal', b.animal]])
-        + '<div class="ov-acts">' + button('Connect to a vet', 'connect') + '</div><p class="ov-small" style="margin-top:14px">Keep the animal near you, and your camera and microphone ready.</p>' + contact() + '</div>';
+        + '<div class="ov-acts">' + button('Connect to a vet', 'connect') + '</div><p class="ov-small" style="margin-top:14px">Keep the animal near you, and your camera and microphone ready. You can also come back later: this booking stays paid.</p>' + helpLine() + '</div>';
     },
     connecting: function () {
       var note = (S.booking.fulfilment && S.booking.fulfilment.note) || 'Contacting a veterinarian who is free';
       return crumb() + steps(2) + '<div class="ov-mid"><div class="ov-spin" aria-hidden="true"></div><p class="ov-kicker">Your consultation</p><h1>Connecting you</h1><p class="ov-lede" role="status" id="ovWaitNote">' + esc(note) + '. Stay on this page.</p><p class="ov-small" style="margin-top:24px">Time waiting</p><p class="ov-clock" id="ovClock">00:00</p>'
-        + '<p class="ov-note">Have the animal where the camera can see it. The call opens here as soon as the veterinarian joins. If nobody can join, ' + esc(partnerName()) + ' refunds the whole fee.</p>' + contact() + '</div>';
+        + '<p class="ov-note">Have the animal where the camera can see it. The call opens here as soon as the veterinarian joins. If nobody can join, ' + esc(partnerName()) + ' refunds the whole fee.</p>'
+        + '<div id="ovLong"' + (S.longWait ? '' : ' hidden') + '><p class="ov-note"><b>Still waiting?</b> Vets usually join within a few minutes. You can keep this page open, or come back to it: your place is kept and you will not be charged again.</p></div>' + helpLine() + '</div>';
     },
     room: function () {
       var b = S.booking;
@@ -181,16 +199,16 @@
           + '<div class="ov-room__bar"><button type="button" data-act="mute" aria-pressed="false">Mute</button><button type="button" data-act="camera" aria-pressed="false">Camera off</button><button type="button" data-act="end" data-end>End call</button></div>';
       return crumb() + steps(2) + '<div class="ov-call"><div class="ov-call__top"><div><p class="ov-kicker">Your consultation</p><h1>Video consultation</h1></div><p class="ov-status" role="status"><span class="ov-dot"></span>Connected <span id="ovClock" style="font-variant-numeric:tabular-nums">00:00</span></p></div>'
         + '<div class="ov-call__grid"><section class="ov-room" aria-label="Video consultation">' + inside + '</section><aside class="ov-side"><h3>Your booking</h3>' + rows([['Reference', b.referralId], ['Animal', b.animal], ['With', partnerName()]])
-        + (room.url ? '<div class="ov-acts">' + button('I have finished', 'refresh', true) + '</div>' : '') + '<p class="ov-small" style="margin-top:14px">The call is between you and ' + esc(partnerName()) + '\u2019s veterinarian. PFA does not record or keep it.</p></aside></div>' + contact() + '</div>';
+        + (room.url ? '<div class="ov-acts">' + button('I have finished', 'refresh', true) + '</div>' : '') + '<p class="ov-small" style="margin-top:14px">The call is between you and ' + esc(partnerName()) + '\u2019s veterinarian. PFA does not record or keep it.</p></aside></div>' + helpLine() + '</div>';
     },
     rejoin: function () {
-      return crumb() + steps(2) + '<div class="ov-mid"><p class="ov-kicker">The call dropped</p><h1>Join again</h1><p class="ov-lede">The video call was cut off. You can go back to the same veterinarian on this booking, without paying again.</p>' + rows([['PFA reference', S.booking.referralId], ['To pay', rupees(0)]]) + '<div class="ov-acts">' + button('Rejoin the consultation', 'rejoin') + '</div>' + contact() + '</div>';
+      return crumb() + steps(2) + '<div class="ov-mid"><p class="ov-kicker">The call dropped</p><h1>Join again</h1><p class="ov-lede">The video call was cut off. You can go back to the same veterinarian on this booking, without paying again.</p>' + rows([['PFA reference', S.booking.referralId], ['To pay', rupees(0)]]) + '<div class="ov-acts">' + button('Rejoin the consultation', 'rejoin') + '</div>' + helpLine() + '</div>';
     },
     refund: function () {
       var b = S.booking;
       return crumb() + steps(2) + '<div class="ov-mid"><p class="ov-kicker">Consultation not held</p><h1>No vet could join</h1><p class="ov-lede">We are sorry that no veterinarian could be connected. ' + esc(partnerName()) + ' refunds the whole fee to the way you paid.</p>'
         + rows([['PFA reference', b.referralId], ['Refund', rupees(b.payment.amount || 0)], ['Refund status', b.payment.status === 'refunded' ? 'Refunded' : 'Started by ' + partnerName()]])
-        + '<div class="ov-acts"><a class="ov-btn" href="units.html">Find help near you</a>' + button('Start again', 'restart', true) + '</div><p class="ov-small" style="margin-top:14px">How long a refund takes depends on your bank. ' + esc(partnerName()) + ' answers questions about it.</p>' + contact() + '</div>';
+        + '<div class="ov-acts"><a class="ov-btn" href="units.html">Find help near you</a>' + button('Start again', 'restart', true) + '</div><p class="ov-small" style="margin-top:14px">How long a refund takes depends on your bank. ' + esc(partnerName()) + ' answers questions about it.</p>' + helpLine() + '</div>';
     },
     complete: function () {
       var b = S.booking;
@@ -198,9 +216,81 @@
       var get = doc.indexOf('sandbox:') === 0 ? button('Download the sample prescription', 'sample') : doc ? '<a class="ov-btn" href="' + esc(doc) + '" target="_blank" rel="noopener">Download the prescription</a>' : '';
       return crumb() + steps(3) + '<div class="ov-mid"><p class="ov-kicker">Consultation complete</p><h1>Your consultation is complete</h1><p class="ov-lede">' + (get ? 'Download the prescription from your veterinarian before you leave this page.' : 'If the veterinarian wrote a prescription, ' + esc(partnerName()) + ' sends it to you.') + '</p>'
         + (get ? '<div class="ov-acts">' + get + '</div>' : '') + rows([['PFA reference', b.referralId], ['Animal', b.animal], ['Paid to ' + partnerName(), rupees(b.payment.amount || 0)], ['PFA charges', rupees(0)]])
-        + '<p class="ov-note"><b>The prescription is yours.</b> PFA keeps no copy of it, or of the video consultation.</p><div class="ov-acts">' + button('Book another consultation', 'restart', true) + '<a class="ov-text" href="index.html">Back to the home page</a></div>' + contact() + '</div>';
+        + '<p class="ov-note"><b>The prescription is yours.</b> PFA keeps no copy of it, or of the video consultation.</p><div class="ov-acts">' + button('Book another consultation', 'restart', true) + '<a class="ov-text" href="index.html">Back to the home page</a></div>' + helpLine() + '</div>';
     }
   };
+
+  var HELP = {
+    not_booked: 'Money was taken but the booking did not go through',
+    no_vet: 'The vet did not join',
+    dropped: 'The call dropped and I could not rejoin',
+    no_prescription: 'I did not get the prescription',
+    refund: 'My refund has not arrived',
+    other: 'Something else'
+  };
+  /* only what can have gone wrong at this point of the booking */
+  function helpKinds() {
+    var b = S.booking || { status: '', payment: { status: 'none' } };
+    var pay = b.payment.status;
+    if (b.status === 'fulfilled') return ['no_prescription', 'refund', 'other'];
+    if (b.status === 'refund_initiated' || b.status === 'refunded' || pay === 'refund_initiated') return ['refund', 'other'];
+    if (pay === 'paid') return ['no_vet', 'dropped', 'other'];
+    return ['not_booked', 'other'];
+  }
+  function maskedEnd(ref) { return String(ref || '').slice(-4); }
+  function when(iso) { try { return new Date(iso).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' }); } catch (e) { return ''; } }
+  Object.assign(VIEWS, {
+    /* back from the partner's payment page with no answer yet: never "pay again" */
+    confirming: function () {
+      var long = S.checkFrom && Date.now() - S.checkFrom > 90000;
+      var b = S.booking;
+      return crumb() + steps(1) + '<div class="ov-mid">' + (long ? '' : '<div class="ov-spin" aria-hidden="true"></div>') + '<p class="ov-kicker">Payment</p><h1>' + (long ? 'Still confirming your payment' : 'Checking your payment') + '</h1>'
+        + '<p class="ov-lede" role="status">' + (long ? esc(partnerName()) + ' has not yet told PFA whether the payment went through. If money left your account, it will be confirmed or returned to you in full.' : 'Waiting for ' + esc(partnerName()) + ' to confirm. This usually takes a few seconds.') + '</p>'
+        + rows([['PFA reference', b.referralId], ['Amount', price()], ['Status', 'Being confirmed']])
+        + '<p class="ov-note"><b>Please do not pay again.</b> This booking is kept, and PFA keeps checking with ' + esc(partnerName()) + '. You can close this page and come back with Check my booking.</p>'
+        + (long ? '<div class="ov-acts">' + button('Check again', 'refresh') + button('Get help', 'help', true) + '</div>' : '') + (long ? '' : helpLine()) + '</div>';
+    },
+    /* the same number already has a paid consultation that has not been held */
+    openpaid: function () {
+      var o = S.openPaid || {};
+      return crumb() + steps(0) + '<div class="ov-mid"><p class="ov-kicker">Already booked</p><h1>You have a paid consultation</h1><p class="ov-lede">This mobile number already has a paid consultation' + (o.since ? ' from ' + esc(when(o.since)) : '') + (o.ending ? ', reference ending ' + esc(o.ending) : '') + ', that has not been held yet. Open it to meet the vet, without paying again.</p>'
+        + '<div class="ov-acts">' + button('Find my booking', 'find') + button('Book another, for a different animal', 'another', true) + '</div>' + contact() + '</div>';
+    },
+    /* Check my booking, from any phone */
+    find: function () {
+      var f = S.find;
+      return crumb() + '<div class="ov-mid ov-mid--form"><p class="ov-kicker">Online vet consultation</p><h1>Check your booking</h1><p class="ov-lede">The PFA reference is on the booking screen and in any email about it.</p>'
+        + '<form id="ovFind" novalidate class="ov-findform"><div class="ov-field"><label for="ovRef">PFA reference</label><input id="ovRef" name="reference" autocomplete="off" autocapitalize="characters" maxlength="20" placeholder="PFA-R-" value="' + esc(f.reference) + '"></div>'
+        + '<div class="ov-field"><label for="ovFindPhone">Mobile number you booked with</label><div class="ov-phone"><span>+91</span><input id="ovFindPhone" name="findphone" autocomplete="tel-national" inputmode="numeric" maxlength="10" value="' + esc(f.phone) + '"></div></div>'
+        + '<p class="ov-err" role="alert">' + esc(S.error) + '</p><div class="ov-acts"><button type="submit" class="ov-btn"' + (S.busy ? ' disabled' : '') + '>' + (S.busy ? 'One moment' : 'Open my booking') + '</button>' + (S.service ? '<button type="button" class="ov-text" data-act="home">Back</button>' : '') + '</div></form>'
+        + '<p class="ov-help">Lost the reference? <a class="ov-link" href="ask.html">Contact PFA</a> with your mobile number.</p></div>';
+    },
+    /* Help with this booking */
+    help: function () {
+      var b = S.booking;
+      var kinds = helpKinds();
+      if (kinds.indexOf(S.helpKind) < 0) S.helpKind = '';
+      return crumb() + '<div class="ov-mid ov-mid--form"><p class="ov-kicker">Help</p><h1>What went wrong?</h1><p class="ov-lede">Booking ' + esc(b.referralId) + '. PFA asks ' + esc(partnerName()) + ' straight away, and tells you what it says.</p>'
+        + '<form id="ovHelp" novalidate><div class="ov-pick" role="radiogroup" aria-label="What went wrong">' + kinds.map(function (k) { return '<label class="ov-choice ov-choice--line"><input type="radio" name="helpKind" value="' + k + '"' + (S.helpKind === k ? ' checked' : '') + '>' + esc(HELP[k]) + '</label>'; }).join('') + '</div>'
+        + '<div class="ov-field"><label for="ovHelpNote">Anything else <em>(optional)</em></label><textarea id="ovHelpNote" name="helpNote" maxlength="600" placeholder="For example, the time you paid, or what you saw on the screen.">' + esc(S.helpNote) + '</textarea><small>Leave out card and bank details: PFA never needs them.</small></div>'
+        + '<p class="ov-err" role="alert">' + esc(S.error) + '</p><div class="ov-acts"><button type="submit" class="ov-btn"' + (S.busy ? ' disabled' : '') + '>' + (S.busy ? 'Asking ' + esc(partnerName()) : 'Send to PFA') + '</button><button type="button" class="ov-text" data-act="refresh">Back to the booking</button></div></form></div>';
+    },
+    helped: function () {
+      var h = S.helped || {};
+      var b = S.booking;
+      var say = {
+        confirmed: ['Your payment is confirmed', esc(partnerName()) + ' has confirmed your payment. Your consultation is booked, and nothing more is needed.'],
+        not_taken: ['That payment did not go through', esc(partnerName()) + ' says the payment failed, so nothing was charged for this booking. If money left your account, it is returned to you automatically. You can try paying again.'],
+        refunded: ['Your refund is done', esc(partnerName()) + ' has finished your refund' + (b.payment.amount ? ' of ' + rupees(b.payment.amount) : '') + '. Your bank may take a few days to show it.'],
+        checking: ['PFA is on it', esc(partnerName()) + ' has not yet confirmed the payment either way. PFA follows it up and gets back to you on the number you booked with. Please do not pay again.'],
+        chasing: ['PFA is on it', 'The refund has been started by ' + esc(partnerName()) + ' and has not finished yet. PFA follows it up and gets back to you on the number you booked with.'],
+        noted: ['PFA has your message', 'PFA follows it up with ' + esc(partnerName()) + ' and gets back to you on the number you booked with.']
+      }[h.outcome] || ['PFA has your message', 'PFA gets back to you on the number you booked with.'];
+      var next = h.outcome === 'confirmed' ? button('Continue to the consultation', 'refresh') : h.outcome === 'not_taken' && payUrl() ? button('Try the payment again', 'topay') : button('Back to the booking', 'refresh');
+      return crumb() + '<div class="ov-mid"><p class="ov-kicker">Help</p><h1>' + say[0] + '</h1><p class="ov-lede" role="status">' + say[1] + '</p>'
+        + rows([['PFA reference', b.referralId], ['Your request', h.helpId || '-']]) + '<div class="ov-acts">' + next + '</div>' + (['checking', 'chasing', 'noted'].indexOf(h.outcome) >= 0 ? support() : '') + '</div>';
+    }
+  });
 
   function draw() {
     var flag = preview && S.service && S.service.preview ? '<p class="ov-flag" role="note">Trial view for PFA staff. Visitors cannot see this page until the partner is live. Nothing here is real or counted.</p>' : '';
@@ -217,6 +307,7 @@
     if (!quiet) { try { window.scrollTo(0, 0); } catch (e) { /* no window to scroll */ } var h = root.querySelector('h1'); if (h) { h.setAttribute('tabindex', '-1'); try { h.focus({ preventScroll: true }); } catch (e2) { /* old browsers */ } } }
     if (view === 'connecting') wait();
     if (view === 'room') clock(true);
+    if (view === 'confirming') confirmPoll();
   }
   function clock(inRoom) {
     var start = Date.now();
@@ -244,10 +335,28 @@
     if (b.status === 'in_progress' && (b.fulfilment.room || b.sandbox)) return go('room');
     if (b.model !== 'native' && !b.sandbox) return go('status');
     if (b.payment.status === 'failed') return go('payfail');
+    /* back from the partner's payment page, and no answer yet either way */
+    if ((S.back || b.payStartedAt) && ['none', 'initiated'].indexOf(b.payment.status) >= 0 && ['pending_payment', 'initiated'].indexOf(b.status) >= 0) { S.back = false; if (!S.checkFrom) S.checkFrom = Date.now(); return go('confirming'); }
     if (b.payment.status === 'paid' && (f === 'connecting' || f === 'waiting')) return go(f === 'connecting' ? 'connecting' : 'paid');
     if (b.payment.status === 'paid') return go('paid');
     if (b.status === 'failed') { S.error = 'The booking could not be passed to ' + partnerName() + '. You have not been charged.'; return go('status'); }
-    return go(b.sandbox || (S.next && S.next.payment) ? 'pay' : 'status');
+    return go(b.sandbox || payUrl() ? 'pay' : 'status');
+  }
+  /* every three seconds for a minute and a half, then every fifteen */
+  function confirmPoll() {
+    if (!S.checkFrom) S.checkFrom = Date.now();
+    var asking = false; var last = 0;
+    timer = setInterval(function () {
+      var gap = Date.now() - S.checkFrom > 90000 ? 15000 : 3000;
+      if (asking || Date.now() - last < gap) return;
+      asking = true; last = Date.now();
+      look().then(function () {
+        asking = false;
+        var b = S.booking;
+        if (['paid', 'failed', 'refund_initiated', 'refunded'].indexOf(b.payment.status) >= 0 || ['confirmed', 'in_progress', 'fulfilled', 'refund_initiated', 'refunded', 'failed'].indexOf(b.status) >= 0) { S.checkFrom = 0; return settle(); }
+        if (Date.now() - S.checkFrom > 90000 && !root.querySelector('.ov-btn[data-act="help"]')) draw();
+      }, function () { asking = false; });
+    }, 1000);
   }
   function wait() {
     S.waitFrom = Date.now();
@@ -256,6 +365,7 @@
       var sec = Math.floor((Date.now() - S.waitFrom) / 1000);
       var el = document.getElementById('ovClock');
       if (el) el.textContent = ('0' + Math.floor(sec / 60)).slice(-2) + ':' + ('0' + (sec % 60)).slice(-2);
+      if (sec >= 300 && !S.longWait) { S.longWait = true; var lw = document.getElementById('ovLong'); if (lw) lw.hidden = false; }
       if (asking || sec % 2) return;
       asking = true;
       look().then(function () {
@@ -296,19 +406,56 @@
     S.problems = p;
     if (Object.keys(p).length) { S.error = 'Some details need another look.'; draw(); var bad = root.querySelector('[data-bad] input,[data-bad] textarea') || document.getElementById('ovConsent'); if (bad) bad.focus(); return; }
     S.busy = true; S.error = ''; draw();
-    api('POST', 'bookings', { referralId: S.referralId, animal: f.animal, issue: f.issue.trim(), name: f.name.trim(), phone: f.phone, email: f.email.trim(), consent: true, scenario: preview ? S.scenario : undefined, returnUrl: location.origin + location.pathname })
+    send(false, 0);
+  }
+  /* The attempt token makes a second press of the same booking safe: a lost
+     answer, a double tap or a retry after a dropped connection gets the
+     booking already made, never a second one. */
+  function send(another, tries) {
+    var f = S.form;
+    if (!S.attempt) S.attempt = randomId() + randomId().slice(0, 9);
+    api('POST', 'bookings', { referralId: S.referralId, animal: f.animal, issue: f.issue.trim(), name: f.name.trim(), phone: f.phone, email: f.email.trim(), consent: true, attempt: S.attempt, another: another || undefined, scenario: preview ? S.scenario : undefined, returnUrl: location.origin + location.pathname })
       .then(function (j) {
-        S.busy = false;
         if (j.ok) {
+          S.busy = false;
           S.booking = j.booking; S.key = j.key; S.next = j.next || null; keepBooking();
-          if (S.next && S.next.payment && S.next.payment.url) keep('session', 'pfa:ov:return', JSON.stringify({ id: S.booking.bookingId, key: S.key }));
           return go(S.next && S.next.handover ? 'handover' : 'pay');
         }
+        /* this journey's booking is a finished one: start a fresh journey and send again, once */
+        if (j.code === 'ALREADY_BOOKED' && !tries) { S.attempt = ''; return begin().then(function (ok) { if (ok) return send(another, 1); S.busy = false; S.error = 'That could not be saved. Try again.'; draw(); }); }
+        S.busy = false;
         if (j.problems) { S.problems = j.problems; S.error = j.message || 'Some details need another look.'; return draw(); }
         if (j.code === 'SERVICE_OFF') return go('off');
+        if (j.code === 'OPEN_PAID') { S.openPaid = { since: j.since, ending: j.ending }; return go('openpaid'); }
+        if (j.code === 'PARTNER_FAILED') { S.error = partnerName() + ' could not take the booking just now. You have not been charged. Your details are still here: try again in a minute.'; return draw(); }
+        if (j.code === 'TOO_MANY') { S.error = 'Too many tries. Wait a minute, then try again. Your details are still here.'; return draw(); }
         S.error = j.message || 'That could not be saved. Try again.';
         draw();
-      }, function () { S.busy = false; S.error = 'The connection dropped. Your details are still here: try again.'; draw(); });
+      }, function () { S.busy = false; S.error = 'The connection dropped. Your details are still here: try again. You will not be booked twice.'; draw(); });
+  }
+  function findBooking() {
+    var f = S.find;
+    f.reference = String(f.reference || '').toUpperCase().replace(/\s+/g, '');
+    if (!/^PFA-[RB]-[A-Z0-9]{10}$/.test(f.reference)) { S.error = 'The reference looks like PFA-R- and ten letters and numbers.'; return draw(); }
+    if (!/^[6-9]\d{9}$/.test(f.phone)) { S.error = 'Enter the 10-digit mobile number you booked with.'; return draw(); }
+    S.busy = true; S.error = ''; draw();
+    api('POST', 'bookings/find', { reference: f.reference, phone: f.phone }).then(function (j) {
+      S.busy = false;
+      if (!j.ok) { S.error = j.message || 'No booking matches that reference and number.'; return draw(); }
+      S.booking = { bookingId: j.bookingId }; S.key = j.key; keepBooking();
+      return look().then(function (k) { if (k.ok) return settle(); S.error = 'The booking could not be opened. Try again.'; draw(); });
+    }, function () { S.busy = false; S.error = 'The connection dropped. Try again.'; draw(); });
+  }
+  function askHelp() {
+    if (!S.helpKind) { S.error = 'Choose what went wrong.'; return draw(); }
+    S.busy = true; S.error = ''; draw();
+    api('POST', 'bookings/' + encodeURIComponent(S.booking.bookingId) + '/help', { key: S.key, kind: S.helpKind, note: S.helpNote.trim() }).then(function (j) {
+      S.busy = false;
+      if (!j.ok) { S.error = j.message || 'That did not go through. Try again.'; return draw(); }
+      S.booking = j.booking; S.partner = j.partner || S.partner; S.helped = { outcome: j.outcome, helpId: (j.help || {}).helpId || '' };
+      S.helpKind = ''; S.helpNote = '';
+      go('helped');
+    }, function () { S.busy = false; S.error = 'The connection dropped. Try again.'; draw(); });
   }
   function samplePdf() {
     var lines = ['SAMPLE CONSULTATION DOCUMENT', 'A TRIAL ONLY. NOT A VALID PRESCRIPTION.', 'PFA reference: ' + S.booking.referralId, 'Animal: ' + S.booking.animal, 'No diagnosis, medicine or dose has been given.', 'In the live service the treating veterinarian writes the prescription.'];
@@ -329,7 +476,7 @@
   function restart() {
     clearInterval(timer);
     keep('local', 'pfa:ov:booking', null);
-    S.booking = null; S.key = ''; S.next = null; S.referralId = ''; S.problems = {}; S.started = false; S.dropped = false;
+    S.booking = null; S.key = ''; S.next = null; S.referralId = ''; S.problems = {}; S.started = false; S.dropped = false; S.attempt = ''; S.openPaid = null; S.helped = null; S.checkFrom = 0; S.longWait = false;
     if (!S.service) return go('off');
     go('loading');
     begin().then(function (ok) { go(ok ? 'home' : 'off'); }, function () { go('off'); });
@@ -341,10 +488,22 @@
     home: function () { go('home'); },
     recheck: function () { S.busy = true; draw(); api('GET', 'availability?referralId=' + encodeURIComponent(S.referralId) + (preview ? '&scenario=' + encodeURIComponent(S.scenario) : '')).then(function (a) { S.busy = false; S.avail = a.ok ? a : S.avail; draw(); }, function () { S.busy = false; draw(); }); },
     terms: function (el) { var box = document.getElementById('ovTerms'); var open = el.getAttribute('aria-expanded') !== 'true'; el.setAttribute('aria-expanded', String(open)); if (box) box.hidden = !open; },
-    left: function () { tell('payment_initiated'); setTimeout(function () { if (S.view === 'handover') go('status'); }, 600); },
+    left: function () {
+      tell('payment_initiated');
+      if (S.booking && S.key) {
+        /* back from the partner's page, this page checks the payment instead of asking for it again */
+        keep('session', 'pfa:ov:return', JSON.stringify({ id: S.booking.bookingId, key: S.key }));
+        /* sent so that it survives the page going to the partner's checkout */
+        try { fetch(API + 'bookings/' + encodeURIComponent(S.booking.bookingId) + '/paying', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ key: S.key }) }).catch(function () {}); } catch (e) { /* the partner still answers the payment */ }
+      }
+      setTimeout(function () { if (S.view === 'handover') go('status'); }, 600);
+    },
+    find: function () { S.error = ''; if (S.form.phone && !S.find.phone) S.find.phone = S.form.phone; go('find'); },
+    help: function () { S.error = ''; if (!S.booking) return go('find'); go('help'); },
+    another: function () { S.error = ''; S.busy = true; go('details'); send(true, 0); },
     refresh: function () { S.busy = true; draw(); look().then(function () { S.busy = false; settle(); }, function () { S.busy = false; draw(); }); },
     topay: function () { go('pay'); },
-    pay: function () { go('paying'); sandbox('pay').then(function () { setTimeout(function () { if (S.booking.payment.status === 'paid') go('paid'); else go('payfail'); }, 900); }); },
+    pay: function () { go('paying'); sandbox('pay').then(function () { setTimeout(function () { var st = S.booking.payment.status; if (st === 'paid') go('paid'); else if (st === 'failed') go('payfail'); else { S.checkFrom = Date.now(); go('confirming'); } }, 900); }); },
     connect: function () { (S.booking.sandbox ? sandbox('connect') : look()).then(function () { go('connecting'); }); },
     end: function () { sandbox('end').then(function () { settle(); }); },
     rejoin: function () { go('room'); },
@@ -362,20 +521,47 @@
     if (el.tagName !== 'A') event.preventDefault();
     act(el);
   });
+  /* a field put right loses its error at once, not at the next press */
+  var CHECKS = {
+    issue: function (f) { return f.issue.trim().length >= 10; },
+    name: function (f) { return f.name.trim().length >= 2; },
+    phone: function (f) { return /^[6-9]\d{9}$/.test(f.phone); },
+    email: function (f) { return !f.email || /^[^\s@]+@[^\s@]+\.[A-Za-z]{2,}$/.test(f.email.trim()); },
+    consent: function (f) { return f.consent === true; }
+  };
+  function recheck(name) {
+    if (!S.problems[name] || !CHECKS[name] || !CHECKS[name](S.form)) return;
+    delete S.problems[name];
+    var msg = document.getElementById('ovErr-' + name);
+    if (msg) msg.textContent = '';
+    var box = msg && msg.closest('.ov-field');
+    if (box) box.removeAttribute('data-bad');
+    if (!Object.keys(S.problems).length) { S.error = ''; var all = root.querySelector('#ovForm > .ov-err[role="alert"]'); if (all) all.textContent = ''; }
+  }
   root.addEventListener('input', function (event) {
     var t = event.target;
+    if (t && t.name === 'reference') { S.find.reference = t.value; return; }
+    if (t && t.name === 'findphone') { var d2 = t.value.replace(/\D/g, '').slice(0, 10); if (d2 !== t.value) t.value = d2; S.find.phone = d2; return; }
+    if (t && t.name === 'helpNote') { S.helpNote = t.value; return; }
     if (!t || !t.name || !(t.name in S.form)) return;
     if (!S.started) { S.started = true; tell('booking_initiated'); }
     if (t.name === 'phone') { var digits = t.value.replace(/\D/g, '').slice(0, 10); if (digits !== t.value) t.value = digits; S.form.phone = digits; } else S.form[t.name] = t.type === 'checkbox' ? t.checked : t.value;
     if (t.name === 'animal') { var sum = root.querySelector('.ov-sum'); if (sum) sum.outerHTML = summary(); }
+    recheck(t.name);
   });
   root.addEventListener('change', function (event) {
     var t = event.target;
     if (t && t.id === 'ovScenario') S.scenario = t.value;
-    if (t && t.name === 'consent') S.form.consent = t.checked;
+    if (t && t.name === 'consent') { S.form.consent = t.checked; recheck('consent'); }
+    if (t && t.name === 'helpKind') S.helpKind = t.value;
     if (t && t.name === 'animal') { S.form.animal = t.value; var sum = root.querySelector('.ov-sum'); if (sum) sum.outerHTML = summary(); }
   });
-  root.addEventListener('submit', function (event) { if (event.target && event.target.id === 'ovForm') { event.preventDefault(); submit(); } });
+  root.addEventListener('submit', function (event) {
+    var id = event.target && event.target.id;
+    if (id === 'ovForm') { event.preventDefault(); submit(); }
+    if (id === 'ovFind') { event.preventDefault(); findBooking(); }
+    if (id === 'ovHelp') { event.preventDefault(); askHelp(); }
+  });
 
   /* ---- the start: is the service open, and is there a booking to come back to */
   function resume(b) {
@@ -387,17 +573,23 @@
       S.service = j.ok && j.services && j.services.length ? j.services[0] : null;
       var back = null;
       try { back = JSON.parse(kept('session', 'pfa:ov:return') || 'null'); } catch (e) { back = null; }
-      var again = back || (preview ? null : saved());
+      /* the link in a reminder email: this booking, on this phone, from now on */
+      var mailed = /^PFA-B-[A-Z0-9]{10}$/.test(qs.get('b') || '') && /^[A-Za-z0-9_-]{20,40}$/.test(qs.get('k') || '') ? { id: qs.get('b'), key: qs.get('k') } : null;
+      if (mailed || qs.get('find')) { try { history.replaceState(null, '', location.pathname + (from !== 'page' ? '?from=' + from : '')); } catch (e) { /* old browsers keep the address */ } }
+      if (back) S.back = true;
+      var again = mailed || back || (preview ? null : saved());
       keep('session', 'pfa:ov:return', null);
       /* a booking made earlier opens whether or not the service is still on */
       var first = again ? resume(again) : Promise.resolve(false);
       return first.then(function (has) {
-        if (has && !(S.booking.status === 'fulfilled' && !back)) return settle();
+        if (has && mailed) keepBooking();
+        if (has && !(S.booking.status === 'fulfilled' && !back && !mailed)) return settle();
         S.booking = null; S.key = '';
-        if (!S.service) return go('off', true);
+        if (!S.service) return go(qs.get('find') ? 'find' : 'off', true);
         var v = visitor();
         if (from !== 'page') api('POST', 'track', { partnerId: S.service.partnerId, serviceId: S.service.serviceId, kind: 'click', placement: from, visitorId: v.visitorId, preview: preview || undefined }).catch(function () {});
-        return begin().then(function (ok) { go(ok ? 'home' : 'off', true); });
+        var wantFind = Boolean(qs.get('find'));
+        return begin().then(function (ok) { go(wantFind ? 'find' : ok ? 'home' : 'off', true); });
       });
     }).catch(function () { go('off', true); });
   }

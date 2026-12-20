@@ -1,3 +1,21 @@
+## v1.734
+
+- **Online vet consultation: the form is the site's own, and every unhappy path is handled.** Owner, 20 Dec 2026: "the font of /online-vet should match the rest of the site. and can we actually manage to not give name and number to conbun. just 1 consult id? ... manage edge case, unhappy paths etc like swiggy".
+- **The form looks like every other form on the site.** The labels are the same small spaced capitals over a 14px field as ask.html and the rest (it was larger sentence-case labels and 16px fields); the consent line and errors are the site's own sizes. Name and mobile line up exactly. An error clears the moment the field is put right, not at the next press.
+- **Only the consult id reaches Conbun.** Checked and now held by a test: the booking Conbun is sent carries PFA's booking and referral references, the service, the animal and the issue, and nothing else. Name, mobile and email stay with PFA and are never shown in the partner's portal. Payment details are typed on Conbun's own checkout, never PFA's.
+- **When things go wrong, the page says what is true and never asks anyone to pay twice:**
+  - A double tap, a lost answer or a dropped connection gets the same booking back (each press carries an attempt token), never a second one.
+  - Conbun could not take the booking: "You have not been charged", the details stay, and trying again on the same journey works (before, a retry was refused as already booked).
+  - The same mobile already has a paid consultation not yet held: told, with "Find my booking" or "Book another, for a different animal".
+  - Back from Conbun's payment page with no answer yet: "Checking your payment", then "Still confirming your payment... Please do not pay again", with help. The way to pay is kept, so a reload can still pay. A new try after a failed payment counts as started again.
+  - Check my booking: the PFA reference and the mobile number open a booking from any phone. Wrong numbers lock it for half an hour after five tries; a wrong number and a reference that does not exist read the same.
+  - A vet slow to join: after five minutes the page says what happens and that the place is kept.
+  - Help with this booking, on every booking screen: the person picks what went wrong (only what can have gone wrong at that point). Conbun is asked again first, so "money taken" that Conbun has since confirmed, or a refund already done, is answered there and then. Anything else gets a request number and reaches PFA once.
+- **PFA hears about what needs a person, once:** a help request, a payment Conbun has not answered within 30 minutes of the person going to pay, and a refund started 7 or more days ago and not finished. Each is emailed (to PFA_CONSULT_HELP_EMAIL if set, else the site's builder) with the person's name and number, and listed under **Needs attention** at the top of Channel Partners in the panel, with Ask the partner again and Mark as resolved (saying what was done, kept in the log). Conbun's own answer clears it by itself.
+- **One reminder, never a second:** to someone who gave an email and stopped before paying, or paid and never joined, after 30 minutes. Its link opens their booking on any phone. Plain, with no Rapid Response band.
+- The trial (preview link) has a new case: "Payment not confirmed for a while".
+- Tests: test/consult-unhappy-paths.test.js (14), email wording for the two new emails.
+
 ## v1.733
 
 - **Why reading breaks and sending doesn't: the site was knocking on the mailbox far too often.** Owner, 20 Dec 2026: "all was ok till 16 dec. something broke after that.. it is not that the emails dont go at all. it is something weird." Sending goes to GoDaddy's sending server (smtpout.secureserver.net) and has worked throughout; only the reading server (imap.secureserver.net) stops answering. From 16 Dec the reading offered an old password every two minutes for two days, over a thousand refused logins, and GoDaddy's guard started dropping the site's connections. What kept it coming back since:

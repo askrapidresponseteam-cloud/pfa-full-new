@@ -40,6 +40,15 @@
     '.cp-acts{display:flex;flex-wrap:wrap;gap:10px;align-items:center}',
     '.cp-say{margin:0;font-size:13px;line-height:1.5;min-height:1.5em;overflow-wrap:anywhere}',
     '.cp-say[data-tone="bad"]{color:#b42318}',
+    '.cp-attn{margin:0 0 22px;padding:16px 18px;border:1px solid #b42318}',
+    '.cp-attn h3{margin:0 0 4px;font-size:15px;line-height:1.4;color:#b42318}',
+    '.cp-attn>p{margin:0 0 12px;font-size:13px;line-height:1.5;color:var(--muted)}',
+    '.cp-attn__row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 18px;align-items:start;padding:12px 0;border-top:1px solid var(--line)}',
+    '.cp-attn__row b{display:block;font-size:14px;line-height:1.4;overflow-wrap:anywhere}',
+    '.cp-attn__row small{display:block;margin-top:3px;font-size:12px;line-height:1.5;color:var(--muted);overflow-wrap:anywhere}',
+    '.cp-attn__row q{display:block;margin-top:6px;font-size:13px;line-height:1.5;quotes:none;overflow-wrap:anywhere}',
+    '.cp-attn__row input{box-sizing:border-box;width:100%;min-height:40px;margin-top:8px;padding:0 10px;border:1px solid var(--line);background:var(--paper);font:inherit;font-size:13px}',
+    '@media (max-width:640px){.cp-attn__row{grid-template-columns:minmax(0,1fr)}}',
     '.cp-role{margin:0;font-size:13px;line-height:1.5;color:var(--muted)}',
     '.cp-card{display:grid;gap:16px;padding:20px;border:1px solid var(--line);min-width:0}',
     '.cp-head{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px 18px;align-items:center}',
@@ -133,9 +142,26 @@
       + '<div class="cp-acts">' + button('Open', 'open', 'cp-b--ink', ' data-id="' + esc(p.partnerId) + '"') + button('Numbers', 'numbers-of', '', ' data-id="' + esc(p.partnerId) + '"')
       + (x.services[0] && x.services[0].service.page ? button('Preview the journey', 'preview', '', ' data-id="' + esc(p.partnerId) + '" data-service="' + esc(x.services[0].service.serviceId) + '"') : '') + '</div></article>';
   }
+  /* Needs attention (20 Dec 2026): bookings a person must look at. Shown
+     only when there is one, above everything else. */
+  function attentionView() {
+    var rows = (S.data && S.data.attention) || [];
+    if (!rows.length) return '';
+    var PAY = { none: 'not started', initiated: 'started, not confirmed', paid: 'paid', failed: 'failed', refund_initiated: 'refund started', refunded: 'refunded' };
+    var when = function (iso) { try { return new Date(iso).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }); } catch (e) { return iso; } };
+    return '<section class="cp-attn" aria-label="Needs attention"><h3>Needs attention: ' + rows.length + '</h3><p>Bookings where a person is waiting on PFA or the partner. Ask the partner again first; mark as resolved once it is sorted, saying what was done.</p>'
+      + rows.map(function (r) {
+        var who = [r.name, r.phone, r.email].filter(Boolean).join(' \u00b7 ');
+        return '<div class="cp-attn__row" data-form="attn-' + esc(r.bookingId) + '"><div><b>' + esc(r.label || r.kind) + '</b><small>' + esc(r.referralId) + ' \u00b7 ' + esc(r.animal || '') + ' \u00b7 payment ' + esc(PAY[r.payment] || r.payment) + ' \u00b7 since ' + esc(when(r.since)) + '</small>'
+          + (who ? '<small>' + esc(who) + '</small>' : '') + (r.note ? '<q>' + esc(r.note) + '</q>' : '')
+          + (can() ? '<input type="text" data-k="note" maxlength="300" placeholder="What was done, in a line (kept in the log)" aria-label="What was done for ' + esc(r.referralId) + '">' : '') + '</div>'
+          + (can() ? '<div class="cp-acts">' + button('Ask the partner again', 'attn-recheck', '', ' data-id="' + esc(r.partnerId) + '" data-booking="' + esc(r.bookingId) + '"') + button('Mark as resolved', 'attn-resolve', 'cp-b--ink', ' data-id="' + esc(r.partnerId) + '" data-booking="' + esc(r.bookingId) + '"') + '</div>' : '') + '</div>';
+      }).join('') + '</section>';
+  }
+
   function partnersView() {
     var d = S.data;
-    return '<p class="cp-role">You are signed in as ' + esc(d.role.label) + '. ' + (d.role.manage ? 'A switch takes effect on the website within about ten seconds, with nothing to redeploy.' : 'You can look, not change.') + '</p>'
+    return attentionView() + '<p class="cp-role">You are signed in as ' + esc(d.role.label) + '. ' + (d.role.manage ? 'A switch takes effect on the website within about ten seconds, with nothing to redeploy.' : 'You can look, not change.') + '</p>'
       + d.partners.map(partnerCard).join('')
       + (can() ? sec('new', 'Add a partner', '<div class="cp-grid" data-form="create">' + field('Partner ID', input('partnerId', '', ' maxlength="31" placeholder="for example petcare"'), 'Small letters, numbers, hyphens. It can never be changed.') + field('Name', input('name', '', ' maxlength="80"')) + '</div><div class="cp-acts">' + button('Add as a draft', 'create', 'cp-b--ink') + '</div><p class="cp-role">A new partner starts as a draft, switched off, so nothing is shown to visitors until you switch it on.</p>') : '');
   }
@@ -384,6 +410,20 @@
     'load-refs': loadRefs,
     export: download,
     'ref-close': function () { S.ref = null; draw(); },
+    'attn-recheck': function (el) {
+      S.busy = true; tell('Asking the partner.'); draw();
+      post({ action: 'attention-recheck', partnerId: el.getAttribute('data-id'), bookingId: el.getAttribute('data-booking') }).then(function (d) {
+        S.busy = false; if (S.data) S.data.attention = d.attention || [];
+        tell(d.cleared ? 'The partner has answered: payment ' + d.payment + '. Nothing more is needed.' : 'The partner says: booking ' + d.status + ', payment ' + d.payment + '. It still needs a person.'); draw();
+      }, fail);
+    },
+    'attn-resolve': function (el) {
+      var id = el.getAttribute('data-booking');
+      var v = form('attn-' + id, el);
+      if (!String(v.note || '').trim()) return tell('Say what was done, in a line. It is kept in the log.', 'bad');
+      S.busy = true; draw();
+      post({ action: 'attention-resolve', partnerId: el.getAttribute('data-id'), bookingId: id, note: v.note }).then(function (d) { S.busy = false; if (S.data) S.data.attention = d.attention || []; tell('Marked as resolved.'); draw(); }, fail);
+    },
     erase: function (el) {
       var reason = form('erase', el).reason || '';
       if (!reason.trim()) return tell('Say why the details are being removed.', 'bad');

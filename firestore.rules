@@ -103,6 +103,7 @@ service cloud.firestore {
     match /referrals/{id}             { allow read, write: if false; }
     match /referralEvents/{id}        { allow read, write: if false; }
     match /partnerBookings/{id}       { allow read, write: if false; }
+    match /partnerHelp/{id}           { allow read, write: if false; }
     match /partnerWebhookEvents/{id}  { allow read, write: if false; }
     match /partnerDailyMetrics/{id}   { allow read, write: if false; }
     match /partnerDailyVisitors/{id}  { allow read, write: if false; }
