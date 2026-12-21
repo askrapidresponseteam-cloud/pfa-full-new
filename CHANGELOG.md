@@ -1,3 +1,7 @@
+## v1.740
+
+- **Short links open again.** Owner, 21 Dec 2026: "https://peopleforanimalsindia.org/n/k5zpq5 link sharing not working". The live site answered "Unknown API route.": firebase.json sends /n/<code> to the server without an /api prefix, and the server's router kept the leading slash, so no short link (stories or updates from PFA) ever matched. The router now reads /n/<code> as it reads /api/<route>. The tests had called the short-link handler directly; a new test goes through the router the way the live site does, for the link the owner shared, with a trailing slash and with WhatsApp's or Facebook's tracking added.
+
 ## v1.739
 
 - **Old website alerts no longer show as emails that did not go.** Owner, 21 Dec 2026, with the panel listing three "replies_stuck" emails as "The mail provider refused the email", asking "why?". No mail provider refused them: they were alerts to the site's builder that replies were not being picked up, queued while mail itself was failing, and by the time they could go they were more than three hours old, so the site dropped them on purpose (a newer alert says it better). The panel now leaves such alerts out of "Emails that have not gone", Send the emails that did not go leaves them alone, and wherever the reason is shown it says "Not sent on purpose" instead of blaming the provider. The same plain wording covers any email the site's own rules keep from an inbox.

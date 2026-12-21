@@ -237,7 +237,8 @@ function routeKey(request) {
   if (typeof segments === 'string' && segments) return segments;
   try {
     const pathname = new URL(request.url, 'https://pfa.local').pathname;
-    return pathname.replace(/^\/api\/?/, '').replace(/\/+$/, '');
+    /* /api/<route>, or a page-level address firebase.json sends here (/n/<code>) */
+    return pathname.replace(/^\/api\/?/, '').replace(/^\/+|\/+$/g, '');
   } catch (_) {
     return '';
   }

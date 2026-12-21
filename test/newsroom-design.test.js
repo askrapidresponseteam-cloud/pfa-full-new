@@ -148,3 +148,22 @@ test('the page\u2019s script: one vote per browser through the same route, share
   assert.match(read('assets/updates.js'), /document\.dispatchEvent\(new CustomEvent\('pfa:updates', \{ detail: d \}\)\)/, 'the counts handed over');
   assert.match(js, /if \(vb && !vb\.closest\('#from-pfa'\)\)/, 'the updates from PFA keep their own buttons');
 });
+
+/* Owner, 21 Dec 2026: "https://peopleforanimalsindia.org/n/k5zpq5 link
+   sharing not working": the live site answered "Unknown API route." because
+   firebase.json sends /n/<code> to the api function without an /api prefix,
+   and the router kept the leading slash. Held here through the router
+   itself, the way the live site calls it. */
+test('a short link reaches its page through the site\u2019s own router, not only the handler', async () => {
+  const API = require('../api/index.js');
+  const st = DATA.stories.find((s) => s.slug === 'madhuri-dixit-indie-dogs');
+  const code = U.shortOf(`s-${st.slug}`);
+  assert.equal(code, 'k5zpq5', 'the link the owner shared');
+  for (const url of [`/n/${code}`, `/n/${code}/`, `/n/${code}?fbclid=abc`]) {
+    const r = await call(API, 'GET', url);
+    assert.equal(r.status, 200, `${url}: ${r.text.slice(0, 80)}`);
+    assert.ok(r.text.includes(`newsroom.html#s-${st.slug}`), `${url} opens the story`);
+  }
+  const unknown = await call(API, 'GET', '/n/zzzzzz');
+  assert.notEqual(unknown.status, 404, 'an unknown code goes to the Newsroom, not to an API error');
+});
