@@ -6,13 +6,14 @@
      node scripts/build-newsroom.js --check     (fails if newsroom.html is out of date)
 
    Every story is something that happened, dated, with the page that carries
-   it: a case, an order PFA helped a government issue, a judgment, a CineKind
-   edition. The front page holds up to four, the ones marked front 1 to 4, or
-   with none marked the four newest. The desks below hold the rest, newest
-   first. Case 001's full record and the closing band are written by hand
-   below the markers, and this never touches them. A story with no photograph
-   is set in type, never given a stand-in picture. The output never depends on
-   today's date, so --check gives the same answer every day.
+   it: a case, a rescue or welfare outcome reported in the press, a CineKind
+   edition. The page follows the owner's Newsroom design (21 Dec 2026): up to
+   four featured stories under tabs, the ones marked front 1 to 4 or with
+   none marked the four newest; Latest and leading beside them; the figures
+   on the record; then every story in the archive, newest first, each with
+   Upvote and Share. Case 001's file and the closing band are written by
+   hand below the markers, and this never touches them. The output never
+   depends on today's date, so --check gives the same answer every day.
 
    Every link is checked against the page and the anchor it lands on, so a
    record renamed elsewhere on the site fails the build instead of leaving a
@@ -158,8 +159,22 @@ function validate(data, root = ROOT) {
       else if (m[1] && !fs.existsSync(path.join(root, m[1]))) say(`link ${st.link.href}: ${m[1]} is not a page on this site`);
       else if (m[2] && !(m[1] ? fs.readFileSync(path.join(root, m[1]), 'utf8') : own).includes(`id="${m[2]}"`)) say(`link ${st.link.href}: there is no #${m[2]} to land on`);
     }
-    walkStrings(st, (s, key) => { if (s.includes('\u2014')) say(`${key} contains an em dash, and the site shows none`); });
+    if (st.cat != null && !CATS.includes(st.cat)) say(`cat, when given, must be one of ${CATS.join(', ')}`);
+    walkStrings(st, (s, key) => { if (s.includes('\u2014')) say(`${key} contains an em dash, and the site shows none`); else if (s.includes('\u2013')) say(`${key} contains an en dash, and the site shows none`); });
   });
+  /* the figures on the record: a number from a story on the page, written
+     with no commas (owner's rule), what it counts and where */
+  if (data.figures != null) {
+    if (!Array.isArray(data.figures) || data.figures.length > 4) problems.push('figures, when given, must be a list of at most four');
+    else data.figures.forEach((f, i) => {
+      const say = (what) => problems.push(`figure ${i + 1}: ${what}`);
+      if (!f || !/^\d{1,9}$/.test(String(f.n || ''))) say('n must be the number in digits, with no commas');
+      if (!f || !text(f.text) || f.text.length > 60) say('text must say what it counts, in at most 60 characters');
+      if (!f || !text(f.where) || f.where.length > 40) say('where must say whose and when, in at most 40 characters');
+      if (!f || !slugs.has(f.slug)) say(`slug ${f && f.slug} is not a story in the newsroom`);
+      walkStrings(f, (s, key) => { if (/[\u2013\u2014]/.test(s)) say(`${key} contains a long dash, and the site shows none`); });
+    });
+  }
   return problems;
 }
 
@@ -178,170 +193,214 @@ const rel = (st) => (/^https:\/\//.test(linkOf(st).href) ? ' target="_blank" rel
    print, the headline alone */
 const headline = (st, cls) => (st.print && !st.story ? esc(st.title) : `<a${cls ? ` class="${cls}"` : ''} href="${esc(linkOf(st).href)}"${rel(st)}>${esc(st.title)}</a>`);
 
-/* The page is laid out the way a news reader is (owner, 29 Nov 2026, a
-   Google News screenshot: "can it be arranged neatly like this"): white
-   boxes on a grey ground, Top stories with the lead story and the other
-   front-page stories beside it, the latest from PFA in a narrower box to
-   its right, then each desk as a box of short rows, three at first and the
-   rest under + More. A row is the source, the headline and the date, with
-   the photograph small at the right, whole, never cropped. */
-const tagOf = (st) => `<span class="nr-tag" data-desk="${esc(st.desk)}">${esc(st.tag || DESKS[st.desk].tag)}</span>`;
-const thumb = (st, cls, eager) => `<figure class="${cls}" data-shot><img src="${esc(st.image.src)}" alt="${esc(st.image.alt)}" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async" ${ONERROR}></figure>`;
+/* The page in the shape of the owner's Newsroom design (owner, 21 Dec 2026,
+   PFA-Newsroom.html: "i like the layout from newsroom to support PFA.
+   implement ditto for newsroom - and add this share and upvote features. but
+   dont have that red dash anywhere"): the nameplate and its desk bar; the
+   featured story, one at a time under its tabs, with Latest and leading
+   beside it; the figures on the record; the updates from PFA; the archive,
+   every story as a card to filter, search, sort and lay out as a grid or a
+   list, six at first and the rest under + more; then Case 001's file and
+   the closing band, written by hand below the markers. Every card carries
+   Upvote and Share, and opens its story in a panel over the page.
 
-function lead(st) {
+   The design's labels carried a short red bar before them; this page has
+   none, anywhere. Its type is the site's own: Marcellus for headings, the
+   site's sans for the rest. Every photograph stays whole (contain), as on
+   the rest of the site. */
+
+/* the archive's filters, in this order, shown only when a story has one */
+const CATS = ['Justice', 'Rescue', 'Wildlife', 'Animal welfare', 'CineKind', 'Case files'];
+const TAG_CAT = { 'fir filed': 'Justice', justice: 'Justice', rescue: 'Rescue', wildlife: 'Wildlife', birds: 'Wildlife' };
+function catOf(st) {
+  if (st.cat) return st.cat;
+  if (st.desk === 'cinekind') return 'CineKind';
+  if (st.desk === 'case') return 'Case files';
+  return TAG_CAT[String(st.tag || '').toLowerCase()] || 'Animal welfare';
+}
+/* who reported it, under the card */
+const sourceOf = (st) => st.from || (st.desk === 'cinekind' ? 'CineKind' : st.desk === 'case' ? 'PFA case file' : st.place);
+const isCase = (st) => st.desk === 'case' && st.link && st.link.href === '#case-001';
+/* the short link a story is shared by (/n/<code>), worked out the way
+   lib/site-updates.js shortOf works it out for the server */
+function shortOf(id) {
+  const h = require('node:crypto').createHash('sha256').update(`pfa-update:${id}`).digest();
+  let out = '';
+  for (let i = 0; out.length < 6; i += 1) out += '23456789abcdefghjkmnpqrstuvwxyz'[h[i] % 31];
+  return out;
+}
+const voteId = (st) => `s-${st.slug}`;
+const opens = (st) => (isCase(st) ? 'href="#case-001"' : `href="#s-${esc(st.slug)}" data-open="${esc(st.slug)}"`);
+const MON = (d) => MONTHS[d.getUTCMonth()].slice(0, 3);
+
+const pic = (st, cls, eager, inner = '') => `<figure class="${cls}" data-shot data-for="${esc(st.slug)}"><img src="${esc(st.image.src)}" alt="${esc(st.image.alt)}" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async" ${ONERROR}>${inner}</figure>`;
+
+/* the same two buttons the updates from PFA carry (assets/updates.js social) */
+const UP = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1.6 11 8.6H1z"/></svg>';
+const social = (st) => `<button type="button" class="upd__vote" data-vote="${esc(voteId(st))}" data-n="0" aria-pressed="false" aria-label="Upvote: ${esc(st.title)}">${UP}<span>Upvote</span></button><button type="button" class="upd__link upd__shortshare" data-short="${shortOf(voteId(st))}" data-title="${esc(st.title)}">Share</button>`;
+
+/* where a story's own page is: a report elsewhere opens in a new tab */
+function primary(st) {
+  if (st.print && !st.story) return `<span class="nr-card__print">${esc(st.print)}</span>`;
+  const l = linkOf(st);
+  return `<a class="nr-card__go" href="${esc(l.href)}"${rel(st)}>${esc(l.label)}</a>`;
+}
+
+function feature(st, i) {
   const d = parseDate(st.date);
   return [
-    '<article class="nr-tile nr-tile--lead" data-tile>',
-    st.image ? thumb(st, 'nr-tile__img', true) : '',
-    '<div class="nr-tile__body">',
-    `<p class="nr-src">${tagOf(st)}<span>${esc(st.from || st.place)}</span></p>`,
-    `<h3 class="nr-tile__title">${headline(st, 'nr-tile__link')}</h3>`,
-    `<p class="nr-tile__dek">${esc(st.dek)}</p>`,
-    `<p class="nr-tile__meta"><time datetime="${esc(st.date)}">${esc(long(d))}</time>${st.status ? `<span>${esc(st.status)}</span>` : ''}</p>`,
+    `<article class="nr-feature" data-feature="${i}" data-tile${i ? ' hidden' : ''}>`,
+    pic(st, 'nr-feature__photo', i === 0, `<figcaption>${esc(st.place)} · ${esc(sourceOf(st))}</figcaption>`),
+    '<div class="nr-feature__copy">',
+    `<p class="nr-feature__tag"><span>${esc(st.status ? `Case ${st.status.toLowerCase()}` : catOf(st))}</span>Featured story</p>`,
+    `<div><h3 class="nr-feature__title">${esc(st.title)}</h3><p class="nr-feature__dek">${esc(st.dek)}</p></div>`,
+    `<p class="nr-feature__foot"><time datetime="${esc(st.date)}">${esc(long(d))}</time><a class="nr-btn nr-btn--white" ${opens(st)}>${isCase(st) ? 'Explore the case' : 'Read story'}</a></p>`,
     '</div>',
     '</article>'
   ].join('\n');
 }
+const ftab = (st, i) => `<button type="button" class="nr-ftab" data-ftab="${i}" aria-pressed="${i === 0}">${esc(st.status ? `Case ${st.status.toLowerCase()}` : catOf(st))}</button>`;
 
-function related(st) {
+function brief(st) {
   const d = parseDate(st.date);
-  return [
-    '<li class="nr-tile nr-tile--small" data-tile>',
-    '<div class="nr-tile__body">',
-    `<p class="nr-src">${tagOf(st)}<span>${esc(st.place)}</span></p>`,
-    `<h3 class="nr-tile__title">${headline(st, 'nr-tile__link')}</h3>`,
-    `<p class="nr-tile__meta"><time datetime="${esc(st.date)}">${esc(long(d))}</time>${st.status ? `<span>${esc(st.status)}</span>` : ''}</p>`,
-    '</div>',
-    st.image ? thumb(st, 'nr-tile__img') : '',
-    '</li>'
-  ].join('\n');
+  return `<li><a class="nr-brief" data-tile ${opens(st)}><span class="nr-brief__text"><span class="nr-micro nr-pop">${esc(catOf(st))}</span><span class="nr-brief__title">${esc(st.title)}</span><time datetime="${esc(st.date)}">${esc(long(d))}</time></span>${pic(st, 'nr-brief__img')}</a></li>`;
 }
 
 function card(st) {
   const d = parseDate(st.date);
+  const find = [st.title, st.dek, st.place, catOf(st), sourceOf(st), st.tag || ''].join(' ').toLowerCase();
   return [
-    `<li class="nr-card" data-tile>`,
-    '<div class="nr-card__text">',
-    `<p class="nr-card__from">${tagOf(st)}<span>${esc(st.from || st.place)}</span></p>`,
-    `<h3 class="nr-card__title">${headline(st)}</h3>`,
-    `<p class="nr-card__dek">${esc(st.dek)}</p>`,
-    `<p class="nr-card__meta"><time datetime="${esc(st.date)}">${esc(long(d))}</time>${st.print && !st.story ? `<span class="nr-card__print">${esc(st.print)}</span>` : `<span class="nr-card__more">${esc(linkOf(st).label)}</span>`}</p>`,
-    '</div>',
-    st.image ? thumb(st, 'nr-card__img') : '',
-    '</li>'
+    `<article class="nr-card" id="s-${esc(st.slug)}" data-tile data-cat="${esc(catOf(st))}" data-date="${esc(st.date)}" data-find="${esc(find)}">`,
+    `<a class="nr-card__open" ${opens(st)}>`,
+    pic(st, 'nr-card__img', false, `<span class="nr-card__cat">${esc(catOf(st))}</span>`),
+    `<span class="nr-card__meta"><span>${esc(st.place)}</span><time datetime="${esc(st.date)}">${esc(long(d))}</time></span>`,
+    `<h3 class="nr-card__title">${esc(st.title)}</h3>`,
+    `<span class="nr-card__dek">${esc(st.dek)}</span>`,
+    '</a>',
+    `<p class="nr-card__foot">${primary(st)}<span class="nr-card__src">${esc(sourceOf(st))}</span></p>`,
+    `<p class="nr-card__acts">${social(st)}</p>`,
+    '</article>'
   ].join('\n');
-}
-
-/* a desk's box: three rows, and the rest under + More */
-const SHOWN = 3;
-function deskBox(g, title) {
-  const first = g.items.slice(0, SHOWN);
-  const rest = g.items.slice(SHOWN);
-  return [
-    `<section class="nr-box nr-desk" id="desk-${g.id}" aria-labelledby="desk-${g.id}-title">`,
-    `<div class="nr-desk__head"><h3 class="nr-desk__title" id="desk-${g.id}-title">${esc(title || g.title)}</h3><p class="nr-desk__count">${g.items.length} ${g.items.length === 1 ? 'story' : 'stories'}</p></div>`,
-    `<ol class="nr-cards">\n${first.map(card).join('\n')}\n</ol>`,
-    rest.length ? `<details class="nr-more"><summary><span class="nr-plus" aria-hidden="true"></span>${rest.length} more</summary>\n<ol class="nr-cards">\n${rest.map(card).join('\n')}\n</ol>\n</details>` : '',
-    '</section>'
-  ].filter(Boolean).join('\n');
 }
 
 /* A story in full, as a newspaper sets one: the section and the dateline,
    the headline, the standfirst, the byline, the photograph with its
-   caption, then the copy, the boxed facts and where to go next. */
+   caption, then the copy, the boxed facts and where to go next. It opens in
+   the story panel; read without the page's script, it sits under the
+   archive. */
 function storyHtml(st) {
   const t = st.story;
   const d = parseDate(st.date);
   const paras = t.paragraphs.map((p, i) => `<p>${i === 0 ? `<span class="nr-story__dateline">${esc(st.place.toUpperCase())}:</span> ` : ''}${esc(p)}</p>`).join('\n');
   const aside = t.aside ? `<aside class="nr-story__box" aria-label="${esc(t.aside.title)}"><h5>${esc(t.aside.title)}</h5><ul>${t.aside.items.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></aside>` : '';
-  const links = (t.links || []).length ? `<p class="nr-story__next">${t.links.map((l, i) => `<a class="btn${i ? ' btn--light' : ''}" href="${esc(l.href)}">${esc(l.label)}</a>`).join('')}</p>` : '';
+  const links = (t.links || []).length ? `<p class="nr-story__next">${t.links.map((l, i) => `<a class="nr-btn${i ? ' nr-btn--line' : ''}" href="${esc(l.href)}">${esc(l.label)}</a>`).join('')}</p>` : '';
   return [
-    `<article class="nr-story" id="story-${esc(st.slug)}" aria-labelledby="story-${esc(st.slug)}-title">`,
-    `<p class="nr-story__kicker"><span class="nr-tag" data-desk="${esc(st.desk)}">${esc(st.tag || DESKS[st.desk].tag)}</span><span>${esc(st.place)}</span><time datetime="${esc(st.date)}">${esc(long(d))}</time></p>`,
+    `<article class="nr-story" id="story-${esc(st.slug)}" data-story="${esc(st.slug)}" aria-labelledby="story-${esc(st.slug)}-title">`,
+    `<p class="nr-story__kicker"><span class="nr-pop">${esc(catOf(st))}</span><span>${esc(st.place)}</span><time datetime="${esc(st.date)}">${esc(long(d))}</time></p>`,
     `<h4 class="nr-story__title" id="story-${esc(st.slug)}-title">${esc(t.headline)}</h4>`,
     `<p class="nr-story__dek">${esc(st.dek)}</p>`,
     `<p class="nr-story__by">${esc(t.byline)}</p>`,
     /* the clipping opens whole, to be read at full size on a phone */
     `<figure class="nr-story__fig"><a href="${esc(t.figure.src)}" target="_blank" rel="noopener"><img src="${esc(t.figure.src)}" alt="${esc(t.figure.alt)}" loading="lazy" decoding="async" ${ONERROR}></a><figcaption>${esc(t.figure.caption)} Tap it to read it at full size.</figcaption></figure>`,
     `<div class="nr-story__copy">\n${paras}\n${aside}\n${links}\n</div>`,
-    '<p class="nr-story__top"><a href="#top">Back to the Newsroom</a></p>',
+    `<p class="nr-story__acts">${social(st)}</p>`,
     '</article>'
   ].join('\n');
 }
 
+/* what the story panel shows, read by assets/newsroom.js */
+function panelData(stories) {
+  const out = {};
+  stories.forEach((st) => {
+    const d = parseDate(st.date);
+    const l = st.print && !st.story ? null : linkOf(st);
+    out[st.slug] = {
+      vote: voteId(st), short: shortOf(voteId(st)), title: st.title, dek: st.dek, date: long(d), place: st.place, cat: catOf(st), source: sourceOf(st),
+      img: st.image.src, alt: st.image.alt, clipping: /clipping/i.test(st.image.src),
+      href: st.story ? '' : l ? l.href : '', label: st.story ? '' : l ? l.label : '', away: !!(l && /^https:\/\//.test(l.href)), print: st.print || '', full: !!st.story
+    };
+  });
+  return JSON.stringify(out).replace(/</g, '\\u003c');
+}
+
+const SHOWN = 6;
 function render(page, data) {
   const stories = newestFirst(data.stories);
   let front = stories.filter((s) => s.front != null).sort((a, b) => a.front - b.front);
   if (!front.length) front = stories.slice(0, 4);
-  const onFront = new Set(front.map((s) => s.slug));
-  const rest = stories.filter((s) => !onFront.has(s.slug));
-  const desks = GROUPS.map((g) => ({ ...g, items: rest.filter((s) => DESKS[s.desk].group === g.id) })).filter((g) => g.items.length);
+  const lead = front[0];
+  const briefs = stories.filter((s) => s !== lead).slice(0, 3);
+  const figures = (data.figures || []).map((f) => ({ ...f, st: stories.find((s) => s.slug === f.slug) })).filter((f) => f.st);
   const hasCase = page.includes('id="case-001"');
-  /* The sections (owner, 29 Nov 2026: "have proper sections within
-     newsroom page.. for articles. videos etc"): Top stories, with the
-     latest from PFA beside it; Videos and Notices, the updates written in
-     the panel, drawn by assets/updates.js only when there are some;
-     Articles, a box for each desk and the stories written in full; and
-     Cases. */
-  const articleDesks = desks.filter((g) => g.id !== 'cases');
-  const caseDesk = desks.find((g) => g.id === 'cases');
+  const cats = CATS.filter((c) => stories.some((s) => catOf(s) === c));
   const full = stories.filter((s) => s.story);
-  const nArticles = articleDesks.reduce((n, g) => n + g.items.length, 0);
-  const hasArticles = articleDesks.length > 0 || full.length > 0;
-  const links = [front.length ? '<a href="#front">Top stories</a>' : '']
-    .concat(hasArticles ? ['<a href="#articles">Articles</a>'] : [])
-    .concat(caseDesk || hasCase ? [`<a href="#${caseDesk ? 'case-desk' : 'case-file'}">Cases</a>`] : [])
-    .filter(Boolean).join('');
-  const head = (id, title, count) => `<div class="nr-sec__head"><h2 class="nr-sec__title" id="${id}-title">${esc(title)}</h2>${count ? `<p class="nr-sec__count">${esc(count)}</p>` : ''}</div>`;
+  const n = stories.length;
+  const nStories = `${n} ${n === 1 ? 'story' : 'stories'}`;
+  /* the desk bar: Top stories, All stories, Case files, Get involved;
+     assets/updates.js adds Videos and Notices after Top stories when there are some */
+  const links = [front.length ? '<a href="#front">Top stories</a>' : '', n ? '<a href="#articles">All stories</a>' : '',
+    hasCase ? '<a href="#case-file">Case files</a>' : '', page.includes('id="from-the-ground"') ? '<a href="#from-the-ground">Get involved</a>' : ''].filter(Boolean).join('');
   const block = [
     '<section class="nr" id="top" aria-labelledby="nrTitle">',
     '<div class="nr-mast">',
-    /* the title block every page opens with (10 Oct 2026): eyebrow, tick, title */
-    '<p class="eyebrow pfa-kicker">Our work</p>',
-    '<h1 class="pfa-title nr-title" id="nrTitle">Newsroom</h1>',
-    `<div class="nr-strap"><nav class="nr-desks" aria-label="Newsroom sections">${links}</nav><p class="nr-count">${stories.length} ${stories.length === 1 ? 'story' : 'stories'} on the record</p></div>`,
+    '<div class="nr-mast__in">',
+    /* the title block every page opens with (10 Oct 2026): eyebrow, then title */
+    '<div class="nr-mast__name"><p class="eyebrow pfa-kicker">People for Animals</p>',
+    '<h1 class="pfa-title nr-title" id="nrTitle">Newsroom</h1></div>',
+    '<p class="nr-mast__end"><span class="nr-micro nr-pop">Across India</span>Rescue, justice and the people changing life for animals.</p>',
     '</div>',
-    '<div class="nr-wrap">',
+    `<div class="nr-strap"><nav class="nr-desks" aria-label="Newsroom sections">${links}</nav><p class="nr-count">${nStories} on the record</p></div>`,
+    '</div>',
     front.length ? [
-      '<div class="nr-row">',
-      '<section class="nr-box nr-box--top" aria-labelledby="front-title">',
-      '<h2 class="nr-box__title" id="front-title">Top stories</h2>',
-      `<div class="nr-front" id="front" data-count="${front.length}">`,
-      lead(front[0]),
-      front.length > 1 ? `<ol class="nr-front__side">\n${front.slice(1).map(related).join('\n')}\n</ol>` : '',
+      '<section class="nr-lead" id="front" aria-labelledby="front-title">',
+      '<h2 class="nr-vh" id="front-title">Top stories</h2>',
+      `<div class="nr-lead__grid${briefs.length ? '' : ' nr-lead__grid--one'}">`,
+      '<div class="nr-lead__main">',
+      `<div class="nr-features" data-count="${front.length}">\n${front.map(feature).join('\n')}\n</div>`,
+      front.length > 1 ? `<div class="nr-ftabs" role="group" aria-label="Featured stories">${front.map(ftab).join('')}</div>` : '',
       '</div>',
-      hasArticles ? '<p class="nr-box__foot"><a class="nr-pill" href="#articles">See all articles</a></p>' : '',
-      '</section>',
-      /* the latest from PFA, put in by assets/updates.js; with none, Top
-         stories takes the whole row */
-      '<aside class="nr-box nr-box--side" id="latest" data-updates="latest" aria-labelledby="latest-title" hidden></aside>',
-      '</div>'
+      briefs.length ? [
+        '<aside class="nr-leading" aria-labelledby="leading-title">',
+        '<div class="nr-leading__head"><h2 class="nr-leading__title" id="leading-title">Latest &amp; leading</h2><span class="nr-micro">Newest</span></div>',
+        `<ol class="nr-briefs">\n${briefs.map(brief).join('\n')}\n</ol>`,
+        `<a class="nr-all" href="#articles">Browse all ${nStories}<svg class="nr-plus" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1v10M1 6h10"/></svg></a>`,
+        '</aside>'
+      ].join('\n') : '',
+      '</div>',
+      '</section>'
     ].filter(Boolean).join('\n') : '',
+    figures.length ? [
+      '<section class="nr-figures" aria-label="On the record">',
+      `<div class="nr-figures__in" data-n="${figures.length}">`,
+      figures.map((f) => `<a class="nr-fig" ${opens(f.st)}><strong>${esc(f.n)}</strong><span class="nr-fig__text">${esc(f.text)}<span>${esc(f.where)}</span></span></a>`).join('\n'),
+      '</div>',
+      '</section>'
+    ].join('\n') : '',
     /* "From PFA" (26 Nov 2026): updates written in the panel, put in by
        assets/updates.js as two sections, Videos and Notices; hidden, and
        empty, until there is one */
     '<section class="upd" id="from-pfa" data-updates="feed" data-split aria-label="From PFA" hidden></section>',
-    hasArticles ? [
-      '<section class="nr-sec" id="articles" aria-labelledby="articles-title">',
-      head('articles', 'Articles', `${nArticles} ${nArticles === 1 ? 'article' : 'articles'}`),
-      articleDesks.length ? `<div class="nr-topics" data-n="${articleDesks.length}">\n${articleDesks.map((g) => deskBox(g)).join('\n')}\n</div>` : '',
-      full.length ? [
-        '<section class="nr-box nr-desk nr-full" id="in-full" aria-labelledby="in-full-title">',
-        '<div class="nr-desk__head"><h3 class="nr-desk__title" id="in-full-title">Stories in full</h3></div>',
-        full.map(storyHtml).join('\n'),
-        '</section>'
-      ].join('\n') : '',
+    n ? [
+      '<section class="nr-archive" id="articles" aria-labelledby="articles-title">',
+      '<div class="nr-sechead"><div><p class="nr-micro">The archive</p><h2 class="nr-sechead__title" id="articles-title">Stories that matter.</h2></div>',
+      `<p class="nr-sechead__note">${nStories}, each dated, with the page that carries it.</p></div>`,
+      '<div class="nr-filterbar">',
+      `<div class="nr-filters" role="group" aria-label="Show stories about"><button type="button" class="nr-filter" data-filter="All" aria-pressed="true">All</button>${cats.map((c) => `<button type="button" class="nr-filter" data-filter="${esc(c)}" aria-pressed="false">${esc(c)}</button>`).join('')}</div>`,
+      '<div class="nr-filterbar__end"><label class="nr-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input type="search" id="nrSearch" placeholder="Search stories" aria-label="Search stories" autocomplete="off"></label>',
+      '<select class="nr-sort" id="nrSort" aria-label="Sort stories"><option value="new">Newest first</option><option value="old">Oldest first</option></select></div>',
+      '</div>',
+      `<div class="nr-results"><p class="nr-results__n" id="nrCount" aria-live="polite">${nStories}</p><div class="nr-view" role="group" aria-label="Show as"><button type="button" data-view="grid" aria-pressed="true">Grid</button><button type="button" data-view="list" aria-pressed="false">List</button></div></div>`,
+      `<div class="nr-cards" id="nrCards" data-view="grid" data-shown="${SHOWN}">\n${stories.map(card).join('\n')}\n</div>`,
+      '<p class="nr-empty" id="nrEmpty" hidden>No story matches that. <button type="button" class="nr-textbtn" id="nrReset">Show every story</button></p>',
+      n > SHOWN ? `<p class="nr-morewrap"><button type="button" class="nr-morebtn" id="nrMore" aria-controls="nrCards"><svg class="nr-plus" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1v10M1 6h10"/></svg>${n - SHOWN} more ${n - SHOWN === 1 ? 'story' : 'stories'}</button></p>` : '',
+      full.length ? `<div class="nr-fulls" id="in-full" aria-label="Stories in full">\n${full.map(storyHtml).join('\n')}\n</div>` : '',
       '</section>'
     ].filter(Boolean).join('\n') : '',
-    /* Cases: with no case story beyond the front page, the section's own
-       heading leads straight into Case 001's file below */
-    caseDesk ? `<div class="nr-sec" id="case-desk">\n${head('case-desk', 'Cases', '')}\n<div class="nr-topics" data-n="1">\n${deskBox(caseDesk, 'Case stories')}\n</div>\n</div>` : '',
-    hasCase ? (caseDesk
-      ? '<div class="nr-sec nr-sec--file" id="case-file"><div class="nr-sec__head"><h2 class="nr-sec__title">Case file</h2><p class="nr-sec__count">Case 001, in full</p></div></div>'
-      : `<div class="nr-sec nr-sec--file" id="case-file">\n${head('case-file', 'Cases', 'Case 001, in full')}\n</div>`) : '',
-    '</div>',
+    `<script type="application/json" id="nrData">${panelData(stories)}</script>`,
+    '<dialog class="nr-dialog" id="nrDetail" aria-labelledby="nrDetailTitle"><div class="nr-dialog__head"><p class="nr-micro" id="nrDetailKind">Story</p><button type="button" class="nr-close" data-close aria-label="Close"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3 3 13"/></svg></button></div><div class="nr-dialog__body" id="nrDetailBody"></div></dialog>',
     '</section>'
   ].filter(Boolean).join('\n');
+
   const a = page.indexOf(START);
   const b = page.indexOf(END);
   if (a === -1 || b === -1 || b < a) throw new Error('newsroom.html has lost its newsroom markers; put them back where the front page goes');
@@ -374,4 +433,4 @@ function main() {
 if (require.main === module) main();
 
 module.exports = {
-  DESKS, GROUPS, validate, render, parseDate, newestFirst };
+  DESKS, GROUPS, CATS, catOf, shortOf, validate, render, parseDate, newestFirst, SHOWN };

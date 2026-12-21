@@ -368,6 +368,13 @@
           }
         },
         {
+          "source": "/n/**",
+          "function": {
+            "functionId": "api",
+            "region": "asia-south1"
+          }
+        },
+        {
           "source": "/network.html",
           "destination": "/report.html"
         },

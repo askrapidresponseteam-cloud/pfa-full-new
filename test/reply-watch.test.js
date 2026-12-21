@@ -217,3 +217,24 @@ test('a website alert goes only to the site\'s builder, never gandhim or the pan
     for (const [k, v] of [['PFA_SMTP_USER', saved.u], ['PFA_SMTP_PASS', saved.p], ['PFA_SENT_COPY', saved.c]]) { if (v === undefined) delete process.env[k]; else process.env[k] = v; }
   }
 });
+
+/* Owner, 21 Dec 2026, with the panel showing three stuck-replies alerts as
+   "The mail provider refused the email": "why?". No provider refused them;
+   deliver() dropped them on purpose because they were hours old. A dropped
+   alert is not an email that has not gone: the panel does not list it, Send
+   again leaves it alone, and the reason, wherever shown, says so plainly. */
+test('an old stuck-replies alert, dropped on purpose, is not listed as an email that has not gone', async () => {
+  const { memoryFirestore } = require('./_memory-firestore');
+  const MC = require('../lib/routes/admin/mail-check.js')._private;
+  const db = memoryFirestore();
+  const now = Date.now();
+  const iso = (h) => new Date(now - h * 3600000).toISOString();
+  const row = (id, to, at, template = 'replies_stuck') => db.collection('caregiverEmails').doc(id).set({ template, to, status: 'retry', attempts: 9, payload: { kind: 'failing', at }, lastError: 'An old website alert is not sent: a newer one says it better.', lastErrorAt: iso(0) });
+  await row('old1', 'karthik.dhanya11@gmail.com', iso(20));
+  await row('wrong', 'info@peopleforanimalsindia.org', iso(0.1));
+  await db.collection('caregiverEmails').doc('fresh').set({ template: 'replies_stuck', to: 'karthik.dhanya11@gmail.com', status: 'retry', attempts: 1, payload: { kind: 'failing', at: iso(0.2) }, lastError: 'connect ETIMEDOUT', lastErrorAt: iso(0) });
+  const listed = (await MC.failingEmails(db)).map((r) => r.id);
+  assert.deepEqual(listed, ['fresh'], 'only the alert that can still go, and still matters');
+  assert.match(MC.plainly({ code: 'ALERT_TOO_OLD', message: 'An old website alert is not sent: a newer one says it better.' }), /^Not sent on purpose/);
+  assert.doesNotMatch(MC.plainly({ code: 'ALERT_TOO_OLD', message: 'An old website alert is not sent: a newer one says it better.' }), /mail provider refused/);
+});

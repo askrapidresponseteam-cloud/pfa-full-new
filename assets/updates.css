@@ -138,8 +138,16 @@ html.header-on-dark header.site .pfa-bell__count{box-shadow:none}
 .upd__body p{margin:0 0 10px}
 .upd__body p:last-child{margin-bottom:0}
 .upd__acts{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin-top:auto}
+.upd__vote{display:inline-flex;align-items:center;gap:7px;min-height:32px;padding:0 12px;border:1px solid #111;border-radius:0;background:#fff;color:#111;font:inherit;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;cursor:pointer;transition:background .15s,color .15s}
+.upd__vote svg{width:11px;height:11px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linejoin:round}
+.upd__vote .upd__n{font-weight:700;letter-spacing:.04em;font-variant-numeric:tabular-nums}
+.upd__vote[aria-pressed="true"]{background:#111;color:#fff}
+.upd__vote[aria-pressed="true"] svg{fill:currentColor}
+.upd__vote:hover{background:#f2f2f2}.upd__vote[aria-pressed="true"]:hover{background:#333}
+.upd__vote:focus-visible{outline:2px solid #111;outline-offset:3px}
 .upd__more,.upd__link{display:inline-flex;align-items:center;gap:8px;padding:0;border:0;background:none;color:#111;font:inherit;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;cursor:pointer;border-bottom:1px solid #111;padding-bottom:2px;text-decoration:none}
 .upd__more:focus-visible,.upd__link:focus-visible{outline:2px solid #111;outline-offset:3px}
+.upd__shortshare{white-space:nowrap}
 .upd__plus{display:inline-block;font-size:15px;line-height:.8;font-weight:400;transition:transform .25s}
 .upd__more[aria-expanded="true"] .upd__plus{transform:rotate(45deg)}
 .upd__all{display:flex;justify-content:center;padding-top:clamp(18px,2.4vw,28px)}

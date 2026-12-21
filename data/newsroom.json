@@ -1,5 +1,5 @@
 {
-  "about": "Every story in the newsroom: something that happened, dated, with the page that carries it. The newsroom carries PFA's cases and CineKind; policy and law are not newsroom stories and live on the achievements and laws pages (owner, 5 Oct 2026). Order does not matter. front (1 to 4) places a story on the front page; with none marked, the four newest go there. Edit this file, then run node scripts/build-newsroom.js (DEPLOY.command runs it for you). HANDBOOK.md section 11.",
+  "about": "Every story in the newsroom: something that happened, dated, with the page that carries it. The newsroom carries PFA's cases and CineKind; policy and law are not newsroom stories and live on the achievements and laws pages (owner, 5 Oct 2026). Order does not matter. front (1 to 4) places a story on the front page; with none marked, the four newest go there. Edit this file, then run node scripts/build-newsroom.js (DEPLOY.command runs it for you). HANDBOOK.md section 11. figures (at most four) are the numbers in the band under the featured story: n in digits with no commas, text for what it counts, where for whose and when, and slug for the story it comes from. cat, when given, files a story under one of the archive's filters; with none it follows the desk and tag.",
   "stories": [
     {
       "slug": "rohtak-tandoor-puppy-fir",
@@ -265,6 +265,26 @@
         "href": "https://timesofindia.indiatimes.com/entertainment/hindi/bollywood/news/madhuri-dixit-lauds-indie-dogs-calls-them-the-smartest-and-most-intelligent/articleshow/136182930.cms",
         "label": "Read in The Times of India"
       }
+    }
+  ],
+  "figures": [
+    {
+      "n": "35",
+      "text": "community dogs cleared to return",
+      "where": "Chandigarh · Aug 2026",
+      "slug": "case-001-chandigarh"
+    },
+    {
+      "n": "52401",
+      "text": "wild animals rescued, treated and released",
+      "where": "PFA Bengaluru · Aug 2026",
+      "slug": "pfa-bengaluru-52000-wild-animals"
+    },
+    {
+      "n": "421",
+      "text": "animals saved from sacrifice, given homes",
+      "where": "PFA and HSI/India · Dec 2024",
+      "slug": "gadhimai-animals-rehomed"
     }
   ]
 }

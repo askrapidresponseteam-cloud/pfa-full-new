@@ -292,7 +292,10 @@ test('no page with a data entry box was left out', () => {
     'live.html',
     /* articles.html's search box and subject list filter the columns on the
        page; nothing typed there leaves the browser (10 Dec 2026) */
-    'articles.html']);
+    'articles.html',
+    /* newsroom.html's search box and sort filter the stories on the page;
+       nothing typed there leaves the browser (21 Dec 2026) */
+    'newsroom.html']);
   const missed = [];
   for (const file of fs.readdirSync(ROOT).filter((f) => f.endsWith('.html'))) {
     if (skip.has(file) || WIRED.includes(file)) continue;

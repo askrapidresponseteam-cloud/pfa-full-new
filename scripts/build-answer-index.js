@@ -43,6 +43,10 @@ function passages(html) {
     .replace(/<script[\s\S]*?<\/script>/gi, ' ')
     .replace(/<style[\s\S]*?<\/style>/gi, ' ')
     .replace(/<template[\s\S]*?<\/template>/gi, ' ')
+    /* the Newsroom's stories are drawn from data/newsroom.json, and read
+       from it below with their full text, not from the cards that show
+       them several times over (21 Dec 2026) */
+    .replace(/<!-- newsroom:start[\s\S]*?<!-- newsroom:end -->/, ' ')
     /* a form's explanations stay (what a field is for, the terms); its
        fields, options and buttons go (22 Nov 2026) */
     .replace(/<(select|textarea|option|button)\b[\s\S]*?<\/\1>/gi, ' ')
@@ -249,6 +253,12 @@ function fromData() {
   /* the newsroom */
   const nr = read('data/newsroom.json');
   for (const n of (nr && nr.stories) || []) add('Newsroom', 'newsroom.html', n.title, `${n.dek || n.title}${n.date ? ` (${[day(n.date), n.place].filter(Boolean).join(', ')})` : ''}`);
+  /* a story written in full, paragraph by paragraph */
+  for (const n of (nr && nr.stories) || []) {
+    if (!n.story) continue;
+    for (const p of n.story.paragraphs || []) add('Newsroom', 'newsroom.html', n.story.headline, p);
+    if (n.story.aside) add('Newsroom', 'newsroom.html', `${n.story.headline}: ${n.story.aside.title}`, n.story.aside.items.join(' '));
+  }
   /* the library */
   const lib = read('data/library.json');
   /* the short names people use for the Acts ("the PCA Act") */

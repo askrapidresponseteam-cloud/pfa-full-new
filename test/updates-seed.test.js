@@ -27,9 +27,10 @@ function webpSize(file) {
 }
 
 test('the two updates pass the panel\'s own check, in the site\'s words and rules', () => {
-  assert.equal(U.SEED.length, 4);
+  assert.equal(U.SEED.length, 5);
   for (const u of U.SEED) {
-    const c = U.check(u);
+    /* a film is given to the panel's check as its link, the way the panel sends it */
+    const c = U.check(u.media && u.media.kind === 'youtube' ? Object.assign({}, u, { media: { link: `https://www.youtube.com/watch?v=${u.media.id}` } }) : u);
     assert.ok(c.ok, c.message);
     assert.equal(c.photo, u.photo);
     assert.match(u.id, /^\d{8}-[a-f0-9]{6}$/, 'editable in the panel');
@@ -56,6 +57,8 @@ test('the two updates pass the panel\'s own check, in the site\'s words and rule
 test('each picture ships with the site, is its own, and is 16 by 9, so its frame shows it whole', () => {
   const seen = new Set();
   for (const u of U.SEED) {
+    /* a YouTube film is its own cover, as in the panel (21 Dec 2026, Know Time 203) */
+    if (!u.photo && u.media && u.media.kind === 'youtube') { assert.match(u.media.id, /^[\w-]{11}$/); assert.ok(!seen.has(`youtube:${u.media.id}`)); seen.add(`youtube:${u.media.id}`); continue; }
     assert.ok(U.isSitePicture(u.photo));
     const f = path.join(ROOT, u.photo);
     assert.ok(fs.existsSync(f), u.photo);
@@ -84,7 +87,13 @@ test('written once into the panel\'s list; one taken off stays off', async () =>
   const db = memoryFirestore();
   U._resetSeed();
   await U.ensureSeed(db, true);
-  let list = await U.publicList(db, Date.parse('2026-12-17T08:00:00Z'));
+  /* the founder's film (21 Dec 2026) is newest, so first; the rest of this test is about the four before it */
+  const FILM = '20261221-a0b203';
+  const others = (l) => l.filter((u) => u.id !== FILM);
+  const full = await U.publicList(db, Date.parse('2026-12-21T08:00:00Z'));
+  assert.equal(full[0].id, FILM);
+  assert.equal(full[0].media.kind, 'youtube');
+  let list = others(await U.publicList(db, Date.parse('2026-12-17T08:00:00Z')));
   assert.deepEqual(list.map((u) => u.id), ['20261217-a5b1c7', '20261217-0bed1a', '20261217-c01d26', '20261217-b00c51']);
   assert.equal(list[1].date, '2026-12-17');
   assert.equal(list[1].photo, '/img/updates/lab-animals-op-ed-ambika-shukla.webp');
@@ -94,16 +103,16 @@ test('written once into the panel\'s list; one taken off stays off', async () =>
   await U.remove(db, 'admin@x', '20261217-c01d26', Date.now());
   U._resetSeed();
   await U.ensureSeed(db, true);
-  list = await U.publicList(db, Date.now());
+  list = others(await U.publicList(db, Date.now()));
   assert.deepEqual(list.map((u) => u.id), ['20261217-a5b1c7', '20261217-0bed1a', '20261217-b00c51']);
   /* and edited in the panel like any other, keeping its picture */
   const again = await U.save(db, 'admin@x', Object.assign({}, OPED, { title: 'Ambika Shukla on the draft lab animal rules' }), Date.now());
   assert.ok(again.ok, again.message);
-  assert.equal((await U.publicList(db, Date.now()))[1].title, 'Ambika Shukla on the draft lab animal rules');
+  assert.equal(others(await U.publicList(db, Date.now()))[1].title, 'Ambika Shukla on the draft lab animal rules');
   /* the panel's form has no card: an edit keeps it */
   const kind = Object.assign({}, KIND, { title: 'Be kind to all animals' }); delete kind.card;
   assert.ok((await U.save(db, 'admin@x', kind, Date.now())).ok);
-  assert.equal((await U.publicList(db, Date.now()))[0].card, '/img/updates/cards/awbi-be-kind-card.jpg');
+  assert.equal(others(await U.publicList(db, Date.now()))[0].card, '/img/updates/cards/awbi-be-kind-card.jpg');
   U._resetSeed();
 });
 

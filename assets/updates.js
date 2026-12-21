@@ -36,6 +36,36 @@
   var PLAY = '<svg viewBox="0 0 12 14" aria-hidden="true"><path fill="currentColor" d="M0 0l12 7-12 7z"/></svg>';
   var ARROW = '<svg viewBox="0 0 12 12" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.6" d="M1 6h9M6.5 2.5L10 6 6.5 9.5"/></svg>';
 
+  /* Upvote and share (owner, 21 Dec 2026). With no sign-in, a vote is one per
+     browser: a random key kept here, of which the server keeps only a hash
+     (lib/update-votes.js). Which pieces this browser has upvoted is kept
+     here too, so the button shows it at once. */
+  var VOTER_KEY = 'pfa:voter';
+  var VOTED_KEY = 'pfa:voted';
+  function voter() {
+    try {
+      var k = localStorage.getItem(VOTER_KEY);
+      if (!/^[A-Za-z0-9_-]{22,64}$/.test(k || '')) {
+        var a = new Uint8Array(18); (window.crypto || window.msCrypto).getRandomValues(a);
+        k = btoa(String.fromCharCode.apply(null, a)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+        localStorage.setItem(VOTER_KEY, k);
+      }
+      return k;
+    } catch (e) { return ''; }
+  }
+  function voted() { try { return JSON.parse(localStorage.getItem(VOTED_KEY) || '[]') || []; } catch (e) { return []; } }
+  function setVoted(id, on) {
+    try { var v = voted().filter(function (x) { return x !== id; }); if (on) v.push(id); localStorage.setItem(VOTED_KEY, JSON.stringify(v.slice(-300))); } catch (e) { /* private mode */ }
+  }
+  var UP = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1.6 11 8.6H1z"/></svg>';
+  function voteInner(on, n) { return UP + '<span>' + (on ? 'Upvoted' : 'Upvote') + '</span>' + (n > 0 ? '<b class="upd__n">' + n + '</b>' : ''); }
+  /* the upvote, and Share: its short link (a piece with a picture card also keeps Share the card) */
+  function social(u) {
+    var on = voted().indexOf(u.id) >= 0;
+    var n = Math.max(Number(u.votes) || 0, on ? 1 : 0);
+    return '<button type="button" class="upd__vote" data-vote="' + esc(u.id) + '" data-n="' + n + '" aria-pressed="' + on + '" aria-label="' + (on ? 'Upvoted' : 'Upvote') + ': ' + esc(u.title) + (n ? ', ' + n + (n === 1 ? ' vote' : ' votes') : '') + '">' + voteInner(on, n) + '</button>'
+      + (!u.short ? '' : '<button type="button" class="upd__link upd__shortshare" data-short="' + esc(u.short) + '" data-title="' + esc(u.title) + '">Share</button>');
+  }
   function esc(v) { return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
   function day(iso) {
     var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso || ''));
@@ -531,7 +561,8 @@
       acts += '<a class="upd__link" href="' + esc(u.link) + '"' + (ext ? ' target="_blank" rel="noopener"' : '') + '>' + esc(u.linkLabel || (ext ? 'Read the full story' : 'Find out more')) + '</a>';
     }
     /* a card made to be passed on (owner, 17 Dec 2026: "make a short sharable card as well") */
-    if (u.card) acts += '<button type="button" class="upd__link upd__share" data-card="' + esc(u.card) + '" data-id="' + esc(u.id) + '" data-title="' + esc(u.title) + '"' + (/^https?:/.test(u.link) ? ' data-link="' + esc(u.link) + '" data-label="' + esc(u.linkLabel || 'Read more') + '"' : '') + '>Share the card</button>';
+    if (u.card) acts += '<button type="button" class="upd__link upd__share" data-card="' + esc(u.card) + '" data-id="' + esc(u.id) + '" data-short="' + esc(u.short || '') + '" data-title="' + esc(u.title) + '"' + (/^https?:/.test(u.link) ? ' data-link="' + esc(u.link) + '" data-label="' + esc(u.linkLabel || 'Read more') + '"' : '') + '>Share the card</button>';
+    acts += social(u);
     /* a photograph found on Wikimedia Commons names its photographer and licence (lib/auto-picture.js) */
     var credit = u.photoCredit && !u.noPicture && m.kind !== 'facebook' ? '<p class="upd__credit">' + esc(u.photoCredit) + '</p>' : '';
     return '<li class="upd__item" id="u-' + esc(u.id) + '"' + ((pos == null ? i : pos) >= FIRST ? ' data-later hidden' : '') + '>' + media + credit +
@@ -780,7 +811,7 @@
       var ext = /^https?:/.test(u.link) || /\.pdf$/i.test(u.link);
       acts += '<a class="upd__link" href="' + esc(u.link) + '"' + (ext ? ' target="_blank" rel="noopener"' : '') + '>' + esc(u.linkLabel || (ext ? 'Read the full story' : 'Find out more')) + '</a>';
     }
-    if (u.card) acts += '<button type="button" class="upd__link upd__share" data-card="' + esc(u.card) + '" data-id="' + esc(u.id) + '" data-title="' + esc(u.title) + '"' + (/^https?:/.test(u.link) ? ' data-link="' + esc(u.link) + '" data-label="' + esc(u.linkLabel || 'Read more') + '"' : '') + '>Share the card</button>';
+    if (u.card) acts += '<button type="button" class="upd__link upd__share" data-card="' + esc(u.card) + '" data-id="' + esc(u.id) + '" data-short="' + esc(u.short || '') + '" data-title="' + esc(u.title) + '"' + (/^https?:/.test(u.link) ? ' data-link="' + esc(u.link) + '" data-label="' + esc(u.linkLabel || 'Read more') + '"' : '') + '>Share the card</button>';
     acts = acts ? '<div class="mag__acts">' + acts + '</div>' : '';
     if (u.book || u.cards || u.post) BOOKS[u.id] = u;
     var fig = u.photo && !u.noPicture ? '<figure class="mag__pic">' + wholePic(u.photo, u.photoAlt) + '</figure>' : '';
@@ -791,8 +822,8 @@
       (u.cards && u.cards.length ? '<button type="button" class="upd__link mag__cards" data-cards="' + esc(u.id) + '">Flashcards</button>' : '');
     var more = rest
       ? '<div class="mag__rest upd__rest" id="upd-rest-' + i + '" hidden>' + rest + acts + '</div>' +
-        '<div class="mag__acts mag__acts--top"><button type="button" class="upd__more mag__more" aria-expanded="false" aria-controls="upd-rest-' + i + '"><span class="upd__plus" aria-hidden="true">+</span>Read more</button>' + bookBtn + '</div>'
-      : (acts || bookBtn ? '<div class="mag__acts mag__acts--top">' + bookBtn + acts.replace(/^<div class="mag__acts">|<\/div>$/g, '') + '</div>' : '');
+        '<div class="mag__acts mag__acts--top"><button type="button" class="upd__more mag__more" aria-expanded="false" aria-controls="upd-rest-' + i + '"><span class="upd__plus" aria-hidden="true">+</span>Read more</button>' + bookBtn + social(u) + '</div>'
+      : '<div class="mag__acts mag__acts--top">' + bookBtn + acts.replace(/^<div class="mag__acts">|<\/div>$/g, '') + social(u) + '</div>';
     return '<li class="upd__item mag__item' + (k === 0 ? ' mag__lead' : '') + '" id="u-' + esc(u.id) + '"' + (k >= MAG_FIRST ? ' data-later hidden' : '') + '>' +
       (pic ? '<div class="mag__media">' + pic + '</div>' : '') +
       '<div class="mag__text"><p class="mag__kicker"><span data-kind="' + esc(u.kind) + '">' + esc(u.kindLabel) + '</span><time datetime="' + esc(u.date) + '">' + esc(day(u.date)) + '</time></p>' +
@@ -958,7 +989,8 @@
     }
     function shareCard(btn) {
       var id = btn.getAttribute('data-id'), title = btn.getAttribute('data-title');
-      var url = location.origin + '/newsroom.html#u-' + id;
+      var short = btn.getAttribute('data-short');
+      var url = short ? location.origin + '/n/' + short : location.origin + '/newsroom.html#u-' + id;
       /* the Board's circular travels with the card, its link alive in the message */
       var more = btn.getAttribute('data-link') ? '\n' + btn.getAttribute('data-label') + ': ' + btn.getAttribute('data-link') : '';
       var name = btn.getAttribute('data-card').split('/').pop();
@@ -981,7 +1013,50 @@
       if (btn._blob) { go(btn._blob); return; }
       cardBlob(btn).then(function (b) { btn._blob = b; go(b); }, function () { btn._card = null; window.open(btn.getAttribute('data-card'), '_blank', 'noopener'); });
     }
+    function said(btn, words, back) {
+      btn.textContent = words;
+      clearTimeout(btn._said);
+      btn._said = setTimeout(function () { btn.textContent = back; }, 2600);
+    }
+    /* Share: the phone's share sheet with the piece's short link; a computer copies it */
+    function shareLink(btn) {
+      var url = location.origin + '/n/' + btn.getAttribute('data-short');
+      var title = btn.getAttribute('data-title');
+      if (navigator.share && /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '')) {
+        navigator.share({ title: title, text: title, url: url }).catch(function () { /* closed the sheet */ });
+        return;
+      }
+      var copied = navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(url) : Promise.reject();
+      copied.then(function () { said(btn, 'Link copied', 'Share'); }, function () { window.prompt('Copy this link', url); });
+    }
+    /* Upvote: shown at once, put right if the server says otherwise */
+    function upvote(btn) {
+      var id = btn.getAttribute('data-vote');
+      var on = btn.getAttribute('aria-pressed') !== 'true';
+      var n = Number(btn.getAttribute('data-n')) || 0;
+      var key = voter();
+      function show(state, count) {
+        btn.setAttribute('aria-pressed', String(state)); btn.setAttribute('data-n', String(count));
+        btn.innerHTML = voteInner(state, count);
+        var t = btn.getAttribute('aria-label').replace(/^(Upvoted|Upvote): /, '').replace(/, \d+ votes?$/, '');
+        btn.setAttribute('aria-label', (state ? 'Upvoted' : 'Upvote') + ': ' + t + (count ? ', ' + count + (count === 1 ? ' vote' : ' votes') : ''));
+      }
+      if (!key || btn._busy) return;
+      btn._busy = true;
+      show(on, Math.max(0, n + (on ? 1 : -1)));
+      fetch('/api/updates/vote', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: id, key: key, on: on }) })
+        .then(function (r) { return r.json().catch(function () { return {}; }); })
+        .then(function (j) {
+          btn._busy = false;
+          if (j && typeof j.votes === 'number') { setVoted(id, !!j.voted); show(!!j.voted, j.voted ? Math.max(1, j.votes) : j.votes); return; }
+          show(!on, n);
+        }, function () { btn._busy = false; show(!on, n); });
+    }
     feed.addEventListener('click', function (e) {
+      var vb = e.target.closest('.upd__vote');
+      if (vb) { upvote(vb); return; }
+      var sl = e.target.closest('.upd__shortshare');
+      if (sl) { shareLink(sl); return; }
       var sh = e.target.closest('.upd__share');
       if (sh) { shareCard(sh); return; }
       var fbBox = e.target.closest('[data-fbplay]');
@@ -1031,6 +1106,9 @@
   var api = '/api/updates';
   fetch(api, { credentials: 'omit' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
     if (!d) { arrived(); return; }
+    /* the Newsroom's own stories read their upvotes from here (assets/newsroom.js) */
+    window.PFA_UPDATES_DATA = d;
+    try { document.dispatchEvent(new CustomEvent('pfa:updates', { detail: d })); } catch (e) { /* an old browser */ }
     LIST = onePicEach(Array.isArray(d.updates) ? d.updates.filter(function (u) { return u && u.id && u.title; }) : []);
     paintBell(LIST, d.live || null);
     paintFeed(LIST);

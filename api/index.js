@@ -214,6 +214,9 @@ const LOADERS = {
   'chat-taught': () => require('../lib/routes/chat-taught.js'),
   'assist': () => require('../lib/routes/assist.js'),
   'updates': () => require('../lib/routes/updates.js'),
+  'updates/vote': () => require('../lib/routes/update-vote.js'),
+  /* a Newsroom piece's short link, /n/<code> (firebase.json sends /n/** here) */
+  'n': () => require('../lib/routes/short-link.js'),
   'admin/updates': () => require('../lib/routes/admin/updates.js'),
   'announcement': () => require('../lib/routes/announcement.js'),
   'admin/announcements': () => require('../lib/routes/admin/announcements.js'),
@@ -249,7 +252,7 @@ module.exports = async function handler(request, response) {
   /* /api/v1/... is the partner platform's versioned API: its addresses carry
      ids (a partner, a booking), so the whole family goes to one handler,
      which reads the rest of the path itself (lib/routes/channel/v1.js). */
-  const load = Object.prototype.hasOwnProperty.call(LOADERS, key) ? LOADERS[key] : (/^v1\/[A-Za-z0-9/_-]{1,120}$/.test(key) ? LOADERS['channel/v1'] : null);
+  const load = Object.prototype.hasOwnProperty.call(LOADERS, key) ? LOADERS[key] : (/^v1\/[A-Za-z0-9/_-]{1,120}$/.test(key) ? LOADERS['channel/v1'] : /^n\/[a-z0-9]{6}$/.test(key) ? LOADERS.n : null);
   if (!load) {
     response.statusCode = 404;
     response.setHeader('Content-Type', 'application/json; charset=utf-8');

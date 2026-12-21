@@ -370,6 +370,12 @@ input,button{font-family:inherit;font-size:inherit;color:inherit}
 .vgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(26px,4vw,64px) clamp(20px,3vw,48px);padding:clamp(10px,2vw,26px) clamp(4px,3vw,54px) 0}
 @media(max-width:1100px){.vgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:720px){.vgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 16px}}
+/* The newest film leads, two columns by two rows, when the count would
+   otherwise leave the last row of four with one film and three blanks
+   (owner, 21 Dec 2026, the ninth film): 4 + 8 = 12, three full rows. Only on
+   the four-column wall; three columns, one column and the phone's strip
+   come out full by themselves. */
+@media(min-width:1101px){.vgrid--lead>.vtile:first-child{grid-column:span 2;grid-row:span 2;display:flex;flex-direction:column}.vgrid--lead>.vtile:first-child .vtile__frame{flex:1 1 auto;aspect-ratio:auto;min-height:0}}
 .vtile{position:relative;display:block;padding:0;background:none;border:0;color:var(--ink);font:inherit;cursor:pointer;text-align:left;will-change:transform}
 .vtile__no{display:block;margin:0 0 8px;font-size:10px;font-weight:700;letter-spacing:.18em;color:rgba(17,17,17,.45);font-variant-numeric:tabular-nums}
 .vtile__frame{position:relative;display:block;aspect-ratio:16/10;overflow:hidden;background:#e8e6df}
@@ -842,7 +848,7 @@ if (root.document && root.document.head) apply(read());
   <a class="pfa-tab" href="shop.html" data-tab="shop"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.6 3.5 3.5 6.3l1.9 4 2-.9v11.1h9.2V9.4l2 .9 1.9-4-5.1-2.8c-.5 1.5-1.8 2.4-3.4 2.4s-2.9-.9-3.4-2.4Z"/></svg><span class="pfa-tab__badge" aria-hidden="true"></span><span class="pfa-tab__label">Shop</span></a>
   <button class="pfa-tab pfa-tab--menu" type="button" data-tab="menu" aria-controls="mnav" aria-expanded="false"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span class="pfa-tab__label">Menu</span></button>
 </nav>
-<script src="assets/chrome.js?v=2f6f433400"></script>
+<script src="assets/chrome.js?v=93af8bbe93"></script>
 <script src="assets/theatre.js"></script>
 <script src="assets/reels.js"></script>
 
@@ -1257,6 +1263,11 @@ if (root.document && root.document.head) apply(read());
         title:'A calling to come together for animals.', ratio:9/16, poster:'img/watch-04.jpg', file:'',
         apps:{ android:'https://play.google.com/store/apps/details?id=com.rrt.sos',
                ios:'https://apps.apple.com/in/app/rapid-response/id6758672498' } },
+      /* Newest film first (owner, 21 Dec 2026). Title as YouTube gives it;
+         its still is brought onto PFA's server by npm run media:founder. */
+      { src:'youtube', id:'3OBAXxOqodQ',
+        url:'https://www.youtube.com/watch?v=3OBAXxOqodQ',
+        title:'Animal Rights, Veganism, Stray Dogs & Climate Change ft. Smt. Maneka Sanjay Gandhi | Know Time 203', ratio:16/9, poster:'media/founder-films/3OBAXxOqodQ.jpg', file:'' },
       { src:'youtube', id:'KzUJG-EUS4M',
         url:'https://www.youtube.com/watch?v=KzUJG-EUS4M',
         title:'"Reducing Suffering: On Animals, Compassion and Courage." Interview with Smt. Maneka Sanjay Gandhi (Ep.10)', ratio:16/9, poster:'media/founder-films/KzUJG-EUS4M.jpg', file:'' },
@@ -1345,6 +1356,7 @@ if (root.document && root.document.head) apply(read());
                  '</span>' +
                '</span></button>';
     }).join('');
+    if (FILMS.length % 4 === 1) grid.classList.add('vgrid--lead');
 
     /* The caption stage under the wall: whichever tile the cursor or the
        keyboard is on speaks here, in one serif voice, instead of every

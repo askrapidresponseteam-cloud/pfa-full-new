@@ -429,11 +429,12 @@ test('the panel: Hide and Show on the site on every update on the site, and a Hi
   assert.match(read('lib/routes/admin/updates.js'), /Update hidden from the site: \$\{r\.title\}/, 'who hid what is on the record');
 });
 
-test('with every update hidden the Newsroom closes up: no Latest box, no Videos or Notices, Top stories the full width', () => {
+test('with every update hidden the Newsroom closes up: no Videos or Notices', () => {
+  /* the Newsroom in the owner's design (21 Dec 2026) has Latest and leading,
+     its own stories, beside the featured story, in place of the Latest box */
   const page = read('newsroom.html');
-  assert.match(page, /<aside class="nr-box nr-box--side" id="latest" data-updates="latest" aria-labelledby="latest-title" hidden><\/aside>/, 'the Latest box starts hidden');
-  assert.match(page, /<section class="upd" id="from-pfa" data-updates="feed" data-split aria-label="From PFA" hidden><\/section>/, 'and the feed');
-  assert.match(page, /\.nr-row:has\(> \.nr-box--side\[hidden\]\)\{grid-template-columns:minmax\(0,1fr\)\}/, 'Top stories takes the row');
+  assert.doesNotMatch(page, /data-updates="latest"/, 'no box waiting for updates beside Top stories');
+  assert.match(page, /<section class="upd" id="from-pfa" data-updates="feed" data-split aria-label="From PFA" hidden><\/section>/, 'the feed starts hidden');
   const js = read('assets/updates.js');
   assert.match(js, /function paintFeed\(list\) \{\n    if \(!feed \|\| !list\.length\) return;/);
   assert.match(js, /function paintLatest\(list\) \{\n    if \(!latest \|\| !list\.length\) return;/);

@@ -26,10 +26,10 @@ const ROOT = path.join(__dirname, '..');
 const html = fs.readFileSync(path.join(ROOT, 'founder.html'), 'utf8');
 const { filmsFromPage, forPage } = require(path.join(ROOT, 'scripts', 'fetch-founder-films.js'));
 
-const IDS = ['KzUJG-EUS4M', 'UHNhRXX-E4Q', 'g40fggAdoYM', 'BVbpSc_EXlI',
+const IDS = ['3OBAXxOqodQ', 'KzUJG-EUS4M', 'UHNhRXX-E4Q', 'g40fggAdoYM', 'BVbpSc_EXlI',
   'qJ90k2QxPB8', 'gE9o8fIo49Q', 'qCKHi-lA6YA', 'YCq7BBDZGJw'];
 
-test('all eight films are on the page, and the four that were there still are', () => {
+test('all nine films are on the page, and the four that were there still are', () => {
   const missing = IDS.filter((id) => !html.includes(`id:'${id}'`));
   assert.deepEqual(missing, [], `not added: ${missing.join(', ')}`);
   /* "not replace, add": the reels and their app links are untouched. */
@@ -167,11 +167,11 @@ test('it mounts the wall\'s player, with its own memory', () => {
     'and its own name: calling it The Wall here would point at a different section of this site');
 });
 
-test('the eight films go to the player and the five reels do not', () => {
+test('the nine films go to the player and the five reels do not', () => {
   const p = theatre();
-  assert.equal(p.d.querySelectorAll('#vgrid [data-i]').length, 8, 'the grid is films the player can drive');
+  assert.equal(p.d.querySelectorAll('#vgrid [data-i]').length, 9, 'the grid is films the player can drive (the ninth, Know Time 203, 21 Dec 2026)');
   assert.equal(p.d.querySelectorAll('#reels .reel').length, 5, 'the reels have their own strip (the fifth, NDTV\'s The Changemakers, 8 Dec 2026)');
-  assert.equal(p.w.PFA_THEATRE.list().length, 8, 'and the player is given only what it can drive');
+  assert.equal(p.w.PFA_THEATRE.list().length, 9, 'and the player is given only what it can drive');
 });
 
 test('a reel plays here, on a press, and asks Instagram for nothing before it', () => {

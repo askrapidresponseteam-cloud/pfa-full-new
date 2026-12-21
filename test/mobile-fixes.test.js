@@ -216,12 +216,13 @@ test('CineKind: on a phone the honours cards carry the award and name under the 
   assert.match(block, /\.honours \.roll li::after\{display:none\}/, 'and the photograph is not darkened');
 });
 
-test('Newsroom: on a phone a photograph tile shows the photograph whole, then its headline', () => {
-  /* (29 Nov 2026, laid out like a news reader) the photograph sits above its
-     words, never under them, whole, at every width */
+test('Newsroom: on a phone a photograph shows whole, then its headline', () => {
+  /* (29 Nov 2026) the photograph sits above its words, never under them,
+     whole, at every width; kept in the owner's design (21 Dec 2026) */
   const html = read('newsroom.html');
-  assert.match(html, /\.nr-tile--lead \.nr-tile__img\{aspect-ratio:16\/10\}/);
-  assert.match(html, /\.nr-tile__img img\{display:block;width:100%;height:100%;object-fit:contain;object-position:50% 50%\}/);
+  assert.match(html, /\.nr-card__img\{position:relative;margin:0;aspect-ratio:16\/10;/);
+  assert.match(html, /\.nr-feature__photo img\{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:contain;object-position:50% 50%\}/);
+  assert.match(html, /@media \(max-width:1100px\)\{\n  \.nr-lead__grid\{[^}]*\}\n  \.nr-feature\{grid-template-columns:minmax\(0,1fr\);min-height:0\}/, 'the photograph above the headline');
   assert.doesNotMatch(html, /nr-tile--photo/, 'no headline laid over a photograph');
 });
 

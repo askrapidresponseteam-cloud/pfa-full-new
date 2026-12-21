@@ -87,12 +87,12 @@
      "label": "Newsroom"
     },
     {
-     "id": "cases",
-     "label": "Removed for a VIP visit. Returned by a city."
+     "id": "case-file",
+     "label": "Case 001 · Chandigarh"
     },
     {
      "id": "from-the-ground",
-     "label": "When something moves, it lands here."
+     "label": "Don’t just read the story. Be part of it."
     }
    ]
   },
@@ -1329,23 +1329,36 @@
   },
   "newsroom": {
    "nrTitle": "top",
-   "front-title": "top",
    "front": "top",
-   "latest": "top",
+   "front-title": "top",
+   "leading-title": "top",
    "from-pfa": "top",
    "articles": "top",
    "articles-title": "top",
-   "desk-work": "top",
-   "desk-work-title": "top",
-   "desk-cinekind": "top",
-   "desk-cinekind-title": "top",
+   "nrCount": "top",
+   "nrCards": "top",
+   "s-rohtak-tandoor-puppy-fir": "top",
+   "s-kanpur-puppy-cruelty-arrest": "top",
+   "s-madhuri-dixit-indie-dogs": "top",
+   "s-cinekind-2026-honours": "top",
+   "s-cinekind-2026-announced": "top",
+   "s-case-001-chandigarh": "top",
+   "s-pfa-bengaluru-52000-wild-animals": "top",
+   "s-rishikesh-high-welfare-pig-housing": "top",
+   "s-dehradun-donkeys-rescued": "top",
+   "s-chandigarh-roofed-turtle-saved": "top",
+   "s-bengaluru-manja-birds-imping": "top",
+   "s-cinekind-2025-first-edition": "top",
+   "s-gadhimai-animals-rehomed": "top",
+   "nrEmpty": "top",
    "in-full": "top",
-   "in-full-title": "top",
    "story-kanpur-puppy-cruelty-arrest": "top",
    "story-kanpur-puppy-cruelty-arrest-title": "top",
-   "case-file": "top",
-   "case-file-title": "top",
-   "case-001": "cases"
+   "nrDetailKind": "top",
+   "nrDetailBody": "top",
+   "case-file-title": "case-file",
+   "case-001": "case-file",
+   "next-title": "from-the-ground"
   },
   "achievements": {
    "grailStage": "top",

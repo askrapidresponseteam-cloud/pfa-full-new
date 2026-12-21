@@ -102,7 +102,7 @@ test('no photograph of a person is cut by its frame, on any page', () => {
   assert.match(ck, /\.poster img\{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;/, 'the poster wall whole');
   for (const [file, rule] of [
     ['events.html', /\.ev-pola__frame img\{[^}]*object-fit:contain;/],
-    ['newsroom.html', /\.nr-tile__img img\{[^}]*object-fit:contain;/],
+    ['newsroom.html', /\.nr-feature__photo img\{[^}]*object-fit:contain;/],
     ['newsroom.html', /\.nr-card__img img\{[^}]*object-fit:contain\}/],
     ['newsroom.html', /\n\.frame img\{[^}]*object-fit:contain;/],
     ['founder.html', /\n\.frame img\{[^}]*object-fit:contain;/],
