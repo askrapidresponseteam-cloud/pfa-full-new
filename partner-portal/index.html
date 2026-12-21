@@ -10,24 +10,29 @@
 <!-- A channel partner's own portal (owner, 19 Dec 2026): the referrals
      PFA's website sent this partner, how far each got, the integration
      between the two, and reports. One page, signed in; everything it shows
-     comes from /api/partner/portal for the signed-in person's partner only. -->
+     comes from /api/partner/portal for the signed-in person's partner only.
+     The same page is each white-labelled partner's own dashboard at
+     /partner/<partner id> (owner, 21 Dec 2026), in that partner's dress. -->
 <link rel="preload" href="/fonts/marcellus-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/partner-portal.css">
 </head>
 <body>
 <div class="pp" id="pp">
   <header class="pp-top">
-    <a class="pp-brand" href="/" aria-label="People for Animals home">
-      <span class="pp-brand-name">People for Animals</span>
-      <span class="pp-brand-sub" id="ppPartner">Partner portal</span>
+    <a class="pp-brand" id="ppBrand" href="/" aria-label="People for Animals home">
+      <img class="pp-brand-logo" id="ppLogo" alt="" hidden>
+      <span class="pp-brand-words">
+        <span class="pp-brand-name" id="ppBrandName">People for Animals</span>
+        <span class="pp-brand-sub" id="ppPartner">Partner portal</span>
+      </span>
     </a>
     <button class="pp-quiet" type="button" id="ppSignOut" hidden>Sign out</button>
   </header>
 
   <main class="pp-door" id="ppDoor" hidden>
     <section class="pp-card" id="ppSignIn" hidden>
-      <h1>Sign in to the partner portal</h1>
-      <p class="pp-lede">For People for Animals' channel partners. PFA, or your own administrator, gives you access.</p>
+      <h1 id="ppSignInTitle">Sign in to the partner portal</h1>
+      <p class="pp-lede" id="ppSignInLede">For People for Animals' channel partners. PFA, or your own administrator, gives you access.</p>
       <form id="ppSignInForm" novalidate>
         <label class="pp-field"><span>Email</span><input type="email" name="email" autocomplete="username" required inputmode="email"></label>
         <label class="pp-field"><span>Password</span><input type="password" name="password" autocomplete="current-password" required></label>
@@ -67,6 +72,7 @@
     <p class="pp-say" id="ppSay" role="status"></p>
     <main class="pp-main" id="ppMain"></main>
   </div>
+  <footer class="pp-foot" id="ppFoot" hidden>Referrals from People for Animals</footer>
   <noscript><p class="pp-lede" style="padding:24px">The partner portal needs JavaScript.</p></noscript>
 </div>
 <script src="/assets/firebase-config.js"></script>

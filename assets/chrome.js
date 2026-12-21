@@ -831,9 +831,15 @@
      page, so the entry does not show for a moment before the answer comes. */
   var MENUS = 'pfa:partner-menus';
   function partnerMenus(list) {
-    var css = (Array.isArray(list) ? list : []).filter(function (x) { return x && x.nav === false && /^[a-z0-9][a-z0-9-]*$/.test(x.page); }).map(function (x) {
-      return 'header.site a[href^="' + x.page + '.html"],.mnav a[href^="' + x.page + '.html"]';
-    }).join(',');
+    /* the menus' entries follow the "Website menu" switch; the button
+       beside Donate (Talk to a vet, 21 Dec 2026) its own "Header button" */
+    var rules = [];
+    (Array.isArray(list) ? list : []).forEach(function (x) {
+      if (!x || !/^[a-z0-9][a-z0-9-]*$/.test(x.page)) return;
+      if (x.nav === false) rules.push('header.site a[href^="' + x.page + '.html"]:not(.vetcta),.mnav a[href^="' + x.page + '.html"]');
+      if (x.header === false && x.page === 'online-vet') rules.push('header.site a.vetcta');
+    });
+    var css = rules.join(',');
     var tag = document.getElementById('pfa-partner-menus');
     if (!tag && css) { tag = document.createElement('style'); tag.id = 'pfa-partner-menus'; document.head.appendChild(tag); }
     if (tag) tag.textContent = css ? css + '{display:none!important}' : '';
@@ -1739,7 +1745,7 @@
   if (document.documentElement.hasAttribute('data-no-assist')) return;
   var KEY = 'pfa.assist.v1';
   /* one fingerprint for the five files, written by npm run sync:chrome */
-  var ASSIST_V = '99ff374a9b';
+  var ASSIST_V = '9580d8ae79';
   var FILES = ['/assets/field-rules.js', '/assets/assistant-nlu.js', '/assets/assistant-flows.js', '/assets/assistant-units.js', '/assets/india-districts.js', '/assets/assistant.js'].map(function (f) { return f + '?v=' + ASSIST_V; });
   var loading = null;
 

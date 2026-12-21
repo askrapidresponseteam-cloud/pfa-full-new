@@ -362,7 +362,7 @@ test('switching off: gone from the site and the API at once, history kept, own b
   const back = await CAT.hidden(w.db, NOW);
   assert.deepEqual(back.pages, []);
   assert.equal((await w.api('GET', '/api/v1/partners/services')).json.services[0].placement.home, false, 'the home page placement is still off, so its card there stays empty');
-  assert.deepEqual(back.quiet, [{ page: 'online-vet', nav: true }]);
+  assert.deepEqual(back.quiet, [{ page: 'online-vet', nav: true, header: true }]);
 });
 
 test('the website\u2019s visibility answer carries the partner switches, and hides when it cannot tell', async () => {
@@ -382,7 +382,7 @@ test('the website\u2019s visibility answer carries the partner switches, and hid
   V.forget();
   const open = await V.publicState({ getDb: () => live.db, now: () => NOW, partners: CAT.hidden });
   assert.ok(!open.pages.includes('online-vet'));
-  assert.deepEqual(open.partners, [{ page: 'online-vet', nav: true }]);
+  assert.deepEqual(open.partners, [{ page: 'online-vet', nav: true, header: true }]);
   V.forget();
 });
 

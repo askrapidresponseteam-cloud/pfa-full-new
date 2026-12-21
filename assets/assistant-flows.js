@@ -2156,8 +2156,14 @@
         if (asked) { asked.miss = answeredQ; asked.missWrong = 1; }
         return asked;
       }
-      if (!tapped && S.phase !== 'ask') { var pv = partnerAnswer(s); if (pv) return pv; }
-      return hearAsked(s, raw, tapped);
+      var pv = !tapped && S.phase !== 'ask' ? partnerAnswer(s) : null;
+      if (pv && pv.messages) return pv;
+      var said = hearAsked(s, raw, tapped);
+      /* asked for an online vet while the service is closed (21 Dec 2026,
+         the owner typed "online vets?" and was only asked for a PIN code):
+         say so first, then the vets and units near them */
+      if (pv && pv.closed && said && Array.isArray(said.messages)) said.messages.unshift(msg(pv.closed));
+      return said;
     }
     /* A channel partner's service that is open right now (20 Dec 2026: the
        owner typed "vet consult" and was asked for a PIN code). Read live from
@@ -2166,13 +2172,14 @@
     function partnerAnswer(s) {
       var list = [];
       try { list = typeof o.partners === 'function' ? o.partners() || [] : []; } catch (_) { list = []; }
-      if (!list.length) return null;
       var q = ' ' + String(s).toLowerCase().replace(/[^a-z\u0900-\u097f ]+/g, ' ') + ' ';
       var asks = /\b(vet|vets|veterinar\w*|doctor|daktar|\u0921\u0949\u0915\u094d\u091f\u0930|\u092a\u0936\u0941 \u091a\u093f\u0915\u093f\u0924\u094d\u0938\u0915)\b/.test(q) && /\b(consult\w*|online|video|call|talk|speak|book\w*|appointment|\u0911\u0928\u0932\u093e\u0907\u0928|\u092c\u093e\u0924)\b/.test(q);
       if (!asks && !/\b(tele ?consult\w*|online consult\w*|vet consult\w*)\b/.test(q)) return null;
       var sv = list.filter(function (x) { return x && x.page && /vet/i.test(x.page + ' ' + x.name + ' ' + (x.category || '')); })[0];
-      if (!sv) return null;
       var hi = lang() === 'hi';
+      if (!sv) return { closed: hi
+        ? '\u0911\u0928\u0932\u093e\u0907\u0928 \u092a\u0936\u0941 \u091a\u093f\u0915\u093f\u0924\u094d\u0938\u0915 \u0938\u0947 \u092c\u093e\u0924 \u0905\u092d\u0940 \u0938\u093e\u0907\u091f \u092a\u0930 \u0909\u092a\u0932\u092c\u094d\u0927 \u0928\u0939\u0940\u0902 \u0939\u0948\u0964 \u0906\u092a\u0915\u0947 \u092a\u093e\u0938 \u0915\u0940 PFA \u0907\u0915\u093e\u0908 \u092c\u0924\u093e \u0938\u0915\u0924\u0940 \u0939\u0948 \u0915\u093f \u0915\u093f\u0938 \u092a\u0936\u0941 \u091a\u093f\u0915\u093f\u0924\u094d\u0938\u0915 \u0915\u0947 \u092a\u093e\u0938 \u091c\u093e\u090f\u0902\u0964'
+        : 'Online vet consultations are not open on the site right now. A PFA unit near you can tell you which vet to go to.' };
       var fee = sv.price && sv.price.amount ? '\u20B9' + Math.round(sv.price.amount) : '';
       var text = hi
         ? sv.name + ': \u0935\u0940\u0921\u093f\u092f\u094b \u092a\u0930 \u092a\u0936\u0941 \u091a\u093f\u0915\u093f\u0924\u094d\u0938\u0915 \u0938\u0947 \u092c\u093e\u0924 \u0915\u0930\u0947\u0902\u0964' + (fee ? ' \u0936\u0941\u0932\u094d\u0915 ' + fee + ', \u0938\u0940\u0927\u0947 ' + sv.partner.name + ' \u0915\u094b\u0964' : '') + ' PFA \u0915\u094b\u0908 \u0936\u0941\u0932\u094d\u0915 \u0928\u0939\u0940\u0902 \u0932\u0947\u0924\u093e\u0964'

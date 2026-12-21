@@ -37,6 +37,41 @@
     ['SignIn', 'Forgot', 'Setup'].forEach(function (k) { $('#pp' + k).hidden = k.toLowerCase() !== which; });
   }
 
+  /* ---- a white-labelled partner's own dashboard (21 Dec 2026): opened at
+     /partner/<partner id>, the page wears the partner's logo, name, colour
+     and the dashboard's own name (lib/channel/brand.js); signed in, it is
+     the same portal, for that partner's people only. */
+  var OWN = (/^\/partner\/([a-z][a-z0-9-]{1,30})\/?$/.exec(location.pathname) || [])[1] || '';
+  var PLAIN = { title: document.title, name: 'People for Animals', sub: 'Partner portal', signin: $('#ppSignInTitle').textContent, lede: $('#ppSignInLede').textContent };
+  function dress(b) {
+    S.brand = b || null;
+    var root = document.documentElement.style;
+    var logo = $('#ppLogo'); var link = $('#ppBrand');
+    if (!b) {
+      ['--accent', '--on-accent', '--accent-text'].forEach(function (k) { root.removeProperty(k); });
+      logo.hidden = true; logo.removeAttribute('src');
+      $('#ppBrandName').textContent = PLAIN.name; $('#ppSignInTitle').textContent = PLAIN.signin; $('#ppSignInLede').textContent = PLAIN.lede;
+      link.setAttribute('href', '/'); link.setAttribute('aria-label', 'People for Animals home');
+      $('#ppFoot').hidden = true; document.title = PLAIN.title;
+      return;
+    }
+    root.setProperty('--accent', b.colour); root.setProperty('--on-accent', b.onColour); root.setProperty('--accent-text', b.textColour);
+    if (b.logo) { logo.src = b.logo; logo.alt = b.name; logo.hidden = false; } else { logo.hidden = true; }
+    $('#ppBrandName').textContent = b.name;
+    $('#ppSignInTitle').textContent = 'Sign in to the ' + b.title;
+    $('#ppSignInLede').textContent = 'For the ' + b.name + ' team. Your administrator gives you access.';
+    link.setAttribute('href', '/partner/' + b.slug + '/'); link.setAttribute('aria-label', b.title);
+    $('#ppFoot').hidden = !b.pfaMark;
+    document.title = b.title;
+    var theme = document.querySelector('meta[name="theme-color"]'); if (theme) theme.setAttribute('content', b.colour);
+    if (b.logo) {
+      var icon = document.querySelector('link[rel="icon"]') || document.head.appendChild(Object.assign(document.createElement('link'), { rel: 'icon' }));
+      icon.href = b.logo;
+    }
+    if (!S.me) $('#ppPartner').textContent = b.title;
+  }
+  function brandLine() { return S.brand ? S.brand.title : PLAIN.sub; }
+
   /* ---- signing in */
   function authError(code) {
     code = String(code || '');
@@ -68,7 +103,7 @@
   }
   function signOut(why) {
     keepSession(null); S.me = null; S.overview = S.refs = S.ref = S.integ = null; S.shown = '';
-    $('#ppPartner').textContent = 'Partner portal';
+    $('#ppPartner').textContent = brandLine();
     door('signin');
     if (why) msg($('#ppSignInForm'), why);
   }
@@ -175,9 +210,21 @@
   function show(view) { S.view = view; tell(''); draw(); if (view === 'overview') loadOverview(); if (view === 'referrals') loadRefs(); if (view === 'integration' || view === 'reports') loadInteg(); }
   function start() {
     return call('view=me').then(function (me) {
+      /* one partner's people never sign in at another partner's address */
+      if (OWN && !(me.brand && me.brand.slug === OWN)) {
+        signOut('This account is for another partner. Sign in at ' + (me.address || 'your own dashboard') + '.');
+        return;
+      }
+      /* signed in at the shared portal, a white-labelled partner's people
+         are moved to their own address, in their own dress */
+      if (!OWN && me.brand) {
+        dress(me.brand);
+        try { history.replaceState(null, '', '/partner/' + me.brand.slug + '/'); } catch (_) { /* old browsers */ }
+        OWN = me.brand.slug;
+      }
       S.me = me;
       $('#ppDoor').hidden = true; $('#ppIn').hidden = false; $('#ppSignOut').hidden = false;
-      $('#ppPartner').textContent = me.partner.name + ' \u00b7 ' + me.user.email + ' (' + me.user.roleLabel + ')';
+      $('#ppPartner').textContent = (S.brand ? '' : me.partner.name + ' \u00b7 ') + me.user.email + ' (' + me.user.roleLabel + ')';
       show('overview');
     }, function (e) { if (!e || e.message !== 'signed-out') signOut('The portal could not be opened just now. Try again.'); });
   }
@@ -260,7 +307,9 @@
       }, function () { btn.disabled = false; msg(f, 'That did not go through. Try again.'); });
   });
 
-  /* ---- the start: a setup link, a kept session, or the sign-in form */
+  /* ---- the start: a setup link, a kept session, or the sign-in form;
+     at a partner's own address, in its dress first */
+  function boot() {
   var m = /[#&]setup=([A-Za-z0-9_-]{20,})/.exec(location.hash || '');
   if (m) {
     setupToken = m[1];
@@ -271,4 +320,20 @@
     var kept = load();
     if (kept && kept.refresh) { S.session = kept; start(); } else door('signin');
   }
+  }
+  function nobody() {
+    /* an address with no dashboard behind it: said, and the shared portal offered */
+    door('signin');
+    var card = $('#ppSignIn');
+    card.innerHTML = '<div class="pp-gone"><h1>No dashboard here</h1><p class="pp-lede">There is no partner dashboard at this address. Check the link you were sent, or sign in at the partner portal.</p><a class="pp-btn" href="/partner-portal/" style="display:inline-flex;align-items:center;justify-content:center;text-decoration:none;justify-self:start">Go to the partner portal</a></div>';
+  }
+  if (OWN) {
+    fetch(API + '?view=brand&p=' + encodeURIComponent(OWN), { headers: { Accept: 'application/json' } })
+      .then(function (r) { return r.json().then(function (j) { return { status: r.status, j: j }; }); })
+      .then(function (x) {
+        if (x.status === 404) return nobody();
+        if (x.j && x.j.brand) dress(x.j.brand);
+        boot();
+      }, boot);
+  } else boot();
 })();

@@ -4,6 +4,7 @@ User-agent: *
 Disallow: /admin.html
 Disallow: /unit-portal/
 Disallow: /partner-portal/
+Disallow: /partner/
 Disallow: /partner-kit/
 Disallow: /api/
 

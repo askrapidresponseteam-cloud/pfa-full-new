@@ -375,6 +375,10 @@
           }
         },
         {
+          "source": "/partner/**",
+          "destination": "/partner-portal/index.html"
+        },
+        {
           "source": "/network.html",
           "destination": "/report.html"
         },

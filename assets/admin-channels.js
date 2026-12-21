@@ -89,6 +89,7 @@
     '.cp-f--wide{grid-column:1/-1}',
     '.cp-check{display:flex;align-items:flex-start;gap:12px;font-size:14px;line-height:1.5;cursor:pointer}',
     '.cp-check input{flex:none;width:18px;height:18px;margin:2px 0 0;accent-color:#111}',
+    '.cp-f input[type=color]{width:64px;height:44px;padding:4px;border:1px solid var(--line);background:#fff;cursor:pointer}',
     '.cp-note{margin:0;padding:12px 14px;border:1px solid var(--line);font-size:13px;line-height:1.55;overflow-wrap:anywhere}',
     '.cp-note[data-tone="warn"]{border-color:#a76c36}',
     '.cp-code{display:block;padding:10px 12px;border:1px solid var(--line);background:#f6f5f3;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;line-height:1.5;overflow-wrap:anywhere;word-break:break-all;user-select:all}',
@@ -203,6 +204,18 @@
       + field('Terms and conditions', area('terms', p.terms, 6000), 'Shown on the service\u2019s page under a + line.', true) + '</div>'
       + (m ? '<div class="cp-acts">' + button('Save details', 'update', 'cp-b--ink', ' data-id="' + esc(id) + '"') + '</div>' : '');
 
+    /* its own white-labelled dashboard (21 Dec 2026, lib/channel/brand.js) */
+    var b = p.brand || {}; var look = o.brand;
+    var brand = '<p class="cp-role">' + (look ? 'On. ' + esc(p.name) + '\u2019s team signs in at its own address, in its own logo, name and colour:' : 'Off. ' + esc(p.name) + '\u2019s team uses the shared partner portal. Turn this on to give it its own dashboard, at its own address, in its own logo, name and colour.') + '</p>'
+      + (look ? '<p class="cp-acts"><code class="cp-code">' + esc(o.portalUrl) + '</code><a class="cp-b" href="' + esc(o.portalUrl) + '" target="_blank" rel="noopener">Open the dashboard</a></p>' : '')
+      + '<div class="cp-grid" data-form="brand">'
+      + '<label class="cp-check cp-f--wide"><input type="checkbox" data-k="on"' + (b.on ? ' checked' : '') + (m ? '' : ' disabled') + '><span>Give ' + esc(p.name) + ' its own dashboard</span></label>'
+      + field('Name of the dashboard', input('title', b.title, ' maxlength="60" placeholder="' + esc(p.name + ' dashboard') + '"'), 'On the sign-in page, in the browser tab and in the invitation emails.')
+      + field('Colour', '<input type="color" data-k="colour" value="' + esc(b.colour || '#111111') + '"' + (m ? '' : ' disabled') + '>', 'On buttons and the chosen section. Writing on it is set black or white, whichever reads better.')
+      + '<label class="cp-check cp-f--wide"><input type="checkbox" data-k="pfaMark"' + (b.pfaMark !== false ? ' checked' : '') + (m ? '' : ' disabled') + '><span>Say \u201cReferrals from People for Animals\u201d at the foot of the dashboard</span></label>'
+      + '</div><p class="cp-role">The logo is the one under Details. The dashboard shows only this partner\u2019s referrals, as the shared portal does.</p>'
+      + (m ? '<div class="cp-acts">' + button('Save the dashboard', 'brand', 'cp-b--ink', ' data-id="' + esc(id) + '"') + '</div>' : '');
+
     var status = '<p class="cp-note">Now: <b>' + statusWord(p.status) + '</b>' + (p.statusAt ? ', since ' + esc(V.when(p.statusAt)) : '') + (p.statusReason ? '. Reason given: ' + esc(p.statusReason) : '') + '</p>'
       + (m ? '<div data-form="status">' + field('Reason (optional, kept in the log)', input('reason', '', ' maxlength="300"')) + '</div><div class="cp-acts">'
         + (p.status !== 'active' && p.status !== 'archived' ? button('Activate', 'status', 'cp-b--ink', ' data-id="' + esc(id) + '" data-status="active"') : '')
@@ -260,6 +273,7 @@
       + '<div class="cp-head"><div class="cp-logo">' + (p.logo ? '<img src="' + esc(p.logo) + '" alt="">' : esc((p.name || '?').charAt(0))) + '</div><div><h3>' + esc(p.name) + '</h3><p>ID ' + esc(id) + ' (never changes) &middot; ' + esc(x.modelLabel) + '</p></div><div class="cp-acts"><span class="cp-pill" data-s="' + esc(p.status) + '">' + statusWord(p.status) + '</span></div></div>'
       + sec('status', 'Status: activate, suspend, archive', status)
       + sec('details', 'Details, contact and terms', details)
+      + sec('brand', 'Own dashboard (white label)', brand)
       + x.services.map(function (s) { return serviceForm(id, s); }).join('') + (m ? serviceForm(id, null) : '')
       + sec('integration', 'Integration and health', integration)
       + sec('users', 'The partner\u2019s own users', users)
@@ -373,6 +387,10 @@
         if (logo) partner.logo = logo;
         act({ action: 'update', partnerId: id, partner: partner }, 'Details saved.');
       }, fail);
+    },
+    brand: function (el) {
+      var v = form('brand', el);
+      act({ action: 'update', partnerId: el.getAttribute('data-id'), partner: { brand: { on: v.on === true, title: v.title, colour: v.colour, pfaMark: v.pfaMark === true } } }, v.on ? 'Saved. The partner\u2019s own dashboard is at the address shown.' : 'Saved. The partner\u2019s team uses the shared partner portal.', function () { S.open.brand = true; });
     },
     status: function (el) {
       var to = el.getAttribute('data-status');

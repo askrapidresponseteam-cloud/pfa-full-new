@@ -142,6 +142,25 @@ header.site nav{position:relative;display:flex;align-items:center;justify-conten
   transition:background .3s,color .3s,border-color .3s,box-shadow .3s ease}
 .donate:hover{opacity:1;background:#000;box-shadow:0 0 0 5px rgba(17,17,17,.1)}
 
+/* ---------- Talk to a vet: beside Donate, as easy to find ----------
+   Owner, 21 Dec 2026: "the cta button for talk to vet prominent like donate
+   button. or vets online". The same size, type and weight as Donate, in
+   paper with an ink rule so Donate stays the one filled thing, with a green
+   dot that says vets are online: it is shown only while the service is open
+   (assets/site-visibility.js hides every link to its page otherwise). */
+.vetcta{display:inline-flex;align-items:center;justify-content:center;gap:9px;box-sizing:border-box;
+  margin-left:20px;padding:13px 22px 13px 18px;background:#fff;color:var(--ink,#111);border:1.5px solid var(--ink,#111);
+  font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;line-height:1;white-space:nowrap;vertical-align:middle;
+  transition:box-shadow .3s ease,background-color .3s}
+.vetcta + .donate{margin-left:10px}
+.vetcta::before{content:"";flex:none;width:9px;height:9px;border-radius:50%;background:#16a34a;animation:vetcta-live 2.4s ease-out infinite}
+@keyframes vetcta-live{0%{box-shadow:0 0 0 0 rgba(22,163,74,.5)}70%,100%{box-shadow:0 0 0 7px rgba(22,163,74,0)}}
+.vetcta:hover,.vetcta:focus-visible{opacity:1;box-shadow:0 0 0 5px rgba(17,17,17,.08)}
+.vetcta.current{background:var(--stone,#f6f5f2)}
+html.header-on-dark header.site .vetcta{background:transparent;color:#fff;border-color:#fff}
+html.header-on-dark header.site .vetcta:hover{box-shadow:0 0 0 5px rgba(255,255,255,.18)}
+@media (prefers-reduced-motion:reduce){.vetcta::before{animation:none;box-shadow:0 0 0 3px rgba(22,163,74,.18)}}
+
 /* ---------- Shop: beside Donate, and not another Donate ----------
    Donate stays the one filled thing in the header. Shop is paper with an ink
    rule, a T-shirt mark drawn in currentColor, and a sticker on its corner
@@ -241,6 +260,28 @@ header.site{transition:background .35s ease,border-color .35s ease,color .35s ea
   header.site nav{gap:20px}
   .navitem>a{padding:10px 10px;letter-spacing:.1em}
   .donate{margin-left:10px;padding:13px 22px;letter-spacing:.1em;text-indent:.1em}
+  .vetcta{margin-left:10px;padding:13px 16px 13px 14px;gap:8px;letter-spacing:.1em}
+  .vetcta + .donate{margin-left:8px}
+}
+/* With Talk to a vet beside Donate (21 Dec 2026) the row runs out of room
+   before the menus fold at 900px: the words tighten and Shop keeps its
+   shirt and its sticker, its name read out to screen readers only. */
+@media (min-width:901px) and (max-width:1100px){
+  header.site nav{gap:12px}
+  .navitem>a{padding:10px 7px;letter-spacing:.06em}
+  .vetcta{padding:13px 12px 13px 11px;gap:7px;letter-spacing:.06em}
+  .donate{padding:13px 16px;letter-spacing:.06em;text-indent:.06em}
+  .vetcta + .donate{margin-left:6px}
+  .shop,.donate + .shop{margin-left:6px;padding:0;width:40px;height:40px;justify-content:center;font-size:0;letter-spacing:0;gap:0}
+  .shop::before{width:15px;height:15px}
+  .shop::after{content:"50%";font-size:8px;top:-9px;right:-8px;padding:3px 4px 2px}
+}
+@media (min-width:901px) and (max-width:980px){
+  header.site nav{gap:8px}
+  .wordmark img{height:46px}
+  .navitem>a{padding:10px 5px;letter-spacing:.04em}
+  .vetcta{padding:13px 10px 13px 9px;gap:6px;letter-spacing:.04em}
+  .donate{padding:13px 12px;letter-spacing:.04em;text-indent:.04em}
 }
 @media (max-width:900px){
   .navlinks .navitem{display:none}
@@ -362,6 +403,9 @@ header.site{padding-left:max(var(--gutter),env(safe-area-inset-left,0px));paddin
   html[data-pfa-tabs] header.site .shop,
   html[data-pfa-tabs] header.site .burger{display:none!important}
   html[data-pfa-tabs] header.site .navlinks{margin-left:auto}
+  /* Talk to a vet stays in the phone's top bar, where Donate is in the tab bar below */
+  html[data-pfa-tabs] header.site .vetcta{margin:0 4px 0 0;padding:10px 12px 10px 11px;gap:7px;border-width:1.5px;font-size:11px;letter-spacing:.06em}
+  html[data-pfa-tabs] header.site .vetcta::before{width:8px;height:8px}
   html[data-pfa-tabs] header.site .pfa-notification,
   html[data-pfa-tabs] header.site .appsearch{display:inline-flex;align-items:center;justify-content:center;flex:none;width:42px;height:42px;margin:0;color:inherit;border:0;border-radius:50%;-webkit-tap-highlight-color:transparent}
   html[data-pfa-tabs] header.site .appsearch{margin-right:-9px}

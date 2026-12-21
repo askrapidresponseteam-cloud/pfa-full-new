@@ -239,6 +239,17 @@ function renderChrome(page) {
     .replace('{{VISIBILITY}}\n', '')               // put back below, after rootify, which would rewrite its selectors
     .replace('{{ANNOUNCE}}\n', announceMarkup(spec.announce))
     .replace(/[ \t]*\{\{ALERT\}\}\n/, spec.alert !== false ? `      ${alertMarkup()}\n` : '')
+    /* Talk to a vet (owner, 21 Dec 2026: "the cta button for talk to vet
+       prominent like donate button. or vets online"), beside Donate. Shown
+       only while the online vet service is open, by the same means as every
+       link to its page (assets/site-visibility.js), and only while its
+       header switch is on in the panel (assets/chrome.js partnerMenus).
+       ?from=header counts the press as the header's. */
+    .replace(/[ \t]*\{\{VET\}\}\n/, () => {
+      const here = page === 'online-vet.html';
+      const href = here ? '#top' : `${spec.root ? '/' : ''}online-vet.html?from=header`;
+      return `      <a href="${href}" class="vetcta${here ? ' current' : ''}">Talk to a vet</a>\n`;
+    })
     /* The four top-level items. They are signposts to a section, not the
        page itself, so they take .in-section and never aria-current: a page
        that is its own group's landing page (laws.html under Learn) would

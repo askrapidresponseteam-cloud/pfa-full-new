@@ -1,3 +1,23 @@
+## v1.742
+
+- **Talk to a vet, beside Donate, on every page.** Owner, 21 Dec 2026: "lets focus on having the cta button for talk to vet prominent like donate button. or vets online".
+  - The header carries a Talk to a vet button just before Donate, the same height, type and weight, in paper with an ink rule so Donate stays the one filled button, with a green dot that says vets are online (it pulses gently, and stays still for anyone who asked for less movement). On phones it stays in the top bar, where Donate moves to the tab bar below.
+  - It is there only while the online vet service is open, by the same rule as every link to its page: switched off, or before the server has said the service is open, it is not shown. In the panel, Channel Partners, the service's placements have a new switch, Header button, to take it off on its own; the Website menu switch no longer touches it.
+  - Its press is counted as the header's (?from=header), in the service's numbers.
+  - Between 901 and 1100 pixels wide the header tightens and Shop keeps its shirt and sticker without its word, so nothing runs off the right edge.
+- **The chat, asked for an online vet while the consult is closed, says so.** Owner, 21 Dec 2026, with the chat answering "online vets?" by only asking for a PIN code. The live site had the consult switched off, so the chat could not offer it; it now says "Online vet consultations are not open on the site right now. A PFA unit near you can tell you which vet to go to." and then asks where they are. While the consult is open it offers it, as before. A question about a vet nearby is not taken for an online consult.
+- Tests: test/vet-cta.test.js (5).
+
+## v1.741
+
+- **A partner's own, white-labelled dashboard.** Owner, 21 Dec 2026: "create a separate dashboard- white labelled for pfa partner. like for conbun".
+  - Channel Partners, a partner, Own dashboard (white label): turn it on, name the dashboard (Conbun dashboard by default), pick its colour, and choose whether "Referrals from People for Animals" shows at the foot. The logo is the one under Details. The section shows the address and opens it.
+  - The partner's team then signs in at its own address, peopleforanimalsindia.org/partner/<partner id>/ (for Conbun, /partner/conbun/), in its own logo, name and colour: the sign-in page, the browser tab, the buttons and the chosen section. Writing on the colour is set black or white, whichever reads better, and the colour is used for writing on white only where it can be read. Type stays the site's own.
+  - Invitations and new-password emails for that partner send its people to the new address and call the dashboard by its own name.
+  - Signed in, it is the same partner portal: that partner's referrals, numbers, integration and reports, never a visitor's name, phone or email, never another partner. Another partner's account is turned away at this address and told its own; a white-labelled partner's people who sign in at the shared portal are moved to their own address.
+  - Anyone with the address sees only the partner's name, logo, colour and dashboard name. A partner with white label off, or archived, has no page there ("No dashboard here"). The addresses are kept out of search engines.
+- Tests: test/partner-white-label.test.js (6).
+
 ## v1.740
 
 - **Short links open again.** Owner, 21 Dec 2026: "https://peopleforanimalsindia.org/n/k5zpq5 link sharing not working". The live site answered "Unknown API route.": firebase.json sends /n/<code> to the server without an /api prefix, and the server's router kept the leading slash, so no short link (stories or updates from PFA) ever matched. The router now reads /n/<code> as it reads /api/<route>. The tests had called the short-link handler directly; a new test goes through the router the way the live site does, for the link the owner shared, with a trailing slash and with WhatsApp's or Facebook's tracking added.
