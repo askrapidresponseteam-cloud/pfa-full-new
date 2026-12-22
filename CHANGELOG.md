@@ -1,3 +1,16 @@
+## v1.746
+
+- **Person map, in the admin panel.** Owner, 22 Dec 2026, with a sample "PFA-Person-Map.html": "pls add this feature to admin panel. stick to existing admin panel pfa theme. but it needs to have the perfect logic to track".
+  - Opened by pressing a name in the People directory, or "Person map" under the number of any open case. A milestone opens its case.
+  - One person, every time they came to PFA, along one line in time: each cruelty report, question, application, membership, donation, order, event request and the rest, with the date, the form, what it was about in their words, how it came in (a form, the chat, a payment, an email), its status, how many interactions it had (the record and every message on it) and when anything last happened. Filter by reason, oldest or newest first, closer or further apart. On a phone it runs down the screen.
+  - At the top: the latest name, mobile and email (one press selects either), and the totals: engagements, interactions, how many are still open, and when they first came.
+  - Underneath: how PFA knows them (every mobile and email, the record and day each was first given, and on how many records), why they came and how they came. Behind a +: how the records were joined, record by record, naming the mobile or email each shares with an earlier one, so every join can be explained.
+  - Who is one person follows the People directory's rule: a shared mobile or email, whatever the names, along the chain, across every kind of record. A name alone never joins two. One number or email given under names that do not agree is still one person, and the map says so plainly, so a family phone is noticed.
+  - The site's testing and spam are left out, and the old website's members stay apart. Amounts show only to those with the Payments section; cases open only for those with Submissions; the map itself needs the People directory section.
+  - In the panel's own look: white, black ink, hairlines, Marcellus headings, the panel's blue for what is still open.
+- Security check: passed (every route called as an outsider, and the panel and the new map fed injection attempts).
+- Tests: test/person-map.test.js (3); test/xss-panel.test.js now opens a Person map too.
+
 ## v1.745
 
 - **PAN or Aadhaar for 80G only on ₹5000 or more, everywhere.** Owner, 22 Dec 2026, with the thank-you page of a ₹100 test donation showing "Add PAN or Aadhaar for 80G": "pan aadhar thing should show only for 5k and above . everywhere".

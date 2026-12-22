@@ -44,7 +44,7 @@
   ].join('');
   document.head.appendChild(style);
 
-  var D = { data: null, cat: '', state: '', district: '', q: '', shown: 200, view: 'list', map: null };
+  var D = { data: null, cat: '', state: '', district: '', q: '', shown: 200, view: 'list', map: null, person: '' };
   var PAGE = 200;
   var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
@@ -65,7 +65,17 @@
     return c ? c.label : key;
   }
 
+  /* the Person map of one of them (assets/admin-person-map.js), drawn in
+     this section with a way back to the list */
+  function person(ref) {
+    D.person = ref;
+    if (A.show) A.show('directory');
+    var n = node();
+    if (n && window.PFAPersonMap) window.PFAPersonMap.draw(n, ref, function () { D.person = ''; if (D.data) paint(); else pane(); });
+  }
+
   function pane() {
+    if (D.person && window.PFAPersonMap) { var n0 = node(); if (n0) { window.PFAPersonMap.draw(n0, D.person, function () { D.person = ''; if (D.data) paint(); else pane(); }); return; } }
     var n = node();
     if (!n) return;
     n.innerHTML = '<div class="loading">Reading the directory…</div>';
@@ -132,7 +142,7 @@
         out.push('<tr>'
           + '<td data-place>' + esc(p.state || '-') + (p.state ? star : '') + '</td>'
           + '<td data-place>' + esc(p.district || '-') + (p.district ? star : '') + '</td>'
-          + '<td><b>' + esc(p.name || 'No name given') + '</b>'
+          + '<td><b>' + (p.records && p.records[0] && window.PFAPersonMap ? '<button type="button" class="pm-open" data-dr-person="' + esc(p.records[0].id) + '" title="Everything from this person, in order">' + esc(p.name || 'No name given') + '</button>' : esc(p.name || 'No name given')) + '</b>'
           + (p.email ? '<span class="detail">' + esc(p.email) + '</span>' : '')
           + ((p.otherEmails || []).length ? '<span class="detail">Also ' + esc(p.otherEmails.join(', ')) + '</span>' : '')
           /* one person, whatever names the same phone or email came under (owner, 19 Dec 2026) */
@@ -293,8 +303,9 @@
     if (!n || wired) return;
     wired = true;
     n.addEventListener('click', function (e) {
-      var b = e.target && e.target.closest ? e.target.closest('[data-dr-cat],[data-dr="csv"],[data-dr="more"],[data-dr-view],[data-dr-mapshow]') : null;
+      var b = e.target && e.target.closest ? e.target.closest('[data-dr-cat],[data-dr="csv"],[data-dr="more"],[data-dr-view],[data-dr-mapshow],[data-dr-person]') : null;
       if (!b) return;
+      if (b.hasAttribute('data-dr-person')) return person(b.getAttribute('data-dr-person'));
       if (b.hasAttribute('data-dr-view')) { D.view = b.getAttribute('data-dr-view'); D.shown = PAGE; return paint('[data-dr-view="' + D.view + '"]'); }
       /* from a dot: who is there, in the list */
       if (b.hasAttribute('data-dr-mapshow')) {
@@ -321,5 +332,5 @@
     });
   }
 
-  window.PFADirectory = { pane: function () { wire(); pane(); } };
+  window.PFADirectory = { pane: function () { wire(); pane(); }, person: function (ref) { wire(); person(ref); } };
 })();

@@ -64,7 +64,17 @@ const generic = Object.assign({}, row, {
 const listAnswer = { ok: true, rows: [row, generic], items: [generic], results: [Object.assign({ type: 'case', group: 'case', title: bad(0), line: bad(1), status: bad(2), at: Date.parse(AT) }, { id: 'PFA-CR-2026-00001' })], chats: [generic], members: [generic], people: [generic], notes: [generic], total: 2, done: true };
 
 /* sections whose answer has its own shape */
+const PERSON = {
+  key: 'PFA-CR-2026-00001', name: 'Asha ' + bad(0), names: [{ name: 'Asha ' + bad(0) }, { name: bad(1) }], mobile: '9876543210', email: 'asha@example.in', place: bad(2),
+  identifiers: [{ type: 'email', value: bad(0), first: Date.parse(AT), firstRef: bad(1), records: 1, names: [bad(0)] }],
+  shared: [{ type: 'email', value: bad(1), names: [bad(0), bad(2)] }],
+  joins: [{ ref: bad(0), at: Date.parse(AT), via: [{ type: 'email', value: bad(1), with: bad(2) }] }],
+  engagements: [{ ref: 'PFA-CR-2026-00001', kind: 'PFA-CR', form: bad(0), group: 'cruelty', title: bad(1), at: Date.parse(AT), status: 'new', statusLabel: bad(2), open: true, channel: bad(0), interactions: 2, lastActivity: Date.parse(AT), amount: bad(1) }],
+  groups: [{ key: 'cruelty', label: bad(0), count: 1 }],
+  totals: { engagements: 1, interactions: 2, open: 1, first: Date.parse(AT), last: Date.parse(AT), channels: [bad(1)] }, trimmed: 0
+};
 const SHAPES = [
+  ['/api/admin/directory?person=', { ok: true, person: PERSON, canOpen: true }],
   ['/api/admin/channel-partners', { ok: true, role: { label: 'Super admin', manage: true }, partners: [], placements: {}, attention: [] }]
 ];
 
@@ -123,6 +133,13 @@ test('nothing the public sends is drawn as markup in the admin panel', { timeout
       try { tab.click(); } catch (_) { /* a section that needs more than this stub is still checked below */ }
       await settle(30);
       found.push(...injected(name));
+    }
+    /* a person's map */
+    if (w.PFADirectory && w.PFADirectory.person) {
+      w.PFADirectory.person('PFA-CR-2026-00001');
+      await settle(40);
+      assert.ok($('.pm'), 'the Person map was drawn');
+      found.push(...injected('person map'));
     }
     /* a case, opened */
     w.document.body.insertAdjacentHTML('beforeend', '<button type="button" data-open-case="PFA-CR-2026-00001">open</button>');
