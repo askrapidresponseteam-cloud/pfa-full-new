@@ -752,7 +752,7 @@ if (root.document && root.document.head) apply(read());
   <a class="pfa-tab" href="shop.html" data-tab="shop"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.6 3.5 3.5 6.3l1.9 4 2-.9v11.1h9.2V9.4l2 .9 1.9-4-5.1-2.8c-.5 1.5-1.8 2.4-3.4 2.4s-2.9-.9-3.4-2.4Z"/></svg><span class="pfa-tab__badge" aria-hidden="true"></span><span class="pfa-tab__label">Shop</span></a>
   <button class="pfa-tab pfa-tab--menu" type="button" data-tab="menu" aria-controls="mnav" aria-expanded="false"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span class="pfa-tab__label">Menu</span></button>
 </nav>
-<script src="assets/chrome.js?v=18a8ac9708"></script>
+<script src="assets/chrome.js?v=bfa68859fa"></script>
 <script src="assets/india-districts.js"></script>
 <script src="assets/field-rules.js"></script>
 <script src="assets/field-validate.js"></script>
@@ -905,7 +905,7 @@ if (root.document && root.document.head) apply(read());
             <label class="agree"><input type="checkbox" id="gAgree" required><span id="gAgreeText">I confirm these details are mine and I accept the donation and receipt terms.</span></label>
             <span class="error" id="gAgreeErr">Accept the donation and receipt terms to continue.</span>
             <button class="btn btn--full" type="submit" id="payBtn">Pay &#8377;1500</button>
-            <p class="fine" id="payNote">You are handed to CCAvenue to pay. PFA never sees your card, bank or UPI credentials. Your receipt is emailed as soon as the donation clears, with a link to add your PAN or Aadhaar if you need the 80G tax receipt.</p>
+            <p class="fine" id="payNote">You are handed to CCAvenue to pay. PFA never sees your card, bank or UPI credentials. Your receipt is emailed as soon as the donation clears, with a link to add your PAN or Aadhaar if you need the 80G tax receipt (on ₹5000 or more).</p>
           </form>
         </div>
 
@@ -1158,9 +1158,9 @@ if (root.document && root.document.head) apply(read());
       /* UPI, card, netbanking and wallet are all offered on CCAvenue's page,
          so the method is no longer chosen here. */
       $('#payNote').textContent = gift
-        ? 'You are handed to CCAvenue to pay. PFA never sees your card, bank or UPI credentials. Your receipt is emailed to you as soon as the gift clears, with a link to add your PAN or Aadhaar if you need the 80G tax receipt, and PFA posts their certificate.'
+        ? 'You are handed to CCAvenue to pay. PFA never sees your card, bank or UPI credentials. Your receipt is emailed to you as soon as the gift clears, with a link to add your PAN or Aadhaar if you need the 80G tax receipt (on ₹5000 or more), and PFA posts their certificate.'
         : freq !== 'monthly'
-        ? 'You are handed to CCAvenue to pay. PFA never sees your card, bank or UPI credentials. Your receipt is emailed as soon as the donation clears, with a link to add your PAN or Aadhaar if you need the 80G tax receipt.'
+        ? 'You are handed to CCAvenue to pay. PFA never sees your card, bank or UPI credentials. Your receipt is emailed as soon as the donation clears, with a link to add your PAN or Aadhaar if you need the 80G tax receipt (on ₹5000 or more).'
         : 'You approve it once on CCAvenue\'s secure page, and the same amount is then given every month. Your receipt comes by email; reply to it any time to stop the monthly donation.';
     }
     function render(){

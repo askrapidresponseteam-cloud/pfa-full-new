@@ -1,3 +1,19 @@
+## v1.745
+
+- **PAN or Aadhaar for 80G only on ₹5000 or more, everywhere.** Owner, 22 Dec 2026, with the thank-you page of a ₹100 test donation showing "Add PAN or Aadhaar for 80G": "pan aadhar thing should show only for 5k and above . everywhere".
+  - Below ₹5000 the thank-you page has no such button, and the receipt email and the membership welcome letter carry no "Need the 80G tax receipt?" line. A membership under ₹5000 likewise.
+  - A link already sent for a smaller amount now says the step is only for ₹5000 or more, and that the receipt by email is all they need.
+  - The donate page, the privacy page and the chat (English and Hindi) say "on ₹5000 or more" wherever they mention it.
+- Tests: test/tax-id.test.js (1 more).
+- **Security check, now before every release.** Owner, 22 Dec 2026: "hope there are no bugs that let the public sneak into admin panel or hijack any data. analyse and fix. do a security check before zipping. always do this as a best practise/standing instruction. bake this into md".
+  - Every API route (98 named, plus the partner API and short links) was called as an outsider: no sign-in, a forged token, and a Google sign-in that is not an administrator, with guessed case, order and card numbers. Every admin route turned them away (401 or 403), and no route gave out a person's email, mobile, PAN, Aadhaar or address. This now runs on every deploy (test/security-probe.test.js), and covers any route added later on its own.
+  - The admin panel was opened on all its sections and on a case, fed records whose every field tried to inject markup (a picture with a script, a link that runs code). Everything was shown as plain words (test/xss-panel.test.js), so a visitor cannot run anything in an administrator's panel.
+  - Database and file storage rules stay closed to browsers; redirects go only to this site.
+  - Fixed: a Firebase key file named key.json was not covered by .gitignore. It is now, and the deploy refuses to push any file holding a private key, stopping before anything reaches GitHub.
+  - Written down as a standing rule in CONTRIBUTING.md ("Security check before every release"), with what to check by hand on every change.
+  - Security check: passed.
+- Tests: test/security-probe.test.js (3), test/xss-panel.test.js (1).
+
 ## v1.744
 
 - **Emails to gandhim are simple now.** Owner, 22 Dec 2026: "when the email goes to gandhim- can it go in plain without that unnecessary template. just the content and attachments?", then, of the sample, "this is better", and "ensure this is applied for every form. and this format applies to only the emails that go to gandhim. and never miss an attachment".

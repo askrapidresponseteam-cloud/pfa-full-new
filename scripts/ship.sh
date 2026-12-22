@@ -323,6 +323,18 @@ if ! git rev-parse --git-dir >/dev/null 2>&1; then
   echo "  new repository (the previous .git did not come across); it is placed on top of GitHub's history below"
 fi
 git add -A
+# The security check (CONTRIBUTING.md, owner 22 Dec 2026): nothing staged
+# may carry a key. A Firebase service account (or any private key) in the
+# public repository would hand the whole project to anyone who reads it.
+LEAKED=$(git diff --cached --name-only -z --diff-filter=ACMR | xargs -0 grep -lE '"private_key"[[:space:]]*:|BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY' 2>/dev/null || true)
+if [ -n "$LEAKED" ]; then
+  echo ""
+  echo "STOPPED: these files carry a private key and must never be pushed:"
+  echo "$LEAKED" | sed 's/^/  /'
+  echo "  Nothing has been pushed. Move the key out of the website folder (keep it on the Desktop, named by PFA_SERVICE_ACCOUNT) and run this again."
+  git reset -q
+  exit 1
+fi
 # What was just staged must not delete protected content GitHub still has.
 # On a tree whose .git did not come across there is no origin remote yet, so
 # this is a no-op here and the call inside on_top_of_github is the guard that

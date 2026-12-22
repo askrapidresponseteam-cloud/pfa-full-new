@@ -73,6 +73,14 @@ Read it at **Audit log** in the panel, or
 `GET /api/admin/records?type=audit`. Both are super-admin only, because the
 log names people and what they did.
 
+### Checked before every release
+
+Since 22 Dec 2026 every release runs the security check in `CONTRIBUTING.md`
+("Security check before every release"): every API route called as an
+outsider (test/security-probe.test.js), the panel fed injection attempts in
+every section (test/xss-panel.test.js), and a deploy that refuses to push a
+private key.
+
 ### Still missing, in the order I would do them
 
 1. **Multi-factor for admin accounts.** Firebase supports it; nothing

@@ -448,3 +448,37 @@ test('the form reads the card as soon as it is attached and says what it found; 
   assert.match(response, /change\['taxId\.cardMatch'\] = same \? 'matches' : 'differs'/);
   assert.match(response, /RULES\.panNameOk\(number, \(customer \|\| \{\}\)\.name\)/);
 });
+
+/* ---- only on ₹5000 or more (owner, 22 Dec 2026: "pan aadhar thing should
+   show only for 5k and above . everywhere") ----------------------------- */
+
+test('the PAN or Aadhaar step is offered only on ₹5000 or more: thank-you page, emails, the page itself and the wording', async () => {
+  const R = require('../lib/routes/payment/response.js')._private;
+  const site = 'https://peopleforanimalsindia.org';
+  assert.equal(R.taxUrlFor(site, paid({ amount: 100 }), 'PFA-DON-ABCD1234'), '', '₹100: no button, no link in the email');
+  assert.equal(R.taxUrlFor(site, paid({ amount: 4999 }), 'PFA-DON-ABCD1234'), '');
+  assert.equal(R.taxUrlFor(site, paid({ amount: '4999.99' }), 'PFA-DON-ABCD1234'), '');
+  assert.ok(R.taxUrlFor(site, paid({ amount: 5000 }), 'PFA-DON-ABCD1234'), '₹5000: offered');
+  assert.ok(R.taxUrlFor(site, paid({ amount: '5000.00' }), 'PFA-DON-ABCD1234'));
+  assert.equal(R.taxUrlFor(site, paid({ type: 'membership', amount: 2500 }), 'PFA-MEM-ABCD1234'), '', 'a membership under ₹5000 too');
+  /* the emails carry the line only when there is a link */
+  const m = require('../lib/caregiver-mail.js');
+  const r = m.render('payment_received', { siteUrl: site, name: 'Test', amount: 100, currency: 'INR', orderId: 'PFA-DON-ABCD1234', paidAt: '2026-12-22T06:00:00Z', taxUrl: R.taxUrlFor(site, paid({ amount: 100 }), 'PFA-DON-ABCD1234') });
+  assert.doesNotMatch(r.html + r.text, /PAN or Aadhaar/);
+  /* a link kept from before is turned away below ₹5000, unless a card is already on record */
+  const small = await world('PFA-DON-ABCD1234', paid({ amount: 100 }));
+  const res = await run(small.handler, request({ action: 'open', o: 'PFA-DON-ABCD1234', k: KEY }));
+  assert.equal(res.statusCode, 410);
+  assert.equal(res.body.below, true);
+  assert.match(res.body.error, /only on contributions of ₹5000 or more/);
+  const big = await world('PFA-DON-ABCD1234', paid({ amount: 5000 }));
+  assert.equal((await run(big.handler, request({ action: 'open', o: 'PFA-DON-ABCD1234', k: KEY }))).body.ok, true);
+  /* the words people read say so */
+  assert.equal((read('donate.html').match(/if you need the 80G tax receipt \(on ₹5000 or more\)/g) || []).length, 3);
+  assert.match(read('privacy.html'), /On a contribution of ₹5000 or more, if you want the 80G tax receipt/);
+  const flows = read('assets/assistant-flows.js');
+  assert.match(flows, /On ₹5000 or more it carries a link to add your PAN or Aadhaar/);
+  assert.match(flows, /On ₹5000 or more it carries the link for the 80G tax receipt too/);
+  assert.equal((flows.match(/on ₹5000 or more a PAN or Aadhaar for it can be given after paying/g) || []).length, 2);
+  for (const line of flows.match(/en: '[^']*PAN or Aadhaar[^']*'/g) || []) assert.match(line, /₹5000/, 'no English line offers it without the amount');
+});

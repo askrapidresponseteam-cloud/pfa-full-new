@@ -271,4 +271,4 @@ module.exports = async function handler(request, response) {
   return load()(request, response);
 };
 
-module.exports._private = { routeKey, ROUTES };
+module.exports._private = { routeKey, ROUTES, LOADERS };

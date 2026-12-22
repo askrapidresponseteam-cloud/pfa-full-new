@@ -20,6 +20,25 @@ Read `HANDBOOK.md` (operations) and `ARCHITECTURE.md` (design + security) at the
    must return JSON. Vercel's HTML "page could not be found" means routing is broken.
 3. `curl -s …/api/does-not-exist` must return `{"code":"NOT_FOUND",…}` (our JSON).
 
+## Security check before every release (standing rule, owner 22 Dec 2026)
+"hope there are no bugs that let the public sneak into admin panel or hijack any data. analyse and fix. do a security check before zipping. always do this as a best practise/standing instruction."
+
+Before any zip is built or anything is shipped, every time, whatever the change:
+
+1. **Run the automated check.** It is part of `npm test`, so DEPLOY.command stops on any failure:
+   - `test/security-probe.test.js` calls **every** API route (named in `api/index.js` LOADERS, plus the `/api/v1/*` and `/n/*` families) as an outsider: no sign-in, a forged token, and a real Google sign-in that is not an administrator; GET and POST; with guessed record, order and card numbers. No `/api/admin/*` route may answer them with 2xx, no route may return a person's email, mobile, PAN, Aadhaar or address, and no admin route may write for them. A new route is covered without anyone adding it.
+   - `test/xss-panel.test.js` opens the real admin panel, with all its scripts, on every section and on a case, fed records whose every field carries an attempt to inject markup. Nothing the public sends may be drawn as markup (no event handler, no `javascript:` link, no picture the data asked for).
+   - `test/admin-security.test.js`: every admin route calls the guard first; the admin claim, per-module access, revoked tokens, the headers.
+   - Firestore and Storage rules stay deny-by-default (`firestore.rules`, `storage.rules`).
+2. **Review what changed, by hand,** with these questions:
+   - Does a new or changed route read or write people's data? Who can call it? Is the guard (`lib/admin-auth.js` requireAdmin) the first thing an admin route does? A public route that returns a record must need a secret the person was given (a key of 24+ random characters, a hashed token), never only a number that can be guessed.
+   - Is everything from outside (forms, emails, chat, file names, query strings) escaped before it goes into HTML, in the panel and on the site? Use `esc()`; never put request data into `innerHTML` raw.
+   - Is anything about money sent only where money goes, and nothing about a person to a partner?
+   - Are uploads checked by their bytes, not their name or claimed type?
+   - Does a redirect go only to this site?
+3. **Never ship a secret.** `scripts/ship.sh` refuses to push if any staged file holds a private key. `key.json` and other service-account files live outside the website folder (named by `PFA_SERVICE_ACCOUNT`) and are in `.gitignore`.
+4. **Say it in the release note:** "Security check: passed", or what was found and fixed. A finding that cannot be fixed in code (for example multi-factor sign-in for administrators) is listed in `ADMIN-SECURITY.md` under what is still missing.
+
 ## Deliverables to the maintainer
 - Ship changes as a **complete repo zip**, not as scripts that move files.
   A migration script was run twice on 22 Aug and broke every import.
