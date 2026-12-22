@@ -103,7 +103,7 @@ test('the panel by people: Members, Caregivers, Volunteers, Internship, Job appl
   assert.match(html, /if \(tab === 'employees'\) return window\.PFAPeople && window\.PFAPeople\.pane\(\);/);
   assert.match(html, /var gsGroups = \(\(window\.PFAPeople && window\.PFAPeople\.groups\) \|\| GS_GROUPS\)\.slice\(\);/);
   /* each result under its own heading; a kind with no heading is shown last, never left out (v1.670) */
-  assert.match(html, /var rows = all\.filter\(function \(r\) \{ return g\[0\] \? \(r\.group \|\| r\.type\) === g\[0\] : !gsNamed\[r\.group \|\| r\.type\]; \}\);/);
+  assert.match(html, /var rows = shown\.filter\(function \(r\) \{ return g\[0\] \? \(r\.group \|\| r\.type\) === g\[0\] : !gsNamed\[r\.group \|\| r\.type\]; \}\);/);
   assert.match(html, /if \(window\.PFAPeople && window\.PFAPeople\.open\(r\)\) return undefined;/);
   assert.match(html, /<script src="assets\/admin-people\.js"><\/script>/);
   assert.ok(fs.statSync(path.join(ROOT, 'admin.html')).size < 409600);

@@ -205,7 +205,7 @@ test('a paid caregiver application: gandhim gets the application from info@ with
     'Person A is not addressed directly, so no Reply can take the conversation out of the record');
   assert.equal(copy.messageId, `<${ref}.${record.threadId}.forward@peopleforanimalsindia.org>`, 'Message-ID names the submission and the thread');
   assert.equal(copy.attachments.filter((a) => !(a.content_id || a.cid)).length, 1, 'the photograph is attached');
-  assert.ok(copy.attachments.some((a) => /^pfa-photo-/.test(String(a.content_id || a.cid || ''))), 'and shown in the body');
+  assert.ok(!copy.attachments.some((a) => /^pfa-photo-/.test(String(a.content_id || a.cid || ''))), 'attached once, not shown again in the body (22 Dec 2026)');
   for (const words of [copy.text, copy.html]) {
     assert.match(words, /16 MG Road, Lajpat Nagar/, 'the application is all there');
     assert.match(words, /Feeding them for four years/);
@@ -349,7 +349,7 @@ test('the conversation goes on: Madam again, Person A back with a plain Reply, M
   assert.deepEqual(replyToList(relay), [SITE_MAILBOX], 'and a Reply to it comes back here, not to Person A directly');
   assert.match(relay.text, /Pincode 110024/);
   assert.equal(relay.attachments.filter((a) => !(a.content_id || a.cid)).length, 1, 'with the photograph Person A sent');
-  assert.ok(relay.attachments.some((a) => /^pfa-photo-/.test(String(a.content_id || a.cid || ''))), 'and shown in the body');
+  assert.ok(!relay.attachments.some((a) => /^pfa-photo-/.test(String(a.content_id || a.cid || ''))), 'attached once, not shown again in the body (22 Dec 2026)');
 
   /* Madam answers the relay */
   const third = replyTo(relay, { text: 'Got it, thank you.' });
@@ -936,7 +936,8 @@ test('the copy in gandhim\'s inbox: their email and mobile each on a line of the
   assert.match(copy.html, new RegExp('user-select:all;word-break:break-all">' + PERSON_A.replace(/[.]/g, '\\.') + '</span>'));
   assert.match(copy.html, /user-select:all;word-break:break-all">9876543210<\/span>/);
   assert.match(copy.text, new RegExp('^Email: ' + PERSON_A.replace(/[.]/g, '\\.') + '$', 'm'), 'the plain text keeps it on a line of its own');
-  assert.match(copy.html, /no address to copy/);
+  /* the simple email (22 Dec 2026): one quiet line at the foot says how */
+  assert.match(copy.html, /To answer Asha, press Reply\. It reaches them from info@peopleforanimalsindia\.org and is kept with this case\./);
   /* the button: a new email to info@ under this record's subject */
   const href = (/href="(mailto:[^"]+)"/.exec(copy.html) || [])[1];
   assert.ok(href, 'Write to Asha is there');

@@ -511,21 +511,21 @@ for (const [kind, form] of Object.entries(FORMS)) {
 
     if (kind === 'PFA-CR') {
       assert.equal(copy[0].attachments.filter((a) => !(a.content_id || a.cid)).length, 1, 'the photograph is attached, not only mentioned');
-  assert.ok(copy[0].attachments.some((a) => /^pfa-photo-/.test(String(a.content_id || a.cid || ''))), 'and shown in the body');
+  assert.ok(!copy[0].attachments.some((a) => /^pfa-photo-/.test(String(a.content_id || a.cid || ''))), 'attached once, not shown again in the body (22 Dec 2026)');
       assert.match(copy[0].attachments[0].filename, new RegExp('^' + ref + '-photo-1\\.jpg$'));
       assert.ok(copy[0].attachments[0].content.length > 1000);
-      assert.match(copy[0].text, /What is happening: /, 'the form\'s wording, not the key "what"');
+      assert.match(copy[0].text, /^WHAT IS HAPPENING\n/m, 'the form\'s wording, not the key "what"');
       assert.match(copy[0].text, /Who is doing it: Not known/);
-      assert.match(copy[0].text, /attached to this email/);
+      assert.match(copy[0].text, /^1 file attached$/m);
     }
     /* every form: the photograph travels with gandhim's copy as a file to
-       save, and is shown in the body, and the copy says so */
+       save, once (the simple email, 22 Dec 2026), and the copy says so */
     const files = (copy[0].attachments || []).filter((a) => !(a.content_id || a.cid));
     assert.equal(files.length, 1, kind + ': the photograph is attached to gandhim\'s copy');
     assert.match(files[0].filename, new RegExp('^' + ref + '-photo-1\\.jpg$'));
     assert.ok(files[0].content.length > 1000, kind + ': the whole file, not a stub');
-    assert.ok((copy[0].attachments || []).some((a) => /^pfa-photo-/.test(String(a.content_id || a.cid || ''))), kind + ': and shown in the body');
-    assert.match(copy[0].text, /shown below and attached to this email/, kind);
+    assert.ok(!(copy[0].attachments || []).some((a) => /^pfa-photo-/.test(String(a.content_id || a.cid || ''))), kind + ': attached once, not shown again in the body (22 Dec 2026)');
+    assert.match(copy[0].text, /^1 file attached$/m, kind);
 
     assert.ok((await adminList()).includes(ref), 'the admin panel lists it');
   });
@@ -581,7 +581,7 @@ test('a paid colony caregiver application: on record with its photograph, in gan
   assert.equal(application[0].reply_to, 'tester.pfa@example.com');
   assert.equal(application[0].subject, `${ref}: Colony caregiver application from ${PERSON.name}`);
   assert.equal(application[0].attachments.filter((a) => !(a.content_id || a.cid)).length, 1);
-  assert.ok(application[0].attachments.some((a) => /^pfa-photo-/.test(String(a.content_id || a.cid || ''))), 'and shown in the body');
+  assert.ok(!application[0].attachments.some((a) => /^pfa-photo-/.test(String(a.content_id || a.cid || ''))), 'attached once, not shown again in the body (22 Dec 2026)');
   assert.match(application[0].attachments[0].filename, new RegExp('^' + ref + '-photograph-1\\.jpg$'));
   assert.match(application[0].text, /Feeding them for four years/);
   assert.doesNotMatch(application[0].text, /Amount paid|Order ID|tracking ID|Bank reference|₹/, 'no payment in it');
@@ -697,7 +697,7 @@ test('submissions that arrived while email was off are listed, and go to gandhim
   const copy = toInbox().find((m) => m.subject.startsWith(ref));
   assert.ok(copy, 'the copy reached gandhim');
   assert.equal(copy.attachments.filter((a) => !(a.content_id || a.cid)).length, 1, 'with its photograph');
-  assert.ok(copy.attachments.some((a) => /^pfa-photo-/.test(String(a.content_id || a.cid || ''))), 'and shown in the body');
+  assert.ok(!copy.attachments.some((a) => /^pfa-photo-/.test(String(a.content_id || a.cid || ''))), 'attached once, not shown again in the body (22 Dec 2026)');
   assert.equal(copy.reply_to, FORMS['PFA-CR'].data.email, 'Reply goes to the person who wrote in');
 
   const after = await check('GET');
@@ -741,7 +741,7 @@ test('copies refused while the account was wrong go out from the panel once it i
   const copy = toInbox().find((m) => m.subject.startsWith(res.json.reference));
   assert.ok(copy, 'the copy reached the inbox');
   assert.equal(copy.attachments.filter((a) => !(a.content_id || a.cid)).length, 1, 'with its photograph');
-  assert.ok(copy.attachments.some((a) => /^pfa-photo-/.test(String(a.content_id || a.cid || ''))), 'and shown in the body');
+  assert.ok(!copy.attachments.some((a) => /^pfa-photo-/.test(String(a.content_id || a.cid || ''))), 'attached once, not shown again in the body (22 Dec 2026)');
   const after = await check('GET');
   assert.equal(after.json.recent.find((r) => r.reference === res.json.reference).status, 'sent');
 });
@@ -791,13 +791,12 @@ test('with the GoDaddy mailbox set up, a submission goes to gandhim from info@, 
   assert.ok(!String(copy.message.replyTo).includes('tester.pfa@example.com'),
     'the sender is not addressed directly, so no Reply can leave the record');
   assert.equal(copy.message.attachments.filter((a) => !a.cid).length, 1, 'the photograph as a file to save');
-  /* and once more, shown in the body (Smt. Maneka Sanjay Gandhi, 6 Dec 2026) */
-  const inline = copy.message.attachments.find((a) => a.cid === 'pfa-photo-1');
-  assert.ok(inline && inline.contentDisposition === 'inline', 'shown in the body of the email');
-  assert.match(copy.message.html, /<img src="cid:pfa-photo-1"/);
-  assert.match(copy.message.html, /shown below and attached to this email/);
-  assert.doesNotMatch(copy.message.html, /See the photographs/);
-  assert.match(copy.message.html, /admin\.html#case=PFA-CR-/, 'the button opens the case itself');
+  /* the simple email (owner, 22 Dec 2026): attached once, as a normal
+     attachment, never shown again in the body; no logo, no button */
+  assert.equal(copy.message.attachments.length, 1, 'once');
+  assert.doesNotMatch(copy.message.html, /<img /);
+  assert.match(copy.message.html, />1 file attached</);
+  assert.doesNotMatch(copy.message.html, /admin\.html/, 'no panel button');
   assert.ok(Buffer.isBuffer(copy.message.attachments[0].content) && copy.message.attachments[0].content.length > 1000);
   assert.equal(copy.options.host, 'smtpout.secureserver.net');
   assert.equal(copy.options.port, 465);
@@ -844,25 +843,24 @@ async function copyOf(kind, data, photos) {
   const shown = (copy[0].attachments || []).filter((a) => /^pfa-photo-/.test(String(a.content_id || a.cid || '')));
   return { ref, copy: copy[0], files, shown };
 }
-test('the most photographs a form takes: a cruelty report\'s three, all attached and shown', async () => {
+test('the most photographs a form takes: a cruelty report\'s three, all attached', async () => {
   const { ref, copy, files, shown } = await copyOf('PFA-CR', FORMS['PFA-CR'].data, [PHOTO, PHOTO, PHOTO]);
   assert.deepEqual(files.map((f) => f.filename), [1, 2, 3].map((n) => `${ref}-photo-${n}.jpg`));
-  assert.equal(shown.length, 3);
-  for (const n of [1, 2, 3]) assert.match(copy.html, new RegExp(`<img src="cid:pfa-photo-${n}"`));
-  assert.match(copy.text, /Photographs and documents: 3 files, shown below and attached to this email/);
+  assert.equal(shown.length, 0, 'attached once, not shown again in the body (22 Dec 2026)');
+  assert.match(copy.text, /^3 files attached$/m);
 });
-test('a new unit\'s six photographs, all attached and shown', async () => {
+test('a new unit\'s six photographs, all attached', async () => {
   const { files, shown, copy } = await copyOf('PFA-U', FORMS['PFA-U'].data, [PHOTO, PHOTO, PHOTO, PHOTO, PHOTO, PHOTO]);
   assert.equal(files.length, 6);
-  assert.equal(shown.length, 6);
-  assert.match(copy.text, /Photographs and documents: 6 files, shown below and attached to this email/);
+  assert.equal(shown.length, 0);
+  assert.match(copy.text, /^6 files attached$/m);
 });
-test('a care guide\'s cover and its PDF: both attached, the cover shown', async () => {
+test('a care guide\'s cover and its PDF: both attached', async () => {
   const pdf = 'data:application/pdf;base64,' + Buffer.from('%PDF-1.4\n1 0 obj << /Type /Catalog >> endobj\ntrailer << /Root 1 0 R >>\n%%EOF\n' + 'x'.repeat(5000)).toString('base64');
   const data = Object.assign({}, FORMS['PFA-MED'].data, { cover: 'Yes' });
   const { files, shown, copy } = await copyOf('PFA-MED', data, [PHOTO, pdf]);
   assert.deepEqual(files.map((f) => f.contentType || f.content_type).sort(), ['application/pdf', 'image/jpeg']);
   assert.ok(files.every((f) => Buffer.from(f.content).length > 1000 || String(f.content).length > 1000), 'whole files');
-  assert.equal(shown.length, 1, 'the cover is shown; a PDF is attached only');
-  assert.match(copy.text, /2 files, shown below and attached to this email/);
+  assert.equal(shown.length, 0, 'both attached, once');
+  assert.match(copy.text, /^2 files attached$/m);
 });

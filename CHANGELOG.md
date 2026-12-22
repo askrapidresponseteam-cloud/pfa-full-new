@@ -1,3 +1,21 @@
+## v1.744
+
+- **Emails to gandhim are simple now.** Owner, 22 Dec 2026: "when the email goes to gandhim- can it go in plain without that unnecessary template. just the content and attachments?", then, of the sample, "this is better", and "ensure this is applied for every form. and this format applies to only the emails that go to gandhim. and never miss an attachment".
+  - Every form's copy to the forms inbox, every reply someone sends back about it, and every update on a case copied there come without the logo, headline, button or footer: the form and its reference on top, then Who sent it, what they wrote under the form's own question, Details from the form, and what is attached, with bold labels (above the answers on a phone) and a thin line between the parts. "KEEP CONFIDENTIAL" is in red beside the name and number when the person ticked it. One quiet line at the foot says Reply answers them, with a Write to link.
+  - Every detail the person gave is still there. Their email and mobile are plain text that one press selects whole, so they are easy to copy.
+  - Only gandhim's inbox: any other inbox (the payments inboxes' receipts) keeps the letter as before.
+  - Photographs and files are normal attachments, once each; they are no longer shown a second time inside the email, which also halves its size.
+  - Never an attachment left behind: a reply someone sends with more files than one email carries now goes on in further emails in the same conversation ("More files from Asha Rao, part 2 of 2"), each with its own files. A file Storage does not give at once is asked for three more times, over about six seconds, before an email would go without it.
+- Tests: test/gandhim-simple-email.test.js (8); the photograph checks in test/submissions-end-to-end.test.js and test/email-thread.test.js now expect each file attached once.
+
+## v1.743
+
+- **The panel's search box shows the best match first.** Owner, 21 Dec 2026, with "rai" typed: "this search is really fucked up". The list put Members first because Members was the first heading, so people found only by something the list did not show (a town in an address, a word in a message, an email) sat above Vindhya Rai and Shasvat kumar rai, whose names are the very word typed, at the bottom under Old site members.
+  - The headings now follow their best result, and within each, best first. A name with the word typed in it whole comes before a name that only begins with it (Vindhya Rai before Vishal Raiyani).
+  - The letters typed are picked out in each name and line.
+  - A result found only by something it does not show says what: "Mentions raipur". When anything else was found, these wait behind one line at the foot ("+ 3 more that only mention "rai" in an address, a message or an email"); when nothing else was found they are shown at once.
+- Tests: test/search-best-first.test.js (4).
+
 ## v1.742
 
 - **Talk to a vet, beside Donate, on every page.** Owner, 21 Dec 2026: "lets focus on having the cta button for talk to vet prominent like donate button. or vets online".
