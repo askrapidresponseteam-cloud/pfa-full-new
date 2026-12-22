@@ -113,8 +113,8 @@
     if (D.district && districts.indexOf(D.district) === -1) D.district = '';
     var rows = people.filter(matches);
     var out = [];
-    out.push('<p class="dr-line"><b>' + people.length + (people.length === 1 ? ' person' : ' people') + '</b>, each listed once: one phone number or email is one person, shown with the latest name and details they gave, and one who is a member and a volunteer is one line with both. '
-      + 'From the website’s members, colony caregivers, volunteers, interns, job applicants, donors, shop customers and unit applicants. '
+    out.push('<p class="dr-line"><b>' + people.length + (people.length === 1 ? ' person' : ' people') + '</b>, each listed once: everyone who ever contacted PFA, through any form or a vet consult on the site. '
+      + 'One phone number or email is one person, shown with the latest name and details they gave. Press a name for their Person map. '
       + 'The old website’s members are kept apart, in their own section.</p>');
     out.push('<div class="dr-cats" role="group" aria-label="Category"><button type="button" data-dr-cat="" aria-pressed="' + String(!D.cat) + '">Everyone <b>' + people.length + '</b></button>'
       + (D.data.categories || []).filter(function (c) { return c.count; }).map(function (c) {

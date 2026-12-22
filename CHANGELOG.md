@@ -1,3 +1,13 @@
+## v1.747
+
+- **The People directory has everyone who ever contacted PFA, each once.** Owner, 23 Dec 2026: "people directory needs to include every person who ever contacted PFA, through whichever form, could be cruelty report or whatever.. and ensure no double/repeat".
+  - Every kind of form now counts, not only the registers: cruelty reports, questions, event and campaign requests, partnerships and legacy enquiries, stories, films and care guides, and vet consults booked through the site. A form added later lands under "Other contact", so no one is ever left off. New chips: Cruelty reporter, Question or request, Event or campaign, Partnership or legacy, Story, film or guide, Online vet consult, Declined or withdrawn, Other contact (a chip shows only when someone is in it).
+  - Someone turned down or who withdrew still contacted PFA: they are listed under "Declined or withdrawn", never as a member or volunteer they are not, and never sent a birthday card from it. Spam and what was removed (a privacy request) are never listed; test bookings and the site's own testing neither.
+  - No one twice: records that share a mobile (+91, 0 or spaces make no difference) or an email (capitals make no difference) are one line, along the chain, whatever the names. An older record with no mobile or email joins only another with the very same name at the very same PIN code; a name alone never joins. A name that is only a shorter form of another ("Neha R" beside "Neha Rao") is no longer shown as a second name.
+  - The Person map reads exactly the same records, so a name in the directory and its map always agree.
+- Security check: passed.
+- Tests: test/people-directory.test.js (2 more).
+
 ## v1.746
 
 - **Person map, in the admin panel.** Owner, 22 Dec 2026, with a sample "PFA-Person-Map.html": "pls add this feature to admin panel. stick to existing admin panel pfa theme. but it needs to have the perfect logic to track".

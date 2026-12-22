@@ -89,7 +89,8 @@ function call({ token, url = '/api/admin/directory', query } = {}) {
 test('one line per person, every category on it', () => {
   const people = D.merge(RECORDS.map(([id, d]) => D.entryOf(id, d)));
   const names = people.map((p) => p.name).sort();
-  assert.deepEqual(names, ['Asha Rao', 'Dr. Naveen Kumar', 'Kavya N', 'Kiran S', 'Meera K', 'Ravi Rao']);
+  assert.deepEqual(names, ['A Reporter', 'Asha Rao', 'Dr. Naveen Kumar', 'Kavya N', 'Kiran S', 'Meera K', 'Ravi Rao'], 'everyone who contacted PFA, a cruelty reporter too (23 Dec 2026)');
+  assert.deepEqual(people.find((p) => p.name === 'A Reporter').categories, ['reporter']);
   const asha = people.find((p) => p.name === 'Asha Rao');
   assert.deepEqual(asha.categories, ['member', 'volunteer'], 'a member who volunteers is one line');
   assert.equal(asha.mobile, '9876543210', '+91 and a leading 0 are the same number');
@@ -168,7 +169,7 @@ test('the route: its own module, the people and their counts, and a logged downl
   assert.equal((await call({ token: 'test-staff' })).statusCode, 403, 'Members and Caregivers do not carry the whole directory');
   const res = await call({ token: 'test-dir' });
   assert.equal(res.statusCode, 200, res.raw);
-  assert.equal(res.json.people.length, 6, 'the site\'s own testing is not listed');
+  assert.equal(res.json.people.length, 7, 'the site\'s own testing is not listed');
   assert.equal(counts0(res).jobapplicant, 1);
   const counts = Object.fromEntries(res.json.categories.map((c) => [c.key, c.count]));
   assert.equal(counts.member, 1);
@@ -269,4 +270,73 @@ test('the Map draws India\'s district borders from the panel\'s own copy, kept o
   const build = fs.readFileSync(path.join(ROOT, 'scripts/build-firebase.js'), 'utf8');
   assert.match(build, /'assets\/vendor\/india-districts\/india-districts\.json'/, 'the Firebase panel carries it');
   assert.match(fs.readFileSync(path.join(ROOT, '.vercelignore'), 'utf8'), /^\/assets\/vendor\/india-districts$/m, 'the public site does not');
+});
+
+/* ---- everyone who ever contacted PFA, once (owner, 23 Dec 2026: "people
+   directory needs to include every person who ever contacted PFA, through
+   whichever form, could be cruelty report or whatever.. and ensure no
+   double/repeat") ---------------------------------------------------- */
+
+test('every kind of form, a vet consult and a form added later all list the person, and once', async () => {
+  const at = (d) => Date.parse(`2026-12-${String(d).padStart(2, '0')}T10:00:00+05:30`);
+  const r = (id, kind, day, fields, status) => [id, { kind, status: status || 'new', receivedAtMs: at(day), fields }];
+  const list = [
+    r('PFA-CR-2026-00101', 'PFA-CR', 1, { name: 'Neha Rao', mobile: '9811100001', email: 'neha@x.in', what: 'Dog tied' }),
+    r('PFA-Q-2026-00102', 'PFA-Q', 2, { name: 'Neha R', mobile: '+91 98111 00001', email: 'neha.work@x.in' }),
+    r('PFA-EV-2026-00103', 'PFA-EV', 3, { name: 'Neha Rao', mobile: '9811100009', email: 'NEHA.WORK@x.in' }),
+    r('PFA-CSR-2026-00104', 'PFA-CSR', 4, { name: 'Vikram Iyer', mobile: '9811100002', email: 'vikram@x.in' }),
+    r('PFA-MED-2026-00105', 'PFA-MED', 5, { name: 'Dr. Meera Nair', mobile: '9811100003', email: 'meera@x.in' }),
+    r('PFA-V-2026-00106', 'PFA-V', 6, { name: 'Farhan Khan', mobile: '9811100004', email: 'farhan@x.in' }, 'rejected'),
+    r('PFA-ZZ-2026-00107', 'PFA-ZZ', 7, { name: 'Rohan Gupta', mobile: '9811100005', email: 'rohan@x.in' }),
+    r('PFA-PRV-2026-00108', 'PFA-PRV', 8, { name: 'Gone Person', mobile: '9811100006', email: 'gone@x.in' }, 'removed'),
+    r('PFA-Q-2026-00109', 'PFA-Q', 9, { name: 'Spammer', mobile: '9811100007', email: 'spam@x.in' }, 'spam'),
+    /* an older record with no mobile or email: the same name at the same PIN is the same person */
+    r('PFA-W-2026-00110', 'PFA-W', 10, { name: 'Vikram Iyer', pincode: '560001' }),
+    r('PFA-CR-2026-00111', 'PFA-CR', 11, { name: 'Vikram Iyer', mobile: '9811100002', pincode: '560001' }),
+    /* and a name alone never joins */
+    r('PFA-CR-2026-00112', 'PFA-CR', 12, { name: 'Vikram Iyer', pincode: '400001' })
+  ];
+  const booking = D.bookingRecord({ bookingId: 'PFA-B-ABCDEFGHJK', status: 'confirmed', createdAt: '2026-12-13T05:00:00.000Z', contact: { name: 'Ananya Desai', phone: '9811100008', email: 'neha@x.in' } });
+  const sandbox = D.bookingRecord({ bookingId: 'PFA-B-ZZZZZZZZZZ', sandbox: true, status: 'confirmed', createdAt: '2026-12-13T05:00:00.000Z', contact: { name: 'Test', phone: '9811100010' } });
+  assert.equal(sandbox, null, 'a test booking is no one');
+  const people = D.merge(list.concat([['PFA-B-ABCDEFGHJK', booking]]).map(([id, d]) => D.entryOf(id, d)));
+  const byName = (n) => people.filter((p) => p.name === n);
+  /* Neha: a report, a question with the same phone, an event with the
+     question's email in other capitals, and a vet consult with the first
+     email: one line, latest name, every way in */
+  const neha = people.filter((p) => p.records.some((x) => x.id === 'PFA-CR-2026-00101'));
+  assert.equal(neha.length, 1);
+  assert.equal(neha[0].name, 'Ananya Desai', 'the latest name given');
+  assert.deepEqual(neha[0].otherNames, ['Neha Rao'], '"Neha R" is only a shorter "Neha Rao"');
+  assert.deepEqual(neha[0].records.map((x) => x.id).sort(), ['PFA-B-ABCDEFGHJK', 'PFA-CR-2026-00101', 'PFA-EV-2026-00103', 'PFA-Q-2026-00102']);
+  assert.deepEqual(neha[0].categories, ['reporter', 'enquirer', 'organiser', 'vetconsult']);
+  /* Vikram: partnership, an old wire report with no contact at the same PIN, a report with his phone */
+  assert.equal(byName('Vikram Iyer').length, 2, 'one Vikram, and another of the same name elsewhere kept apart');
+  const vik = byName('Vikram Iyer').find((p) => p.records.length === 3);
+  assert.deepEqual(vik.records.map((x) => x.id).sort(), ['PFA-CR-2026-00111', 'PFA-CSR-2026-00104', 'PFA-W-2026-00110']);
+  assert.deepEqual(vik.categories, ['reporter', 'partner']);
+  assert.deepEqual(byName('Dr. Meera Nair')[0].categories, ['contributor']);
+  assert.deepEqual(byName('Farhan Khan')[0].categories, ['declined'], 'turned down: listed, never as a volunteer');
+  assert.deepEqual(byName('Rohan Gupta')[0].categories, ['other'], 'a form added later is never left off');
+  assert.equal(byName('Gone Person').length, 0, 'removed is gone');
+  assert.equal(byName('Spammer').length, 0, 'spam is no one');
+  /* no one twice: no mobile or email on two lines */
+  const seen = new Map();
+  for (const p of people) for (const k of [p.mobile, ...p.otherMobiles, p.email, ...p.otherEmails].filter(Boolean)) {
+    assert.ok(!seen.has(k), `${k} is on two lines: ${seen.get(k)} and ${p.name}`);
+    seen.set(k, p.name);
+  }
+});
+
+test('the directory reads every record and every vet booking, and every category has a chip', async () => {
+  await seed();
+  await db.collection('partnerBookings').doc('PFA-B-ABCDEFGHJK').set({ bookingId: 'PFA-B-ABCDEFGHJK', status: 'confirmed', createdAt: '2026-12-13T05:00:00.000Z', contact: { name: 'Ananya Desai', phone: '9811100008', email: 'ananya@x.in' } });
+  const res = await call({ token: 'test-dir' });
+  assert.equal(res.statusCode, 200, res.raw);
+  assert.ok(res.json.people.some((p) => p.name === 'Ananya Desai' && p.categories.includes('vetconsult')));
+  assert.ok(res.json.people.some((p) => p.name === 'A Reporter' && p.categories.includes('reporter')));
+  const keys = res.json.categories.map((c) => c.key);
+  for (const k of ['reporter', 'enquirer', 'organiser', 'partner', 'contributor', 'vetconsult', 'declined', 'other']) assert.ok(keys.includes(k), k);
+  const src = read('lib/people-directory.js');
+  assert.match(src, /db\.collection\('submissions'\)\.get\(\)/, 'every record, not a list of kinds');
 });
