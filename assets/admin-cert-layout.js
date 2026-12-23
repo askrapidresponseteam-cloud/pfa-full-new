@@ -233,35 +233,48 @@
   };
   var cardSaved = { caregiver: { x: 0, y: 0, s: 100 }, member: { x: 0, y: 0, s: 100 } };
   function cardRange(card) { var m = CARDS[card].mod(); return (m && m.SIG_RANGE) || { x: 860, y: 540 }; }
-  function cardRow(card, axis, label, max, value) {
+  function cardRow(card, axis, label, max, value, top) {
     var id = 'cs' + card + axis;
+    var hi = top == null ? max : top;
     return '<div class="ct-sig__row"><label for="' + id + 'R">' + label + '</label>'
-      + '<input id="' + id + 'R" type="range" min="' + (-max) + '" max="' + max + '" step="1" value="' + value + '" data-csig="' + card + '" data-axis="' + axis + '" aria-label="' + label + '">'
-      + '<span class="ct-sig__num"><input id="' + id + 'N" type="number" min="' + (-max) + '" max="' + max + '" step="1" value="' + value + '" data-csig="' + card + '" data-axis="' + axis + '" aria-label="' + label + ', in tenths of a millimetre"> tenths of a mm</span></div>';
+      + '<input id="' + id + 'R" type="range" min="' + (-max) + '" max="' + hi + '" step="1" value="' + value + '" data-csig="' + card + '" data-axis="' + axis + '" aria-label="' + label + '">'
+      + '<span class="ct-sig__num"><input id="' + id + 'N" type="number" min="' + (-max) + '" max="' + hi + '" step="1" value="' + value + '" data-csig="' + card + '" data-axis="' + axis + '" aria-label="' + label + ', in tenths of a millimetre"> tenths of a mm</span></div>';
   }
   function cardFold(card) {
     var r = cardRange(card);
     var l = cardSaved[card];
     return '<details class="fold ct-sig" data-csig-fold="' + card + '"><summary>Signature position</summary><div class="ct-sig__body">'
       + cardRow(card, 'x', 'Left / right', r.x, l.x)
-      + cardRow(card, 'y', 'Up / down', r.y, l.y)
+      + cardRow(card, 'y', 'Up / down', r.y, Math.min(l.y, cardYMax(card, l.s || 100)), cardYMax(card, l.s || 100))
       + sizeRow('cs' + card + 's', 'data-csig="' + card + '" data-axis="s"', l.s || 100)
       + '<div class="ct-sig__acts"><button class="press" type="button" data-csig-act="save" data-card="' + card + '" disabled>Save for every card</button>'
       + '<button class="ghost" type="button" data-csig-act="reset" data-card="' + card + '">Reset</button>'
       + '<p class="say" data-csig-say="' + card + '" role="status" aria-live="polite"></p></div>'
-      + '<p class="ct-sig__note">Smt. Maneka Sanjay Gandhi\u2019s signature on every ' + esc(CARDS[card].name) + ', drawn above the line. Right and down are more, left and up are less; the card above follows as you move it.</p>'
+      + '<p class="ct-sig__note">Smt. Maneka Sanjay Gandhi\u2019s signature on every ' + esc(CARDS[card].name) + ', drawn above the line. Right and down are more, left and up are less; the card above follows as you move it. It never comes down onto the printed name under it.</p>'
       + '</div></details>';
+  }
+  /* how far down the signature may go at a size: never onto the printed
+     name under it (owner, 23 Dec 2026; assets/caregiver-card.js) */
+  function cardYMax(card, size) {
+    var m = CARDS[card].mod();
+    return m && m.signatureYMax ? m.signatureYMax(size) : cardRange(card).y;
   }
   function cardShow(card, axis, v) {
     var max = cardRange(card)[axis];
-    var n = axis === 's' ? sizeOf(v) : Math.max(-max, Math.min(max, Math.round(Number(v) || 0)));
+    var hi = max;
+    if (axis === 'y') {
+      hi = cardYMax(card, sizeOf((document.getElementById('cs' + card + 'sN') || {}).value || 100));
+      ['R', 'N'].forEach(function (k) { var el = document.getElementById('cs' + card + 'y' + k); if (el) el.max = String(hi); });
+    }
+    var n = axis === 's' ? sizeOf(v) : Math.max(-max, Math.min(hi, Math.round(Number(v) || 0)));
     ['R', 'N'].forEach(function (k) { var el = document.getElementById('cs' + card + axis + k); if (el && Number(el.value) !== n) el.value = n; });
     return n;
   }
   function cardApply(card) {
     var x = cardShow(card, 'x', (document.getElementById('cs' + card + 'xN') || {}).value);
-    var y = cardShow(card, 'y', (document.getElementById('cs' + card + 'yN') || {}).value);
+    /* the size first: how low the signature may sit depends on it */
     var sz = cardShow(card, 's', (document.getElementById('cs' + card + 'sN') || {}).value);
+    var y = cardShow(card, 'y', (document.getElementById('cs' + card + 'yN') || {}).value);
     var m = CARDS[card].mod();
     if (m && m.setSignature) { m.setSignature({ x: x, y: y, s: sz }); if (m.redraw) m.redraw(); }
     var changed = x !== cardSaved[card].x || y !== cardSaved[card].y || sz !== (cardSaved[card].s || 100);

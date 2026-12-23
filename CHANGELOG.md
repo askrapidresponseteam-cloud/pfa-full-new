@@ -1,3 +1,25 @@
+## v1.749
+
+- **Every email to gandhim is now the simple email, whatever it is.** Owner, 23 Dec 2026: "all the emails that go to gandhim need to follow the new theme".
+  - Before, only three kinds used it: a form's copy, a person's reply, and the case's progress. Now everything else sent to gandhim does too: photographs that come in after the form, emails to info@ passed on, the Monday digest, the monthly cruelty, internship, quiz and payments reports, timesheets and the inbox test.
+  - No logo, serif type, big headline, black button, sign-off or footer. The mail app's own type, bold labels with answers beside them, short headings, and links as plain links (a report's "Sign in to the admin panel" stays). A report's tables keep their rows, in the same plain type.
+  - Pictures go only as attachments, never hidden: a picture made to be shown inside the letter becomes a plain attachment, and the email says "attached to this email", never "shown below".
+  - A line that says something, such as "Sent automatically by the PFA website on the 2nd of the month", stays at the foot.
+  - Every other address keeps the letter as before. A donor's certificate of appreciation, which gandhim gets as a blind copy, stays exactly what the donor got.
+  - Emails already sent stay as they were.
+  - A new check (test/gandhim-every-email.test.js) makes every template there is for gandhim and fails if any comes out in the letter, so a new kind of email added later cannot slip past.
+- Security check: passed (every route called as an outsider, every admin route refused, no data out; the panel with hostile text in every field).
+
+## v1.748
+
+- **The signature never sits on "Smt. Maneka Sanjay Gandhi" again, and every card preview in the panel looks the same.** Owner, 23 Dec 2026, of PFA-CG-2026-00033: "signature issue not sorted. never have such issues creep in.. cannot look diff..".
+  - A case's own card preview and the To decide queue now draw the printed card, the very drawing Preview front and back uses. Before, they showed the online style of card, with its own signature place, so the two looked different.
+  - On the colony caregiver card and the membership card the signature's ink always ends above the printed name, at every size. The lowest place is worked out for the size chosen. A place saved before this rule (this card had 43 down at 146%) is drawn clear of the name straight away, with nothing to re-save.
+  - The card studio's Up / down slider and buttons stop at that lowest place, and change with the size. The server keeps the same limit, so a value sent any other way is kept clear too. Moving up is never limited.
+  - The online cards keep their own design and their own signature setting, as before.
+  - A new check (test/card-signature-clear.test.js) really draws both cards at every size from 20% to 300% and at every place, and measures that the ink ends above the name; it fails if the rule is ever removed. It also fails if any panel preview stops using the printed card's drawing.
+- Security check: passed (every route called as an outsider, every admin route refused, no data out; the panel with hostile text in every field).
+
 ## v1.747
 
 - **The People directory has everyone who ever contacted PFA, each once.** Owner, 23 Dec 2026: "people directory needs to include every person who ever contacted PFA, through whichever form, could be cruelty report or whatever.. and ensure no double/repeat".

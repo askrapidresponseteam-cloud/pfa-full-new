@@ -47,12 +47,20 @@
   var SIG_LIVE = '/api/signature?for=card';
   var SIG_BOX = { h: 62, aspect: 1512 / 438, gap: 1 };
   var SIG_RANGE = { x: 860, y: 540, s: [20, 300] };
+  /* The signature never comes down onto the signatory's printed name (owner,
+     23 Dec 2026: "signature issue not sorted. never have such issues creep
+     in"): the lowest its ink may sit is just above the name's capitals. The
+     picture has a blank band under the ink (27 of its 438 rows), which grows
+     with the size, so the limit is worked out for the size. */
+  var SIG_INK_BLANK = 27 / 438;
+  function signatureYMax(s) { return Math.floor(11 + SIG_BOX.h * (Number(s) || 100) / 100 * SIG_INK_BLANK); }
   var SIG_DEFAULT = { x: 0, y: 0, s: 100 };
   var sigAt = { x: SIG_DEFAULT.x, y: SIG_DEFAULT.y, s: SIG_DEFAULT.s };
   function setSignature(l) {
     var c = function (v, max, d) { var n = Math.round(Number(v)); return Number.isFinite(n) ? Math.max(-max, Math.min(max, n)) : d; };
     var s = Math.round(Number(l && l.s));
     sigAt = { x: c(l && l.x, SIG_RANGE.x, SIG_DEFAULT.x), y: c(l && l.y, SIG_RANGE.y, SIG_DEFAULT.y), s: Number.isFinite(s) && s > 0 ? Math.max(SIG_RANGE.s[0], Math.min(SIG_RANGE.s[1], s)) : SIG_DEFAULT.s };
+    sigAt.y = Math.min(sigAt.y, signatureYMax(sigAt.s));
     return signatureAt();
   }
   function signatureAt() { return { x: sigAt.x, y: sigAt.y, s: sigAt.s }; }
@@ -938,6 +946,7 @@
     offscreen: offscreen,
     saveBlob: saveBlob,
     setSignature: setSignature,
+    signatureYMax: signatureYMax,
     signatureAt: signatureAt,
     SIG_RANGE: SIG_RANGE,
     SIG_DEFAULT: SIG_DEFAULT,

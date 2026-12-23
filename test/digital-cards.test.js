@@ -477,8 +477,11 @@ test('Check the cards: one by one and all at once, in large type, the card in it
   assert.doesNotMatch(js, /[–—]/);
   const html = read('admin.html');
   assert.match(html, /<script src="assets\/admin-digital-cards\.js"><\/script>\n<script src="assets\/admin-cardcheck\.js"><\/script>/);
-  assert.match(html, /window\.PFACardCheck\.inPlaceOf\(canvas, \{ kind: 'caregiver'/, 'To decide shows the new style');
-  assert.match(html, /window\.PFACardCheck\.inPlaceOf\(front, \{ kind: 'caregiver'/, 'a case\'s own preview too');
+  /* the To decide queue and a case's own preview show the printed card, the
+     very drawing Preview front and back uses, so the two never look
+     different (owner, 23 Dec 2026: "signature issue not sorted. never have
+     such issues creep in.. cannot look diff..") */
+  assert.doesNotMatch(html, /PFACardCheck\.inPlaceOf\(/, 'no other card in place of the printed one');
   assert.match(read('scripts/build-firebase.js'), /'assets\/admin-cardcheck\.js'/);
 });
 

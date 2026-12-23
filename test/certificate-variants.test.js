@@ -174,13 +174,13 @@ test('the cards: the signature above the line, moved by the studio, saved for ev
   const post = (body) => new Promise((resolve, reject) => { const { response } = respond(resolve); Promise.resolve(handler({ method: 'POST', body, headers: {} }, response)).catch(reject); });
   let r = await post({ card: 'member', x: 12, y: -4 });
   assert.equal(r.statusCode, 200, JSON.stringify(r.json));
-  r = await post({ card: 'caregiver', x: -60, y: 30 });
+  r = await post({ card: 'caregiver', x: -60, y: 10 });
   assert.equal(r.statusCode, 200);
   assert.deepEqual(asked, ['membership', 'caregivers']);
   assert.equal((await post({ card: 'caregiver', x: 861, y: 0 })).statusCode, 422);
   assert.equal(auditRows.length, 2);
   assert.match(auditRows[0].detail, /membership card moved from 0 across, 0 down to 12 across, -4 down/);
-  assert.deepEqual(await LAYOUT.readCards(db).then((c) => [c.caregiver.x, c.caregiver.y, c.member.x, c.member.y]), [-60, 30, 12, -4]);
+  assert.deepEqual(await LAYOUT.readCards(db).then((c) => [c.caregiver.x, c.caregiver.y, c.member.x, c.member.y]), [-60, 10, 12, -4]);
   /* the size too (owner, 15 Nov 2026: "there should be option to adjust the size of the sign as well not just position") */
   assert.equal((await post({ card: 'member', x: 12, y: -4, s: 130 })).statusCode, 200);
   assert.equal((await LAYOUT.readCards(db)).member.s, 130);
@@ -197,7 +197,7 @@ test('the cards: the signature above the line, moved by the studio, saved for ev
   firebase._setDbForTests(db);
   try {
     const out = await new Promise((resolve) => { const { response } = respond(resolve); pub({ method: 'GET', headers: {} }, response); });
-    assert.deepEqual(out.json.cards, { caregiver: { x: -60, y: 30, s: 100 }, member: { x: 12, y: -4, s: 100 }, caregiverOnline: { x: 0, y: 0, s: 100 }, memberOnline: { x: 0, y: 0, s: 100 } });
+    assert.deepEqual(out.json.cards, { caregiver: { x: -60, y: 10, s: 100 }, member: { x: 12, y: -4, s: 100 }, caregiverOnline: { x: 0, y: 0, s: 100 }, memberOnline: { x: 0, y: 0, s: 100 } });
   } finally { firebase._setDbForTests(null); }
 });
 
