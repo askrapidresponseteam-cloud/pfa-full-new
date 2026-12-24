@@ -366,6 +366,19 @@
 .tw .panorama-text{z-index:1}
 
 .tw .values button{min-width:44px;padding-left:6px;padding-right:6px}
+
+/* the opening photograph has its own place in the gap of REAL STORIES before
+   the script runs (owner, 24 Dec 2026: the photograph filled the whole page).
+   Only the script used to size it, so until it ran, or if it never did, the
+   picture spilled out at its full 1600px. The sums are the script's own slot:
+   the gap's left and width, and the middle of the words. */
+.tw{--tw-hero:clamp(44px,9.2vw,180px);--tw-row:calc(100% - 2*var(--tw-edge))}
+.tw .hero-stage .hero-title{font-size:var(--tw-hero);max-width:none}
+.tw .hero-stage .hero-media{left:calc(var(--tw-edge) + .435*var(--tw-row) - .72*var(--tw-hero));bottom:calc(9% + 84px + var(--tw-hero)/2 - 52.5px);width:calc(.13*var(--tw-row));height:105px;border-radius:12px}
+@media(max-width:650px){
+  .tw{--tw-hero:9.6vw}
+  .tw .hero-stage .hero-media{left:calc(var(--tw-edge) + .425*var(--tw-row) - .72*var(--tw-hero));bottom:calc(15% + 40px + var(--tw-hero)/2 - 22.5px);width:calc(.15*var(--tw-row));height:45px}
+}
 /* ---- phone pass (scripts/mobile-pass.js): generated, do not edit ---- */
 @media (max-width:700px),(pointer:coarse){
   .tw .clapper-body span{font-size:10px}

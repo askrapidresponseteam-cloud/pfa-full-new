@@ -241,7 +241,7 @@ test('the month\'s budget and the day\'s questions stop it, with a plain reason'
   const w = H.fresh();
   try {
     const month = new Date(Date.now() + 330 * 60000).toISOString().slice(0, 7);
-    await w.db.collection('counters').doc(`claude-${month}`).set({ paise: 300000 });
+    await w.db.collection('counters').doc(`claude-${month}`).set({ paise: 50000 });
     const c = scripted([answer('x')]);
     const r = await ask(handler({ fetch: c.fetch }), 'tok-a', { text: 'hi' });
     assert.equal(r.statusCode, 429);
@@ -301,8 +301,8 @@ test('the screen: answers are drawn safely, record numbers open the record, noth
   assert.match(html, /<table>/);
   /* the panel: a section for everyone, first in the rail, its script loaded */
   const panel = fs.readFileSync(path.join(ROOT, 'admin.html'), 'utf8');
-  assert.match(panel, /data-tab="claude">Ask Claude</);
-  assert.match(panel, /claude: \{ title: 'Ask Claude', module: '', needs: '' \}/);
+  assert.match(panel, /data-tab="claude">Ask PFA</);
+  assert.match(panel, /claude: \{ title: 'Ask PFA', module: '', needs: '' \}/);
   assert.match(panel, /<script src="assets\/admin-claude\.js"><\/script>/);
   assert.match(fs.readFileSync(path.join(ROOT, 'scripts/build-firebase.js'), 'utf8'), /'assets\/admin-claude\.js'/);
   assert.doesNotMatch(src, /[\u2013\u2014]/);
@@ -319,4 +319,70 @@ test('the key: asked for in the Terminal at deploy, hidden, checked, kept only i
   assert.match(fs.readFileSync(path.join(ROOT, 'lib/routes/payment/health.js'), 'utf8'), /claude: require\('\.\.\/\.\.\/admin-claude'\)\.configured\(\)/);
   assert.equal(CLAUDE.configured({ PFA_CLAUDE_KEY: 'nonsense' }), false);
   assert.equal(CLAUDE.configured({ PFA_CLAUDE_KEY: KEY }), true);
+});
+
+test('owner, 24 Dec 2026: "dont say claude": nothing a person sees in the panel names it', async () => {
+  const src = fs.readFileSync(path.join(ROOT, 'assets/admin-claude.js'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+  const shown = src.replace(/PFAClaude|lastClaude|=== 'claude'|data-pane="claude"|\/api\/admin\/claude/g, '');
+  assert.doesNotMatch(shown, /claude|anthropic/i);
+  assert.doesNotMatch(CLAUDE.STATIC_SYSTEM, /claude|anthropic/i);
+  const w = H.fresh();
+  try {
+    const h = handler({ fetch: scripted([answer('Hello.')]).fetch });
+    const r = await ask(h, 'tok-a', { text: 'hello' });
+    await H.call(h, { method: 'POST', token: 'tok-a', body: { action: 'delete', id: r.json.id } });
+    auditRows(w.db).forEach((x) => assert.doesNotMatch(String(x.detail), /claude/i));
+    for (const status of [400, 401, 404, 429, 529]) {
+      const bad = await ask(handler({ fetch: scripted([{ error: { type: 'x', message: 'no' }, status }]).fetch }), 'tok-a', { text: 'hi' });
+      assert.doesNotMatch(bad.json.message, /claude|anthropic/i);
+    }
+  } finally { w.restore(); }
+});
+
+test('cost: counted at the published prices, medium effort, and what was read is cached', async () => {
+  const near = (a, b) => assert.ok(Math.abs(a - b) < 0.01, `${a} is not ${b}`);
+  const M = 1000000;
+  near(CLAUDE.paiseOf('thorough', { input_tokens: M }), 2 * 9300);
+  near(CLAUDE.paiseOf('thorough', { cache_creation_input_tokens: M }), 2.5 * 9300);
+  near(CLAUDE.paiseOf('thorough', { cache_read_input_tokens: M }), 0.1 * 9300);
+  near(CLAUDE.paiseOf('thorough', { output_tokens: M }), 10 * 9300);
+  near(CLAUDE.paiseOf('fast', { input_tokens: 100000 }), 0.01 * 9300);
+  near(CLAUDE.paiseOf('fast', { input_tokens: 200000 }), 0.1 * 9300);
+  const w = H.fresh();
+  try {
+    let t = 0;
+    let wall = Date.parse('2026-12-24T10:00:00.000Z');
+    const c = scripted([() => { t += 13000; return toolTurn(use('t1', 'search', { query: 'asha' })); }, answer('Found her.')]);
+    const h = handler({ fetch: c.fetch, clock: () => t, now: () => wall });
+    const r = await ask(h, 'tok-a', { text: 'find asha' });
+    wall += 5 * 60000;
+    await H.call(h, { method: 'POST', token: 'tok-a', body: { action: 'continue', id: r.json.id } });
+    const [a, b] = c.sent.map((x) => x.body);
+    assert.deepEqual(a.cache_control, { type: 'ephemeral' });
+    assert.deepEqual(a.output_config, { effort: 'medium' });
+    assert.deepEqual(a.system, b.system, 'the same words each time, or the cache is missed');
+    assert.deepEqual(a.tools, b.tools);
+    assert.deepEqual(b.messages.slice(0, a.messages.length), a.messages);
+    const marks = (JSON.stringify(a).match(/cache_control/g) || []).length;
+    assert.ok(marks <= 4, 'at most four cache marks are allowed');
+  } finally { w.restore(); }
+});
+
+test('the month\'s limit is set in the panel by a super administrator, and only by one', async () => {
+  const w = H.fresh();
+  try {
+    const c = scripted([answer('x')]);
+    const h = handler({ fetch: c.fetch });
+    const limit = (token, rupees) => H.call(h, { method: 'POST', token, body: { action: 'limit', rupees } });
+    assert.equal((await H.call(h, { method: 'GET', token: 'tok-a' })).json.usage.capRupees, 500);
+    assert.equal((await limit('tok-mem', '900')).statusCode, 403);
+    for (const bad of ['', 'abc', '-5', '10', '99999999', '12.5']) assert.equal((await limit('tok-a', bad)).statusCode, 400, bad);
+    assert.equal((await limit('tok-a', '200')).statusCode, 200);
+    assert.equal((await H.call(h, { method: 'GET', token: 'tok-a' })).json.usage.capRupees, 200);
+    assert.ok(auditRows(w.db).some((x) => x.action === 'claude-limit' && /from ₹500 to ₹200/.test(x.detail)));
+    const month = new Date(Date.now() + 330 * 60000).toISOString().slice(0, 7);
+    await w.db.collection('counters').doc(`claude-${month}`).set({ paise: 20000 });
+    assert.equal((await ask(h, 'tok-a', { text: 'hi' })).json.code, 'CAP');
+    assert.equal(c.sent.length, 0);
+  } finally { w.restore(); }
 });

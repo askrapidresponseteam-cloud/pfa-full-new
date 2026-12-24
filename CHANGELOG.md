@@ -1,3 +1,13 @@
+## v1.755
+
+- **The Wall's opening photograph can no longer fill the page.** Owner, 24 Dec 2026, with a screenshot of it covering the whole screen. Only the page's script gave the photograph its size, so until the script ran it showed at its full 1600px. The stylesheet now puts it in the gap of REAL STORIES from the first moment, script or no script. The way it opens as you scroll is unchanged.
+- REAL STORIES now reaches both edges on very wide screens.
+- **The panel's assistant is now called Ask PFA.** Owner, 24 Dec 2026: "dont say claude". The menu, the screen, its messages, its own words and new lines in the audit log.
+- **Each question to the assistant costs much less.** Owner: "just 1 question charged 8 rs.. too much ... but we need to ensure that the results are perfect". Same model. It now works at medium effort, reuses what it has already read in a question, and answers only what was asked. The panel had also counted at prices higher than the real ones; those are corrected.
+- The monthly limit is ₹500 instead of ₹3000, and a super administrator can change it in the panel. It is a stop, not a charge.
+- The assistant knows that the Member map counts people once each, and the membership queues count applications.
+- Security check: passed (every route called as an outsider, every admin route refused, no data out; the panel with hostile text in every field).
+
 ## v1.754
 
 - **The Wall has its first film.** "A home for the ones the world forgot", by Paws Universe Foundation, on Simbaz Sanctuary. Owner, 24 Dec 2026: "let this be in the wall of PFA ... find the best place". It is 3 minutes 39 seconds, so it opens Long form, and plays in the Wall's own theatre. Its picture is a real frame of the film. A long film on its own is laid out wide with its words beside it, so no empty columns show.

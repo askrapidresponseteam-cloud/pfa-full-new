@@ -73,9 +73,9 @@ Read it at **Audit log** in the panel, or
 `GET /api/admin/records?type=audit`. Both are super-admin only, because the
 log names people and what they did.
 
-### Ask Claude (23 Dec 2026)
+### Ask PFA, the assistant in the panel (23 Dec 2026)
 
-Every administrator has Ask Claude, and it can find out only what their own account may open:
+Every administrator has Ask PFA, and it can find out only what their own account may open:
 
 - Claude never reads the database. Its lookups go through the panel's own read routes (GET only), inside the server, as the person who asked; each route checks that person's sections exactly as it does when they open the page. A section their account lacks answers FORBIDDEN and Claude says so.
 - The identity rides on a JavaScript symbol (`ASSISTANT_WHO`, lib/admin-auth.js) that only server code can set; nothing sent over HTTP can carry it.

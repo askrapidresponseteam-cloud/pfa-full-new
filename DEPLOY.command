@@ -50,7 +50,7 @@ command -v node >/dev/null || { printf '\n\033[31mSTOPPED: node is not installed
 
 step "Deploying from $(pwd) as $EMAIL"
 
-step "Claude in the admin panel"
+step "The assistant in the admin panel"
 # Owner, 23 Dec 2026: "can re-enter claude api key when building this in
 # terminal". Asked at the start so the rest can run while you are away.
 # Typing is hidden. Press Enter to keep the key already set. The key is
@@ -64,7 +64,7 @@ if [ -t 0 ] && [ -z "${PFA_SET_PFA_CLAUDE_KEY:-}" ]; then
     IFS= read -rs -t 300 CLAUDE_KEY || true
     printf '\n'
     CLAUDE_KEY="$(printf '%s' "$CLAUDE_KEY" | tr -d '[:space:]')"
-    if [ -z "$CLAUDE_KEY" ]; then printf '  Keeping the key already set (if there is none, Ask Claude stays off).\n'; break; fi
+    if [ -z "$CLAUDE_KEY" ]; then printf '  Keeping the key already set (if there is none, the assistant stays off).\n'; break; fi
     case "$CLAUDE_KEY" in
       sk-ant-*) ;;
       *) printf '\033[31m  That does not look like a Claude API key (it should start sk-ant-).\033[0m\n'; CLAUDE_KEY=""; continue ;;
@@ -187,8 +187,8 @@ case "$HEALTH" in
 esac
 
 case "$HEALTH" in
-  *'"claude":true'*)  printf 'ASK CLAUDE IS ON: the admin panel has Claude for everyone, limited to what each account can open.\n' ;;
-  *'"claude":false'*) printf '\033[33mASK CLAUDE IS OFF: no Claude API key is set.\033[0m Run the deploy again and paste the key when asked.\n' ;;
+  *'"claude":true'*)  printf 'ASK PFA IS ON: the admin panel has its assistant for everyone, limited to what each account can open.\n' ;;
+  *'"claude":false'*) printf '\033[33mASK PFA IS OFF: no key is set.\033[0m Run the deploy again and paste the key when asked.\n' ;;
 esac
 
 step "Checking the chat's written answers"

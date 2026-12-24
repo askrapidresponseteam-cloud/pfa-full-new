@@ -40,6 +40,7 @@
     '.cl-menu button{display:block;width:100%;padding:9px 10px;border:0;border-radius:8px;background:transparent;font:inherit;font-size:13px;text-align:left;cursor:pointer;color:var(--ink)}',
     '.cl-menu button:hover{background:#f1f0ee}.cl-menu .cl-del{color:#b3261e}',
     '.cl-none{margin:10px 12px;font-size:13px;color:var(--muted);line-height:1.5}',
+    '.cl-limit{border:0;background:none;padding:4px 0 4px 6px;font:inherit;color:var(--ink);text-decoration:underline;text-underline-offset:2px;cursor:pointer}',
     '.cl-foot{border-top:1px solid var(--line);padding:12px 14px;display:flex;align-items:center;gap:10px;font-size:13px}',
     '.cl-avatar{width:30px;height:30px;border-radius:50%;background:#5b4636;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;flex:0 0 auto}',
     '.cl-who{min-width:0}.cl-who b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cl-who small{display:block;color:var(--muted);font-size:11.5px;line-height:1.4}',
@@ -210,7 +211,7 @@
         + (S.menu === c.id ? '<div class="cl-menu" role="menu"><button type="button" role="menuitem" data-cl-rename="' + esc(c.id) + '">Rename</button><button type="button" role="menuitem" class="cl-del" data-cl-delete="' + esc(c.id) + '">Delete</button></div>' : '')
         + '</div>');
     });
-    var usage = S.boot && S.boot.usage ? '<small>This month: \u20b9' + esc(String(Math.round(S.boot.usage.rupees))) + ' of \u20b9' + esc(String(S.boot.usage.capRupees)) + '</small>' : '<small>Your chats are yours alone</small>';
+    var usage = S.boot && S.boot.usage ? '<small>This month: \u20b9' + esc(Number(S.boot.usage.rupees || 0).toFixed(2)) + '</small><small>Monthly limit \u20b9' + esc(String(S.boot.usage.capRupees)) + ' <button type="button" class="cl-limit" data-cl-limit>Change</button></small>' : '<small>Your chats are yours alone</small>';
     return '<aside class="cl-side" aria-label="Your chats">'
       + '<div class="cl-top"><button type="button" class="cl-icon" data-cl-side aria-label="Hide the chat list">' + ICON.side + '</button><button type="button" class="cl-icon" data-cl-findbtn aria-label="Find a chat">' + ICON.find + '</button></div>'
       + '<button type="button" class="cl-new" data-cl-new><i aria-hidden="true">+</i>New chat</button>'
@@ -223,7 +224,7 @@
   function composer(where) {
     var m = modelOf(S.model);
     return '<form class="cl-box" data-cl-form="' + where + '">'
-      + '<textarea rows="1" data-cl-q placeholder="' + (window.innerWidth <= 560 ? 'Ask Claude' : 'Ask about cases, members, payments, anything in the panel') + '" aria-label="Ask Claude"></textarea>'
+      + '<textarea rows="1" data-cl-q placeholder="' + (window.innerWidth <= 560 ? 'Ask PFA' : 'Ask about cases, members, payments, anything in the panel') + '" aria-label="Ask PFA"></textarea>'
       + '<span class="cl-model"><button type="button" data-cl-modelbtn aria-haspopup="true" aria-expanded="' + Boolean(S.modelOpen) + '">' + esc(m.label) + ICON.down + '</button>'
       + (S.modelOpen ? '<span class="cl-models" role="menu">' + ((S.boot && S.boot.models) || []).map(function (x) {
         return '<button type="button" role="menuitemradio" aria-checked="' + (x.key === S.model) + '" data-cl-model="' + esc(x.key) + '"><b>' + esc(x.label) + '</b><small>' + esc(x.blurb || '') + '</small></button>';
@@ -234,7 +235,7 @@
       + '</form>';
   }
 
-  var NOTE = 'Claude sees only what your account can open, and cannot change anything. Every question is kept in the audit log.';
+  var NOTE = 'The assistant sees only what your account can open, and cannot change anything. Every question is kept in the audit log.';
 
   /* only what this person's account can answer */
   function tips() {
@@ -292,7 +293,7 @@
       + '<span class="cl-title">' + (started ? esc(S.chat.title) : '') + '</span><span class="cl-badge">' + ICON.lock + 'Only what your account can open</span></div>'
       + '<div class="cl-scroll" data-cl-scroll>'
       + (started ? threadHtml() : '<div class="cl-home"><h2>' + esc(firstName() ? 'What\u2019s on the agenda today, ' + firstName() + '?' : 'What\u2019s on the agenda today?') + '</h2>'
-        + (off ? '<div class="cl-off"><b>Claude is not switched on yet.</b><br>The Claude API key has not been set. It is asked for in the Terminal when the site is deployed: paste it there, and Claude is on for everyone in the panel.</div>' : composer('home') + tips() + '<p class="cl-note">' + esc(NOTE) + '</p>')
+        + (off ? '<div class="cl-off"><b>The assistant is not switched on yet.</b><br>Its key has not been set. It is asked for in the Terminal when the site is deployed: paste it there, and the assistant is on for everyone in the panel.</div>' : composer('home') + tips() + '<p class="cl-note">' + esc(NOTE) + '</p>')
         + '</div>')
       + '</div>'
       + (started ? '<div class="cl-dock">' + composer('dock') + '<p class="cl-note">' + esc(NOTE) + '</p></div>' : '')
@@ -314,13 +315,13 @@
 
   function load() {
     var n = node(); if (!n) return;
-    if (!S.boot) n.innerHTML = '<div class="loading" style="padding:30px 34px">Opening Claude\u2026</div>';
+    if (!S.boot) n.innerHTML = '<div class="loading" style="padding:30px 34px">Opening the assistant\u2026</div>';
     return api().then(function (d) {
       S.boot = d;
       if (!S.model) S.model = d.model;
       paint();
     }).catch(function (e) {
-      n.innerHTML = '<div class="empty" style="margin:30px 34px"><b>Claude could not be opened</b>' + esc((e && e.message) || 'Try again in a moment.') + '</div>';
+      n.innerHTML = '<div class="empty" style="margin:30px 34px"><b>The assistant could not be opened</b>' + esc((e && e.message) || 'Try again in a moment.') + '</div>';
     });
   }
 
@@ -358,7 +359,7 @@
           step();
         } else settle(d);
       }).catch(function (e) {
-        if (e && e.data && e.data.chat) S.chat = e.data.chat; else S.error = (e && e.message) || 'Claude could not answer just now.';
+        if (e && e.data && e.data.chat) S.chat = e.data.chat; else S.error = (e && e.message) || 'The assistant could not answer just now.';
         settle(null);
       });
     };
@@ -383,7 +384,7 @@
       else {
         S.chat.turns.pop();
         if (!S.chat.turns.length) S.chat = chatId ? S.chat : null;
-        S.error = (e && e.message) || 'Claude could not answer just now.';
+        S.error = (e && e.message) || 'The assistant could not answer just now.';
         var t3 = node().querySelector('[data-cl-q]'); if (t3 && !t3.value) t3.value = q;
       }
       settle(null);
@@ -415,6 +416,15 @@
     }).catch(function (e) { A.say((e && e.message) || 'The chat could not be renamed.'); paint(); });
   }
 
+  /* the month's limit: a stop, not a charge. Super administrators only (the server checks) */
+  function limit() {
+    var u = (S.boot && S.boot.usage) || {};
+    var n = window.prompt('The most the assistant may cost in a month, in rupees. It stops for everyone when this is reached.', String(u.capRupees || ''));
+    if (n == null || !n.trim()) return;
+    api({ action: 'limit', rupees: n.trim() }).then(function (d) { A.say('Monthly limit is now \u20b9' + d.capRupees + '.'); refreshList(); })
+      .catch(function (e) { A.say((e && e.message) || 'The limit could not be changed.'); });
+  }
+
   function remove(id) {
     S.menu = '';
     if (!window.confirm('Delete this chat? It cannot be brought back. The audit log keeps what was asked.')) { paint(); return; }
@@ -442,6 +452,7 @@
     if (t.hasAttribute('data-cl-menu')) { var id = t.getAttribute('data-cl-menu'); S.menu = S.menu === id ? '' : id; S.keepScroll = true; paint(); return; }
     if (t.hasAttribute('data-cl-rename')) { rename(t.getAttribute('data-cl-rename')); return; }
     if (t.hasAttribute('data-cl-delete')) { remove(t.getAttribute('data-cl-delete')); return; }
+    if (t.hasAttribute('data-cl-limit')) { limit(); return; }
     if (t.hasAttribute('data-cl-modelbtn')) { S.modelOpen = !S.modelOpen; S.keepScroll = true; paint(); return; }
     if (t.hasAttribute('data-cl-model')) { S.model = t.getAttribute('data-cl-model'); S.modelOpen = false; S.keepScroll = true; paint(true); return; }
     if (t.hasAttribute('data-cl-tip')) { ask(t.getAttribute('data-cl-tip')); return; }
