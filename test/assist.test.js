@@ -71,7 +71,8 @@ test('what is sent: the question, the site\'s own paragraphs chosen by the serve
   assert.match(text, /laws\.html|Animal law|What the law says/i, 'from the page that answers it');
   assert.match(text, /TASKS:\nreport: /);
   /* 7500 since 12 Dec 2026: the rule on asking back when a message is unclear */
-  assert.ok(text.length + A.SYSTEM.length < 7500, `lean: ${text.length + A.SYSTEM.length} characters`);
+  /* 7800 since 24 Dec 2026: the rule on listed vets and hospitals */
+  assert.ok(text.length + A.SYSTEM.length < 7800, `lean: ${text.length + A.SYSTEM.length} characters`);
   /* every paragraph it was given is the site's own, word for word */
   const site = JSON.parse(read('assets/assistant-answers.json')).passages.map((x) => x.x);
   for (const line of text.split('PASSAGES:\n')[1].split('\n\nTASKS:')[0].split('\n')) {

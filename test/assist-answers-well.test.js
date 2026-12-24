@@ -63,7 +63,7 @@ test('a page hidden in the panel is neither quoted nor linked', async () => {
   assert.doesNotMatch(passages, /^\[\d\] What the law says|laws\.html/m);
   const route = fs.readFileSync(path.join(ROOT, 'lib/routes/assist.js'), 'utf8');
   assert.match(route, /require\('\.\.\/site-visibility'\)\.publicState\(\)/);
-  assert.match(route, /hiddenPages \}\);/);
+  assert.match(route, /hiddenPages, hiddenModules \}\);/);
 });
 
 test('in the chat: an article asked about is searched and listed; "can I feed" is answered before the card', () => {

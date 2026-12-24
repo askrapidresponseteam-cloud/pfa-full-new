@@ -55,6 +55,17 @@
     .then(function (r) { return r.ok ? r.json() : null; })
     .then(function (j) {
       if (!j || !j.ok) return;
+      /* the plain list on Find help (data/vet-care.json): while a service is
+         open here its row opens PFA's own page, not the partner's site; and
+         where its card is shown the row steps aside, so it is said once */
+      [].forEach.call(document.querySelectorAll('[data-vet-row]'), function (row) {
+        var name = row.getAttribute('data-vet-row');
+        var s = j.services.filter(function (x) { return x.page === name; })[0];
+        if (!s) return;
+        var a = row.querySelector('[data-vet-service]');
+        if (a) { a.href = name + '.html?from=units'; a.removeAttribute('target'); a.textContent = 'Talk to a vet'; }
+        if (document.querySelector('[data-partner-card="' + name + '"]') && s.placement && s.placement.units !== false) row.hidden = true;
+      });
       [].forEach.call(cards, function (card) {
         var page = card.getAttribute('data-partner-card');
         var where = card.getAttribute('data-partner-placement');

@@ -1,0 +1,79 @@
+{
+  "about": "Where to take an animal that needs a vet, listed on units.html (See a vet) and known to the chat and to site search. Owner, 24 Dec 2026: list Paws Universe without it looking like an advertisement, with Conbun beside it; an animal ambulance in Delhi was added the same day. Every entry is written the same way, in plain words: no logo, photograph, slogan, price list or praise. A hospital is listed only if it takes emergencies day and night. checked is the day its details were last read or asked for. Conbun's row opens its own site until PFA's own booking page (service) is switched on under Channel Partners; then it opens that page by itself. Edit this file, then run node scripts/build-vet-care.js, node scripts/build-assistant-units.js and npm run build:search.",
+  "entries": [
+    {
+      "id": "paws-universe",
+      "kind": "hospital",
+      "name": "Paws Universe",
+      "where": "Bodakdev, Ahmedabad",
+      "city": "Ahmedabad",
+      "state": "Gujarat",
+      "at": [23.04, 72.5],
+      "line": "Animal hospital. Emergencies day and night, an ambulance, and care for animals who need to stay in.",
+      "phone": "+917945023371",
+      "phoneShown": "079 4502 3371",
+      "address": "House D and G, Colonnade 2, Rajpath Rangoli Road, Bodakdev, Ahmedabad 380059",
+      "map": "https://www.google.com/maps/search/?api=1&query=Paws+Universe+Colonnade+2+Rajpath+Rangoli+Road+Bodakdev+Ahmedabad",
+      "site": "https://pawsuniverse.com/",
+      "say": [
+        "paws universe",
+        "pawsuniverse",
+        "paw universe",
+        "pawuniverse"
+      ],
+      "citySay": [
+        "ahmedabad",
+        "ahemdabad",
+        "ahmadabad",
+        "amdavad",
+        "gandhinagar",
+        "अहमदाबाद",
+        "गांधीनगर"
+      ],
+      "checked": "2026-12-24"
+    },
+    {
+      "id": "samuel-animal-world",
+      "kind": "ambulance",
+      "name": "Samuel Animal World",
+      "where": "Delhi",
+      "city": "Delhi",
+      "state": "Delhi",
+      "at": [28.64, 77.21],
+      "line": "Animal ambulance for sick and injured street animals.",
+      "phone": "+918802202238",
+      "phoneShown": "88022 02238",
+      "site": "https://www.instagram.com/samuel_animal_world/",
+      "source": "Its Instagram post of 23 Dec 2026 (reel DhSxiGtSmks), sent by the owner. Hours and charges are not given there. The same number is listed as an ambulance for Delhi NCR, under the name Sagar Ambulance, on finalstand.org.",
+      "say": [
+        "samuel animal world",
+        "samuel ambulance",
+        "samuel animal ambulance",
+        "samuel",
+        "sagar ambulance"
+      ],
+      "citySay": [
+        "delhi",
+        "new delhi",
+        "dilli",
+        "दिल्ली"
+      ],
+      "checked": "2026-12-24"
+    },
+    {
+      "id": "conbun",
+      "kind": "online",
+      "name": "Conbun",
+      "where": "Anywhere in India",
+      "line": "Vets by video call, day and night, through its app. Conbun charges a fee.",
+      "site": "https://www.conbun.com/",
+      "service": "online-vet",
+      "say": [
+        "conbun",
+        "con bun",
+        "conbum"
+      ],
+      "checked": "2026-12-24"
+    }
+  ]
+}

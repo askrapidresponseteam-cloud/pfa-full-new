@@ -752,6 +752,70 @@
       if (o.units) return o.units;
       try { return (typeof self !== 'undefined' && self.PFA_ASSIST_UNITS) || []; } catch (_) { return []; }
     }
+    /* where to see a vet (data/vet-care.json, in assets/assistant-units.js):
+       nothing while the panel has the section hidden */
+    function vetList() {
+      try {
+        if (typeof o.vets === 'function') return o.vets() || [];
+        if (o.vets) return o.vets;
+        return (typeof self !== 'undefined' && self.PFA_ASSIST_VETS) || [];
+      } catch (_) { return []; }
+    }
+    function vetLinks(e) {
+      var hi = lang() === 'hi';
+      if (e.kind !== 'online') return [{ label: (hi ? 'कॉल करें: ' : 'Call ') + e.name, href: 'tel:' + e.phone }].concat(!e.map ? [] : [{ label: hi ? 'रास्ता' : 'Directions', href: e.map }]);
+      var open = vetServiceOpen(e);
+      return [open ? { label: hi ? 'पशु चिकित्सक से बात करें' : 'Talk to a vet', href: e.service + '.html?from=chat' } : { label: hi ? e.name + ' खोलें' : 'Open ' + e.name, href: e.site }];
+    }
+    /* PFA's own page for it is open right now (Channel Partners) */
+    function vetServiceOpen(e) {
+      try { return (typeof o.partners === 'function' ? o.partners() || [] : []).some(function (x) { return x && e.service && x.page === e.service; }); } catch (_) { return false; }
+    }
+    function vetSay(e) {
+      var hi = lang() === 'hi';
+      if (e.kind === 'ambulance') return hi
+        ? e.name + ' (' + e.where + ') बीमार और घायल सड़क के जानवरों के लिए एम्बुलेंस है। फ़ोन: ' + e.phoneShown + '। कॉल करके पूछें कि वह अभी आ सकती है या नहीं, और कितना ख़र्च होगा।'
+        : e.name + ' is an animal ambulance in ' + e.where + ' for sick and injured street animals. Phone ' + e.phoneShown + '. Ask if it can come now, and what it will cost.';
+      if (e.kind === 'hospital') return hi
+        ? e.name + ' (' + e.where + ') पशु अस्पताल है। उनकी वेबसाइट के अनुसार वहाँ दिन-रात आपातकालीन इलाज होता है। फ़ोन: ' + e.phoneShown + '। जाने से पहले कॉल करके ख़र्च पूछ लें।'
+        : e.name + ', ' + e.where + ', is an animal hospital that takes emergencies day and night, by its own website. Phone ' + e.phoneShown + '. Call before you go, and ask what it will cost.';
+      return hi
+        ? e.name + ': भारत में कहीं से भी वीडियो कॉल पर पशु चिकित्सक, दिन-रात, उनके ऐप पर। ' + e.name + ' इसका शुल्क लेता है।'
+        : e.name + ': a vet by video call from anywhere in India, day and night, through its app. ' + e.name + ' charges a fee. A badly hurt animal needs a clinic, not a call.';
+    }
+    function vetNote() {
+      return lang() === 'hi' ? 'यह सूची है, सिफ़ारिश नहीं: PFA इसके लिए कोई पैसा नहीं लेता।' : 'This is a list, not a recommendation: PFA takes no money for it.';
+    }
+    var vetsPage = function () { return { label: lang() === 'hi' ? 'पूरी सूची' : 'The full list', href: 'units.html#see-a-vet' }; };
+    /* the language follows what was typed */
+    function speak(s) { var lg = N.languageOf(s); if (lg && !S.langChosen) S.lang = lg; }
+    /* asked for one of them by name, or which vet PFA lists or recommends */
+    function vetAnswer(s) {
+      var list = vetList();
+      if (!list.length) return null;
+      var q = ' ' + String(s).toLowerCase().replace(/[^a-z\u0900-\u097f]+/g, ' ').trim() + ' ';
+      var named = list.filter(function (e) { return (e.say || []).some(function (n) { return q.indexOf(' ' + n + ' ') > -1; }); });
+      var which = /\b(vets?|veterinar\w*|(animal|pet|vet|dog) (hospitals?|clinics?|ambulances?))\b/.test(q) && /\b(recommend\w*|suggest\w*|list|listed|which|best|good|names?)\b/.test(q) && !/\b(reads?|articles?|lessons?|near|nearest|nearby)\b/.test(q);
+      /* a night or day-and-night vet asked for with no name: where they are
+         comes first, since a hospital in another city is no help; a listed
+         city written in Hindi is known here too */
+      var vetWord = /\b(vets?|veterinar\w*|hospitals?|clinics?|doctors?|aspatal|ambulances?)\b|अस्पताल|डॉक्टर|चिकित्सक|एम्बुलेंस|एंबुलेंस/.test(q);
+      var human = /\b(human|person|child|my (son|daughter|mother|father|wife|husband))\b/.test(q);
+      var deva = vetWord ? list.filter(function (e) { return (e.citySay || []).some(function (n) { return /[\u0900-\u097f]/.test(n) && q.indexOf(' ' + n + ' ') > -1; }); })[0] : null;
+      if (!named.length && deva) { speak(s); return begin('nearby', s + ' vet in ' + deva.city); }
+      var place = placeIn(s);
+      if (which && place && (isDistrict(place) || unitsNear(unitList(), { text: place }).some(function (u) { return u.here; }))) which = false;
+      if (!named.length && !which && vetWord && !human && !place && /24 ?(x|\/|\*)? ?7|\b24 ?(hours?|hrs?)\b|\b(night|midnight|round the clock|raat)\b/i.test(s)) { speak(s); return begin('nearby', s); }
+      if (!named.length && !which) return null;
+      /* a complaint about one of them, or a unit asked about, is not this */
+      if (/\b(report|complain\w*|cruel\w*|refund|cheat\w*|fraud|scam)\b/.test(q)) return null;
+      speak(s);
+      var show = named.length ? named : list;
+      S.phase = 'menu';
+      return out((named.length ? [] : [msg(lang() === 'hi' ? 'PFA किसी एक की सिफ़ारिश नहीं करता। सूची में ये हैं:' : 'PFA does not recommend one vet over another. These are on its list:')])
+        .concat(show.map(function (e) { return msg(vetSay(e), { links: vetLinks(e) }); }))
+        .concat([msg(vetNote(), { links: [vetsPage()], chips: [chip('nearby', lang()), { label: t('menuChip', lang()), value: '#menu' }] })]));
+    }
     function monthlyOn() { try { return typeof o.monthly === 'function' ? Boolean(o.monthly()) : Boolean(o.monthly); } catch (_) { return false; } }
     /* someone in the panel is available for a live chat (the page asks
        /api/live-chat and answers here) */
@@ -918,6 +982,7 @@
       }
       var f = FLOWS[id];
       if (!f) return menu(false);
+      if (id === 'nearby') S.nearSaid = firstText || '';
       S.flow = id; S.step = 0; S.phase = 'ask'; S.editing = false; S.addr = null; S.photosAsked = false; photos = [];
       /* "help desk", "I have a question", "contact PFA": a request for the desk, not the question itself, which is still asked (review of 27 Nov 2026) */
       if (id === 'helpdesk' && firstText && !N.tokens(N.normalise(firstText)).filter(function (w) { return !/^(i|we|have|got|a|an|the|to|want|wanna|would|like|need|please|pls|plz|ask|asking|question|questions|query|doubt|pfa|people|animals|for|help|desk|helpdesk|write|contact|talk|speak|with|of|can|could|my|me|open|start|send|your|you|u|ur|team|some|one|hai|hain|mujhe|sawal|puchna|poochna|raise|raising|ticket|tickets|request|issue|concern|log|create|file|support|service|new|karna|banana|hi|hello|hey)$/.test(w); }).length) firstText = '';
@@ -1872,12 +1937,21 @@
       if (flow.look === 'nearby') {
         S.phase = 'menu';
         var units = r.units || [];
-        if (!units.length) return out([msg(t('noUnits', lang()), { links: [{ label: t('callHq', lang()), href: 'tel:+911120818191' }, { label: t('allUnits', lang()), href: 'units.html' }], chips: [chip('report', lang())].concat(after) })]);
+        if (!units.length && !vetsNear(vetList(), { text: [S.data.place, r.place].filter(Boolean).join(' '), at: r.at }).length && !/\b(vets?|veterinar\w*|doctors?|hospitals?|aspatal|clinics?)\b|अस्पताल|डॉक्टर|चिकित्सक/i.test(S.nearSaid || '')) return out([msg(t('noUnits', lang()), { links: [{ label: t('callHq', lang()), href: 'tel:+911120818191' }, { label: t('allUnits', lang()), href: 'units.html' }], chips: [chip('report', lang())].concat(after) })]);
         var placeSaid = r.place || S.data.place;
-        var lead = units[0].here ? t('unitsHere', lang(), { place: placeSaid }) : units.some(function (u) { return u.km; }) ? t('unitsNone', lang(), { place: placeSaid }) : t('unitsNear', lang(), { place: placeSaid });
+        var lead = !units.length ? t('noUnits', lang()) : units[0].here ? t('unitsHere', lang(), { place: placeSaid }) : units.some(function (u) { return u.km; }) ? t('unitsNone', lang(), { place: placeSaid }) : t('unitsNear', lang(), { place: placeSaid });
         var pagesOf = units.filter(function (u) { return u.here && u.url; }).slice(0, 2).map(function (u) { return { label: t('unitPage', lang(), { title: u.title }), href: u.url }; });
-        return out([msg(lead, { list: units.map(function (u) { return [u.title, [u.detail || '', u.km ? t('kmAway', lang(), { km: u.km }) : ''].filter(Boolean).join(', ')]; }), links: pagesOf.concat(units.map(function (u) { return u.phone ? { label: (lang() === 'hi' ? 'कॉल करें: ' : 'Call ') + u.title, href: 'tel:' + String(u.phone).split('(')[0].replace(/[^\d+]/g, '') } : null; }).filter(Boolean)
-          .concat(units.filter(function (u) { return u.email; }).slice(0, 2).map(function (u) { return { label: (lang() === 'hi' ? 'ईमेल करें: ' : 'Email ') + u.title, href: 'mailto:' + u.email }; })).concat([{ label: t('allUnits', lang()), href: 'units.html' }])), chips: [chip('report', lang())].concat(after) }), msg(t('urgent', lang()))]);
+        /* an animal hospital there that takes emergencies day and night: said
+           first when a vet was asked for, after the units when help was, and
+           not at all when it was only PFA's unit that was asked about */
+        var askedFor = ' ' + String(S.nearSaid || '').toLowerCase() + ' ';
+        var wantsVet = /\b(vets?|veterinar\w*|doctors?|daktar|hospitals?|aspatal|clinics?|ambulance|emergency|injured|hurt|bleeding|accident|sick|ill|ghayal|bimar|beemar|night|24)\b|अस्पताल|डॉक्टर|चिकित्सक|घायल|बीमार|इमरजेंसी|एम्बुलेंस|एंबुलेंस/.test(askedFor);
+        var hospitals = !wantsVet && /\b(units?|branch\w*|offices?|chapters?|pfa|address)\b|यूनिट/.test(askedFor) ? [] : vetsNear(vetList(), { text: [S.data.place, r.place].filter(Boolean).join(' '), at: r.at });
+        var seen = hospitals.map(function (e) { return msg(vetSay(e) + ' ' + vetNote(), { links: vetLinks(e) }); });
+        var online = wantsVet && !hospitals.some(function (e) { return e.kind === 'hospital'; }) ? vetList().filter(function (e) { return e.kind === 'online'; }).map(function (e) { return msg((lang() === 'hi' ? 'हमारी सूची में वहाँ का कोई पशु अस्पताल नहीं है। ' : 'No animal hospital there is on our list yet. ') + vetSay(e), { links: vetLinks(e) }); }) : [];
+        var unitsSaid = [msg(lead, { list: !units.length ? null : units.map(function (u) { return [u.title, [u.detail || '', u.km ? t('kmAway', lang(), { km: u.km }) : ''].filter(Boolean).join(', ')]; }), links: pagesOf.concat(units.map(function (u) { return u.phone ? { label: (lang() === 'hi' ? 'कॉल करें: ' : 'Call ') + u.title, href: 'tel:' + String(u.phone).split('(')[0].replace(/[^\d+]/g, '') } : null; }).filter(Boolean)
+          .concat(units.filter(function (u) { return u.email; }).slice(0, 2).map(function (u) { return { label: (lang() === 'hi' ? 'ईमेल करें: ' : 'Email ') + u.title, href: 'mailto:' + u.email }; })).concat(units.length ? [] : [{ label: t('callHq', lang()), href: 'tel:+911120818191' }]).concat([{ label: t('allUnits', lang()), href: 'units.html' }])), chips: [chip('report', lang())].concat(after) }), msg(t('urgent', lang()))];
+        return out((wantsVet ? seen.concat(unitsSaid) : [unitsSaid[0]].concat(seen, unitsSaid.slice(1))).concat(online));
       }
       /* a form sent */
       if (r.ok && r.reference) {
@@ -2158,11 +2232,16 @@
       }
       var pv = !tapped && S.phase !== 'ask' ? partnerAnswer(s) : null;
       if (pv && pv.messages) return pv;
+      var va = !tapped && S.phase !== 'ask' && S.phase !== 'live' && !(pv && pv.closed && !/conbun|paws ?universe/i.test(s)) ? vetAnswer(s) : null;
+      if (va) return va;
       var said = hearAsked(s, raw, tapped);
       /* asked for an online vet while the service is closed (21 Dec 2026,
          the owner typed "online vets?" and was only asked for a PIN code):
          say so first, then the vets and units near them */
-      if (pv && pv.closed && said && Array.isArray(said.messages)) said.messages.unshift(msg(pv.closed));
+      if (pv && pv.closed && said && Array.isArray(said.messages)) {
+        var on = vetList().filter(function (e) { return e.kind === 'online'; })[0];
+        said.messages.unshift(on ? msg(pv.closed.replace(/([.।]) .*$/, '$1') + ' ' + vetSay(on), { links: vetLinks(on).concat([vetsPage()]) }) : msg(pv.closed));
+      }
       return said;
     }
     /* A channel partner's service that is open right now (20 Dec 2026: the
@@ -2559,7 +2638,7 @@
      is the place. In a whole sentence (asked) only a place after "in",
      "at", "near" and the like, or one that is all that is left once the
      question's own words are set aside. */
-  var NOT_PLACE = ' call calling dial ring message whatsapp sms text emergency urgent a an the is are am was do does did done you u ur your yours i me my we us our pfa people for animals animal unit units branch branches office offices centre center centres centers chapter team group contact contacts number numbers phone mobile address addresses email near nearby nearest close closest around here there any some have has had got get find show tell just please pls plz kindly know if what which where who how why when whether yes no yeah yep nope ok okay sure fine thanks thank hi hello hey can could will would should may might want need help me looking search searching for of to in at on from by with and or not dont don t doesn isn aren really actually also too only still yet now today one list all every whole state city town district area village place locality side region vet vets hospital clinic shelter ambulance rescue helpline emergency dog dogs cat cats cow cows injured hurt sick ka ki ke mein main me hai hain kya koi kahan kaha batao bataiye bolo mera meri mere page pages webpage website websites site link links url profile details detail info information open visit see go official own ';
+  var NOT_PLACE = ' call calling dial ring message whatsapp sms text emergency urgent a an the is are am was do does did done you u ur your yours i me my we us our pfa people for animals animal unit units branch branches office offices centre center centres centers chapter team group contact contacts number numbers phone mobile address addresses email near nearby nearest close closest around here there any some have has had got get find show tell just please pls plz kindly know if what which where who how why when whether yes no yeah yep nope ok okay sure fine thanks thank hi hello hey can could will would should may might want need help me looking search searching for of to in at on from by with and or not dont don t doesn isn aren really actually also too only still yet now today one list all every whole state city town district area village place locality side region vet vets hospital clinic shelter ambulance rescue helpline emergency dog dogs cat cats cow cows injured hurt sick ka ki ke mein main me hai hain kya koi kahan kaha batao bataiye bolo mera meri mere page pages webpage website websites site link links url profile details detail info information open visit see go official own night nights midnight late raat khula khuli 24x7 hour hours round clock it its very badly bleeding accident animals pet pets doctor doctors janwar jaanwar pashu aspatal ';
   function notPlace(w) { return NOT_PLACE.indexOf(' ' + w + ' ') > -1; }
   /* nothing said but the place and the words of asking for a unit ("do you
      have a unit in ahmedabad", "pfa pune", "contact number of pfa kolkata");
@@ -2683,6 +2762,20 @@
     return give([], 'none', low);
   }
 
+  /* the listed animal hospitals and ambulances at a place: its city or
+     state said, or near it (a hundred kilometres to go to a hospital, forty
+     for an ambulance to come) (data/vet-care.json) */
+  function vetsNear(vets, place) {
+    var p = place || {};
+    var text = ' ' + String(p.text || '').toLowerCase().replace(/[^a-z\u0900-\u097f]+/g, ' ').trim() + ' ';
+    return (vets || []).filter(function (e) {
+      if (e.kind === 'online') return false;
+      if ((e.citySay || []).concat([String(e.state || '').toLowerCase()]).some(function (n) { return n && text.indexOf(' ' + n + ' ') > -1; })) return true;
+      if (!Array.isArray(p.at) || p.at.length !== 2) return false;
+      var r = Math.PI / 180, dLa = (p.at[0] - e.at[0]) * r, dLo = (p.at[1] - e.at[1]) * r * Math.cos(e.at[0] * r);
+      return 6371 * Math.sqrt(dLa * dLa + dLo * dLo) <= (e.kind === 'ambulance' ? 40 : 100);
+    });
+  }
   function unitsNear(units, place) {
     var key = function (x) { return String(x || '').toLowerCase().replace(/\(.*?\)/g, ' ').replace(/[^a-z]+/g, ' ').trim(); };
     var p = place || {};
@@ -3008,5 +3101,5 @@
       strong: terms.length >= 2 && (best.byHead || best.textCover >= 0.9), byHead: Boolean(best.byHead) };
   }
 
-  return { createSession: createSession, awoAsk: awoAsk, awoFind: awoFind, unitsNear: unitsNear, placeIn: placeIn, passageOf: passageOf, taughtOf: taughtOf, nameLike: nameLike, peopleOf: peopleOf, sameName: sameName, FACTS: FACTS, factOf: factOf, FLOWS: FLOWS, FIELDS: F, OPTIONS: O, PAGES: PAGES, MENU: MENU, MORE: MORE, T: T };
+  return { createSession: createSession, awoAsk: awoAsk, awoFind: awoFind, unitsNear: unitsNear, vetsNear: vetsNear, placeIn: placeIn, passageOf: passageOf, taughtOf: taughtOf, nameLike: nameLike, peopleOf: peopleOf, sameName: sameName, FACTS: FACTS, factOf: factOf, FLOWS: FLOWS, FIELDS: F, OPTIONS: O, PAGES: PAGES, MENU: MENU, MORE: MORE, T: T };
 }));

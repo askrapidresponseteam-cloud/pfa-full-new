@@ -25,6 +25,10 @@
      "label": "The network, one unit at a time"
     },
     {
+     "id": "see-a-vet",
+     "label": "See a vet."
+    },
+    {
      "id": "the-work",
      "label": "Each group is doing different things."
     },
@@ -1308,6 +1312,7 @@
    "galStrip": "gallery",
    "ulist": "unit-list",
    "uempty": "unit-list",
+   "vcTitle": "see-a-vet",
    "uwork": "the-work",
    "apply-ways": "setup",
    "uaAdvocate": "apply",

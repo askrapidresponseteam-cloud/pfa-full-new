@@ -58,6 +58,11 @@
     if (window.fetch) fetch('/api/v1/partners/services', { headers: { Accept: 'application/json' } }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) { if (j && j.ok && Array.isArray(j.services)) partnerList = j.services; }).catch(function () {});
   } catch (_) { /* no list, no offer */ }
   function partnersNow() { return partnerList; }
+  /* where to see a vet: none while the panel has that section hidden */
+  function vetsNow() {
+    try { if (window.PFA_VISIBILITY && window.PFA_VISIBILITY.blocked('units.html#see-a-vet')) return []; } catch (_) { /* shown */ }
+    return window.PFA_ASSIST_VETS || [];
+  }
   function monthly() {
     try { var v = window.PFA_VISIBILITY && window.PFA_VISIBILITY.state(); return Boolean(v && v.choices && v.choices['donate#monthly'] === 'on'); } catch (_) { return false; }
   }
@@ -613,7 +618,7 @@
       if (/^[1-9]\d{5}$/.test(place)) {
         return pinPlace(place).then(function (r) {
           var p = r.ok ? r.p : {};
-          finish(a.id, { units: FL.unitsNear(units, p), place: p.district ? place + ' (' + p.district + ')' : place });
+          finish(a.id, { at: p.at, units: FL.unitsNear(units, p), place: p.district ? place + ' (' + p.district + ')' : place });
         }).catch(function () { finish(a.id, { units: [], place: place }); });
       }
       /* a unit's own town or state: answered here; any other town is placed
@@ -625,7 +630,7 @@
         var p = r.ok ? r.p : null;
         if (!p) return finish(a.id, { units: mine, place: place });
         var label = p.district && p.district.toLowerCase().indexOf(place.toLowerCase()) < 0 ? place + ' (' + p.district + ')' : place;
-        finish(a.id, { units: FL.unitsNear(units, Object.assign({ text: place }, p)), place: label });
+        finish(a.id, { at: p.at, units: FL.unitsNear(units, Object.assign({ text: place }, p)), place: label });
       }).catch(function () { finish(a.id, { units: mine, place: place }); });
     }
     if (a.type === 'search') {
@@ -938,7 +943,7 @@
     var kept = load();
     var lang = (doc.documentElement.getAttribute('lang') || '').indexOf('hi') === 0 ? 'hi' : 'en';
     if (kept && kept.state) {
-      session = FL.createSession({ state: kept.state, monthly: monthly, live: liveOnline, bag: shopBag, docs: docsNow, pages: pagesNow, page: pageNow, taught: taughtNow, smart: smartNow, partners: partnersNow }); docsNow(); taughtNow();
+      session = FL.createSession({ state: kept.state, monthly: monthly, live: liveOnline, bag: shopBag, docs: docsNow, pages: pagesNow, page: pageNow, taught: taughtNow, smart: smartNow, partners: partnersNow, vets: vetsNow }); docsNow(); taughtNow();
       log = kept.log || [];
       log.forEach(function (x, i) { draw(x.who === 'me' ? { text: x.text, cid: x.cid, n: x.n, st: x.st === 'sending' ? 'failed' : x.st } : x.m, x.who, i === log.length - 1); });
       /* a payment page opened and came back, or the tab was reloaded mid-send:
@@ -950,7 +955,7 @@
       if (kept.state.phase === 'live') { if (kept.state.live && kept.state.live.id) poll(); else show(session.tap('#endlive'), null); }
       logEl.scrollTop = logEl.scrollHeight;
     } else {
-      session = FL.createSession({ lang: lang, monthly: monthly, live: liveOnline, bag: shopBag, docs: docsNow, pages: pagesNow, page: pageNow, taught: taughtNow, smart: smartNow, partners: partnersNow }); docsNow(); taughtNow();
+      session = FL.createSession({ lang: lang, monthly: monthly, live: liveOnline, bag: shopBag, docs: docsNow, pages: pagesNow, page: pageNow, taught: taughtNow, smart: smartNow, partners: partnersNow, vets: vetsNow }); docsNow(); taughtNow();
       show(session.start(), null);
     }
   }

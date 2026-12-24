@@ -1,3 +1,19 @@
+## v1.753
+
+- **An animal ambulance in Delhi, in See a vet.** Owner, 24 Dec 2026: "add this also as a listing for ambulance in delhi" (an Instagram post). Samuel Animal World, 88022 02238, under a new heading, Call an ambulance, drawn like the other two. The post gives no hours or charges, so nothing is claimed: the page, the chat and Claude all say to ask. The chat gives it to people in Delhi and within forty kilometres.
+- Its video is not on the page yet: Instagram does not let this reel (DhSxiGtSmks) play on other sites and sends people to its own, and the owner's rule is that a video plays here with no login. It needs the video file from its makers.
+- Security check: passed (every route called as an outsider, every admin route refused, no data out; the panel with hostile text in every field).
+
+## v1.752
+
+- **See a vet, on Find help (units.html#see-a-vet).** Owner, 24 Dec 2026: "think how to list pawsuniverse.com. it should not look like an advertisement whatsoever", and "right now, only paws universe and conbun". Two entries, drawn the same, in type alone: name, place, one plain line, how to reach it. No logo, picture, price, slogan or button. The line on top says PFA takes no money for the list and recommends neither; About this list says where the details come from and to ask about fees and street animals. The build refuses an entry that uses selling words. It is not on the home page, in the menu or in the Newsroom.
+- Conbun opens its own site for now. Once its service is switched on under Channel Partners, its row opens PFA's own page by itself, and steps aside where the partner card is shown, so nothing is said twice.
+- **The PFA assistant finds both.** Owner: "ensure claude also finds on pfa assistant". Its own rules answer by name, by place, for a night emergency, and in Hindi, with the hospital first when a vet was asked for; Claude is given the same facts and told never to recommend one. Someone in another city is told none is listed there. Site search finds them too.
+- Hiding the section in the panel (Website) hides it from the chat and from Claude as well.
+- Fixed in the chat: "a vet open at night in Mumbai" was looked up as a place called "Night Mumbai".
+- To add a place: data/vet-care.json, HANDBOOK.md section 14.
+- Security check: passed (every route called as an outsider, every admin route refused, no data out; the panel with hostile text in every field).
+
 ## v1.751
 
 - **Newsroom: The Hindu on PFA Bengaluru's 30 years.** Owner, 24 Dec 2026: "this piece has to go to the newsroom". Filed under Wildlife, dated 14 Aug 2026, in our own words, with "Read in The Hindu". The picture is a free stock photograph of an Indian peacock (Pexels), like the other press stories.

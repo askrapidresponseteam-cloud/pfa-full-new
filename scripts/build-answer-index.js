@@ -47,6 +47,9 @@ function passages(html) {
        from it below with their full text, not from the cards that show
        them several times over (21 Dec 2026) */
     .replace(/<!-- newsroom:start[\s\S]*?<!-- newsroom:end -->/, ' ')
+    /* See a vet is read from data/vet-care.json below, under its own address,
+       so hiding that section in the panel hides it from the writer too */
+    .replace(/<!-- vet-care:start[\s\S]*?<!-- vet-care:end -->/, ' ')
     /* a form's explanations stay (what a field is for, the terms); its
        fields, options and buttons go (22 Nov 2026) */
     .replace(/<(select|textarea|option|button)\b[\s\S]*?<\/\1>/gi, ' ')
@@ -259,6 +262,25 @@ function fromData() {
     for (const p of n.story.paragraphs || []) add('Newsroom', 'newsroom.html', n.story.headline, p);
     if (n.story.aside) add('Newsroom', 'newsroom.html', `${n.story.headline}: ${n.story.aside.title}`, n.story.aside.items.join(' '));
   }
+  /* where to see a vet: each under the words people ask in, so the writer
+     (lib/assist.js) finds it for "24 hour animal hospital" or a night
+     emergency, and says whose words they are (24 Dec 2026) */
+  try {
+    const V = require('./build-vet-care.js');
+    const list = V.read();
+    const note = 'PFA does not run it, takes no money for listing it and does not recommend one vet or hospital over another.';
+    for (const e of list) {
+      if (e.kind === 'hospital') add('See a vet', 'units.html#see-a-vet', `Emergency vet, animal hospital open 24 hours day and night, ambulance, in ${e.city}, ${e.state}: ${e.name}`,
+        `${e.name} is an animal hospital in ${e.where}, ${e.state}. By its own website it takes emergencies 24 hours, day and night, has an ambulance and keeps animals who need to stay in. Phone ${e.phoneShown}. Address: ${e.address}. Call before you go and ask about fees and whether street animals are treated. ${note} Details read on ${V.day(e.checked)}.`);
+      else if (e.kind === 'ambulance') add('See a vet', 'units.html#see-a-vet', `Animal ambulance in ${e.city} for a sick or injured street dog or animal: ${e.name}`,
+        `${e.name} is an animal ambulance in ${e.where}. By its own Instagram page it is for sick and injured street animals. Phone ${e.phoneShown}. Its hours and charges are not known: ask when you call. ${note} Details read on ${V.day(e.checked)}.`);
+      else add('See a vet', 'units.html#see-a-vet', `Online vet, video call with a vet or doctor from anywhere in India, day and night: ${e.name}`,
+        `${e.name} is an online service: ${e.line} Its website is ${e.site.replace(/^https:\/\/(www\.)?/, '').replace(/\/$/, '')}. A badly hurt animal needs a clinic, not a video call. ${note} Details read on ${V.day(e.checked)}.`);
+    }
+    const cities = [...new Set(list.filter((e) => e.kind === 'hospital').map((e) => e.city))];
+    add('See a vet', 'units.html#see-a-vet', 'Which vets, animal hospitals, clinics or animal ambulances does PFA list or recommend',
+      `This website lists ${list.map((e) => `${e.name} (${e.kind === 'online' ? 'online, anywhere in India' : `animal ${e.kind}, ${e.city}`})`).join(', ')}. The only ${cities.length === 1 ? 'city' : 'cities'} with a hospital on the list ${cities.length === 1 ? 'is' : 'are'} ${cities.join(', ')}; elsewhere, a PFA unit near you can tell you which vet to go to. It is a list, not a recommendation or an advertisement.`);
+  } catch (e) { if (e && !/ENOENT/.test(String(e.code))) throw e; }
   /* the library */
   const lib = read('data/library.json');
   /* the short names people use for the Acts ("the PCA Act") */

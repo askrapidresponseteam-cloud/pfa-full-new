@@ -504,3 +504,11 @@ Site search is `pfa-search.js` in the browser, reading `search-index.json`, whic
 1. **What gets a result of its own:** every public page, every heading with an anchor (and every question on laws.html), every heading that is a link (a library document at `read.html?r=<slug>`, a story, a design), every unit, every CineKind honour, every membership tier and every kind of event. The rest of each page's text rides along, so any word on the site finds the page or section it is in.
 2. **When people type a word the site does not use,** add it to `SYNONYMS` in `pfa-search.js` (`tv: 'television broadcasting'`). When one exact result should come first for a phrase, add the phrase to that row's `q` (a curated row) or to `BEST_BETS` under its address (a crawled row). A phrase that is one word once its little words go ("work with pfa") only counts when typed exactly that way, or as the one word alone.
 3. **Before shipping,** `npm test` runs `test/search-findable.test.js`: every row found by its own title, and about four hundred everyday searches (typos, Hinglish, half-typed words) each finding their answer in the top three. Add a line to its list for anything new people should be able to find.
+
+## 14. Listing a vet or an animal hospital
+
+The See a vet section of `units.html` is written from `data/vet-care.json`, which the chat, Claude and site search read too.
+
+1. Add an entry. List a hospital only if it takes emergencies day and night; phone it first, and put that day in `checked`. Keep `line` to what is there, in plain words: the build refuses selling words. No logos, pictures or prices.
+2. Run `node scripts/build-vet-care.js`, `node scripts/build-assistant-units.js`, `npm run build:search` and `npm run sync:chrome`.
+3. The section says PFA takes no money for the list. If anyone listed ever pays, sponsors or donates to PFA, change that line in `scripts/build-vet-care.js` first.

@@ -113,7 +113,7 @@
   var VIEWS = {
     loading: function () { return '<div class="ov-mid"><div class="ov-spin" aria-hidden="true"></div><p class="ov-small" role="status">One moment.</p></div>'; },
     off: function () {
-      return crumb() + '<div class="ov-mid"><p class="ov-kicker">Online vet consultation</p><h1>Not available right now</h1><p class="ov-lede">Online consultations cannot be booked here at the moment. If an animal needs care now, a PFA unit or a veterinary clinic near you can help.</p><div class="ov-acts"><a class="ov-btn" href="units.html">Find help near you</a><a class="ov-btn ov-btn--light" href="pet-health.html">Read the care guides</a></div>' + contact() + '</div>';
+      return crumb() + '<div class="ov-mid"><p class="ov-kicker">Online vet consultation</p><h1>Not available right now</h1><p class="ov-lede">Online consultations cannot be booked here at the moment. If an animal needs care now, here is who to call.</p><div class="ov-acts"><a class="ov-btn" href="units.html#see-a-vet">See who to call</a><a class="ov-btn ov-btn--light" href="pet-health.html">Read the care guides</a></div>' + contact() + '</div>';
     },
     home: function () {
       var s = S.service;
