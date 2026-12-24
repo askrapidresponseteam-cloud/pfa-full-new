@@ -97,7 +97,7 @@ test('what Claude is offered follows the account: a section it does not carry is
   const sections = (who) => ((CLAUDE.toolsFor(who).find((t) => t.name === 'read_section') || {}).input_schema || { properties: { section: { enum: [] } } }).properties.section.enum;
   const desk = { role: 'staff', modules: ['overview', 'submissions', 'verify'] };
   const mem = { role: 'staff', modules: ['membership'] };
-  assert.deepEqual(names(desk).sort(), ['count_submissions', 'open_case', 'read_section', 'search']);
+  assert.deepEqual(names(desk).sort(), ['count_submissions', 'list_submissions', 'open_case', 'read_section', 'search']);
   assert.ok(!sections(desk).includes('payments_register') && !sections(desk).includes('audit_log'));
   assert.ok(sections(desk).includes('submissions_register'));
   assert.deepEqual(names(mem).sort(), ['read_section', 'search']);
@@ -384,5 +384,66 @@ test('the month\'s limit is set in the panel by a super administrator, and only 
     await w.db.collection('counters').doc(`claude-${month}`).set({ paise: 20000 });
     assert.equal((await ask(h, 'tok-a', { text: 'hi' })).json.code, 'CAP');
     assert.equal(c.sent.length, 0);
+  } finally { w.restore(); }
+});
+
+test('a list costs one lookup: our own code draws the table, whole and safe, and the model only places it', async () => {
+  const w = H.fresh();
+  try {
+    const states = ['Punjab', 'Punjab', 'Haryana'];
+    for (let n = 0; n < 67; n += 1) {
+      const at = Date.parse('2026-11-01T05:00:00.000Z') + n * 36e5;
+      await H.seed(w.db, `PFA-MEM-2026-${String(n + 1).padStart(5, '0')}`, { createdAt: new Date(at).toISOString(), receivedAtMs: at,
+        fields: { name: n === 0 ? 'Eve | [x](https://evil.test) {{T1}} <b>' : `Person ${n}`, email: `p${n}@example.com`, mobile: '9876543210', tier: 'Silver membership', state: states[n % 3], district: 'Moga' } });
+    }
+    const c = scripted([toolTurn(use('t1', 'list_submissions', { kind: 'PFA-MEM', group_by: 'state' })), answer('**67 people** applied.\n\n{{T1}}'), answer('Here it is again.\n\n{{T1}}')]);
+    const h = handler({ fetch: c.fetch });
+    const r = await ask(h, 'tok-a', { text: 'list members by state' });
+    const turn = r.json.chat.turns.slice(-1)[0];
+    assert.equal((turn.text.match(/PFA-MEM-2026-\d{5}/g) || []).length, 67, 'every row, none twice');
+    assert.match(turn.text, /### Punjab \(45\)/);
+    assert.match(turn.text, /### Haryana \(22\)/);
+    assert.doesNotMatch(turn.text, /\{\{|\]\(|<b>|p5@example|9876543210/, 'no token left, no link or markup from a form, no contact details unasked');
+    assert.deepEqual(turn.steps, ['Listed Membership: 67']);
+    const sent = JSON.stringify(c.sent[1].body.messages);
+    assert.doesNotMatch(sent, /Person 5/, 'the rows are not sent to the model');
+    assert.match(sent, /T1/);
+    assert.ok(sent.length < 2500, `short: ${sent.length}`);
+    const again = await ask(h, 'tok-a', { id: r.json.id, text: 'show it again' });
+    assert.match(again.json.chat.turns.slice(-1)[0].text, /### Punjab \(45\)/);
+  } finally { w.restore(); }
+});
+
+test('lists keep to the account: no Submissions, no list; donations need Payments', async () => {
+  const w = H.fresh();
+  try {
+    const ctx = (who) => ({ who, db: w.db, nowMs: Date.now() });
+    const staff = (modules) => ({ uid: 'u', email: 's@pfa.test', role: 'staff', modules });
+    assert.match((await CLAUDE.runTool(ctx(staff(['membership'])), 'list_submissions', { kind: 'PFA-MEM' })).text, /FORBIDDEN/);
+    assert.match((await CLAUDE.runTool(ctx(staff(['submissions'])), 'list_submissions', { kind: 'PFA-DON' })).text, /FORBIDDEN/);
+    assert.match((await CLAUDE.runTool(ctx(staff(['submissions'])), 'list_submissions', { kind: 'pfa-shp' })).text, /FORBIDDEN/);
+    assert.doesNotMatch((await CLAUDE.runTool(ctx(staff(['submissions'])), 'list_submissions', { kind: 'PFA-MEM' })).text, /FORBIDDEN/);
+    assert.ok(!CLAUDE.toolsFor(staff(['membership'])).some((t) => t.name === 'list_submissions'));
+    assert.match((await CLAUDE.runTool(ctx(staff(['submissions'])), 'list_submissions', { kind: 'nonsense' })).text, /BAD_LIST/);
+  } finally { w.restore(); }
+});
+
+test('a chat starts on Fast, and a question that has cost enough must answer', async () => {
+  const w = H.fresh();
+  try {
+    assert.equal(CLAUDE.DEFAULT_MODEL, 'fast');
+    const dear = () => ({ stop_reason: 'tool_use', content: [use('t1', 'search', { query: 'x' })], usage: { input_tokens: 150000, output_tokens: 100 } });
+    const c = scripted([dear, dear, dear, dear, dear, dear]);
+    const none = scripted([(b) => (b.tool_choice ? answer('What I found.') : dear())]);
+    const r = await ask(handler({ fetch: none.fetch }), 'tok-a', { text: 'dig', model: 'thorough' });
+    assert.equal(r.json.chat.turns.slice(-1)[0].text, 'What I found.');
+    assert.equal(none.sent.length, 2, 'one dear lookup, then the answer');
+    assert.deepEqual(none.sent[1].body.tool_choice, { type: 'none' });
+    assert.equal(none.sent[0].body.model, 'claude-sonnet-5-5');
+    assert.ok(r.json.chat.turns.slice(-1)[0].paise > 200);
+    await ask(handler({ fetch: c.fetch }), 'tok-a', { text: 'dig' });
+    assert.equal(c.sent[0].body.model, 'claude-haiku-5-5');
+    assert.equal(c.sent.length, 2, '150000 tokens is past 50 paise on Fast: it stops there');
+    assert.ok(CLAUDE.ASK_LIMIT_PAISE.fast < 100, 'under a rupee');
   } finally { w.restore(); }
 });

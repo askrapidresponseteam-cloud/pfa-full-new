@@ -1,3 +1,11 @@
+## v1.756
+
+- **Ask PFA costs far less.** Owner, 24 Dec 2026: "ask pfa costs way too much". A list of 67 members by state had taken 15 lookups, with every row typed out by the assistant. Lists and counts of any form now come from one lookup, and the panel's own code draws the table, so no row can be mistyped or missed.
+- New chats start on Fast, a twentieth of the price. Thorough is there for hard questions.
+- No question goes on looking things up once it has cost 50 paise on Fast, or ₹2 on Thorough. Owner: "1 query should cost a few paisas not even a rupee". Super administrators see what each answer cost beside it.
+- Donations and shop orders are listed only for accounts with those sections.
+- Security check: passed (every route called as an outsider, every admin route refused, no data out; the panel with hostile text in every field).
+
 ## v1.755
 
 - **The Wall's opening photograph can no longer fill the page.** Owner, 24 Dec 2026, with a screenshot of it covering the whole screen. Only the page's script gave the photograph its size, so until the script ran it showed at its full 1600px. The stylesheet now puts it in the gap of REAL STORIES from the first moment, script or no script. The way it opens as you scroll is unchanged.

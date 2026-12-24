@@ -40,6 +40,7 @@
     '.cl-menu button{display:block;width:100%;padding:9px 10px;border:0;border-radius:8px;background:transparent;font:inherit;font-size:13px;text-align:left;cursor:pointer;color:var(--ink)}',
     '.cl-menu button:hover{background:#f1f0ee}.cl-menu .cl-del{color:#b3261e}',
     '.cl-none{margin:10px 12px;font-size:13px;color:var(--muted);line-height:1.5}',
+    '.cl-cost{color:var(--muted);font-size:13px;padding:6px 8px;align-self:center}',
     '.cl-limit{border:0;background:none;padding:4px 0 4px 6px;font:inherit;color:var(--ink);text-decoration:underline;text-underline-offset:2px;cursor:pointer}',
     '.cl-foot{border-top:1px solid var(--line);padding:12px 14px;display:flex;align-items:center;gap:10px;font-size:13px}',
     '.cl-avatar{width:30px;height:30px;border-radius:50%;background:#5b4636;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;flex:0 0 auto}',
@@ -270,7 +271,9 @@
       if (t.stopped) return '<p class="cl-stopped">Stopped.</p><div class="cl-acts">' + (n === lastClaude && !S.busy ? '<button type="button" data-cl-again>' + ICON.again + 'Ask again</button>' : '') + '</div>';
       acts = '<div class="cl-acts"><button type="button" data-cl-copy="' + n + '">' + ICON.copy + 'Copy</button>'
         + (n === lastClaude && !S.busy ? '<button type="button" data-cl-again>' + ICON.again + 'Ask again</button>' : '')
-        + stepsHtml(t.steps, id) + '</div>';
+        + stepsHtml(t.steps, id)
+        /* what this answer cost, for super administrators */
+        + (S.boot && S.boot.usage && t.paise ? '<span class="cl-cost">' + (t.paise < 100 ? Math.max(1, Math.round(t.paise)) + ' paise' : '\u20b9' + (t.paise / 100).toFixed(2)) + '</span>' : '') + '</div>';
       return '<div class="cl-ans">' + markup(t.text) + '</div>' + acts;
     }).join('');
     if (S.busy) {
@@ -332,7 +335,7 @@
   function openChat(id) {
     S.menu = ''; S.sideOpen = false; S.error = '';
     return A.api('/api/admin/claude?id=' + encodeURIComponent(id)).then(function (d) {
-      S.chat = d.chat; S.model = d.chat.model || S.model; S.steps = d.chat.steps || [];
+      S.chat = d.chat; S.model = S.model || d.chat.model; S.steps = d.chat.steps || [];
       paint();
       if (d.chat.pending) follow(d.chat.id);
     }).catch(function (e) { A.say((e && e.message) || 'That chat could not be opened.'); refreshList(); });
