@@ -390,6 +390,10 @@ function build() {
       k: (decode(bm[4]) + ' ' + bm[1] + ' event ask request organise').toLowerCase()
     });
   }
+  /* the films PFA put on The Wall: drawn from data, so read from it */
+  for (const f of JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'wall-films.json'), 'utf8')).films) {
+    rows.push({ t: f.title, s: 'Explore', y: 'article', u: 'wall.html#' + (f.wall === 'short' ? 'shortform' : 'longform'), p: 'The Wall', d: clip(f.line + ' ' + f.credit, 220), k: (f.credit + ' film video wall').toLowerCase() });
+  }
   /* One row per place and name: a heading met twice (as a section and as a
      link) keeps its first row, with the words of both. */
   const byKey = new Map();

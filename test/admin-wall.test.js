@@ -55,7 +55,7 @@ test('a film the wall cannot play is never put on it; one it can play is, and ca
     assert.equal((await H.call(CASE, { method: 'POST', body: { reference: 'PFA-S-2026-00003', action: 'wall', published: false }, token: 'tok-a' })).statusCode, 200);
     const yes = await H.call(CASE, { method: 'POST', body: { reference: 'PFA-S-2026-00004', action: 'wall', published: true }, token: 'tok-a' });
     assert.equal(yes.statusCode, 200, yes.raw);
-    const films = JSON.parse((await H.call(WALL, { method: 'GET' })).raw).films;
+    const films = JSON.parse((await H.call(WALL, { method: 'GET' })).raw).films.filter((f) => /^PFA-S-/.test(f.ref));
     assert.deepEqual(films.map((f) => [f.ref, f.wall, f.vimeo]), [['PFA-S-2026-00004', 'long', '76979871']]);
   } finally { W.restore(); }
 });

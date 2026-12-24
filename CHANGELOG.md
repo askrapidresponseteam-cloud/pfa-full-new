@@ -1,3 +1,10 @@
+## v1.754
+
+- **The Wall has its first film.** "A home for the ones the world forgot", by Paws Universe Foundation, on Simbaz Sanctuary. Owner, 24 Dec 2026: "let this be in the wall of PFA ... find the best place". It is 3 minutes 39 seconds, so it opens Long form, and plays in the Wall's own theatre. Its picture is a real frame of the film. A long film on its own is laid out wide with its words beside it, so no empty columns show.
+- Fixed: "The Wall is waiting for you" stayed on the page under a wall that had a film. Each film now wears a play mark.
+- Films PFA chooses itself are listed in data/wall-films.json and come before the ones approved in the panel. Site search and the chat know them.
+- Security check: passed (every route called as an outsider, every admin route refused, no data out; the panel with hostile text in every field).
+
 ## v1.753
 
 - **An animal ambulance in Delhi, in See a vet.** Owner, 24 Dec 2026: "add this also as a listing for ambulance in delhi" (an Instagram post). Samuel Animal World, 88022 02238, under a new heading, Call an ambulance, drawn like the other two. The post gives no hours or charges, so nothing is claimed: the page, the chat and Claude all say to ask. The chat gives it to people in Delhi and within forty kilometres.

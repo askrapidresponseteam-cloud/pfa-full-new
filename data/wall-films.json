@@ -1,0 +1,13 @@
+{
+  "about": "Films PFA itself puts on The Wall (wall.html), before the ones sent in and approved in the panel. url is a public YouTube or Vimeo link. wall is long (over three minutes) or short (under a minute). poster is a real frame of the film, never its designed thumbnail: for YouTube, maxres1.jpg, maxres2.jpg or maxres3.jpg. Remove an entry to take the film off. Then run npm run build:search and npm run sync:chrome.",
+  "films": [
+    {
+      "url": "https://www.youtube.com/watch?v=jRAiybTETTA",
+      "wall": "long",
+      "title": "A home for the ones the world forgot",
+      "credit": "Paws Universe Foundation, Simbaz Sanctuary",
+      "line": "A film from Simbaz Sanctuary, a home for dogs who were abandoned or injured, or who can no longer walk.",
+      "poster": "https://i.ytimg.com/vi/jRAiybTETTA/maxres3.jpg"
+    }
+  ]
+}

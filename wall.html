@@ -277,6 +277,18 @@ html.wall-docked header.site{border-bottom-color:transparent;transition:none}
 .wall__grid:not(.is-long) .tile .frame{aspect-ratio:9/16}
 .tile .cap{padding:14px 16px;font-size:13px;line-height:1.4}
 .tile .cap span{display:block;color:var(--muted);margin-top:4px}
+.tile .cap .cap__line{display:none}
+.wall__empty[hidden]{display:none}
+.tile .play{position:absolute;left:50%;top:50%;width:58px;height:58px;margin:-29px 0 0 -29px;border-radius:50%;background:rgba(17,17,17,.78);display:flex;align-items:center;justify-content:center;pointer-events:none}
+.tile .play svg{width:26px;height:26px;fill:#fff}
+/* one long film on its own: wide, its words beside it, no empty columns */
+@media (min-width:861px){
+  .wall__grid.is-long:has(.tile:only-child){grid-template-columns:minmax(0,1fr)}
+  .is-long .tile:only-child{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);align-items:center;text-align:left}
+  .is-long .tile:only-child .cap{padding:24px clamp(24px,3.4vw,52px);font-family:var(--display);font-size:clamp(26px,2.7vw,38px);line-height:1.15}
+  .is-long .tile:only-child .cap span{margin-top:16px;font-family:var(--body);font-size:14px;line-height:1.6}
+  .is-long .tile:only-child .cap .cap__line{display:block;color:var(--ink);font-size:15px}
+}
 .submit{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(40px,6vw,96px);align-items:start}
 .steps{display:grid;gap:0;border-top:1px solid var(--line)}
 .step{display:grid;grid-template-columns:44px 1fr;gap:18px;padding:26px 0;border-bottom:1px solid var(--line)}
@@ -1106,7 +1118,7 @@ if (root.document && root.document.head) apply(read());
       var items = WALL.map(function(it, i){ it.n = i; return it; }).filter(function(it){ return it.wall === w; });
       if (!grid || !items.length) return;
       grid.innerHTML = items.map(function(it){
-        return '<button type="button" class="tile" data-play="' + it.n + '" data-key="' + esc(keyOf(it)) + '"><div class="frame">' + thumb(it) + '<span class="idx num">' + pad(it.n + 1) + '</span><span class="prog" hidden><i></i></span></div><div class="cap">' + esc(it.title) + '<span>' + esc(it.credit) + '</span></div></button>';
+        return '<button type="button" class="tile" data-play="' + it.n + '" data-key="' + esc(keyOf(it)) + '"><div class="frame">' + thumb(it) + '<span class="play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><span class="idx num">' + pad(it.n + 1) + '</span><span class="prog" hidden><i></i></span></div><div class="cap">' + esc(it.title) + '<span>' + esc(it.credit) + '</span>' + (it.line ? '<span class="cap__line">' + esc(it.line) + '</span>' : '') + '</div></button>';
       }).join('');
       if (empty) empty.hidden = true;
     });

@@ -281,6 +281,9 @@ function fromData() {
     add('See a vet', 'units.html#see-a-vet', 'Which vets, animal hospitals, clinics or animal ambulances does PFA list or recommend',
       `This website lists ${list.map((e) => `${e.name} (${e.kind === 'online' ? 'online, anywhere in India' : `animal ${e.kind}, ${e.city}`})`).join(', ')}. The only ${cities.length === 1 ? 'city' : 'cities'} with a hospital on the list ${cities.length === 1 ? 'is' : 'are'} ${cities.join(', ')}; elsewhere, a PFA unit near you can tell you which vet to go to. It is a list, not a recommendation or an advertisement.`);
   } catch (e) { if (e && !/ENOENT/.test(String(e.code))) throw e; }
+  /* the films PFA put on The Wall */
+  const wf = read('data/wall-films.json');
+  for (const f of (wf && wf.films) || []) add('The Wall', 'wall.html#longform', `Film on The Wall: ${f.title}`, `"${f.title}" is a film on The Wall, PFA's community film wall, by ${f.credit}. ${f.line || ''} It plays on the page.`);
   /* the library */
   const lib = read('data/library.json');
   /* the short names people use for the Acts ("the PCA Act") */
