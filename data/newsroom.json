@@ -265,6 +265,45 @@
         "href": "https://timesofindia.indiatimes.com/entertainment/hindi/bollywood/news/madhuri-dixit-lauds-indie-dogs-calls-them-the-smartest-and-most-intelligent/articleshow/136182930.cms",
         "label": "Read in The Times of India"
       }
+    },
+    {
+      "slug": "pfa-bengaluru-30-years",
+      "desk": "work",
+      "tag": "30 years",
+      "cat": "Wildlife",
+      "title": "30 years of PFA Bengaluru: a new limb for a peacock, new feathers for birds",
+      "dek": "PFA’s wildlife hospital in Bengaluru turns 30 this year. The Hindu looks at its round the clock work: prosthetics for peacocks, electro-acupuncture for snakes and feather implants for birds that have lost their own.",
+      "date": "2026-08-14",
+      "place": "Bengaluru",
+      "from": "PFA Wildlife Hospital, Bengaluru",
+      "image": {
+        "src": "https://images.pexels.com/photos/36343483/pexels-photo-36343483/free-photo-of-majestic-indian-peacock-in-natural-habitat.jpeg?auto=compress&cs=tinysrgb&w=1200",
+        "alt": "An Indian peacock in the wild, its blue neck and crest in sunlight"
+      },
+      "link": {
+        "href": "https://www.thehindu.com/life-and-style/pfa30-taking-the-animal-kingdom-under-their-wing/article71313530.ece",
+        "label": "Read in The Hindu"
+      }
+    },
+    {
+      "slug": "uttarakhand-equine-critical-care-unit",
+      "desk": "work",
+      "tag": "Equine welfare",
+      "cat": "Animal welfare",
+      "title": "Uttarakhand’s first critical care unit for rescued horses and mules opens in Dehradun",
+      "dek": "At Happy Home Sanctuary in Chharba, Dehradun, Animal Husbandry Minister Saurabh Bahuguna opened the state’s first Equine Critical Care Unit and released PFA Uttarakhand’s new handbook on caring for horses, mules and donkeys in shelters.",
+      "date": "2026-12-12",
+      "place": "Dehradun, Uttarakhand",
+      "from": "PFA Uttarakhand",
+      "reel": "DhLSvfkvkL8",
+      "image": {
+        "src": "img/newsroom-uttarakhand-equine-unit.webp",
+        "alt": "Guests hold up PFA Uttarakhand’s new handbook, From Rescue to Recovery, at the opening of the Equine Critical Care Unit in Dehradun"
+      },
+      "link": {
+        "href": "https://www.instagram.com/pfa.ukd/p/DhQfg0sGAwf/",
+        "label": "See PFA Uttarakhand’s post"
+      }
     }
   ],
   "figures": [

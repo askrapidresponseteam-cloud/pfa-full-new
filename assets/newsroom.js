@@ -169,6 +169,20 @@
     return '<button type="button" class="upd__vote" data-vote="' + esc(d.vote) + '" data-n="' + s.n + '" aria-pressed="' + s.on + '" aria-label="Upvote: ' + esc(d.title) + '"></button>' +
       '<button type="button" class="upd__link upd__shortshare" data-short="' + esc(d.short) + '" data-title="' + esc(d.title) + '">Share</button>';
   }
+  /* A story's Instagram reel, played here (owner, 24 Dec 2026: "the video
+     should play like it does on insta ... without one having to login to
+     insta"): Instagram's own player, cut to its name and picture, as Know
+     more plays on rapid-response.in and the reels on the founder page. It is
+     asked for only when someone presses a story or its play mark; a shared
+     link lands on the photograph with the play mark over it. */
+  function reelFrame(d) {
+    return '<iframe src="https://www.instagram.com/reel/' + encodeURIComponent(d.reel) + '/embed/" title="Video: ' + esc(d.title) + '" allowfullscreen ' +
+      'allow="autoplay; fullscreen; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" scrolling="no"></iframe>';
+  }
+  function reelBox(d, now) {
+    return now ? '<div class="nr-reel">' + reelFrame(d) + '</div>'
+      : '<button type="button" class="nr-detail__photo nr-reelplay" aria-label="Play the video: ' + esc(d.title) + '"><img src="' + esc(d.img) + '" alt=""><span class="nr-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span></button>';
+  }
   function open(slug, from) {
     var d = DATA[slug];
     if (!d || !canPanel) return false;
@@ -184,12 +198,13 @@
       dlg.setAttribute('aria-labelledby', 'story-' + slug + '-title');
     } else {
       var go = d.href ? '<a class="nr-btn nr-btn--pop" href="' + esc(d.href) + '"' + (d.away ? ' target="_blank" rel="noopener noreferrer external"' : '') + '>' + esc(d.label) + '</a>' : '';
-      body.innerHTML = '<h2 class="nr-detail__title" id="nrDetailTitle">' + esc(d.title) + '</h2>' +
+      /* a film comes first, whole on the screen; its words under it */
+      body.innerHTML = (d.reel ? reelBox(d, !!from) : '') + '<h2 class="nr-detail__title" id="nrDetailTitle">' + esc(d.title) + '</h2>' +
         '<p class="nr-detail__date">' + esc(d.date) + ' · ' + esc(d.source) + '</p>' +
-        '<figure class="nr-detail__photo"><img src="' + esc(d.img) + '" alt="' + esc(d.alt) + '" onerror="var f=this.closest(\'figure\');if(f)f.remove()"></figure>' +
+        (d.reel ? '' : '<figure class="nr-detail__photo"><img src="' + esc(d.img) + '" alt="' + esc(d.alt) + '" onerror="var f=this.closest(\'figure\');if(f)f.remove()"></figure>') +
         '<p class="nr-detail__dek">' + esc(d.dek) + '</p>' +
         (go ? '<p class="nr-detail__go">' + go + '</p>' : '') +
-        (d.print ? '<p class="nr-detail__note">' + esc(d.print) + '.</p>' : d.away ? '<p class="nr-detail__note">The report opens on ' + esc(d.source === d.place ? 'its own site' : 'the publisher\u2019s site') + ' in a new tab.</p>' : '') +
+        (d.print ? '<p class="nr-detail__note">' + esc(d.print) + '.</p>' : d.away && !d.reel ? '<p class="nr-detail__note">The report opens on ' + esc(d.source === d.place ? 'its own site' : 'the publisher\u2019s site') + ' in a new tab.</p>' : '') +
         '<p class="nr-story__acts">' + socialFor(slug, d) + '</p>';
       dlg.setAttribute('aria-labelledby', 'nrDetailTitle');
     }
@@ -225,6 +240,12 @@
     var sl = t.closest('.upd__shortshare');
     if (sl && !sl.closest('#from-pfa')) { shareLink(sl); return; }
     if (t.closest('[data-close]')) { if (dlg && dlg.open) dlg.close(); return; }
+    var rp = t.closest('.nr-reelplay');
+    if (rp) {
+      var rd = DATA[(location.hash || '').replace(/^#(s|story)-/, '')];
+      if (rd && rd.reel) { rp.outerHTML = reelBox(rd, true); var fr = body.querySelector('.nr-reel iframe'); if (fr) fr.focus(); }
+      return;
+    }
     var tab = t.closest('.nr-ftab');
     if (tab) { feature(tab.getAttribute('data-ftab')); return; }
     var f = t.closest('.nr-filter');

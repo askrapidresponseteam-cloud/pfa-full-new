@@ -159,6 +159,8 @@ function validate(data, root = ROOT) {
       else if (m[1] && !fs.existsSync(path.join(root, m[1]))) say(`link ${st.link.href}: ${m[1]} is not a page on this site`);
       else if (m[2] && !(m[1] ? fs.readFileSync(path.join(root, m[1]), 'utf8') : own).includes(`id="${m[2]}"`)) say(`link ${st.link.href}: there is no #${m[2]} to land on`);
     }
+    /* a story with its Instagram reel, played in the story panel */
+    if (st.reel != null && !/^[A-Za-z0-9_-]{8,15}$/.test(String(st.reel))) say('reel, when given, must be the id in the reel\'s address on Instagram');
     if (st.cat != null && !CATS.includes(st.cat)) say(`cat, when given, must be one of ${CATS.join(', ')}`);
     walkStrings(st, (s, key) => { if (s.includes('\u2014')) say(`${key} contains an em dash, and the site shows none`); else if (s.includes('\u2013')) say(`${key} contains an en dash, and the site shows none`); });
   });
@@ -233,7 +235,9 @@ const voteId = (st) => `s-${st.slug}`;
 const opens = (st) => (isCase(st) ? 'href="#case-001"' : `href="#s-${esc(st.slug)}" data-open="${esc(st.slug)}"`);
 const MON = (d) => MONTHS[d.getUTCMonth()].slice(0, 3);
 
-const pic = (st, cls, eager, inner = '') => `<figure class="${cls}" data-shot data-for="${esc(st.slug)}"><img src="${esc(st.image.src)}" alt="${esc(st.image.alt)}" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async" ${ONERROR}>${inner}</figure>`;
+/* the play mark on the picture of a story that has a film */
+const PLAY = '<span class="nr-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span>';
+const pic = (st, cls, eager, inner = '') => `<figure class="${cls}" data-shot data-for="${esc(st.slug)}"><img src="${esc(st.image.src)}" alt="${esc(st.image.alt)}" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async" ${ONERROR}>${st.reel ? PLAY : ''}${inner}</figure>`;
 
 /* the same two buttons the updates from PFA carry (assets/updates.js social) */
 const UP = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1.6 11 8.6H1z"/></svg>';
@@ -242,6 +246,8 @@ const social = (st) => `<button type="button" class="upd__vote" data-vote="${esc
 /* where a story's own page is: a report elsewhere opens in a new tab */
 function primary(st) {
   if (st.print && !st.story) return `<span class="nr-card__print">${esc(st.print)}</span>`;
+  /* its film plays here, in the story panel; the post itself is linked there */
+  if (st.reel) return `<a class="nr-card__go" ${opens(st)}>Watch the video</a>`;
   const l = linkOf(st);
   return `<a class="nr-card__go" href="${esc(l.href)}"${rel(st)}>${esc(l.label)}</a>`;
 }
@@ -254,7 +260,7 @@ function feature(st, i) {
     '<div class="nr-feature__copy">',
     `<p class="nr-feature__tag"><span>${esc(st.status ? `Case ${st.status.toLowerCase()}` : catOf(st))}</span>Featured story</p>`,
     `<div><h3 class="nr-feature__title">${esc(st.title)}</h3><p class="nr-feature__dek">${esc(st.dek)}</p></div>`,
-    `<p class="nr-feature__foot"><time datetime="${esc(st.date)}">${esc(long(d))}</time><a class="nr-btn nr-btn--white" ${opens(st)}>${isCase(st) ? 'Explore the case' : 'Read story'}</a></p>`,
+    `<p class="nr-feature__foot"><time datetime="${esc(st.date)}">${esc(long(d))}</time><a class="nr-btn nr-btn--white" ${opens(st)}>${isCase(st) ? 'Explore the case' : st.reel ? 'Watch the video' : 'Read story'}</a></p>`,
     '</div>',
     '</article>'
   ].join('\n');
@@ -317,7 +323,7 @@ function panelData(stories) {
     out[st.slug] = {
       vote: voteId(st), short: shortOf(voteId(st)), title: st.title, dek: st.dek, date: long(d), place: st.place, cat: catOf(st), source: sourceOf(st),
       img: st.image.src, alt: st.image.alt, clipping: /clipping/i.test(st.image.src),
-      href: st.story ? '' : l ? l.href : '', label: st.story ? '' : l ? l.label : '', away: !!(l && /^https:\/\//.test(l.href)), print: st.print || '', full: !!st.story
+      href: st.story ? '' : l ? l.href : '', label: st.story ? '' : l ? l.label : '', away: !!(l && /^https:\/\//.test(l.href)), print: st.print || '', full: !!st.story, ...(st.reel ? { reel: st.reel } : {})
     };
   });
   return JSON.stringify(out).replace(/</g, '\\u003c');

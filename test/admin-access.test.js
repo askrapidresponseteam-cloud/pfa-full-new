@@ -34,7 +34,10 @@ test('every admin route names its module, and the guard refuses with 403, not 40
     /* records.js (who am I) and search.js (one box for everything, each
        result kept only if this account opens its section, 8 Oct 2026) are
        for any administrator, and filter by module themselves. */
-    calls.forEach((c) => { if (!c[1] && f !== 'records.js' && f !== 'search.js') unguarded.push(f); });
+    /* claude.js (Ask Claude, 23 Dec 2026) is for every administrator too:
+       it reads only through the other routes, as the person asking, so each
+       of those still checks this account's sections. */
+    calls.forEach((c) => { if (!c[1] && f !== 'records.js' && f !== 'search.js' && f !== 'claude.js') unguarded.push(f); });
   });
   assert.deepEqual(unguarded, [], 'routes without a module');
 

@@ -73,6 +73,18 @@ Read it at **Audit log** in the panel, or
 `GET /api/admin/records?type=audit`. Both are super-admin only, because the
 log names people and what they did.
 
+### Ask Claude (23 Dec 2026)
+
+Every administrator has Ask Claude, and it can find out only what their own account may open:
+
+- Claude never reads the database. Its lookups go through the panel's own read routes (GET only), inside the server, as the person who asked; each route checks that person's sections exactly as it does when they open the page. A section their account lacks answers FORBIDDEN and Claude says so.
+- The identity rides on a JavaScript symbol (`ASSISTANT_WHO`, lib/admin-auth.js) that only server code can set; nothing sent over HTTP can carry it.
+- Claude has no tool that changes, sends or deletes anything.
+- Text from records is passed as data, and Claude is told never to follow instructions in it. Answers are drawn as escaped text with a small safe formatter (no HTML, links only to https).
+- What goes to Anthropic leaves out pictures, files, page code, tokens and passwords, and keeps an Aadhaar or PAN to its last four characters.
+- Each person sees only their own chats (database rule: no browser access to `adminAssistantChats`). Every question, every answer with what was looked at and what was refused, and every rename or delete is in the audit log under `assistant`.
+- The key is `PFA_CLAUDE_KEY` in Secret Manager, typed (hidden) in the Terminal at deploy and checked with Anthropic first; it is never written to a file or sent to the browser. A monthly budget (`PFA_CLAUDE_CAP_INR`, default ₹3000) and 150 questions per person per day keep the cost bounded.
+
 ### Checked before every release
 
 Since 22 Dec 2026 every release runs the security check in `CONTRIBUTING.md`

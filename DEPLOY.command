@@ -50,6 +50,42 @@ command -v node >/dev/null || { printf '\n\033[31mSTOPPED: node is not installed
 
 step "Deploying from $(pwd) as $EMAIL"
 
+step "Claude in the admin panel"
+# Owner, 23 Dec 2026: "can re-enter claude api key when building this in
+# terminal". Asked at the start so the rest can run while you are away.
+# Typing is hidden. Press Enter to keep the key already set. The key is
+# checked with Anthropic before it is stored, and only as
+# PFA_SET_PFA_CLAUDE_KEY for this deploy (scripts/firebase-set-secrets.js
+# puts it in Firebase's Secret Manager); it is never written to a file.
+if [ -t 0 ] && [ -z "${PFA_SET_PFA_CLAUDE_KEY:-}" ]; then
+  for TRY in 1 2 3; do
+    printf 'Paste the Claude API key (starts sk-ant-), or press Enter to keep the current one: '
+    CLAUDE_KEY=""
+    IFS= read -rs -t 300 CLAUDE_KEY || true
+    printf '\n'
+    CLAUDE_KEY="$(printf '%s' "$CLAUDE_KEY" | tr -d '[:space:]')"
+    if [ -z "$CLAUDE_KEY" ]; then printf '  Keeping the key already set (if there is none, Ask Claude stays off).\n'; break; fi
+    case "$CLAUDE_KEY" in
+      sk-ant-*) ;;
+      *) printf '\033[31m  That does not look like a Claude API key (it should start sk-ant-).\033[0m\n'; CLAUDE_KEY=""; continue ;;
+    esac
+    CHECK="$(curl -s -o /dev/null -w '%{http_code}' -m 20 https://api.anthropic.com/v1/models -H "x-api-key: $CLAUDE_KEY" -H 'anthropic-version: 2023-06-01' || true)"
+    if [ "$CHECK" = "200" ]; then
+      export PFA_SET_PFA_CLAUDE_KEY="$CLAUDE_KEY"
+      printf '  \033[32mKey works.\033[0m It is stored in Firebase during this deploy.\n'
+      break
+    elif [ "$CHECK" = "401" ] || [ "$CHECK" = "403" ]; then
+      printf '\033[31m  Anthropic does not accept that key (%s). Copy it again from console.anthropic.com.\033[0m\n' "$CHECK"
+      CLAUDE_KEY=""
+    else
+      export PFA_SET_PFA_CLAUDE_KEY="$CLAUDE_KEY"
+      printf '\033[33m  Anthropic could not be asked just now (%s); the key is stored anyway.\033[0m\n' "${CHECK:-no answer}"
+      break
+    fi
+  done
+  unset CLAUDE_KEY CHECK TRY
+fi
+
 step "Installing dependencies"
 npm install --silent
 
@@ -148,6 +184,11 @@ esac
 case "$HEALTH" in
   *'"files":"storage"'*)  printf 'PHOTOS ARE KEPT IN: Firebase Storage (the low-cost store).\n' ;;
   *'"files":"database"'*) printf '\033[33mPHOTOS ARE KEPT IN: the database.\033[0m Switch Storage on to store them for less:\n  Firebase console > pfa-new-website > Storage > Get started (production mode, Mumbai). No deploy needed after.\n' ;;
+esac
+
+case "$HEALTH" in
+  *'"claude":true'*)  printf 'ASK CLAUDE IS ON: the admin panel has Claude for everyone, limited to what each account can open.\n' ;;
+  *'"claude":false'*) printf '\033[33mASK CLAUDE IS OFF: no Claude API key is set.\033[0m Run the deploy again and paste the key when asked.\n' ;;
 esac
 
 step "Checking the chat's written answers"

@@ -767,12 +767,14 @@ body label :is(small,.opt){font-size:inherit;line-height:inherit;vertical-align:
 
     <!-- A tab can open a stack of panes, each gated by its own module. -->
     <div class="railgroup">
+      <button class="tab" type="button" data-tab="claude">Ask Claude</button>
       <button class="tab" type="button" data-tab="overview">Overview</button>
       <button class="tab" type="button" data-tab="submissions">Submissions<span class="pip" id="pipWaiting" hidden>0</span></button>
       <button class="tab" type="button" data-tab="livechat">Live chat<span class="pip" id="pipLive" hidden>0</span></button>
       <button class="tab" type="button" data-tab="wall">The Wall<span class="pip" id="pipWall" hidden>0</span></button>
       <button class="tab" type="button" data-tab="mednotes">Care Guides<span class="pip" id="pipMed" hidden>0</span></button>
       <button class="tab" type="button" data-tab="membership">Members<span class="pip" id="pipMembers" hidden>0</span></button>
+      <button class="tab" type="button" data-tab="memmap">Member map</button>
       <button class="tab" type="button" data-tab="caregivers">Caregivers<span class="pip" id="pipApps" hidden>0</span></button>
       <button class="tab" type="button" data-tab="volunteers">Volunteers</button>
       <button class="tab" type="button" data-tab="internship">Online internship<span class="pip" id="pipIntern" hidden>0</span></button>
@@ -976,6 +978,8 @@ body label :is(small,.opt){font-size:inherit;line-height:inherit;vertical-align:
     <div class="pane" data-pane="partners" role="region" aria-label="Partners in giving"></div>
     <div class="pane" data-pane="channels" role="region" aria-label="Channel Partners"></div>
     <div class="pane" data-pane="directory" role="region" aria-label="People directory"></div>
+    <div class="pane" data-pane="claude" role="region" aria-label="Ask Claude"></div>
+    <div class="pane" data-pane="memmap" role="region" aria-label="Member map"></div>
     <!-- today's birthdays, the next 30 days and the card (11 Nov 2026): assets/admin-birthdays.js -->
     <div class="pane" data-pane="birthdays" role="region" aria-label="Birthdays"></div>
 
@@ -1393,6 +1397,8 @@ window.addEventListener('unhandledrejection', function (event) {
      enforces for that screen: Volunteers reads the submissions register and
      Donations reads the payments one, so each needs both. */
   var TABS = {
+    claude: { title: 'Ask Claude', module: '', needs: '' },
+    memmap: { title: 'Member map', module: 'membership', needs: 'membership' },
     overview:    { title: 'Overview',      module: 'overview',    needs: 'overview' },
     submissions: { title: 'Submissions',   module: 'submissions', needs: 'submissions' },
     livechat: { title: 'Live chat', module: 'livechat', needs: 'livechat' },
@@ -1571,6 +1577,8 @@ window.addEventListener('unhandledrejection', function (event) {
     if (tab === 'partners') return window.PFAPartners && window.PFAPartners.pane();
     if (tab === 'channels') return window.PFAChannels && window.PFAChannels.pane();
     if (tab === 'directory') return window.PFADirectory && window.PFADirectory.pane();
+    if (tab === 'claude') return window.PFAClaude && window.PFAClaude.pane();
+    if (tab === 'memmap') return window.PFAMemberMap && window.PFAMemberMap.pane();
     if (tab === 'unitportals') return window.PFAUnits && window.PFAUnits.pane();
     if (tab === 'birthdays') return window.PFABirthdays && window.PFABirthdays.pane();
     if (tab === 'analytics') return window.PFAAnalytics && window.PFAAnalytics.pane();
@@ -6289,7 +6297,7 @@ window.addEventListener('unhandledrejection', function (event) {
 <script src="assets/admin-partners.js"></script>
 <script src="assets/channel-insight.js"></script>
 <script src="assets/admin-channels.js"></script>
-<script src="assets/admin-directory.js"></script><script src="assets/admin-person-map.js"></script>
+<script src="assets/admin-directory.js"></script><script src="assets/admin-person-map.js"></script><script src="assets/admin-claude.js"></script><script src="assets/admin-member-map.js"></script>
 <script src="assets/birthday-card.js"></script>
 <script src="assets/admin-birthdays.js"></script>
 <script src="assets/admin-site-designs.js"></script>

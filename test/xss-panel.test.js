@@ -73,7 +73,15 @@ const PERSON = {
   groups: [{ key: 'cruelty', label: bad(0), count: 1 }],
   totals: { engagements: 1, interactions: 2, open: 1, first: Date.parse(AT), last: Date.parse(AT), channels: [bad(1)] }, trimmed: 0
 };
+/* Ask Claude (23 Dec 2026): a chat whose question and answer carry markup,
+   as a public message read by Claude and repeated could; and the Member map
+   with places named in markup */
+const CHAT = { id: 'c111111111111111111', title: bad(0), model: 'thorough', pending: false, steps: [],
+  turns: [{ who: 'me', text: bad(1) }, { who: 'claude', text: 'Found **' + bad(0) + '** in PFA-CR-2026-00001\n\n| a | b |\n|---|---|\n| ' + bad(1) + ' | [x](' + P[3] + ') |\n\n- ' + bad(2), steps: [bad(0), 'Not on your account: ' + bad(1)] }, { who: 'claude', text: '', error: bad(0) }] };
 const SHAPES = [
+  ['/api/admin/claude?id=', { ok: true, chat: CHAT }],
+  ['/api/admin/claude', { ok: true, configured: true, me: { name: 'Karthik ' + bad(0), email: 'k@pfa.test', role: 'super', modules: [] }, models: [{ key: 'thorough', label: bad(1), blurb: bad(2) }], model: 'thorough', chats: [{ id: 'c111111111111111111', title: bad(0), updatedAt: AT }], usage: { rupees: 1, capRupees: 3000 } }],
+  ['/api/admin/member-map', { ok: true, total: 2, placed: 2, thisMonth: 1, lastMonth: 1, months: Array.from({ length: 12 }, (_, i) => ({ month: '2026-' + String(i + 1).padStart(2, '0'), n: i })), states: [{ state: bad(0), n: 2 }], districts: [{ state: bad(1), district: bad(2), n: 2 }], points: [{ at: [12.9, 77.6], n: 2, state: bad(1), district: bad(2) }] }],
   ['/api/admin/directory?person=', { ok: true, person: PERSON, canOpen: true }],
   ['/api/admin/channel-partners', { ok: true, role: { label: 'Super admin', manage: true }, partners: [], placements: {}, attention: [] }]
 ];
@@ -133,6 +141,17 @@ test('nothing the public sends is drawn as markup in the admin panel', { timeout
       try { tab.click(); } catch (_) { /* a section that needs more than this stub is still checked below */ }
       await settle(30);
       found.push(...injected(name));
+    }
+    /* a Claude chat, opened from the list, with its steps unfolded */
+    if (w.PFAClaude) {
+      w.PFAAdmin.show('claude');
+      await settle(30);
+      const open = $('[data-cl-open]');
+      if (open) { open.click(); await settle(40); }
+      const steps = $('[data-cl-steps]');
+      if (steps) { steps.click(); await settle(10); }
+      assert.ok($('.cl-ans'), 'the chat is drawn');
+      found.push(...injected('Ask Claude chat'));
     }
     /* a person's map */
     if (w.PFADirectory && w.PFADirectory.person) {

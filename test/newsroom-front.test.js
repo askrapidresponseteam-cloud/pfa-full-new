@@ -158,6 +158,11 @@ test('a story of PFA work links to the press report it comes from, in a new tab'
   const d = doc(read('newsroom.html'));
   for (const st of work) {
     assert.match(st.link.href, /^https:\/\//);
+    /* a story with its reel opens here to play it; the post is linked in the panel */
+    if (st.reel) {
+      assert.equal(JSON.parse(d.getElementById('nrData').textContent)[st.slug].href, st.link.href);
+      continue;
+    }
     const a = [...d.querySelectorAll('a')].find((n) => n.getAttribute('href') === st.link.href);
     assert.ok(a, `${st.slug} is not on the page`);
     assert.equal(a.getAttribute('target'), '_blank');

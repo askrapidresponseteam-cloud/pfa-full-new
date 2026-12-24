@@ -167,3 +167,37 @@ test('a short link reaches its page through the site\u2019s own router, not only
   const unknown = await call(API, 'GET', '/n/zzzzzz');
   assert.notEqual(unknown.status, 404, 'an unknown code goes to the Newsroom, not to an API error');
 });
+
+/* Owner, 24 Dec 2026, of PFA Uttarakhand's reel: "the video should play like
+   it does on insta", "implement like the video in rapid-response.in/ know
+   more plays, without one having to login to insta". */
+test('a story with a reel plays it here: nothing asked of Instagram until pressed, the player gone on close', () => {
+  const st = DATA.stories.find((s) => s.reel);
+  assert.ok(st, 'a story carries a reel');
+  const start = (hash) => {
+    const dom = new JSDOM(html, { url: `https://pfa.test/newsroom.html${hash}`, runScripts: 'outside-only' });
+    const w = dom.window;
+    w.HTMLDialogElement.prototype.showModal = function () { this.setAttribute('open', ''); };
+    w.HTMLDialogElement.prototype.close = function () { this.removeAttribute('open'); this.dispatchEvent(new w.Event('close')); };
+    w.eval(read('assets/newsroom.js'));
+    return w;
+  };
+  const frame = (w) => w.document.querySelector('.nr-dialog iframe');
+  const w = start('');
+  const go = w.document.querySelector(`#s-${st.slug} .nr-card__go`);
+  assert.equal(go.textContent, 'Watch the video');
+  assert.ok(w.document.querySelector(`#s-${st.slug} .nr-play`), 'its picture wears the play mark');
+  assert.equal(w.document.querySelectorAll('iframe[src*="instagram"]').length, 0, 'nothing before a press');
+  go.dispatchEvent(new w.MouseEvent('click', { bubbles: true, cancelable: true }));
+  assert.equal(frame(w).getAttribute('src'), `https://www.instagram.com/reel/${st.reel}/embed/`);
+  w.document.querySelector('.nr-dialog [data-close]').dispatchEvent(new w.MouseEvent('click', { bubbles: true }));
+  assert.equal(frame(w), null, 'closing stops the film');
+  /* a shared link lands on the photograph, and plays when pressed */
+  const s = start(`#s-${st.slug}`);
+  assert.equal(frame(s), null);
+  s.document.querySelector('.nr-reelplay').dispatchEvent(new s.MouseEvent('click', { bubbles: true }));
+  assert.ok(frame(s));
+  assert.match(read('firebase.json'), /frame-src[^;]*https:\/\/www\.instagram\.com/);
+  const bad = JSON.parse(JSON.stringify(DATA)); bad.stories.find((x) => x.reel).reel = 'https://x';
+  assert.ok(B.validate(bad).some((p) => /reel, when given/.test(p)));
+});

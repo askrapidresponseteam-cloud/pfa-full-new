@@ -477,6 +477,7 @@ The top of `newsroom.html`, the nameplate, the front page and the desks, is writ
    - `title` (at most 90 characters), `dek` (the one or two sentences under it, at most 260), `date` written `YYYY-MM-DD`, and `place`.
    - `link` `{ "href", "label" }`: a page on this site, an anchor, or both, such as `achievements.html#rec-080`. The build checks that the page and the anchor exist.
    - Optional: `image` `{ "src", "alt" }` (a file on disk, or an https address allowed by img-src), `from` (who issued it), `tag` (the label on the story, such as `Case 002`), `status` (such as `Resolved`), and `front` (1 to 4) to place it on the front page. With no story marked, the four newest make the front page.
+   - Optional: `reel`, the id in an Instagram reel's address (`DhLSvfkvkL8` in `instagram.com/reel/DhLSvfkvkL8/`). The story then opens with the reel playing on this page, with no Instagram login. Open it once and press play: Instagram refuses a few reels because of their music.
 2. Run `node scripts/build-newsroom.js`. It refuses bad data and names the story and the field. `DEPLOY.command` runs it for you, and the tests stop a deploy whose page is out of date (`npm run check:newsroom`).
 3. A story with no photograph is set in type with its date large, so leave `image` out rather than use a stand-in picture.
 

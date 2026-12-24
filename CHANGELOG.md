@@ -1,3 +1,30 @@
+## v1.751
+
+- **Newsroom: The Hindu on PFA Bengaluru's 30 years.** Owner, 24 Dec 2026: "this piece has to go to the newsroom". Filed under Wildlife, dated 14 Aug 2026, in our own words, with "Read in The Hindu". The picture is a free stock photograph of an Indian peacock (Pexels), like the other press stories.
+- **Newsroom: Uttarakhand's first critical care unit for rescued horses and mules**, opened on 12 Dec 2026 at Happy Home Sanctuary, Chharba, Dehradun. PFA Uttarakhand's reel and post ("this also for news", "this as well") are about the same day, so they make one story. As the newest, it leads All stories and Latest on the front page.
+- **Its video plays on the page.** Owner: "the video should play like it does on insta", as Know more does on rapid-response.in, "without one having to login to insta". The picture wears a play mark; pressing it, or Watch the video, opens the story with the reel at the top. Instagram's own player is used, asked for only on a press, and gone when the story is closed. Any story can have one: the `reel` field (HANDBOOK.md section 11).
+- The Newsroom has 15 stories, and the site's search and chat know both new ones.
+- Security check: passed (every route called as an outsider, every admin route refused, no data out; the panel with hostile text in every field).
+
+## v1.750
+
+- **Ask Claude, in the admin panel, for everyone.** Owner, 23 Dec 2026: "implement claude assistant within the admin panel. have a full blown UI to converse like the grok one. feature to be avail to all users and the response should be limited to only what they are permitted to find out (as per role restrictions). can re-enter claude api key when building this in terminal. also maintain an audit log".
+  - A new first section, Ask Claude. The screen works like Grok's: a list of your chats on the left (New chat, find a chat, rename, delete, grouped by Today, Yesterday, This week, Earlier), a greeting with one wide box to type in and a few things to ask, then the conversation. Choose Fast or Thorough beside the box. Answers can have lists and tables; any record number in an answer opens that record. Under each answer: Copy, Ask again, and a + to see what Claude looked at. Stop at any time. On a phone the list slides in from the side.
+  - Limited by role: Claude reads only through the panel's own pages, as the person asking, so it can find out only what their account can open. A section they do not have is refused, and Claude tells them a super admin can add it. Claude can only read: it cannot change, send or delete anything.
+  - What Claude can look up: the search box, any case by its number, counts of forms by kind, state, district and day, the Person map, and every section's lists: Overview, Submissions, Members and the member map, Caregivers, Payments, the audit log, Analytics, the People directory, Birthdays, Shop orders, Unit portals, Old site members, the monthly cruelty and payments reports, the Monday digest, emails to info@, Care Guides and the internship.
+  - A case Claude reads is not marked as opened.
+  - Audit log: every question (who, what, which chat), every answer with what was looked at and anything refused, and every chat renamed or deleted, under Assistant.
+  - Each person sees only their own chats.
+  - The Claude API key is asked for in the Terminal at the start of every deploy. Typing is hidden, the key is checked with Anthropic before it is stored, and pressing Enter keeps the current one. It is kept only in Firebase's Secret Manager (PFA_CLAUDE_KEY). The end of the deploy says whether Ask Claude is on.
+  - Cost: roughly ₹2 to ₹8 a question on Thorough and about a third of that on Fast, depending on how much Claude looks up (an estimate from the tokens Anthropic reports). The month's budget is ₹3000 (PFA_CLAUDE_CAP_INR); past it nobody can ask until the 1st. Each person can ask 150 questions a day. Super admins see the month's spend under their name in the chat list.
+  - What goes to Anthropic leaves out pictures, files, page code and passwords, and an Aadhaar or PAN is cut to its last four characters.
+- **Member map, its own section after Members.** Owner, 23 Dec 2026: "can you build a member map. that gives a count of members. and by state and dist if possible.. you built it for rapid-response.in".
+  - How many members there are, how many joined this month and last month, and a bar for each of the last twelve months.
+  - India's districts shaded by how many members each has (1-99, 100+), a dot for each place, the six busiest districts named on the map, and a ranked list beside it by district or by state, six at a time with arrows, with a box to find a place. Pick a place in the list to ring it on the map. Hover over the map to see what an area holds.
+  - Each member is counted once, however many forms they sent, by the state and district they gave. They are placed by their PIN code, or the middle of their district. Counts only, with no names, numbers or addresses. Old site members are kept apart and are not counted.
+  - The map shapes are DataMeet India community's (CC BY 4.0, credited under the map), drawn without any map service. They load only when the map is opened.
+- Security check: passed (every route called as an outsider, every admin route refused, no data out; the panel with hostile text in every field, the Claude chat and the member map included).
+
 ## v1.749
 
 - **Every email to gandhim is now the simple email, whatever it is.** Owner, 23 Dec 2026: "all the emails that go to gandhim need to follow the new theme".
