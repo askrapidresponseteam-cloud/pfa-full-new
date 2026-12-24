@@ -1876,7 +1876,7 @@
    cannot, the bell is a plain link to the Newsroom's updates. */
 (function () {
   'use strict';
-  var UPDATES_V = '7b94aa2d1c';
+  var UPDATES_V = 'fde48694a2';
   function mount() {
     if (!document.querySelector('[data-updates="bell"]')) return;
     if (document.querySelector('script[src*="assets/updates.js"]')) return;

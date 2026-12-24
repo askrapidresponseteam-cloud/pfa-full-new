@@ -167,7 +167,7 @@
     function ready() {
       var go = window.PFA_THEATRE && window.PFA_THEATRE.mount;
       T = go ? window.PFA_THEATRE.mount({
-        films: LIST.filter(playable).map(film), progKey: 'pfa:updates:progress',
+        films: LIST.filter(playable).map(film), progKey: 'pfa:updates:progress', alone: true,
         name: 'From PFA', credit: 'People for Animals · From PFA',
         foot: feed ? [] : [{ href: 'newsroom.html#from-pfa', text: 'All updates' }]
       }) : null;

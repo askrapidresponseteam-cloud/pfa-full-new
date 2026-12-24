@@ -505,3 +505,13 @@ test('a YouTube film is shown by a frame from the film itself, not the channel\'
   assert.match(th, /if \(handle\.playing\) uncover\(\);/);
   assert.match(css, /#theatre \.th-cover\{position:absolute;inset:0;z-index:1;[^}]*object-fit:contain;[^}]*pointer-events:none\}/);
 });
+
+/* owner, 24 Dec 2026: "these are 2 diff videos. right now [one film's link]
+   opens these 2 together" */
+test('each film from PFA plays by itself: its link never brings the others with it', () => {
+  const js = fs.readFileSync(path.join(__dirname, '..', 'assets/updates.js'), 'utf8');
+  const th = fs.readFileSync(path.join(__dirname, '..', 'assets/theatre.js'), 'utf8');
+  assert.match(js, /progKey: 'pfa:updates:progress', alone: true,/);
+  assert.match(th, /if \(typeof only === 'number' && LIST\[only\]\) LIST = \[LIST\[only\]\];/);
+  assert.match(th, /if \(opts\.alone\)\{[\s\S]{0,300}setList\(which \|\| 'long', i \|\| 0\);\n        i = 0;/);
+});

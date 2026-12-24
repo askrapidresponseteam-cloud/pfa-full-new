@@ -17,6 +17,8 @@
  *   say, live        the page's toast and its live region
  *   th, video, zone  DOM this module now owns, built from its own markup
  *   muted            player state that always belonged in here
+ *   alone            each film opens by itself: no strip, no next film, no
+ *                    autoplay into another (the films from PFA)
  * and clock and toggle, which a page calls back through the returned api.
  *
  *   PFA_THEATRE.mount({ films: [...], progKey: 'pfa:wall:progress' })
@@ -138,10 +140,13 @@
     }
 
     /* each wall has its own theatre: the long form pieces, or the short ones */
-    function setList(which){
+    function setList(which, only){
       WHICH = which;
       LIST = WALL.filter(function(it){ return it.wall === which; });
       if (!LIST.length) LIST = WALL;
+      /* two films from PFA are two pieces of news, not a playlist (owner, 24
+         Dec 2026: "these are 2 diff videos ... opens these 2 together") */
+      if (typeof only === 'number' && LIST[only]) LIST = [LIST[only]];
       th.classList.toggle('is-short', which === 'short');
       th.classList.toggle('is-long', which !== 'short');
       strip.innerHTML = LIST.map(function(it, i){
@@ -633,7 +638,7 @@
           artwork: it.poster ? [{ src: it.poster }] : it.yt ? [{ src: 'https://i.ytimg.com/vi/' + it.yt + '/hqdefault.jpg' }] : [] });
         var set = function(a, fn){ try { navigator.mediaSession.setActionHandler(a, fn); } catch (e) {} };
         set('play', function(){ P.play(); }); set('pause', function(){ P.pause(); });
-        set('previoustrack', function(){ load(cur - 1); }); set('nexttrack', function(){ load(cur + 1); });
+        set('previoustrack', LIST.length > 1 ? function(){ load(cur - 1); } : null); set('nexttrack', LIST.length > 1 ? function(){ load(cur + 1); } : null);
         set('seekbackward', function(d){ skip(-((d && d.seekOffset) || SKIP)); }); set('seekforward', function(d){ skip((d && d.seekOffset) || SKIP); });
         set('seekto', function(d){ if (d && typeof d.seekTime === 'number') P.seek(d.seekTime); });
       } catch (e) {}
@@ -965,7 +970,12 @@
     function open(i, which, startAt){
       lastFocus = document.activeElement;
       loadYtApi();                    /* and again here: a deep link skips the hover */
-      setList(which || 'long');
+      if (opts.alone){
+        /* another film's link followed while one is up: that one's place is kept */
+        if (wasOpen && LIST[cur]){ var left = clock(); if (left.known) saveProg(LIST[cur], left.t, left.d); }
+        setList(which || 'long', i || 0);
+        i = 0;
+      } else setList(which || 'long');
       th.hidden = false; th.classList.add('open'); document.body.classList.add('theatre-lock'); wasOpen = true;
       /* Read the stage before building anything into it. The theatre went from
          display:none to visible one line ago, and an embed created before the
@@ -1309,10 +1319,10 @@
       if (inField) return;
       var k = e.key, lower = k.toLowerCase();
       if (k === ' ' || lower === 'k'){ if (tgt.closest('button,a') && k === ' ') return; e.preventDefault(); toggle(); }
-      else if (k === 'ArrowRight' || lower === 'l'){ e.preventDefault(); if (e.shiftKey) load(cur + 1); else skip(SKIP); }
-      else if (k === 'ArrowLeft' || lower === 'j'){ e.preventDefault(); if (e.shiftKey) load(cur - 1); else skip(-SKIP); }
-      else if (lower === 'n'){ load(cur + 1); }
-      else if (lower === 'p'){ load(cur - 1); }
+      else if (k === 'ArrowRight' || lower === 'l'){ e.preventDefault(); if (e.shiftKey){ if (LIST.length > 1) load(cur + 1); } else skip(SKIP); }
+      else if (k === 'ArrowLeft' || lower === 'j'){ e.preventDefault(); if (e.shiftKey){ if (LIST.length > 1) load(cur - 1); } else skip(-SKIP); }
+      else if (lower === 'n'){ if (LIST.length > 1) load(cur + 1); }
+      else if (lower === 'p'){ if (LIST.length > 1) load(cur - 1); }
       else if (k === 'ArrowUp'){ e.preventDefault(); P.setVolume(volume + 0.1); flash('Volume ' + Math.round(volume * 100) + '%'); }
       else if (k === 'ArrowDown'){ e.preventDefault(); P.setVolume(volume - 0.1); flash('Volume ' + Math.round(volume * 100) + '%'); }
       else if (lower === 'm'){ setSound(muted); flash(muted ? 'Sound off' : 'Sound on'); }

@@ -1,3 +1,8 @@
+## v1.757
+
+- **A film's link opens only that film.** Owner, 24 Dec 2026, of two films in the Newsroom: "these are 2 diff videos ... opens these 2 together". Each film from PFA now plays by itself, from its link, the Newsroom or the bell, and never runs on into another. The Wall and the founder's films stay as they were.
+- Security check: passed (every route called as an outsider, every admin route refused, no data out; the panel with hostile text in every field).
+
 ## v1.756
 
 - **Ask PFA costs far less.** Owner, 24 Dec 2026: "ask pfa costs way too much". A list of 67 members by state had taken 15 lookups, with every row typed out by the assistant. Lists and counts of any form now come from one lookup, and the panel's own code draws the table, so no row can be mistyped or missed.

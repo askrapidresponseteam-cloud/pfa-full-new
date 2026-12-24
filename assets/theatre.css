@@ -338,6 +338,7 @@ body.theatre-lock{overflow:hidden}
    low, over less of the film. */
 .theatre.is-single :is(#thStrip,#thRule,#thPrev,#thNext,#thAuto){display:none}
 .theatre.is-single .th-top .mark::after{display:none}
+.theatre.is-single .th-caption #thIdx{display:none}
 
 /* ---------- the reel box on a phone (assets/reels.js adds .is-reel-phone) ----------
    Black and edge to edge, the bar floating over the reel, the reel itself
