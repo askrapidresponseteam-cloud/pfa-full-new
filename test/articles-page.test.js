@@ -35,7 +35,7 @@ test('all 56 columns, newest first, each naming its subject, paper and day, open
     title: li.querySelector('h3 a'),
     paper: li.querySelector('.ap-stamp b').textContent,
     date: li.querySelector('.ap-stamp time').getAttribute('datetime'),
-    go: li.querySelector('.ap-go')
+    go: li.querySelector('.ap-go'), vote: li.querySelector('.ap-vote'), share: li.querySelector('.ap-share'), id: li.id
   }));
   assert.equal(rows.length, 56);
   assert.equal(new Set(rows.map((r) => r.title.href)).size, 56, 'no column twice');
@@ -45,6 +45,7 @@ test('all 56 columns, newest first, each naming its subject, paper and day, open
   assert.deepEqual([...new Set(rows.map((r) => r.paper))].sort(), ['Garhwal Post', 'The Kathmandu Post', 'The Statesman', 'ThePrint']);
   rows.forEach((r) => {
     assert.equal(r.kicker, r.topic);
+    assert.equal(r.vote.getAttribute('data-vote'), r.id); assert.equal(r.share.getAttribute('data-share'), r.id);
     assert.equal(r.go.href, r.title.href);
     assert.equal(r.go.textContent, 'Read it in ' + r.paper + ', opens in a new tab', 'the link names the paper it opens');
     for (const a of [r.title, r.go]) {
@@ -90,11 +91,9 @@ test('house rules: no black grounds, no dash-shaped marks, the title fits its co
   const onInk = [...css.matchAll(/([^{}]+)\{[^}]*background:var\(--ap-ink\)/g)].map((m) => m[1].trim());
   assert.ok(onInk.every((sel) => / i$/.test(sel)), `only the small square marks are ink, no ground: ${onInk.join(', ')}`);
   assert.match(css, /\.ap-hl\{[^}]*background:var\(--ap-yellow\)/, 'the reverse block is a yellow plate');
-  for (const mark of ['.ap-kicker i', '.ap-topic i']) {
-    const rule = css.match(new RegExp(mark.replace(/[.]/g, '\\.') + '\\{[^}]*\\}'))[0];
-    const w = rule.match(/width:(\d+)px/)[1], h = rule.match(/height:(\d+)px/)[1];
-    assert.equal(w, h, `${mark} is a square, not a dash`);
-  }
+  /* owner, 25 Dec 2026: "make this layout cleaner and less cluttered. thick lines. separators are fucked up" */
+  assert.doesNotMatch(css, /double|border-(?:top|bottom|left|right):\s*\d/, 'no rules between or around the stories');
+  assert.doesNotMatch(css, /border:[2-9]px/, 'no thick boxes');
   /* the masthead is sized from its own column, never from the screen (owner, 10 Dec 2026: "text is overlapped.. we can never have such issue"),
      and a guard steps it down if any browser still sets it wider than that column */
   assert.match(css, /\.ap-mast__title\{[^}]*container-type:inline-size\}/);
@@ -108,7 +107,7 @@ test('house rules: no black grounds, no dash-shaped marks, the title fits its co
   assert.ok(fs.existsSync(path.join(ROOT, 'fonts/OFL-Newsreader.txt')), 'the font licence travels with it');
 });
 
-test('six show first; a bar, the index, the subject list or a search shows all of its own, and clears', () => {
+test('six show first; a subject, the subject list or a search shows all of its own, and clears', () => {
   const w = open();
   const doc = w.document;
   const count = () => doc.getElementById('ap-count').textContent;
@@ -122,7 +121,8 @@ test('six show first; a bar, the index, the subject list or a search shows all o
   assert.equal(count(), '4 articles · Birds');
   assert.equal(more.hidden, true);
   assert.equal(doc.querySelector('.ap-plate[data-topic="Birds"]').getAttribute('aria-pressed'), 'true');
-  doc.querySelector('.ap-index__list button[data-topic="Coexistence"]').click();
+  const sel = doc.getElementById('ap-subject');
+  sel.value = 'Coexistence'; sel.dispatchEvent(new w.Event('change'));
   assert.equal(count(), '4 articles · Coexistence');
   doc.querySelector('.ap-clear').click();
   assert.equal(shown(w).length, 6);
@@ -136,9 +136,8 @@ test('six show first; a bar, the index, the subject list or a search shows all o
   more.click();
   assert.equal(shown(w).length, 56);
   assert.equal(more.hidden, true);
-  for (const [, topic, n] of page.matchAll(/<button type="button" data-topic="([^"]+)"><span>[^<]+<\/span><i><\/i><b>(\d+)<\/b><\/button>/g)) {
-    assert.equal(page.split(new RegExp('<li class="ap-story" id="a-[a-z0-9-]+" data-topic="' + topic.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '"')).length - 1, Number(n), topic);
-  }
+  const topics = new Set([...doc.querySelectorAll('.ap-story')].map((s) => s.getAttribute('data-topic')));
+  assert.deepEqual([...sel.options].map((o) => o.value).filter(Boolean).sort(), [...topics].sort(), 'every subject is in the list');
 });
 
 test('it is under Learn, in the header and the footer, after the Resources library', () => {
@@ -231,8 +230,43 @@ test('no text sits against its border', () => {
   assert.match(css, /\.ap-field select\{[^}]*padding-left:14px/, 'the subject list keeps its text off the border');
   assert.match(css, /\.ap-field input\{[^}]*padding:0 14px/);
   assert.match(css, /\.ap-hl\{[^}]*padding:0 max\(\.14em,12px\) \.06em/, 'the yellow plate keeps "a story to tell." off its edges, on a phone too');
-  assert.match(css, /\.ap-flag\{[^}]*padding:8px 14px 6px/);
-  assert.match(css, /\.ap-topic\{[^}]*padding:8px 10px 4px/);
-  assert.match(css, /\.ap-index__list\{[^}]*padding:12px/);
   assert.match(read('academy.html'), /\.academy-photo figcaption\{[^}]*padding:4px 10px;/, 'the photo credit tag on the Academy');
+});
+
+/* Owner, 25 Dec 2026: "add upvote and share link for each article" */
+test('every article can be upvoted, once a phone, and shared by its own short link', async () => {
+  const { memoryFirestore } = require('./_memory-firestore');
+  const V = require('../lib/update-votes');
+  const L = require('../lib/article-list');
+  const B = require('../scripts/build-articles.js');
+  assert.deepEqual(JSON.parse(read('data/articles.json')).articles, B.read(page), 'npm run build:articles after a change to the page');
+  assert.equal(B.withCodes(page), page, 'every Share button carries its code');
+  assert.equal(L.articles().length, 56);
+  const { stories } = require('../lib/newsroom-stories');
+  assert.equal(new Set(L.articles().map((a) => a.short).concat(stories().map((s) => s.short))).size, 56 + stories().length, 'no two share a link');
+  const db = memoryFirestore(); const id = 'a-how-interesting-are-crows'; const key = 'k'.repeat(24);
+  assert.ok(L.byId(id));
+  assert.equal((await V.vote(db, { id, key, on: true, ip: '1.2.3.4' })).votes, 1);
+  assert.equal((await V.vote(db, { id, key, on: true, ip: '1.2.3.4' })).votes, 1, 'the same phone counts once');
+  assert.equal((await V.vote(db, { id: 'a-not-an-article', key, on: true, ip: '1.2.3.4' })).code, 'NOT_FOUND');
+  let feed; await require('../lib/routes/updates').createHandler({ getDb: () => db })({ method: 'GET' }, { setHeader() {}, end(x) { feed = JSON.parse(x); } });
+  assert.equal(feed.storyVotes[id], 1);
+  let out; const res = { setHeader() {}, end(x) { out = x; } };
+  await require('../lib/routes/short-link').createHandler({ site: () => 'https://pfa.test', getDb: () => db })({ url: '/n/' + L.byId(id).short }, res);
+  assert.match(out, /og:title" content="How interesting are Crows!"/); assert.match(out, /img\/articles-crow\.webp/); assert.match(out, /url=https:\/\/pfa\.test\/articles\.html#a-how-interesting-are-crows/);
+});
+
+test('pressing Upvote paints every copy of that article, and a refusal puts it back', async () => {
+  const w = open(); const doc = w.document;
+  let answer = { ok: true, votes: 3, voted: true }; const sent = [];
+  w.fetch = (u, o) => { sent.push(JSON.parse(o.body)); return Promise.resolve({ json: () => Promise.resolve(answer) }); };
+  w.eval(read('assets/article-acts.js'));
+  const both = () => [...doc.querySelectorAll('.ap-vote[data-vote="a-how-interesting-are-crows"]')];
+  assert.equal(both().length, 2);
+  both()[0].click(); await new Promise((r) => setTimeout(r, 10));
+  assert.equal(sent[0].id, 'a-how-interesting-are-crows');
+  both().forEach((b) => { assert.equal(b.textContent, 'Upvoted3'); assert.equal(b.getAttribute('aria-pressed'), 'true'); });
+  answer = { ok: false, code: 'NETWORK_CAP', votes: 3 };
+  both()[1].click(); await new Promise((r) => setTimeout(r, 10));
+  both().forEach((b) => assert.equal(b.getAttribute('aria-pressed'), 'true'));
 });

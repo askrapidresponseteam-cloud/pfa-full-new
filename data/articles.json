@@ -1,0 +1,340 @@
+{
+ "articles": [
+  {
+   "id": "a-plant-based-leather-has-arrived",
+   "title": "Plant based leather has arrived",
+   "body": "Pineapple leaf, cactus, mushroom and coconut: the leathers that spare animals. By Smt. Maneka Sanjay Gandhi, in Garhwal Post.",
+   "photo": ""
+  },
+  {
+   "id": "a-cruel-business-of-artificially-inseminating-cows",
+   "title": "Cruel business of artificially inseminating cows",
+   "body": "What artificial breeding asks of bulls and cows, and why milk drinkers should know. By Smt. Maneka Sanjay Gandhi, in Garhwal Post.",
+   "photo": "img/articles-cow.webp"
+  },
+  {
+   "id": "a-disassociation-process-in-eating-animals",
+   "title": "Disassociation Process in Eating Animals",
+   "body": "How words and habits keep the animal out of sight on the plate. By Smt. Maneka Sanjay Gandhi, in Garhwal Post.",
+   "photo": ""
+  },
+  {
+   "id": "a-action-required-on-adulteration-of-honey",
+   "title": "Action required on adulteration of Honey",
+   "body": "Fake honey, struggling bees, and what needs to change. By Smt. Maneka Sanjay Gandhi, in Garhwal Post.",
+   "photo": ""
+  },
+  {
+   "id": "a-what-pigeons-have-done-for-us",
+   "title": "What Pigeons have done for us",
+   "body": "Messengers in war and peace: the long partnership of pigeons and people. By Smt. Maneka Sanjay Gandhi, in Garhwal Post.",
+   "photo": ""
+  },
+  {
+   "id": "a-as-go-the-elephants-so-go-the-trees",
+   "title": "‘As go the elephants, so go the trees’",
+   "body": "Elephants spread the seeds forests need. Lose them, and the trees follow. By Smt. Maneka Sanjay Gandhi, in Garhwal Post.",
+   "photo": "img/articles-elephant.webp"
+  },
+  {
+   "id": "a-ignore-ecology-of-forests-at-your-own-peril",
+   "title": "Ignore Ecology of Forests at your own peril",
+   "body": "A forest is a web of life. Manage the trees alone and it fails. By Smt. Maneka Sanjay Gandhi, in Garhwal Post.",
+   "photo": ""
+  },
+  {
+   "id": "a-the-happiness-of-hens",
+   "title": "The Happiness of Hens",
+   "body": "Friendships, moods and small daily pleasures: hens as individuals. By Smt. Maneka Sanjay Gandhi, in Garhwal Post.",
+   "photo": ""
+  },
+  {
+   "id": "a-dangers-orange-red-egg-yolk",
+   "title": "The dangers of orange-red egg yolk",
+   "body": "A deep orange yolk often comes from dyes in the feed, not from better nutrition. By Smt. Maneka Sanjay Gandhi, in The Statesman.",
+   "photo": ""
+  },
+  {
+   "id": "a-419128",
+   "title": "Indians love cows but don’t understand this intelligent animal",
+   "body": "Cows think and feel as individuals. India’s gaushalas must care for them that way. By Smt. Maneka Sanjay Gandhi, in ThePrint.",
+   "photo": ""
+  },
+  {
+   "id": "a-409890",
+   "title": "RWAs threaten animal lovers inside societies. This isn’t resident welfare",
+   "body": "When resident welfare associations (RWAs) threaten feeders and order guards to beat animals. By Smt. Maneka Sanjay Gandhi, in ThePrint.",
+   "photo": ""
+  },
+  {
+   "id": "a-405283",
+   "title": "Media rumours and vicious RWAs have been worst for animals during Covid",
+   "body": "Volunteers rose to feed animals in lockdown, while rumours and hostile RWAs made it harder. By Smt. Maneka Sanjay Gandhi, in ThePrint.",
+   "photo": ""
+  },
+  {
+   "id": "a-animal-kingdoms-many-eyes",
+   "title": "Animal Kingdom’s Many Eyes",
+   "body": "How the way an animal lives shapes the eyes it has. By Smt. Maneka Sanjay Gandhi, in Garhwal Post.",
+   "photo": ""
+  },
+  {
+   "id": "a-cruelty-animals-influence-behaviour-children",
+   "title": "How does cruelty to animals influence behaviour in children?",
+   "body": "Children who see cruelty to animals grow numb to it. Treat it as an early warning. By Smt. Maneka Sanjay Gandhi, in The Statesman.",
+   "photo": ""
+  },
+  {
+   "id": "a-vegan-community-needs-less-consumerism-and-more-compassion",
+   "title": "Vegan Community needs less Consumerism and more Compassion",
+   "body": "A veganism that buys less and protects more. By Smt. Maneka Sanjay Gandhi, in Garhwal Post.",
+   "photo": ""
+  },
+  {
+   "id": "a-forgotten-can-make-us-happy",
+   "title": "We have forgotten what can make us happy",
+   "body": "Dolphins and whales live by play and harmony. What we could learn, and why to protect them. By Smt. Maneka Sanjay Gandhi, in The Statesman.",
+   "photo": ""
+  },
+  {
+   "id": "a-nature-sees-in-countless-ways",
+   "title": "Nature ‘sees’ in countless ways",
+   "body": "Strange eyes and ways of seeing, from marine worms to chameleons. By Smt. Maneka Sanjay Gandhi, in Garhwal Post.",
+   "photo": ""
+  },
+  {
+   "id": "a-common-social-behaviour-among-animals",
+   "title": "Common social behaviour among animals",
+   "body": "How animals live together: shared habits across very different species. By Smt. Maneka Sanjay Gandhi, in Garhwal Post.",
+   "photo": ""
+  },
+  {
+   "id": "a-how-interesting-are-crows",
+   "title": "How interesting are Crows!",
+   "body": "Their games, their wit, their families, and their long bond with people. By Smt. Maneka Sanjay Gandhi, in Garhwal Post.",
+   "photo": "img/articles-crow.webp"
+  },
+  {
+   "id": "a-are-all-beings-the-same",
+   "title": "Are all beings the same?",
+   "body": "What humans share with other species, in feeling and in behaviour. By Smt. Maneka Sanjay Gandhi, in Garhwal Post.",
+   "photo": ""
+  },
+  {
+   "id": "a-pets-prevent-allergies",
+   "title": "Pets prevent allergies",
+   "body": "Growing up with a pet in the house may protect children from allergies and asthma. By Smt. Maneka Sanjay Gandhi, in The Statesman.",
+   "photo": ""
+  },
+  {
+   "id": "a-nurture-important-nature",
+   "title": "Nurture is more important than nature",
+   "body": "Dogs come to resemble their people, and the way we live with them shapes who they become. By Smt. Maneka Sanjay Gandhi, in The Statesman.",
+   "photo": ""
+  },
+  {
+   "id": "a-balloons-are-no-less-damaging-to-environment",
+   "title": "Balloons are no less damaging to environment",
+   "body": "Burst balloons and their strings choke birds, turtles and other wildlife. By Smt. Maneka Sanjay Gandhi, in Garhwal Post.",
+   "photo": ""
+  },
+  {
+   "id": "a-what-do-you-do-for-a-living",
+   "title": "What do you do for a living?",
+   "body": "Venom milkers, bear bile collectors and other jobs built on animals, and the suffering behind them. By Smt. Maneka Sanjay Gandhi, in The Statesman.",
+   "photo": ""
+  },
+  {
+   "id": "a-the-violent-sheep-wool-shearing-process",
+   "title": "The violent sheep wool shearing process",
+   "body": "Rough shearing and mulesing behind wool, and the case for an ethical wool label. By Smt. Maneka Sanjay Gandhi, in The Statesman.",
+   "photo": ""
+  },
+  {
+   "id": "a-even-maggots-are-useful",
+   "title": "Even Maggots are Useful",
+   "body": "How specially raised fly larvae came to help heal wounds. By Smt. Maneka Sanjay Gandhi, in Garhwal Post.",
+   "photo": ""
+  },
+  {
+   "id": "a-do-you-understand-what-birds-say",
+   "title": "Do you understand what birds say?",
+   "body": "What bird calls mean, and what we hear in them. By Smt. Maneka Sanjay Gandhi, in The Statesman.",
+   "photo": ""
+  },
+  {
+   "id": "a-saints-not-sinners",
+   "title": "Saints not sinners",
+   "body": "Rumi, the Sufi poet who refused meat and sacrifice, as a guide to kinder eating. By Smt. Maneka Sanjay Gandhi, in The Kathmandu Post.",
+   "photo": ""
+  },
+  {
+   "id": "a-on-pachyderms",
+   "title": "On pachyderms",
+   "body": "Captivity, commerce, roads and railway lines: the dangers elephants face. By Smt. Maneka Sanjay Gandhi, in The Kathmandu Post.",
+   "photo": ""
+  },
+  {
+   "id": "a-the-odd-and-lovely",
+   "title": "The odd and lovely",
+   "body": "Seahorses are vanishing into medicine, curio and aquarium trades. End the trade to save them. By Smt. Maneka Sanjay Gandhi, in The Kathmandu Post.",
+   "photo": ""
+  },
+  {
+   "id": "a-the-fight-against-the-superbug",
+   "title": "The fight against the superbug",
+   "body": "Antibiotics fed to poultry to speed growth are breeding infections no drug can treat. By Smt. Maneka Sanjay Gandhi, in The Kathmandu Post.",
+   "photo": ""
+  },
+  {
+   "id": "a-culling-not-a-solution",
+   "title": "Culling not a solution",
+   "body": "Killing Andaman crocodiles will not stop conflict that tourism, building and waste have caused. By Smt. Maneka Sanjay Gandhi, in The Kathmandu Post.",
+   "photo": ""
+  },
+  {
+   "id": "a-shady-business",
+   "title": "Shady business",
+   "body": "Inside the smuggling of exotic animals, and the gaps in enforcement. By Smt. Maneka Sanjay Gandhi, in The Kathmandu Post.",
+   "photo": ""
+  },
+  {
+   "id": "a-safe-enough",
+   "title": "Safe enough?",
+   "body": "Animal tests often fail to predict what happens in people. Better human-based methods exist. By Smt. Maneka Sanjay Gandhi, in The Kathmandu Post.",
+   "photo": ""
+  },
+  {
+   "id": "a-a-messy-business",
+   "title": "A messy business",
+   "body": "Cameras in slaughterhouses, adoption over breeders, and an end to animal shows and fairs. By Smt. Maneka Sanjay Gandhi, in The Kathmandu Post.",
+   "photo": ""
+  },
+  {
+   "id": "a-stop-the-horror",
+   "title": "Stop the horror",
+   "body": "Car, sugar, tobacco and cosmetics makers test on animals. Shoppers can refuse to pay for it. By Smt. Maneka Sanjay Gandhi, in The Kathmandu Post.",
+   "photo": ""
+  },
+  {
+   "id": "a-not-a-drop-to-drink",
+   "title": "Not a drop to drink",
+   "body": "Raising animals for meat uses up water our cities are running out of. By Smt. Maneka Sanjay Gandhi, in The Kathmandu Post.",
+   "photo": ""
+  },
+  {
+   "id": "a-needless-exploitation-animals",
+   "title": "This needless exploitation of animals",
+   "body": "Animal testing for medicine and cosmetics, and the kinder alternatives. By Smt. Maneka Sanjay Gandhi, in The Statesman.",
+   "photo": ""
+  },
+  {
+   "id": "a-health-first",
+   "title": "Health first",
+   "body": "Caged hens, crated pigs and calves: why India should follow bans on caged farming. By Smt. Maneka Sanjay Gandhi, in The Kathmandu Post.",
+   "photo": ""
+  },
+  {
+   "id": "a-faux-fur-isnt-as-fake-as-you-think",
+   "title": "Faux fur isn’t as fake as you think",
+   "body": "Real fur is sold labelled as fake. How to tell the difference before you buy. By Smt. Maneka Sanjay Gandhi, in The Kathmandu Post.",
+   "photo": ""
+  },
+  {
+   "id": "a-little-creatures-agony",
+   "title": "The little creature’s agony",
+   "body": "Frogs keep ecosystems running. Trade, pollution and lost habitat threaten them. By Smt. Maneka Sanjay Gandhi, in The Statesman.",
+   "photo": ""
+  },
+  {
+   "id": "a-taking-organs-animals",
+   "title": "Taking organs from animals",
+   "body": "The ethics of taking animal organs for human transplants. By Smt. Maneka Sanjay Gandhi, in The Statesman.",
+   "photo": ""
+  },
+  {
+   "id": "a-imitation-for-survival",
+   "title": "Imitation for survival",
+   "body": "Mimicry in nature: copying to attract, to hunt and to hide. By Smt. Maneka Sanjay Gandhi, in The Kathmandu Post.",
+   "photo": ""
+  },
+  {
+   "id": "a-the-useful-house-lizard",
+   "title": "The useful house lizard",
+   "body": "The quiet pest controller on your wall, and why it deserves a welcome. By Smt. Maneka Sanjay Gandhi, in The Statesman.",
+   "photo": ""
+  },
+  {
+   "id": "a-on-deliberate-and-reciprocal-kindness",
+   "title": "On deliberate and reciprocal kindness",
+   "body": "Cooperation, help and altruism among animals. By Smt. Maneka Sanjay Gandhi, in The Statesman.",
+   "photo": ""
+  },
+  {
+   "id": "a-on-the-brink-of-a-crisis",
+   "title": "On the brink of a crisis",
+   "body": "Bees are in trouble, and so is everything they pollinate. By Smt. Maneka Sanjay Gandhi, in The Statesman.",
+   "photo": "img/articles-bees.webp"
+  },
+  {
+   "id": "a-healthy-eating",
+   "title": "Healthy eating",
+   "body": "What the research says about dairy, meat and disease, and the case for plants. By Smt. Maneka Sanjay Gandhi, in The Kathmandu Post.",
+   "photo": ""
+  },
+  {
+   "id": "a-animal-minds",
+   "title": "Animal minds",
+   "body": "Chicks, ducklings and others that learn, reason and solve problems. By Smt. Maneka Sanjay Gandhi, in The Kathmandu Post.",
+   "photo": ""
+  },
+  {
+   "id": "a-animals-and-hinduism",
+   "title": "Animals and Hinduism",
+   "body": "Stories from Hindu mythology that teach compassion for animals. By Smt. Maneka Sanjay Gandhi, in The Kathmandu Post.",
+   "photo": ""
+  },
+  {
+   "id": "a-bugs-in-the-system",
+   "title": "Bugs in the system",
+   "body": "The global trade in beetles and insects, and what it takes from the wild. By Smt. Maneka Sanjay Gandhi, in The Kathmandu Post.",
+   "photo": ""
+  },
+  {
+   "id": "a-the-deception",
+   "title": "The deception",
+   "body": "Camouflage, distraction and bluff, from birds to octopuses. By Smt. Maneka Sanjay Gandhi, in The Kathmandu Post.",
+   "photo": ""
+  },
+  {
+   "id": "a-clever-tricks",
+   "title": "Clever tricks",
+   "body": "Sharing farms and gardens with wildlife while still saving the crop. By Smt. Maneka Sanjay Gandhi, in The Kathmandu Post.",
+   "photo": ""
+  },
+  {
+   "id": "a-for-the-birds",
+   "title": "For the birds",
+   "body": "The chabutara: village spaces that give birds food, water and shelter. By Smt. Maneka Sanjay Gandhi, in The Kathmandu Post.",
+   "photo": ""
+  },
+  {
+   "id": "a-four-legged-warriors",
+   "title": "Four legged warriors",
+   "body": "Dolphins, pigeons, elephants and more, drafted into human wars. By Smt. Maneka Sanjay Gandhi, in The Kathmandu Post.",
+   "photo": ""
+  },
+  {
+   "id": "a-poor-cute-creatures",
+   "title": "Poor cute creatures",
+   "body": "How films, ads and viral videos push animals into the pet trade. By Smt. Maneka Sanjay Gandhi, in The Kathmandu Post.",
+   "photo": ""
+  },
+  {
+   "id": "a-animal-power",
+   "title": "Animal power",
+   "body": "Worshipped at festivals, mistreated the rest of the year. By Smt. Maneka Sanjay Gandhi, in The Kathmandu Post.",
+   "photo": ""
+  }
+ ]
+}

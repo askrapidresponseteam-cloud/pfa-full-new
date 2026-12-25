@@ -129,60 +129,71 @@ input,button,select,textarea{font-family:inherit;font-size:inherit;color:inherit
 /* ---------- this page ---------- */
 /* Vet reads (owner, 11 Dec 2026: "create a section under learn to fetch useful reads from
    todaysveterinarypractice.com ... cite credits ... pfa site to cite credits everywhere").
-   The journal's terms reserve all rights, so the articles are not copied: each tile carries
-   the article's own title, authors, issue and link, with a summary and key points PFA wrote
-   in its own words, and the credit is on every tile, at the top and at the foot. */
-/* img/vet-reads-hero.webp is cut at 4:5 from the centre's photo with every head whole, and shown at
-   exactly 4:5, so nothing more is cropped; kept narrow so the hero stays short */
-.m-hero__media .vr-ph{aspect-ratio:4/5!important;width:100%;max-width:440px;margin-left:auto}
-@media (max-width:760px){.m-hero__media .vr-ph{max-width:none;margin-left:0}}
-#reads.band{padding-top:clamp(28px,3.5vw,48px);padding-bottom:clamp(48px,6vw,80px)}
-.vrs{max-width:var(--max);margin:0}
-.vrs__credit{border:1px solid var(--line);background:#fafaf8;padding:16px 20px;margin:0 0 clamp(20px,2.4vw,28px)}
-.vrs__credit p{margin:0;font-size:14px;line-height:1.6;color:var(--muted)}
-.vrs__credit p+p{margin-top:8px}
-.vrs__credit b{color:var(--ink)}
-.vrs__chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 clamp(20px,2.4vw,28px)}
-.chip{flex:0 0 auto;border:1px solid var(--line);background:#fff;padding:0 14px;height:38px;font:inherit;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink);cursor:pointer;white-space:nowrap;transition:background .15s,color .15s,border-color .15s}
-.chip span{color:var(--muted);margin-left:4px}
-.chip:hover{border-color:var(--ink)}
-.chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
-.chip[aria-pressed="true"] span{color:rgba(255,255,255,.7)}
-.vrs__grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,1.4vw,20px);align-items:start}
-.vr{display:flex;flex-direction:column;gap:10px;min-width:0;padding:clamp(22px,2.2vw,28px);border:1px solid var(--line);background:#fff;transition:border-color .2s}
-.vr:hover{border-color:var(--ink)}
-.vr[hidden]{display:none}
-.vr.is-sought{outline:3px solid var(--pop);outline-offset:4px}
-.vr__tag{display:flex;align-items:center;gap:8px;margin:0;font-size:11px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
-.vr__tag::before{content:"";flex:0 0 7px;width:7px;height:7px;border-radius:50%;background:var(--pop)}
-.vr__title{margin:2px 0 0;font-family:var(--display);font-weight:400;text-transform:uppercase;font-size:clamp(19px,1.55vw,23px);line-height:1.22;letter-spacing:.01em;text-wrap:balance;overflow-wrap:anywhere}
-.vr__by{margin:0;font-size:13px;line-height:1.5;color:var(--muted)}
-.vr__sum{margin:0;font-size:15px;line-height:1.6;color:var(--ink)}
-.vr__more{border-top:1px solid var(--line);padding-top:10px}
-.vr__more summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:10px;min-height:32px;font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--ink)}
-.vr__more summary::-webkit-details-marker{display:none}
-/* the plus is drawn from the middle of its circle, two 2px bars, never a typed character; open, its upright bar goes and a minus is left */
-.vr__more summary::before{content:"";flex:none;box-sizing:border-box;width:24px;height:24px;border:1px solid var(--ink);border-radius:50%;background:linear-gradient(currentColor,currentColor) center/10px 2px no-repeat,linear-gradient(currentColor,currentColor) center/2px 10px no-repeat}
-.vr__more[open] summary::before{background:linear-gradient(currentColor,currentColor) center/10px 2px no-repeat}
-.vr__pts{margin:10px 0 0;padding:0 0 0 18px;font-size:14px;line-height:1.6}
-.vr__pts li+li{margin-top:6px}
-.vr__own{margin:10px 0 0;font-size:12px;line-height:1.5;color:var(--muted)}
-.vr__foot{margin-top:auto;padding-top:12px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 14px}
-.vr__src{margin:0;font-size:12px;line-height:1.5;color:var(--muted)}
-.vr__src b{color:var(--ink);font-weight:700}
-.vr__go{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+   The journal's terms reserve all rights, so the articles are not copied: each read carries
+   the article's own title, authors, issue and link, with a question, summary and key points PFA
+   wrote in its own words, and the credit is on every read and at the foot. */
+/* Laid out again on 25 Dec 2026 (owner: "not 1 will read it this way. worst layout"): twelve equal tiles with
+   the answer folded away made nobody read. Now the reader's own questions are the list and the answer is open
+   beside it; on a phone it opens under its question. */
+.vr-hero{display:flex;align-items:flex-end;justify-content:space-between;gap:32px;padding:calc(var(--ann) + var(--nav) + 72px) var(--gutter) 40px}
+.vr-hero img{flex:none;width:clamp(140px,12vw,168px);height:auto;aspect-ratio:4/5;object-fit:cover}
+.vr-lede{margin:22px 0 0;max-width:44ch;font-size:18px;line-height:1.55;color:rgba(17,17,17,.78)}
+#reads.band{padding-top:0;padding-bottom:clamp(48px,6vw,80px);scroll-margin-top:calc(var(--nav) + 20px)}
+.vrs__list{list-style:none;margin:0;padding:0;border-top:1px solid var(--ink);scroll-margin-top:calc(var(--nav) + 24px)}
+.vrs__group{padding:26px 0 10px;font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.vr__q{margin:0;font:inherit;border-bottom:1px solid var(--line);scroll-margin-top:calc(var(--nav) + 12px)}
+.vr__q button{position:relative;display:block;width:100%;margin:0;padding:15px 40px 15px 0;border:0;background:none;font-size:17px;line-height:1.4;text-align:left;cursor:pointer}
+@media (hover:hover){.vr__q button:hover{text-decoration:underline;text-underline-offset:4px}}
+.vr__q button:focus-visible{outline-offset:-2px}
+.vr__read{padding:22px 0 34px;max-width:68ch}
+.vr__head{font-size:clamp(28px,2.7vw,40px);line-height:1.12}
+.vr__sum{margin:0;font-size:19px;line-height:1.55}
+.vr__head + .vr__sum{margin-top:16px}
+.vr__now{margin:20px 0 0;padding:14px 18px;background:#fff1ec;font-size:16px;line-height:1.5}
+.vr__now a{font-weight:700;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
+.vr__pts{list-style:none;margin:20px 0 0;padding:0}
+.vr__pts li{position:relative;padding:13px 0 13px 24px;border-top:1px solid var(--line);font-size:17px;line-height:1.55}
+.vr__pts li::before{content:"";position:absolute;left:2px;top:23px;width:7px;height:7px;border-radius:50%;background:var(--pop)}
+.vr__foot{margin-top:14px;padding-top:18px;border-top:1px solid var(--ink);font-size:14px;line-height:1.55;color:var(--muted)}
+.vr__foot p,.vr__from,.vr__by{margin:0}
+.vr__title{margin:4px 0;font:inherit;font-size:15px;font-weight:700;color:var(--ink)}
+.vr__src b{color:var(--ink)}
+.vr__go{display:inline-flex;align-items:center;gap:8px;margin-top:12px;min-height:32px;font-size:15px;font-weight:700;color:var(--ink);text-decoration:underline;text-underline-offset:4px}
 .vr__go svg{width:12px;height:12px}
-.vr__go:hover{color:var(--pop)}
-.vrs__more{display:flex;justify-content:center}
-.vrs__morebtn{margin-top:clamp(22px,2.6vw,32px);height:46px;padding:0 26px;border:1px solid var(--ink);background:#fff;color:var(--ink);font:inherit;font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;cursor:pointer;transition:background .2s,color .2s}
-.vrs__morebtn:hover,.vrs__morebtn:focus-visible{background:var(--ink);color:#fff}
-.vrs__morebtn[hidden]{display:none}
-.vrs__note{margin:22px 0 0;font-size:13px;line-height:1.6;color:var(--muted)}
-@media (max-width:1100px){.vrs__grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media (max-width:640px){
-  .vrs__grid{grid-template-columns:minmax(0,1fr)}
-  .vrs__chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-left:-16px;margin-right:-16px;padding:0 16px}
-  .vrs__chips::-webkit-scrollbar{display:none}
+.vr__next{display:none}
+.vrs__credit{margin:clamp(36px,4vw,56px) 0 0;padding-top:20px;border-top:1px solid var(--line);max-width:90ch}
+.vrs__credit p{margin:0;font-size:13px;line-height:1.6;color:var(--muted)}
+.vrs__credit p+p,.vrs__note{margin-top:8px}
+.vrs__credit b{color:var(--ink)}
+/* a plus drawn from two bars; open, the upright one goes */
+@media (max-width:900px){
+  .vr__q button::after{content:"";position:absolute;right:4px;top:50%;width:14px;height:14px;margin-top:-7px;background:linear-gradient(currentColor,currentColor) center/14px 2px no-repeat,linear-gradient(currentColor,currentColor) center/2px 14px no-repeat}
+  .is-on .vr.is-open .vr__q button{font-weight:700}
+  .is-on .vr.is-open .vr__q button::after{background:linear-gradient(currentColor,currentColor) center/14px 2px no-repeat}
+  .is-on .vr.is-open .vr__q{border-bottom:0}
+  .vr__head{display:none}
+  .vr__head + .vr__sum{margin-top:0}
+  .vr__read{padding-top:4px;border-bottom:1px solid var(--line)}
+}
+@media (max-width:720px){
+  .vr-hero{padding:calc(var(--ann) + var(--nav) + 36px) 16px 28px;gap:18px}
+  .vr-hero img{width:104px}
+  .vr-lede{font-size:17px}
+  .vr__sum{font-size:18px}
+}
+/* beside the list: every question in the first column, the open answer in the second, over all the rows; the last row takes what is left */
+@media (min-width:901px){
+  .vrs__list.is-on{display:grid;grid-template-columns:minmax(300px,4fr) minmax(0,8fr);column-gap:clamp(40px,5vw,88px);grid-template-rows:repeat(var(--rows),auto) minmax(0,1fr)}
+  .is-on .vr{display:contents}
+  .is-on .vrs__group,.is-on .vr__q{grid-column:1}
+  .is-on .vr__read{grid-column:2;grid-row:1/-1;padding:28px 0 0}
+  .is-on .vr.is-open .vr__q{border-bottom-color:var(--ink)}
+  .is-on .vr.is-open .vr__q button{font-weight:700}
+  .is-on .vr.is-open .vr__q button::after{content:"";position:absolute;right:6px;top:50%;width:9px;height:9px;margin-top:-5px;border-top:2px solid var(--pop);border-right:2px solid var(--pop);transform:rotate(45deg)}
+  .vr__next{display:flex;flex-wrap:wrap;gap:4px 12px;margin:26px 0 0;padding:14px 18px;border:1px solid var(--ink);background:#fff;font-size:15px;font-weight:700;text-align:left;cursor:pointer}
+  .vr__next span{font-weight:400;color:var(--muted)}
+  .vr__next:hover{background:var(--ink);color:#fff}
+  .vr__next:hover span{color:#fff}
 }
 /* ---- phone pass (scripts/mobile-pass.js): generated, do not edit ---- */
 @media (max-width:700px),(pointer:coarse){
@@ -490,153 +501,72 @@ if (root.document && root.document.head) apply(read());
 <script src="assets/field-validate.js"></script>
 
 <main>
-  <section class="hero m-hero m-hero--short" id="top">
-    <div class="m-hero__in">
-      <div>
-        <p class="eyebrow pfa-kicker">Learn</p>
-        <h1 class="pfa-title display">Vet reads.</h1>
-        <p class="lede">Useful reads on animal health from Today&#x27;s Veterinary Practice, summarised by PFA. Each one links to the full article at its source.</p>
-        <div class="m-hero__acts">
-          <a class="btn" href="#reads">Start reading</a>
-        </div>
-      </div>
-      <div class="m-hero__media">
-        <figure class="m-ph vr-ph" data-ph><img src="img/vet-reads-hero.webp" alt="A vet treats a kitten at the Sanjay Gandhi Animal Care Centre" width="960" height="1200" loading="eager" decoding="async" onerror="this.closest('[data-ph]').classList.add('is-gone')"><figcaption>Sanjay Gandhi Animal Care Centre, Delhi</figcaption></figure>
-      </div>
+  <section class="vr-hero" id="top">
+    <div>
+      <p class="eyebrow pfa-kicker">Learn</p>
+      <h1 class="pfa-title display">Vet reads.</h1>
+      <p class="vr-lede">What is worrying you? Pick a question and read the answer in a minute.</p>
     </div>
+    <img src="img/vet-reads-hero.webp" alt="A vet treats a kitten at the Sanjay Gandhi Animal Care Centre" width="960" height="1200" loading="eager" decoding="async" onerror="this.remove()">
   </section>
 
-  <section class="band" id="reads" aria-label="Vet reads, newest first">
-    <div class="vrs">
-      <div class="vrs__credit" role="note">
-        <p><b>From Today&#x27;s Veterinary Practice</b>, a peer-reviewed journal for veterinary teams published by the NAVC (North American Veterinary Community). The summaries and key points here are PFA&rsquo;s own; every article belongs to its authors and Today&#x27;s Veterinary Practice, and is read in full on their site.</p>
-        <p>Written for vets in the United States: medicines, laws and schedules in India can differ. Always follow your own vet. If an animal is in danger, call 112.</p>
-      </div>
-      <div class="vrs__chips" role="group" aria-label="Choose a subject">
-        <button class="chip" type="button" data-subject="" aria-pressed="true">All <span>12</span></button>
-        <button class="chip" type="button" data-subject="Emergencies" aria-pressed="false">Emergencies <span>1</span></button>
-        <button class="chip" type="button" data-subject="Poisoning" aria-pressed="false">Poisoning <span>2</span></button>
-        <button class="chip" type="button" data-subject="Infections and vaccines" aria-pressed="false">Infections and vaccines <span>2</span></button>
-        <button class="chip" type="button" data-subject="Ticks" aria-pressed="false">Ticks <span>2</span></button>
-        <button class="chip" type="button" data-subject="Wounds and first aid" aria-pressed="false">Wounds and first aid <span>2</span></button>
-        <button class="chip" type="button" data-subject="Sterilisation" aria-pressed="false">Sterilisation <span>2</span></button>
-        <button class="chip" type="button" data-subject="Pain" aria-pressed="false">Pain <span>1</span></button>
-      </div>
-      <ol class="vrs__grid">
-        <li class="vr" id="v-brown-dog-ticks" data-subject="Ticks">
-          <p class="vr__tag">Ticks</p>
-          <h2 class="vr__title">Top Tips for Managing Home and Kennel Infestations With Brown Dog Ticks</h2>
-          <p class="vr__by">By Sarah Myers and Susan Little</p>
-          <p class="vr__sum">Getting rid of brown dog ticks once they have moved into a home, a shelter or a kennel.</p>
-          <details class="vr__more">
-            <summary>Key points</summary>
+  <section class="band" id="reads" aria-label="Vet reads">
+    <div>
+      <ol class="vrs__list" style="--rows:15">
+        <li class="vrs__group" role="presentation">Act fast</li>
+        <li class="vr" id="v-heatstroke-in-dogs" data-subject="Emergencies">
+          <h2 class="vr__q"><button type="button" aria-expanded="true" aria-controls="v-heatstroke-in-dogs-read">My dog is overheating</button></h2>
+          <div class="vr__read" id="v-heatstroke-in-dogs-read">
+            <p class="vr__head display" aria-hidden="true">My dog is overheating</p>
+            <p class="vr__sum">Why heatstroke kills, which dogs are most at risk, and how fast, careful cooling saves lives.</p>
+            <p class="vr__now"><b>This needs a vet now.</b> <a href="units.html#see-a-vet">Find one near you</a></p>
             <ul class="vr__pts">
-              <li>First make sure they are ticks: other household pests are often mistaken for them.</li>
-              <li>Treat every dog on the premises and keep treating for months, because new ticks keep emerging from walls, floors and furniture.</li>
-              <li>Vacuum cracks, bedding areas and furniture, seal and throw away the bag, and wash bedding hot.</li>
-              <li>For a heavy infestation call a licensed pest control service rather than using more and more pesticide.</li>
-              <li>Check the dogs for tick-borne infections: these ticks can make people ill too.</li>
-              <li>Keep all dogs on tick control the year round, and check new arrivals at a shelter.</li>
+              <li>Start cooling at once, on the way to the vet too: wet the coat with cool water, not ice, and use a fan.</li>
+              <li>Ice narrows the blood vessels in the skin and slows cooling.</li>
+              <li>Stop cooling at about 40 °C, so the dog does not swing too cold.</li>
+              <li>Flat-faced breeds, overweight dogs and dogs with heart or airway trouble are most at risk, and so are dogs run in the heat or shut in a car or a yard without shade and water.</li>
+              <li>Heatstroke is a body temperature above 40 °C that is not caused by fever, with the body beginning to fail.</li>
+              <li>Dogs cooled before they reached hospital died far less often in the studies the article cites.</li>
             </ul>
-            <p class="vr__own">Summarised by PFA in its own words. The article, its findings and its words belong to its authors and Today&#x27;s Veterinary Practice.</p>
-          </details>
-          <div class="vr__foot">
-            <p class="vr__src dots"><b>Today&#x27;s Veterinary Practice</b><span>March/April 2024</span></p>
-            <a class="vr__go" href="https://todaysveterinarypractice.com/parasitology/top-tips-for-managing-home-and-kennel-infestations-with-brown-dog-ticks/" target="_blank" rel="noopener" aria-label="Read the full article, Top Tips for Managing Home and Kennel Infestations With Brown Dog Ticks, at Today&#x27;s Veterinary Practice (opens in a new tab)">Read the full article<svg viewBox="0 0 12 12" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.6" d="M1 6h9M6.5 2.5L10 6 6.5 9.5"/></svg></a>
+            <div class="vr__foot">
+              <p class="vr__from">Summarised by PFA in its own words, from</p>
+              <h3 class="vr__title">Heatstroke in Dogs</h3>
+              <p class="vr__by">By Brandy Tabor</p>
+              <p class="vr__src dots"><b>Today&#x27;s Veterinary Practice</b><span>September/October 2014</span></p>
+              <a class="vr__go" href="https://todaysveterinarypractice.com/emergency-medicine-critical-care/todays-technician-heatstroke-in-dogs/" target="_blank" rel="noopener" aria-label="Read the full article, Heatstroke in Dogs, at Today&#x27;s Veterinary Practice (opens in a new tab)">Read the full article<svg viewBox="0 0 12 12" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.6" d="M1 6h9M6.5 2.5L10 6 6.5 9.5"/></svg></a>
+            </div>
+            <button class="vr__next" type="button" data-next="v-household-poisons"><span>Next</span>My pet ate something harmful</button>
           </div>
         </li>
         <li class="vr" id="v-household-poisons" data-subject="Poisoning">
-          <p class="vr__tag">Poisoning</p>
-          <h2 class="vr__title">Common Household Poisons for Dogs and Cats</h2>
-          <p class="vr__by">By Sandy Walsh</p>
-          <p class="vr__sum">Everyday foods, medicines and chemicals that can poison dogs and cats, and what to do if one is eaten.</p>
-          <details class="vr__more">
-            <summary>Key points</summary>
+          <h2 class="vr__q"><button type="button" aria-expanded="true" aria-controls="v-household-poisons-read">My pet ate something harmful</button></h2>
+          <div class="vr__read" id="v-household-poisons-read">
+            <p class="vr__head display" aria-hidden="true">My pet ate something harmful</p>
+            <p class="vr__sum">Everyday foods, medicines and chemicals that can poison dogs and cats, and what to do if one is eaten.</p>
+            <p class="vr__now"><b>This needs a vet now.</b> <a href="units.html#see-a-vet">Find one near you</a></p>
             <ul class="vr__pts">
+              <li>If an animal eats something harmful, call a vet at once; note what, how much and when, and take the packet along.</li>
               <li>Chocolate: the darker it is, the more dangerous.</li>
               <li>Also grapes and raisins, onions and garlic, xylitol (a sugar-free sweetener), macadamia nuts, raw dough, coffee and alcohol.</li>
               <li>Never give a human medicine unless a vet says so.</li>
               <li>Keep cleaning products, rat and insect poisons, fertiliser and antifreeze out of reach.</li>
-              <li>If an animal eats something harmful, call a vet at once; note what, how much and when, and take the packet along.</li>
             </ul>
-            <p class="vr__own">Summarised by PFA in its own words. The article, its findings and its words belong to its authors and Today&#x27;s Veterinary Practice.</p>
-          </details>
-          <div class="vr__foot">
-            <p class="vr__src dots"><b>Today&#x27;s Veterinary Practice</b><span>Pet owner resources</span></p>
-            <a class="vr__go" href="https://todaysveterinarypractice.com/pet-owner-resources/common-household-poisons-for-dogs-and-cats-handout/" target="_blank" rel="noopener" aria-label="Read the full article, Common Household Poisons for Dogs and Cats, at Today&#x27;s Veterinary Practice (opens in a new tab)">Read the full article<svg viewBox="0 0 12 12" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.6" d="M1 6h9M6.5 2.5L10 6 6.5 9.5"/></svg></a>
-          </div>
-        </li>
-        <li class="vr" id="v-rabies-vaccination-in-dogs" data-subject="Infections and vaccines">
-          <p class="vr__tag">Infections and vaccines</p>
-          <h2 class="vr__title">Rabies Vaccination in Dogs</h2>
-          <p class="vr__by">By Stacy L. Eckman</p>
-          <p class="vr__sum">Why vaccinating dogs against rabies still matters, and what is done after a dog is bitten.</p>
-          <details class="vr__more">
-            <summary>Key points</summary>
-            <ul class="vr__pts">
-              <li>Rabies is always fatal and spreads mainly through bites and scratches; in animals signs usually appear 3 to 12 weeks after exposure.</li>
-              <li>There is no test in a living dog and no cure.</li>
-              <li>A dog bitten by an unknown or unvaccinated animal needs a vet promptly and a booster.</li>
-              <li>The first dose is given at three months or older, a booster a year later, then every one or three years by vaccine and local rules.</li>
-              <li>Worldwide, dogs are the main source of rabies in people.</li>
-              <li>Written for the United States: schedules and quarantine rules in India are set by Indian law and your vet.</li>
-            </ul>
-            <p class="vr__own">Summarised by PFA in its own words. The article, its findings and its words belong to its authors and Today&#x27;s Veterinary Practice.</p>
-          </details>
-          <div class="vr__foot">
-            <p class="vr__src dots"><b>Today&#x27;s Veterinary Practice</b><span>January/February 2021</span></p>
-            <a class="vr__go" href="https://todaysveterinarypractice.com/preventive-medicine/rabies-vaccination-in-dogs/" target="_blank" rel="noopener" aria-label="Read the full article, Rabies Vaccination in Dogs, at Today&#x27;s Veterinary Practice (opens in a new tab)">Read the full article<svg viewBox="0 0 12 12" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.6" d="M1 6h9M6.5 2.5L10 6 6.5 9.5"/></svg></a>
-          </div>
-        </li>
-        <li class="vr" id="v-cat-spay-neuter-age" data-subject="Sterilisation">
-          <p class="vr__tag">Sterilisation</p>
-          <h2 class="vr__title">Is There an Optimal Age for Cat Spay or Neuter?</h2>
-          <p class="vr__by">By Philip A. Bushby</p>
-          <p class="vr__sum">The evidence for sterilising cats at four to five months, before a first litter.</p>
-          <details class="vr__more">
-            <summary>Key points</summary>
-            <ul class="vr__pts">
-              <li>Cats can breed from about five months of age.</li>
-              <li>An expert task force found no added complications or long-term harm from sterilising early.</li>
-              <li>Spaying early lowers the risk of mammary cancer; sterilisation ends disease of the womb, ovaries and testicles.</li>
-              <li>Many unplanned litters are born to cats sterilised only after a first litter.</li>
-              <li>The author’s advice: four to five months for cats in homes; shelters can sterilise from about eight weeks.</li>
-            </ul>
-            <p class="vr__own">Summarised by PFA in its own words. The article, its findings and its words belong to its authors and Today&#x27;s Veterinary Practice.</p>
-          </details>
-          <div class="vr__foot">
-            <p class="vr__src dots"><b>Today&#x27;s Veterinary Practice</b><span>January/February 2021</span></p>
-            <a class="vr__go" href="https://todaysveterinarypractice.com/preventive-medicine/optimal-age-spay-neuter-cat/" target="_blank" rel="noopener" aria-label="Read the full article, Is There an Optimal Age for Cat Spay or Neuter?, at Today&#x27;s Veterinary Practice (opens in a new tab)">Read the full article<svg viewBox="0 0 12 12" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.6" d="M1 6h9M6.5 2.5L10 6 6.5 9.5"/></svg></a>
-          </div>
-        </li>
-        <li class="vr" id="v-pain-in-cats" data-subject="Pain">
-          <p class="vr__tag">Pain</p>
-          <h2 class="vr__title">Update on Clinical Acute Pain Assessment in Cats</h2>
-          <p class="vr__by">By Bradley T. Simon</p>
-          <p class="vr__sum">Cats hide pain well; tested scoring tools help vets and carers see it.</p>
-          <details class="vr__more">
-            <summary>Key points</summary>
-            <ul class="vr__pts">
-              <li>Signs of pain in cats are subtle, and the stress of a clinic can blur them.</li>
-              <li>Pain left untreated can become longer-lasting pain.</li>
-              <li>Simple 0 to 10 scales are easy but not tested for cats.</li>
-              <li>Tested tools include the Glasgow feline pain scale, a scale from São Paulo State University, and the Feline Grimace Scale, which reads the ears, eyes, muzzle, whiskers and head.</li>
-              <li>Check often in the first hours after an injury or surgery; simple tools can be used at home.</li>
-            </ul>
-            <p class="vr__own">Summarised by PFA in its own words. The article, its findings and its words belong to its authors and Today&#x27;s Veterinary Practice.</p>
-          </details>
-          <div class="vr__foot">
-            <p class="vr__src dots"><b>Today&#x27;s Veterinary Practice</b><span>November/December 2020</span></p>
-            <a class="vr__go" href="https://todaysveterinarypractice.com/pain_management/update-on-clinical-acute-pain-assessment-in-cats/" target="_blank" rel="noopener" aria-label="Read the full article, Update on Clinical Acute Pain Assessment in Cats, at Today&#x27;s Veterinary Practice (opens in a new tab)">Read the full article<svg viewBox="0 0 12 12" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.6" d="M1 6h9M6.5 2.5L10 6 6.5 9.5"/></svg></a>
+            <div class="vr__foot">
+              <p class="vr__from">Summarised by PFA in its own words, from</p>
+              <h3 class="vr__title">Common Household Poisons for Dogs and Cats</h3>
+              <p class="vr__by">By Sandy Walsh</p>
+              <p class="vr__src dots"><b>Today&#x27;s Veterinary Practice</b><span>Pet owner resources</span></p>
+              <a class="vr__go" href="https://todaysveterinarypractice.com/pet-owner-resources/common-household-poisons-for-dogs-and-cats-handout/" target="_blank" rel="noopener" aria-label="Read the full article, Common Household Poisons for Dogs and Cats, at Today&#x27;s Veterinary Practice (opens in a new tab)">Read the full article<svg viewBox="0 0 12 12" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.6" d="M1 6h9M6.5 2.5L10 6 6.5 9.5"/></svg></a>
+            </div>
+            <button class="vr__next" type="button" data-next="v-first-aid-limb-fractures"><span>Next</span>My pet has a broken leg</button>
           </div>
         </li>
         <li class="vr" id="v-first-aid-limb-fractures" data-subject="Wounds and first aid">
-          <p class="vr__tag">Wounds and first aid</p>
-          <h2 class="vr__title">First Aid/Temporary Immobilization of Limb Fractures With Bandages and Splints</h2>
-          <p class="vr__by">By Ross Palmer and Clara S. S. Goh</p>
-          <p class="vr__sum">How a bandage or splint holds a broken leg safely until it can be repaired.</p>
-          <details class="vr__more">
-            <summary>Key points</summary>
+          <h2 class="vr__q"><button type="button" aria-expanded="true" aria-controls="v-first-aid-limb-fractures-read">My pet has a broken leg</button></h2>
+          <div class="vr__read" id="v-first-aid-limb-fractures-read">
+            <p class="vr__head display" aria-hidden="true">My pet has a broken leg</p>
+            <p class="vr__sum">How a bandage or splint holds a broken leg safely until it can be repaired.</p>
+            <p class="vr__now"><b>This needs a vet now.</b> <a href="units.html#see-a-vet">Find one near you</a></p>
             <ul class="vr__pts">
               <li>Temporary support eases pain, limits swelling, protects wounds and keeps a closed break from becoming an open one.</li>
               <li>A splint must hold the joint above and the joint below the break; otherwise it only adds weight.</li>
@@ -644,85 +574,46 @@ if (root.document && root.document.head) apply(read());
               <li>Afterwards, watch the toes for swelling and keep the bandage dry and in place.</li>
               <li>A first aid splint is not treatment: the animal still needs a vet.</li>
             </ul>
-            <p class="vr__own">Summarised by PFA in its own words. The article, its findings and its words belong to its authors and Today&#x27;s Veterinary Practice.</p>
-          </details>
-          <div class="vr__foot">
-            <p class="vr__src dots"><b>Today&#x27;s Veterinary Practice</b><span>November/December 2019</span></p>
-            <a class="vr__go" href="https://todaysveterinarypractice.com/emergency-medicine-critical-care/temporary-immobilization-of-limb-fractures/" target="_blank" rel="noopener" aria-label="Read the full article, First Aid/Temporary Immobilization of Limb Fractures With Bandages and Splints, at Today&#x27;s Veterinary Practice (opens in a new tab)">Read the full article<svg viewBox="0 0 12 12" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.6" d="M1 6h9M6.5 2.5L10 6 6.5 9.5"/></svg></a>
-          </div>
-        </li>
-        <li class="vr" id="v-sterilisation-community-cats" data-subject="Sterilisation">
-          <p class="vr__tag">Sterilisation</p>
-          <h2 class="vr__title">Study: Sterilization Is Best for Controlling Feral Cats</h2>
-          <p class="vr__by">By Trey Cutler</p>
-          <p class="vr__sum">A study comparing doing nothing, removal, culling and trap-neuter-return for community cats over ten years.</p>
-          <details class="vr__more">
-            <summary>Key points</summary>
-            <ul class="vr__pts">
-              <li>A computer model followed a colony of 50 cats for ten years under seven approaches.</li>
-              <li>Doing nothing led to about 1000 preventable deaths (kittens dying, adults killed); intensive trap-neuter-return led to about 32.</li>
-              <li>Trap-neuter-return kept numbers down better than removal or culling, and intensive programmes did best.</li>
-              <li>Counting surgeries alone does not show the lives saved.</li>
-              <li>The study is by the Alliance for Contraception in Cats &amp; Dogs, in Frontiers in Veterinary Science.</li>
-            </ul>
-            <p class="vr__own">Summarised by PFA in its own words. The article, its findings and its words belong to its authors and Today&#x27;s Veterinary Practice.</p>
-          </details>
-          <div class="vr__foot">
-            <p class="vr__src dots"><b>Today&#x27;s Veterinary Practice</b><span>Digital exclusive</span></p>
-            <a class="vr__go" href="https://todaysveterinarypractice.com/ethics-welfare/study-sterilization-is-best-for-controlling-feral-cats/" target="_blank" rel="noopener" aria-label="Read the full article, Study: Sterilization Is Best for Controlling Feral Cats, at Today&#x27;s Veterinary Practice (opens in a new tab)">Read the full article<svg viewBox="0 0 12 12" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.6" d="M1 6h9M6.5 2.5L10 6 6.5 9.5"/></svg></a>
+            <div class="vr__foot">
+              <p class="vr__from">Summarised by PFA in its own words, from</p>
+              <h3 class="vr__title">First Aid/Temporary Immobilization of Limb Fractures With Bandages and Splints</h3>
+              <p class="vr__by">By Ross Palmer and Clara S. S. Goh</p>
+              <p class="vr__src dots"><b>Today&#x27;s Veterinary Practice</b><span>November/December 2019</span></p>
+              <a class="vr__go" href="https://todaysveterinarypractice.com/emergency-medicine-critical-care/temporary-immobilization-of-limb-fractures/" target="_blank" rel="noopener" aria-label="Read the full article, First Aid/Temporary Immobilization of Limb Fractures With Bandages and Splints, at Today&#x27;s Veterinary Practice (opens in a new tab)">Read the full article<svg viewBox="0 0 12 12" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.6" d="M1 6h9M6.5 2.5L10 6 6.5 9.5"/></svg></a>
+            </div>
+            <button class="vr__next" type="button" data-next="v-the-vomiting-puppy"><span>Next</span>My puppy keeps vomiting</button>
           </div>
         </li>
         <li class="vr" id="v-the-vomiting-puppy" data-subject="Infections and vaccines">
-          <p class="vr__tag">Infections and vaccines</p>
-          <h2 class="vr__title">Canine Pediatrics: The Vomiting Puppy</h2>
-          <p class="vr__by">By Justine A. Lee and Leah A. Cohn</p>
-          <p class="vr__sum">A six-week-old puppy with parvovirus, and the hospital care that brought it home.</p>
-          <details class="vr__more">
-            <summary>Key points</summary>
+          <h2 class="vr__q"><button type="button" aria-expanded="true" aria-controls="v-the-vomiting-puppy-read">My puppy keeps vomiting</button></h2>
+          <div class="vr__read" id="v-the-vomiting-puppy-read">
+            <p class="vr__head display" aria-hidden="true">My puppy keeps vomiting</p>
+            <p class="vr__sum">A six-week-old puppy with parvovirus, and the hospital care that brought it home.</p>
+            <p class="vr__now"><b>This needs a vet now.</b> <a href="units.html#see-a-vet">Find one near you</a></p>
             <ul class="vr__pts">
-              <li>Parvovirus passes in faeces, lasts a long time in the environment, and attacks the gut and the bone marrow.</li>
               <li>Puppies with no vaccinations, or an incomplete course, are the most at risk; the puppy in the case had none.</li>
+              <li>Parvovirus passes in faeces, lasts a long time in the environment, and attacks the gut and the bone marrow.</li>
               <li>A quick test on the stool supports the diagnosis.</li>
               <li>Care starts with the dangers that kill first: shock, low blood sugar, cold and dehydration, treated with a drip; then vomiting, infection and feeding.</li>
-              <li>Several add-on treatments showed no benefit in the studies the authors cite.</li>
               <li>With good care the outlook is fair to good: the puppy went home on day four.</li>
+              <li>Several add-on treatments showed no benefit in the studies the authors cite.</li>
             </ul>
-            <p class="vr__own">Summarised by PFA in its own words. The article, its findings and its words belong to its authors and Today&#x27;s Veterinary Practice.</p>
-          </details>
-          <div class="vr__foot">
-            <p class="vr__src dots"><b>Today&#x27;s Veterinary Practice</b><span>September/October 2015</span></p>
-            <a class="vr__go" href="https://todaysveterinarypractice.com/emergency-medicine-critical-care/canine-pediatrics-the-vomiting-puppy/" target="_blank" rel="noopener" aria-label="Read the full article, Canine Pediatrics: The Vomiting Puppy, at Today&#x27;s Veterinary Practice (opens in a new tab)">Read the full article<svg viewBox="0 0 12 12" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.6" d="M1 6h9M6.5 2.5L10 6 6.5 9.5"/></svg></a>
+            <div class="vr__foot">
+              <p class="vr__from">Summarised by PFA in its own words, from</p>
+              <h3 class="vr__title">Canine Pediatrics: The Vomiting Puppy</h3>
+              <p class="vr__by">By Justine A. Lee and Leah A. Cohn</p>
+              <p class="vr__src dots"><b>Today&#x27;s Veterinary Practice</b><span>September/October 2015</span></p>
+              <a class="vr__go" href="https://todaysveterinarypractice.com/emergency-medicine-critical-care/canine-pediatrics-the-vomiting-puppy/" target="_blank" rel="noopener" aria-label="Read the full article, Canine Pediatrics: The Vomiting Puppy, at Today&#x27;s Veterinary Practice (opens in a new tab)">Read the full article<svg viewBox="0 0 12 12" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.6" d="M1 6h9M6.5 2.5L10 6 6.5 9.5"/></svg></a>
+            </div>
+            <button class="vr__next" type="button" data-next="v-managing-wounds"><span>Next</span>How is a wound cleaned and dressed?</button>
           </div>
         </li>
-        <li class="vr" id="v-heatstroke-in-dogs" data-subject="Emergencies">
-          <p class="vr__tag">Emergencies</p>
-          <h2 class="vr__title">Heatstroke in Dogs</h2>
-          <p class="vr__by">By Brandy Tabor</p>
-          <p class="vr__sum">Why heatstroke kills, which dogs are most at risk, and how fast, careful cooling saves lives.</p>
-          <details class="vr__more">
-            <summary>Key points</summary>
-            <ul class="vr__pts">
-              <li>Heatstroke is a body temperature above 40 °C that is not caused by fever, with the body beginning to fail.</li>
-              <li>Flat-faced breeds, overweight dogs and dogs with heart or airway trouble are most at risk, and so are dogs run in the heat or shut in a car or a yard without shade and water.</li>
-              <li>Start cooling at once, on the way to the vet too: wet the coat with cool water, not ice, and use a fan.</li>
-              <li>Ice narrows the blood vessels in the skin and slows cooling.</li>
-              <li>Stop cooling at about 40 °C, so the dog does not swing too cold.</li>
-              <li>Dogs cooled before they reached hospital died far less often in the studies the article cites.</li>
-            </ul>
-            <p class="vr__own">Summarised by PFA in its own words. The article, its findings and its words belong to its authors and Today&#x27;s Veterinary Practice.</p>
-          </details>
-          <div class="vr__foot">
-            <p class="vr__src dots"><b>Today&#x27;s Veterinary Practice</b><span>September/October 2014</span></p>
-            <a class="vr__go" href="https://todaysveterinarypractice.com/emergency-medicine-critical-care/todays-technician-heatstroke-in-dogs/" target="_blank" rel="noopener" aria-label="Read the full article, Heatstroke in Dogs, at Today&#x27;s Veterinary Practice (opens in a new tab)">Read the full article<svg viewBox="0 0 12 12" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.6" d="M1 6h9M6.5 2.5L10 6 6.5 9.5"/></svg></a>
-          </div>
-        </li>
+        <li class="vrs__group" role="presentation">Care and treatment</li>
         <li class="vr" id="v-managing-wounds" data-subject="Wounds and first aid">
-          <p class="vr__tag">Wounds and first aid</p>
-          <h2 class="vr__title">Helpful Tips For Managing Wounds In Veterinary Patients</h2>
-          <p class="vr__by">By David Dycus and Jennifer Wardlaw</p>
-          <p class="vr__sum">Ten practical tips from surgeons on cleaning, closing and dressing wounds in dogs and cats.</p>
-          <details class="vr__more">
-            <summary>Key points</summary>
+          <h2 class="vr__q"><button type="button" aria-expanded="true" aria-controls="v-managing-wounds-read">How is a wound cleaned and dressed?</button></h2>
+          <div class="vr__read" id="v-managing-wounds-read">
+            <p class="vr__head display" aria-hidden="true">How is a wound cleaned and dressed?</p>
+            <p class="vr__sum">Ten practical tips from surgeons on cleaning, closing and dressing wounds in dogs and cats.</p>
             <ul class="vr__pts">
               <li>Flushing with plenty of fluid matters more than which fluid is used.</li>
               <li>Remove dead tissue; where it is unclear, wait and look again in a few days.</li>
@@ -731,95 +622,223 @@ if (root.document && root.document.head) apply(read());
               <li>Honey or sugar dressings help in the early stages; the wrong product at the wrong stage slows healing.</li>
               <li>Change the dressing on an open wound at least once a day.</li>
             </ul>
-            <p class="vr__own">Summarised by PFA in its own words. The article, its findings and its words belong to its authors and Today&#x27;s Veterinary Practice.</p>
-          </details>
-          <div class="vr__foot">
-            <p class="vr__src dots"><b>Today&#x27;s Veterinary Practice</b><span>November/December 2013</span></p>
-            <a class="vr__go" href="https://todaysveterinarypractice.com/wound-management/helpful-tips-for-managing-wounds-in-veterinary-patients/" target="_blank" rel="noopener" aria-label="Read the full article, Helpful Tips For Managing Wounds In Veterinary Patients, at Today&#x27;s Veterinary Practice (opens in a new tab)">Read the full article<svg viewBox="0 0 12 12" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.6" d="M1 6h9M6.5 2.5L10 6 6.5 9.5"/></svg></a>
+            <div class="vr__foot">
+              <p class="vr__from">Summarised by PFA in its own words, from</p>
+              <h3 class="vr__title">Helpful Tips For Managing Wounds In Veterinary Patients</h3>
+              <p class="vr__by">By David Dycus and Jennifer Wardlaw</p>
+              <p class="vr__src dots"><b>Today&#x27;s Veterinary Practice</b><span>November/December 2013</span></p>
+              <a class="vr__go" href="https://todaysveterinarypractice.com/wound-management/helpful-tips-for-managing-wounds-in-veterinary-patients/" target="_blank" rel="noopener" aria-label="Read the full article, Helpful Tips For Managing Wounds In Veterinary Patients, at Today&#x27;s Veterinary Practice (opens in a new tab)">Read the full article<svg viewBox="0 0 12 12" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.6" d="M1 6h9M6.5 2.5L10 6 6.5 9.5"/></svg></a>
+            </div>
+            <button class="vr__next" type="button" data-next="v-pain-in-cats"><span>Next</span>Is my cat in pain?</button>
+          </div>
+        </li>
+        <li class="vr" id="v-pain-in-cats" data-subject="Pain">
+          <h2 class="vr__q"><button type="button" aria-expanded="true" aria-controls="v-pain-in-cats-read">Is my cat in pain?</button></h2>
+          <div class="vr__read" id="v-pain-in-cats-read">
+            <p class="vr__head display" aria-hidden="true">Is my cat in pain?</p>
+            <p class="vr__sum">Cats hide pain well; tested scoring tools help vets and carers see it.</p>
+            <ul class="vr__pts">
+              <li>Signs of pain in cats are subtle, and the stress of a clinic can blur them.</li>
+              <li>Pain left untreated can become longer-lasting pain.</li>
+              <li>Simple 0 to 10 scales are easy but not tested for cats.</li>
+              <li>Tested tools include the Glasgow feline pain scale, a scale from São Paulo State University, and the Feline Grimace Scale, which reads the ears, eyes, muzzle, whiskers and head.</li>
+              <li>Check often in the first hours after an injury or surgery; simple tools can be used at home.</li>
+            </ul>
+            <div class="vr__foot">
+              <p class="vr__from">Summarised by PFA in its own words, from</p>
+              <h3 class="vr__title">Update on Clinical Acute Pain Assessment in Cats</h3>
+              <p class="vr__by">By Bradley T. Simon</p>
+              <p class="vr__src dots"><b>Today&#x27;s Veterinary Practice</b><span>November/December 2020</span></p>
+              <a class="vr__go" href="https://todaysveterinarypractice.com/pain_management/update-on-clinical-acute-pain-assessment-in-cats/" target="_blank" rel="noopener" aria-label="Read the full article, Update on Clinical Acute Pain Assessment in Cats, at Today&#x27;s Veterinary Practice (opens in a new tab)">Read the full article<svg viewBox="0 0 12 12" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.6" d="M1 6h9M6.5 2.5L10 6 6.5 9.5"/></svg></a>
+            </div>
+            <button class="vr__next" type="button" data-next="v-brown-dog-ticks"><span>Next</span>There are ticks all over the house</button>
+          </div>
+        </li>
+        <li class="vr" id="v-brown-dog-ticks" data-subject="Ticks">
+          <h2 class="vr__q"><button type="button" aria-expanded="true" aria-controls="v-brown-dog-ticks-read">There are ticks all over the house</button></h2>
+          <div class="vr__read" id="v-brown-dog-ticks-read">
+            <p class="vr__head display" aria-hidden="true">There are ticks all over the house</p>
+            <p class="vr__sum">Getting rid of brown dog ticks once they have moved into a home, a shelter or a kennel.</p>
+            <ul class="vr__pts">
+              <li>First make sure they are ticks: other household pests are often mistaken for them.</li>
+              <li>Treat every dog on the premises and keep treating for months, because new ticks keep emerging from walls, floors and furniture.</li>
+              <li>Vacuum cracks, bedding areas and furniture, seal and throw away the bag, and wash bedding hot.</li>
+              <li>For a heavy infestation call a licensed pest control service rather than using more and more pesticide.</li>
+              <li>Check the dogs for tick-borne infections: these ticks can make people ill too.</li>
+              <li>Keep all dogs on tick control the year round, and check new arrivals at a shelter.</li>
+            </ul>
+            <div class="vr__foot">
+              <p class="vr__from">Summarised by PFA in its own words, from</p>
+              <h3 class="vr__title">Top Tips for Managing Home and Kennel Infestations With Brown Dog Ticks</h3>
+              <p class="vr__by">By Sarah Myers and Susan Little</p>
+              <p class="vr__src dots"><b>Today&#x27;s Veterinary Practice</b><span>March/April 2024</span></p>
+              <a class="vr__go" href="https://todaysveterinarypractice.com/parasitology/top-tips-for-managing-home-and-kennel-infestations-with-brown-dog-ticks/" target="_blank" rel="noopener" aria-label="Read the full article, Top Tips for Managing Home and Kennel Infestations With Brown Dog Ticks, at Today&#x27;s Veterinary Practice (opens in a new tab)">Read the full article<svg viewBox="0 0 12 12" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.6" d="M1 6h9M6.5 2.5L10 6 6.5 9.5"/></svg></a>
+            </div>
+            <button class="vr__next" type="button" data-next="v-defeating-ticks"><span>Next</span>How do I keep ticks off?</button>
+          </div>
+        </li>
+        <li class="vrs__group" role="presentation">Prevent it</li>
+        <li class="vr" id="v-defeating-ticks" data-subject="Ticks">
+          <h2 class="vr__q"><button type="button" aria-expanded="true" aria-controls="v-defeating-ticks-read">How do I keep ticks off?</button></h2>
+          <div class="vr__read" id="v-defeating-ticks-read">
+            <p class="vr__head display" aria-hidden="true">How do I keep ticks off?</p>
+            <p class="vr__sum">How ticks spread disease to dogs and cats, and the habits that keep them off.</p>
+            <ul class="vr__pts">
+              <li>Use a tick preventive your vet advises, before animals are exposed.</li>
+              <li>Check animals often; pull an attached tick out slowly and steadily with fine forceps close to the skin, without crushing, twisting or burning it.</li>
+              <li>Clear leaf litter and overgrowth where animals rest.</li>
+              <li>Ticks carry ehrlichiosis, anaplasmosis, babesiosis and other diseases; watch for fever, tiredness, lameness and bleeding problems.</li>
+              <li>The brown dog tick can live and breed indoors.</li>
+              <li>Published in 2012: products have changed since, so ask your vet what to use now.</li>
+            </ul>
+            <div class="vr__foot">
+              <p class="vr__from">Summarised by PFA in its own words, from</p>
+              <h3 class="vr__title">Defeating Ticks: Practical Tips for Preventing Tick-Borne Disease in Pets</h3>
+              <p class="vr__by">By Lindsay A. Starkey and Susan Little</p>
+              <p class="vr__src dots"><b>Today&#x27;s Veterinary Practice</b><span>September/October 2012</span></p>
+              <a class="vr__go" href="https://todaysveterinarypractice.com/parasitology/practical-tips-for-preventing-tick-borne-disease-in-pets/" target="_blank" rel="noopener" aria-label="Read the full article, Defeating Ticks: Practical Tips for Preventing Tick-Borne Disease in Pets, at Today&#x27;s Veterinary Practice (opens in a new tab)">Read the full article<svg viewBox="0 0 12 12" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.6" d="M1 6h9M6.5 2.5L10 6 6.5 9.5"/></svg></a>
+            </div>
+            <button class="vr__next" type="button" data-next="v-rabies-vaccination-in-dogs"><span>Next</span>When does a dog need a rabies vaccine?</button>
+          </div>
+        </li>
+        <li class="vr" id="v-rabies-vaccination-in-dogs" data-subject="Infections and vaccines">
+          <h2 class="vr__q"><button type="button" aria-expanded="true" aria-controls="v-rabies-vaccination-in-dogs-read">When does a dog need a rabies vaccine?</button></h2>
+          <div class="vr__read" id="v-rabies-vaccination-in-dogs-read">
+            <p class="vr__head display" aria-hidden="true">When does a dog need a rabies vaccine?</p>
+            <p class="vr__sum">Why vaccinating dogs against rabies still matters, and what is done after a dog is bitten.</p>
+            <ul class="vr__pts">
+              <li>The first dose is given at three months or older, a booster a year later, then every one or three years by vaccine and local rules.</li>
+              <li>A dog bitten by an unknown or unvaccinated animal needs a vet promptly and a booster.</li>
+              <li>Rabies is always fatal and spreads mainly through bites and scratches; in animals signs usually appear 3 to 12 weeks after exposure.</li>
+              <li>There is no test in a living dog and no cure.</li>
+              <li>Worldwide, dogs are the main source of rabies in people.</li>
+              <li>Written for the United States: schedules and quarantine rules in India are set by Indian law and your vet.</li>
+            </ul>
+            <div class="vr__foot">
+              <p class="vr__from">Summarised by PFA in its own words, from</p>
+              <h3 class="vr__title">Rabies Vaccination in Dogs</h3>
+              <p class="vr__by">By Stacy L. Eckman</p>
+              <p class="vr__src dots"><b>Today&#x27;s Veterinary Practice</b><span>January/February 2021</span></p>
+              <a class="vr__go" href="https://todaysveterinarypractice.com/preventive-medicine/rabies-vaccination-in-dogs/" target="_blank" rel="noopener" aria-label="Read the full article, Rabies Vaccination in Dogs, at Today&#x27;s Veterinary Practice (opens in a new tab)">Read the full article<svg viewBox="0 0 12 12" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.6" d="M1 6h9M6.5 2.5L10 6 6.5 9.5"/></svg></a>
+            </div>
+            <button class="vr__next" type="button" data-next="v-top-ten-toxicoses"><span>Next</span>What poisons pets most often?</button>
           </div>
         </li>
         <li class="vr" id="v-top-ten-toxicoses" data-subject="Poisoning">
-          <p class="vr__tag">Poisoning</p>
-          <h2 class="vr__title">Top Ten: Toxicoses in Dogs &amp; Cats</h2>
-          <p class="vr__by">By Tina Wismer</p>
-          <p class="vr__sum">The ten kinds of poisoning seen most often in dogs and cats, from a poison control centre’s case records.</p>
-          <details class="vr__more">
-            <summary>Key points</summary>
+          <h2 class="vr__q"><button type="button" aria-expanded="true" aria-controls="v-top-ten-toxicoses-read">What poisons pets most often?</button></h2>
+          <div class="vr__read" id="v-top-ten-toxicoses-read">
+            <p class="vr__head display" aria-hidden="true">What poisons pets most often?</p>
+            <p class="vr__sum">The ten kinds of poisoning seen most often in dogs and cats, from a poison control centre’s case records.</p>
             <ul class="vr__pts">
               <li>In order: human prescription medicines, insect poisons, over-the-counter human products, veterinary medicines, household items, human foods, chocolate, plants, rat poisons, and lawn and garden products.</li>
               <li>Most poisonings are accidents; deliberate poisoning was under 1% of cases.</li>
               <li>Dogs are poisoned most often; cats more often by insect poisons and plants.</li>
               <li>Store medicines safely, read labels, and keep human and animal medicines apart.</li>
             </ul>
-            <p class="vr__own">Summarised by PFA in its own words. The article, its findings and its words belong to its authors and Today&#x27;s Veterinary Practice.</p>
-          </details>
-          <div class="vr__foot">
-            <p class="vr__src dots"><b>Today&#x27;s Veterinary Practice</b><span>March/April 2013</span></p>
-            <a class="vr__go" href="https://todaysveterinarypractice.com/toxicology/top-ten-toxicoses-in-dogs-cats/" target="_blank" rel="noopener" aria-label="Read the full article, Top Ten: Toxicoses in Dogs &amp; Cats, at Today&#x27;s Veterinary Practice (opens in a new tab)">Read the full article<svg viewBox="0 0 12 12" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.6" d="M1 6h9M6.5 2.5L10 6 6.5 9.5"/></svg></a>
+            <div class="vr__foot">
+              <p class="vr__from">Summarised by PFA in its own words, from</p>
+              <h3 class="vr__title">Top Ten: Toxicoses in Dogs &amp; Cats</h3>
+              <p class="vr__by">By Tina Wismer</p>
+              <p class="vr__src dots"><b>Today&#x27;s Veterinary Practice</b><span>March/April 2013</span></p>
+              <a class="vr__go" href="https://todaysveterinarypractice.com/toxicology/top-ten-toxicoses-in-dogs-cats/" target="_blank" rel="noopener" aria-label="Read the full article, Top Ten: Toxicoses in Dogs &amp; Cats, at Today&#x27;s Veterinary Practice (opens in a new tab)">Read the full article<svg viewBox="0 0 12 12" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.6" d="M1 6h9M6.5 2.5L10 6 6.5 9.5"/></svg></a>
+            </div>
+            <button class="vr__next" type="button" data-next="v-cat-spay-neuter-age"><span>Next</span>What age should a cat be sterilised?</button>
           </div>
         </li>
-        <li class="vr" id="v-defeating-ticks" data-subject="Ticks">
-          <p class="vr__tag">Ticks</p>
-          <h2 class="vr__title">Defeating Ticks: Practical Tips for Preventing Tick-Borne Disease in Pets</h2>
-          <p class="vr__by">By Lindsay A. Starkey and Susan Little</p>
-          <p class="vr__sum">How ticks spread disease to dogs and cats, and the habits that keep them off.</p>
-          <details class="vr__more">
-            <summary>Key points</summary>
+        <li class="vr" id="v-cat-spay-neuter-age" data-subject="Sterilisation">
+          <h2 class="vr__q"><button type="button" aria-expanded="true" aria-controls="v-cat-spay-neuter-age-read">What age should a cat be sterilised?</button></h2>
+          <div class="vr__read" id="v-cat-spay-neuter-age-read">
+            <p class="vr__head display" aria-hidden="true">What age should a cat be sterilised?</p>
+            <p class="vr__sum">The evidence for sterilising cats at four to five months, before a first litter.</p>
             <ul class="vr__pts">
-              <li>Ticks carry ehrlichiosis, anaplasmosis, babesiosis and other diseases; watch for fever, tiredness, lameness and bleeding problems.</li>
-              <li>The brown dog tick can live and breed indoors.</li>
-              <li>Use a tick preventive your vet advises, before animals are exposed.</li>
-              <li>Check animals often; pull an attached tick out slowly and steadily with fine forceps close to the skin, without crushing, twisting or burning it.</li>
-              <li>Clear leaf litter and overgrowth where animals rest.</li>
-              <li>Published in 2012: products have changed since, so ask your vet what to use now.</li>
+              <li>The author’s advice: four to five months for cats in homes; shelters can sterilise from about eight weeks.</li>
+              <li>Cats can breed from about five months of age.</li>
+              <li>An expert task force found no added complications or long-term harm from sterilising early.</li>
+              <li>Spaying early lowers the risk of mammary cancer; sterilisation ends disease of the womb, ovaries and testicles.</li>
+              <li>Many unplanned litters are born to cats sterilised only after a first litter.</li>
             </ul>
-            <p class="vr__own">Summarised by PFA in its own words. The article, its findings and its words belong to its authors and Today&#x27;s Veterinary Practice.</p>
-          </details>
-          <div class="vr__foot">
-            <p class="vr__src dots"><b>Today&#x27;s Veterinary Practice</b><span>September/October 2012</span></p>
-            <a class="vr__go" href="https://todaysveterinarypractice.com/parasitology/practical-tips-for-preventing-tick-borne-disease-in-pets/" target="_blank" rel="noopener" aria-label="Read the full article, Defeating Ticks: Practical Tips for Preventing Tick-Borne Disease in Pets, at Today&#x27;s Veterinary Practice (opens in a new tab)">Read the full article<svg viewBox="0 0 12 12" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.6" d="M1 6h9M6.5 2.5L10 6 6.5 9.5"/></svg></a>
+            <div class="vr__foot">
+              <p class="vr__from">Summarised by PFA in its own words, from</p>
+              <h3 class="vr__title">Is There an Optimal Age for Cat Spay or Neuter?</h3>
+              <p class="vr__by">By Philip A. Bushby</p>
+              <p class="vr__src dots"><b>Today&#x27;s Veterinary Practice</b><span>January/February 2021</span></p>
+              <a class="vr__go" href="https://todaysveterinarypractice.com/preventive-medicine/optimal-age-spay-neuter-cat/" target="_blank" rel="noopener" aria-label="Read the full article, Is There an Optimal Age for Cat Spay or Neuter?, at Today&#x27;s Veterinary Practice (opens in a new tab)">Read the full article<svg viewBox="0 0 12 12" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.6" d="M1 6h9M6.5 2.5L10 6 6.5 9.5"/></svg></a>
+            </div>
+            <button class="vr__next" type="button" data-next="v-sterilisation-community-cats"><span>Next</span>Does sterilising community cats work?</button>
+          </div>
+        </li>
+        <li class="vr" id="v-sterilisation-community-cats" data-subject="Sterilisation">
+          <h2 class="vr__q"><button type="button" aria-expanded="true" aria-controls="v-sterilisation-community-cats-read">Does sterilising community cats work?</button></h2>
+          <div class="vr__read" id="v-sterilisation-community-cats-read">
+            <p class="vr__head display" aria-hidden="true">Does sterilising community cats work?</p>
+            <p class="vr__sum">A study comparing doing nothing, removal, culling and trap-neuter-return for community cats over ten years.</p>
+            <ul class="vr__pts">
+              <li>Trap-neuter-return kept numbers down better than removal or culling, and intensive programmes did best.</li>
+              <li>Doing nothing led to about 1000 preventable deaths (kittens dying, adults killed); intensive trap-neuter-return led to about 32.</li>
+              <li>A computer model followed a colony of 50 cats for ten years under seven approaches.</li>
+              <li>Counting surgeries alone does not show the lives saved.</li>
+              <li>The study is by the Alliance for Contraception in Cats &amp; Dogs, in Frontiers in Veterinary Science.</li>
+            </ul>
+            <div class="vr__foot">
+              <p class="vr__from">Summarised by PFA in its own words, from</p>
+              <h3 class="vr__title">Study: Sterilization Is Best for Controlling Feral Cats</h3>
+              <p class="vr__by">By Trey Cutler</p>
+              <p class="vr__src dots"><b>Today&#x27;s Veterinary Practice</b><span>Digital exclusive</span></p>
+              <a class="vr__go" href="https://todaysveterinarypractice.com/ethics-welfare/study-sterilization-is-best-for-controlling-feral-cats/" target="_blank" rel="noopener" aria-label="Read the full article, Study: Sterilization Is Best for Controlling Feral Cats, at Today&#x27;s Veterinary Practice (opens in a new tab)">Read the full article<svg viewBox="0 0 12 12" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.6" d="M1 6h9M6.5 2.5L10 6 6.5 9.5"/></svg></a>
+            </div>
+            <button class="vr__next" type="button" data-next="v-heatstroke-in-dogs"><span>Next</span>My dog is overheating</button>
           </div>
         </li>
       </ol>
-      <div class="vrs__more"><button class="vrs__morebtn" type="button" hidden>Show all 12 reads</button></div>
-      <p class="vrs__note">All articles &copy; Today&#x27;s Veterinary Practice. Titles, authors and links are theirs; PFA shares them for learning, with credit.</p>
+      <div class="vrs__credit" role="note">
+        <p><b>From Today&#x27;s Veterinary Practice</b>, a peer-reviewed journal for veterinary teams published by the NAVC (North American Veterinary Community). The questions, summaries and key points here are PFA&rsquo;s own; every article belongs to its authors and Today&#x27;s Veterinary Practice, and is read in full on their site.</p>
+        <p>Written for vets in the United States: medicines, laws and schedules in India can differ. Always follow your own vet. If an animal is in danger, call 112.</p>
+        <p class="vrs__note">All articles &copy; Today&#x27;s Veterinary Practice. Titles, authors and links are theirs; PFA shares them for learning, with credit.</p>
+      </div>
     </div>
   </section>
 <script>
-/* Vet reads: subjects, six first, and an article reached by its address (vet-reads.html#v-...) is shown and opened */
+/* Vet reads: the questions on the left, the open answer beside them; on a phone the answer opens under its question. A read has its own address (vet-reads.html#v-...) */
 (function () {
-  var grid = document.querySelector('.vrs__grid'); if (!grid) return;
-  var tiles = [].slice.call(grid.querySelectorAll('.vr'));
-  var chips = [].slice.call(document.querySelectorAll('.vrs__chips .chip'));
-  var more = document.querySelector('.vrs__morebtn');
-  var FIRST = 6, subject = '', open = false;
-  function draw() {
-    var n = 0;
-    tiles.forEach(function (t) {
-      var on = !subject || t.getAttribute('data-subject') === subject;
-      if (on) n++;
-      t.hidden = !on || (!subject && !open && n > FIRST);
+  var list = document.querySelector('.vrs__list'); if (!list) return;
+  var reads = [].slice.call(list.querySelectorAll('.vr'));
+  var wide = window.matchMedia ? window.matchMedia('(min-width:901px)') : { matches: true };
+  var now = null;
+  function show(read, go) {
+    now = read;
+    reads.forEach(function (r) {
+      var on = r === read;
+      r.classList.toggle('is-open', on);
+      r.querySelector('.vr__read').hidden = !on;
+      r.querySelector('.vr__q button').setAttribute('aria-expanded', String(on));
     });
-    more.hidden = !!subject || open || n <= FIRST;
+    if (!go || !read) return;
+    try { history.replaceState(null, '', '#' + read.id); } catch (_) { /* the address is a courtesy */ }
+    var at = wide.matches ? list : read.querySelector('.vr__q');
+    var top = at.getBoundingClientRect().top;
+    if (at.scrollIntoView && (go === 'far' || top < 90 || top > window.innerHeight - 120)) at.scrollIntoView({ block: 'start' });
   }
-  chips.forEach(function (c) {
-    c.addEventListener('click', function () {
-      subject = c.getAttribute('data-subject') || '';
-      chips.forEach(function (o) { o.setAttribute('aria-pressed', String(o === c)); });
-      draw();
-    });
+  function asked() { return /^#v-[a-z0-9-]+$/.test(location.hash) ? reads.filter(function (r) { return '#' + r.id === location.hash; })[0] : null; }
+  list.addEventListener('click', function (e) {
+    var next = e.target.closest('[data-next]');
+    if (next) {
+      var to = document.getElementById(next.getAttribute('data-next'));
+      show(to, 'far'); to.querySelector('.vr__q button').focus({ preventScroll: true });
+      return;
+    }
+    var q = e.target.closest('.vr__q button'); if (!q) return;
+    var read = q.closest('.vr');
+    /* on a phone the open question closes when pressed again; beside the list one is always open */
+    if (read === now && !wide.matches) show(null); else show(read, true);
   });
-  more.addEventListener('click', function () { open = true; draw(); });
-  draw();
-  var target = location.hash && /^#v-[a-z0-9-]+$/.test(location.hash) ? document.getElementById(location.hash.slice(1)) : null;
-  if (target && target.classList.contains('vr')) {
-    open = true; draw();
-    var d = target.querySelector('details'); if (d) d.open = true;
-    target.classList.add('is-sought');
-    setTimeout(function () { if (target.scrollIntoView) target.scrollIntoView({ block: 'center' }); }, 60);
-    setTimeout(function () { target.classList.remove('is-sought'); }, 2600);
-  }
-})();
+  list.classList.add('is-on');
+  var first = asked();
+  show(first || (wide.matches ? reads[0] : null));
+  if (first) setTimeout(function () { show(first, 'far'); }, 60);
+  window.addEventListener('hashchange', function () { var r = asked(); if (r) show(r, 'far'); });
+  var widen = function () { if (wide.matches && !now) show(reads[0]); };
+  if (wide.addEventListener) wide.addEventListener('change', widen); else if (wide.addListener) wide.addListener(widen);
+}());
 </script>
 </main>
 

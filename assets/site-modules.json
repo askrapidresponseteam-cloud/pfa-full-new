@@ -242,7 +242,7 @@
     },
     {
      "id": "reads",
-     "label": "Vet reads, newest first"
+     "label": "Heatstroke in Dogs"
     }
    ]
   },
@@ -1808,18 +1808,30 @@
    "a-animal-power": "collection"
   },
   "vet-reads": {
-   "v-brown-dog-ticks": "reads",
-   "v-household-poisons": "reads",
-   "v-rabies-vaccination-in-dogs": "reads",
-   "v-cat-spay-neuter-age": "reads",
-   "v-pain-in-cats": "reads",
-   "v-first-aid-limb-fractures": "reads",
-   "v-sterilisation-community-cats": "reads",
-   "v-the-vomiting-puppy": "reads",
    "v-heatstroke-in-dogs": "reads",
+   "v-heatstroke-in-dogs-read": "reads",
+   "v-household-poisons": "reads",
+   "v-household-poisons-read": "reads",
+   "v-first-aid-limb-fractures": "reads",
+   "v-first-aid-limb-fractures-read": "reads",
+   "v-the-vomiting-puppy": "reads",
+   "v-the-vomiting-puppy-read": "reads",
    "v-managing-wounds": "reads",
+   "v-managing-wounds-read": "reads",
+   "v-pain-in-cats": "reads",
+   "v-pain-in-cats-read": "reads",
+   "v-brown-dog-ticks": "reads",
+   "v-brown-dog-ticks-read": "reads",
+   "v-defeating-ticks": "reads",
+   "v-defeating-ticks-read": "reads",
+   "v-rabies-vaccination-in-dogs": "reads",
+   "v-rabies-vaccination-in-dogs-read": "reads",
    "v-top-ten-toxicoses": "reads",
-   "v-defeating-ticks": "reads"
+   "v-top-ten-toxicoses-read": "reads",
+   "v-cat-spay-neuter-age": "reads",
+   "v-cat-spay-neuter-age-read": "reads",
+   "v-sterilisation-community-cats": "reads",
+   "v-sterilisation-community-cats-read": "reads"
   },
   "academy": {
    "deckStage": "top",

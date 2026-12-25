@@ -1,3 +1,12 @@
+## v1.760
+
+- **Vet reads is laid out as questions and answers.** Owner, 25 Dec 2026, of the twelve tiles: "not 1 will read it this way. worst layout". The list is now what a person would ask ("My dog is overheating"), in three groups with the urgent ones first, and the answer is open beside it in large type; on a phone it opens under its question.
+- What to do comes first in each answer, and the four urgent ones link straight to See a vet. The points are the same as before; only their order has changed.
+- The journal's title, authors, issue and link are under every answer, and the full credit is at the foot. Links to a single read still work, and the search and the PFA assistant know each question.
+- **Articles is cleaner.** Owner, 25 Dec 2026: "make this layout cleaner and less cluttered. thick lines. separators are fucked up". The double rules, thick bars, boxes, column lines and coloured squares are gone, and so are the second list of subjects and the repeated counts. Photographs are in their own colours, and every story is set the same way.
+- **Upvote and Share on every article.** One vote per phone or browser, no sign-in, as in the Newsroom. Share copies the article's own short link, which shows its title on WhatsApp and opens that article (lib/article-list.js, assets/article-acts.js).
+- Security check: passed (every route called as an outsider, every admin route refused, no data out; the panel with hostile text in every field).
+
 ## v1.759
 
 - **The same incident reported twice is one case.** Owner, 25 Dec 2026, of two cruelty reports from one person: "why do these come as 2 sep tickets. can you build a smart logic". Cruelty reports had been left out of the repeat check of 27 Nov, because one person rightly reports many animals. Now the site compares the words, the place, the animal, the time between them and the photographs (lib/same-case.js).

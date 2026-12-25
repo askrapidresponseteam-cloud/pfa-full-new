@@ -43,12 +43,13 @@ test('every read carries its credit, its authors, its issue and a link to the so
     assert.match(a.getAttribute('rel'), /noopener/);
     assert.match(a.textContent, /Read the full article/);
     assert.ok(t.querySelector('.vr__sum').textContent.trim().length > 20, t.id);
+    assert.ok(t.querySelector('.vr__q button').textContent.trim(), t.id);
     assert.ok(t.querySelectorAll('.vr__pts li').length >= 3, t.id);
-    assert.match(t.querySelector('.vr__own').textContent, /Summarised by PFA in its own words/);
+    assert.match(t.querySelector('.vr__from').textContent, /Summarised by PFA in its own words/);
   }
 });
 
-test('the page credits the journal above the reads and below them', () => {
+test('the page credits the journal below the reads, as every read does', () => {
   const d = doc();
   assert.match(d.querySelector('.vrs__credit').textContent, /From Today's Veterinary Practice[\s\S]*NAVC \(North American Veterinary Community\)[\s\S]*PFA.s own/);
   assert.match(d.querySelector('.vrs__credit').textContent, /follow your own vet/);
@@ -69,30 +70,47 @@ test('the page keeps the house rules: no long dashes, no arrow characters, no co
   assert.doesNotMatch(html, /Maneka Gandhi/);
 });
 
-test('six reads show first, a subject shows only its reads, and the rest come on request', () => {
-  const dom = new JSDOM(html, { runScripts: 'outside-only', url: 'https://pfa.test/vet-reads.html' });
+/* Owner, 25 Dec 2026, of twelve tiles with the answer folded away: "not 1
+   will read it this way. worst layout". The reader's question is the list;
+   the answer is open beside it, or under it on a phone. */
+function page(wide, hash) {
+  const dom = new JSDOM(html, { runScripts: 'outside-only', url: 'https://pfa.test/vet-reads.html' + (hash || '') });
   const w = dom.window; const d = w.document;
-  const script = [...d.querySelectorAll('main script')].map((s) => s.textContent).join('\n');
-  w.eval(script);
-  const shown = () => [...d.querySelectorAll('.vr')].filter((t) => !t.hidden).length;
-  assert.equal(shown(), 6);
-  const more = d.querySelector('.vrs__morebtn');
-  assert.equal(more.hidden, false);
-  d.querySelector('.chip[data-subject="Ticks"]').click();
-  assert.deepEqual([...d.querySelectorAll('.vr')].filter((t) => !t.hidden).map((t) => t.dataset.subject), ['Ticks', 'Ticks']);
-  d.querySelector('.chip[data-subject=""]').click();
-  more.click();
-  assert.equal(shown(), 12);
-  assert.equal(more.hidden, true);
+  w.matchMedia = () => ({ matches: wide, addEventListener() {} });
+  w.eval([...d.querySelectorAll('main script')].map((s) => s.textContent).join('\n'));
+  return { d, open: () => [...d.querySelectorAll('.vr')].filter((t) => !t.querySelector('.vr__read').hidden).map((t) => t.id), press: (id) => d.querySelector('#' + id + ' .vr__q button').click() };
+}
+
+test('on a computer the first answer is already open, and a question opens its own', () => {
+  const p = page(true);
+  assert.deepEqual(p.open(), ['v-heatstroke-in-dogs']);
+  p.press('v-pain-in-cats');
+  assert.deepEqual(p.open(), ['v-pain-in-cats']);
+  assert.equal(p.d.querySelectorAll('.vr__q button[aria-expanded="true"]').length, 1);
+  p.press('v-pain-in-cats');
+  assert.deepEqual(p.open(), ['v-pain-in-cats'], 'one is always open beside the list');
+  p.d.querySelector('#v-pain-in-cats .vr__next').click();
+  assert.deepEqual(p.open(), ['v-brown-dog-ticks']);
 });
 
-test('a read reached by its address is shown and opened', () => {
-  const dom = new JSDOM(html, { runScripts: 'outside-only', url: 'https://pfa.test/vet-reads.html#v-pain-in-cats' });
-  const w = dom.window; const d = w.document;
-  w.eval([...d.querySelectorAll('main script')].map((s) => s.textContent).join('\n'));
-  const t = d.getElementById('v-pain-in-cats');
-  assert.equal(t.hidden, false);
-  assert.equal(t.querySelector('details').open, true);
+test('on a phone every question is in sight, and the answer opens and closes under it', () => {
+  const p = page(false);
+  assert.deepEqual(p.open(), []);
+  p.press('v-managing-wounds'); assert.deepEqual(p.open(), ['v-managing-wounds']);
+  p.press('v-managing-wounds'); assert.deepEqual(p.open(), []);
+});
+
+test('a read reached by its address is opened, and without the script every answer can be read', () => {
+  assert.deepEqual(page(true, '#v-pain-in-cats').open(), ['v-pain-in-cats']);
+  assert.deepEqual(page(false, '#v-pain-in-cats').open(), ['v-pain-in-cats']);
+  assert.equal(doc().querySelectorAll('.vr__read[hidden]').length, 0);
+});
+
+test('what cannot wait is first, and says to find a vet now', () => {
+  const now = [...doc().querySelectorAll('.vr')].filter((t) => t.querySelector('.vr__now')).map((t) => t.id);
+  assert.deepEqual(now, [...doc().querySelectorAll('.vr')].slice(0, 4).map((t) => t.id));
+  const id = /units\.html#([\w-]+)/.exec(html.slice(html.indexOf('vr__now')))[1];
+  assert.match(fs.readFileSync(path.join(ROOT, 'units.html'), 'utf8'), new RegExp('id="' + id + '"'));
 });
 
 test('the chat finds vet reads and names each read with its credit', () => {

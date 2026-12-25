@@ -25,6 +25,7 @@
     "check:seo": "node scripts/build-seo.js --check",
     "build:events": "node scripts/build-events.js",
     "check:events": "node scripts/build-events.js --check",
+    "build:articles": "node scripts/build-articles.js",
     "build:newsroom": "node scripts/build-newsroom.js",
     "check:newsroom": "node scripts/build-newsroom.js --check",
     "build:library": "node scripts/build-library.js",
