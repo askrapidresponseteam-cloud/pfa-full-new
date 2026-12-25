@@ -107,7 +107,7 @@ test('the month\'s cruelty reports, by state A to Z with "State not given" last;
   assert.deepEqual(r.states[0].districts, [{ district: 'Bengaluru Urban', count: 2 }, { district: 'Mysuru', count: 1 }]);
   assert.equal(CR.districtText(r.states[0]), 'Bengaluru Urban (2), Mysuru');
   assert.deepEqual(r.states[0].rows.map((x) => x.reference), ['PFA-CR-2026-00101', 'PFA-CR-2026-00103', 'PFA-CR-2026-00106'], 'oldest first');
-  assert.deepEqual(r.leftOut, { spam: 1, removed: 1 });
+  assert.deepEqual(r.leftOut, { spam: 1, removed: 1, joined: 0 });
   const all = r.states.flatMap((s) => s.rows.map((x) => x.name));
   for (const out of ['Next Month', 'Spammer', 'Removed One', 'October Person', 'A Question']) assert.ok(!all.includes(out), out);
   /* who, when, from where, what */

@@ -654,7 +654,7 @@ test('Submissions are tiles; a form nobody has opened is marked unread, counted,
   assert.equal(R.unreadOf({ status: 'in-progress', lastOpenedAt: '2026-11-26T10:00:00.000Z', awaitingReply: true, lastInboundAt: '2026-11-26T11:00:00.000Z' }), true, 'wrote back after it was opened');
   assert.equal(R.unreadOf({ status: 'in-progress', lastOpenedAt: '2026-11-26T12:00:00.000Z', awaitingReply: true, lastInboundAt: '2026-11-26T11:00:00.000Z' }), false, 'and opened since');
   assert.equal(R.submissionRow('X', { status: 'new' }).unread, true);
-  assert.match(read('lib/routes/admin/case.js'), /set\(\{ lastOpenedAt: at, lastOpenedBy: by \}, \{ merge: true \}\)/);
+  assert.match(read('lib/routes/admin/case.js'), /set\(\{ lastOpenedAt: at, lastOpenedBy: by, joinedUnread: false \}, \{ merge: true \}\)/);
 });
 
 test('over the tiles, one tile a kind of form: busy kinds first with a red unread count, the rest folded, and pressing one filters', async () => {

@@ -1,3 +1,11 @@
+## v1.759
+
+- **The same incident reported twice is one case.** Owner, 25 Dec 2026, of two cruelty reports from one person: "why do these come as 2 sep tickets. can you build a smart logic". Cruelty reports had been left out of the repeat check of 27 Nov, because one person rightly reports many animals. Now the site compares the words, the place, the animal, the time between them and the photographs (lib/same-case.js).
+- Clearly the same: the later report joins the first case, which shows its words and photographs too and is marked New again. Doubtful: both stay, each saying it may be the same as the other, with buttons to make them one or keep them apart. A different animal or place never joins by itself, nor does a report on a case already closed.
+- Nothing is lost: a joined report keeps its number, its words and its photographs, still reaches the office inbox in full with a line naming the first case, and can be made a separate case again. The sender's number follows the joined case. Replies to either land in one conversation.
+- Every count agrees: the list, the Overview, the weekly and monthly reports, analytics and Ask PFA count a joined report once. Reports already on file are checked once, when Submissions is next opened.
+- Security check: passed (every route called as an outsider, every admin route refused, no data out; the panel with hostile text in every field).
+
 ## v1.758
 
 - **The footer stays at the bottom of the window.** Owner, 25 Dec 2026, of Get involved: "why the footer has gone above". On a page shorter than the screen it sat right under the content with a blank strip below it. Fixed for every page at once; longer pages have not moved.

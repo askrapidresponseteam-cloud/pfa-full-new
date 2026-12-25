@@ -3256,6 +3256,7 @@ window.addEventListener('unhandledrejection', function (event) {
     });
     out.push('</dl>');
 
+    if (c.same) out.push('<div data-same="' + esc(c.reference) + '" data-t="' + esc(JSON.stringify(c.same)) + '"></div>');
     out.push('<div class="thread"><p class="lab">Conversation</p>');
     /* The newest messages are the ones the server sends; when there are
        more, it says how many are not shown (case.olderNote), and so do we. */
@@ -3269,7 +3270,7 @@ window.addEventListener('unhandledrejection', function (event) {
     if (c.kind === 'PFA-CG') { previewCard(c); photoState(c); }
 
     var removed = c.status === 'removed';
-    $('#caseAct').hidden = removed;
+    $('#caseAct').hidden = removed || c.status === 'joined';
     $('#caseRemoved').hidden = !removed;
     if (removed) {
       var r = c.removed || {};
@@ -6322,6 +6323,7 @@ window.addEventListener('unhandledrejection', function (event) {
 <script src="assets/admin-letters.js"></script>
 <script src="assets/admin-live-chat.js"></script>
 <script src="assets/admin-taxid.js"></script>
+<script src="assets/admin-same-case.js"></script>
 <script>
 /* Plain by default (21 Oct 2026): every .hint in the panel, drawn now or by
    the panel later, is folded behind a round (i) at the end of the heading
