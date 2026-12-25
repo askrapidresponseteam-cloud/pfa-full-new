@@ -1,3 +1,11 @@
+## v1.758
+
+- **The footer stays at the bottom of the window.** Owner, 25 Dec 2026, of Get involved: "why the footer has gone above". On a page shorter than the screen it sat right under the content with a blank strip below it. Fixed for every page at once; longer pages have not moved.
+- Opening a list in that footer no longer pushes its heading from under the pointer.
+- **One number of members, everywhere.** Owner, 25 Dec 2026, of 67 in Members and 62 on the Member map: "we cant have diff numbers. membership count cannot be different". The map had joined people who share a phone number or email and left out a revoked one. Members, the Member map, the People directory and Ask PFA now count by one rule (lib/members.js): every membership on the register, once.
+- **New page: Learn, Glanders in horses (glanders.html).** The owner's guide in the site's own style, one idea to a card: the signs, how it travels, five steps if you suspect it, people, and questions. The site search and the PFA assistant know it. Only links that were opened and read are on it; the guide's dead link to India's action plan is replaced by the live one.
+- Security check: passed (every route called as an outsider, every admin route refused, no data out; the panel with hostile text in every field).
+
 ## v1.757
 
 - **A film's link opens only that film.** Owner, 24 Dec 2026, of two films in the Newsroom: "these are 2 diff videos ... opens these 2 together". Each film from PFA now plays by itself, from its link, the Newsroom or the bell, and never runs on into another. The Wall and the founder's films stay as they were.

@@ -418,6 +418,51 @@
    ]
   },
   {
+   "id": "glanders",
+   "file": "glanders.html",
+   "title": "Glanders in horses, donkeys and mules",
+   "group": "Learn",
+   "menu": "Glanders in horses",
+   "modules": [
+    {
+     "id": "top",
+     "label": "Glanders."
+    },
+    {
+     "id": "about",
+     "label": "What is glanders?"
+    },
+    {
+     "id": "signs",
+     "label": "Know the signs."
+    },
+    {
+     "id": "spread",
+     "label": "How it travels."
+    },
+    {
+     "id": "report",
+     "label": "If you suspect glanders."
+    },
+    {
+     "id": "humans",
+     "label": "Yes, you can catch it."
+    },
+    {
+     "id": "control",
+     "label": "A sick animal is still in your care."
+    },
+    {
+     "id": "faq",
+     "label": "People also ask."
+    },
+    {
+     "id": "sources",
+     "label": "Where this comes from."
+    }
+   ]
+  },
+  {
    "id": "someone",
    "file": "someone.html",
    "title": "Someone, not something",

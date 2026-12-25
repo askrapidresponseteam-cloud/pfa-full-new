@@ -99,6 +99,7 @@ const PAGES = {
   /* Fireworks and animals (10 Nov 2026), under Learn; Seasonal gifts, under
      Give and partner, its seasons set in the panel (lib/gift-seasons.js). */
   'fireworks.html':    { current: 'fireworks.html', group: 'laws.html',       announce: DEFAULT_ANNOUNCE },
+  'glanders.html':     { current: 'glanders.html',  group: 'laws.html',       announce: DEFAULT_ANNOUNCE }, /* glanders in horses, donkeys and mules, the owner's guide (25 Dec 2026) */
   'behaviour.html':    { current: 'behaviour.html', group: 'laws.html',       announce: DEFAULT_ANNOUNCE },
   'pet-health.html':   { current: 'pet-health.html', group: 'laws.html',      announce: DEFAULT_ANNOUNCE }, /* care guides for pet parents and caregivers, under Learn (16 Nov 2026) */
   'rabies.html':       { current: null,             group: 'laws.html',      announce: DEFAULT_ANNOUNCE }, /* Care Guide 04, a guide in Care Guides (22 Nov 2026) */

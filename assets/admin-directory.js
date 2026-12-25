@@ -120,6 +120,11 @@
       + (D.data.categories || []).filter(function (c) { return c.count; }).map(function (c) {
         return '<button type="button" data-dr-cat="' + esc(c.key) + '" aria-pressed="' + String(D.cat === c.key) + '">' + esc(c.label) + ' <b>' + c.count + '</b></button>';
       }).join('') + '</div>');
+    if (D.cat === 'member') {
+      var all = (D.data.categories || []).filter(function (c) { return c.key === 'member'; })[0];
+      var held = people.filter(function (p) { return p.categories.indexOf('member') !== -1; }).length;
+      if (all && all.count !== held) out.push('<p class="dr-line"><b>' + all.count + ' members</b>, on ' + held + ' lines: members who joined on the same phone number or email share a line here.</p>');
+    }
     out.push('<div class="dr-tools"><input type="search" data-dr="q" placeholder="Find a name, phone, email, address or PIN" aria-label="Find a person" value="' + esc(D.q) + '">'
       + '<select data-dr="state" aria-label="State">' + options(states, D.state, 'Every state') + '</select>'
       + '<select data-dr="district" aria-label="District">' + options(districts, D.district, D.state ? 'Every district' : 'Every district') + '</select>'

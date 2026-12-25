@@ -1407,6 +1407,21 @@
     window.addEventListener('resize', function () {
       groups.forEach(function (g) { if (g.classList.contains('is-open')) place(g); });
     });
+    /* On a page shorter than the window the footer rests on the window's foot
+       (assets/chrome.css), so a list opening in it would push the heading up
+       from under the pointer. It is held where it was, the page grows below
+       it, and the list is brought gently into view. */
+    function hold(open, top) {
+      var body = document.body;
+      if (foot.parentNode !== body) return;
+      body.style.minHeight = '';
+      if (!open) return;
+      var up = top - (foot.getBoundingClientRect().top + window.pageYOffset);
+      if (up < 1) return;
+      body.style.minHeight = Math.ceil(body.offsetHeight + up) + 'px';
+      var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      try { foot.scrollIntoView({ block: 'nearest', behavior: still ? 'auto' : 'smooth' }); } catch (e) { /* an old browser: the page has grown, and scrolls */ }
+    }
     groups.forEach(function (group, i) {
       var label = group.querySelector('.pfa-footer__label');
       var list = partOf(group);
@@ -1418,8 +1433,10 @@
       label.setAttribute('aria-expanded', 'false');
       label.addEventListener('click', function () {
         var open = !group.classList.contains('is-open');
+        var top = foot.getBoundingClientRect().top + window.pageYOffset;
         groups.forEach(function (other) { if (other !== group) set(other, false); });
         set(group, open);
+        hold(open, top);
       });
       label.addEventListener('keydown', function (e) {
         if (e.key !== 'Enter' && e.key !== ' ') return;
@@ -1745,7 +1762,7 @@
   if (document.documentElement.hasAttribute('data-no-assist')) return;
   var KEY = 'pfa.assist.v1';
   /* one fingerprint for the five files, written by npm run sync:chrome */
-  var ASSIST_V = 'dd40057836';
+  var ASSIST_V = 'df36528e09';
   var FILES = ['/assets/field-rules.js', '/assets/assistant-nlu.js', '/assets/assistant-flows.js', '/assets/assistant-units.js', '/assets/india-districts.js', '/assets/assistant.js'].map(function (f) { return f + '?v=' + ASSIST_V; });
   var loading = null;
 

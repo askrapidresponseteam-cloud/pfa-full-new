@@ -493,7 +493,7 @@ test('the members register: a Digital card column, Preview and issue on the line
   assert.match(js, /window\.confirm\('Issue ' \+ all\.length/, 'issuing many asks first');
   assert.match(js, /<b>' \+ \(mem \? 'Membership cards' : 'Colony caregiver cards'\) \+ ': ' \+ on \+ ' of ' \+ rows\.length \+ ' online\.<\/b>/, 'the same line in both registers');
   const reg = fs.readFileSync(path.join(ROOT, 'lib', 'routes', 'admin', 'registers.js'), 'utf8');
-  assert.match(reg, /online: r\.cardId \? onlineOf\(online, 'member', doc\.id\) : '',/);
+  assert.match(reg, /online: r\.cardId \? onlineOf\(online, 'member', id\) : '',/);
   assert.match(reg, /cardQueue: r\.queue \|\| '',/);
   assert.match(reg, /db\.collection\('digitalCards'\)\.get\(\)/, 'one read for the whole register');
   const html = fs.readFileSync(path.join(ROOT, 'admin.html'), 'utf8');

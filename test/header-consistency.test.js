@@ -55,6 +55,7 @@ const NAV = [
   'academy.html|Academy',
   'behaviour.html|Behaviour, A to Z',               /* 11 Nov 2026 */
   'pet-health.html|Care Guides',                  /* 16 Nov 2026 */
+  'glanders.html|Glanders in horses',               /* 25 Dec 2026 */
   'someone.html|Someone, not something',
   'fireworks.html|Fireworks and animals',          /* 10 Nov 2026 */
   'quiz.html|Test yourself',
@@ -138,6 +139,7 @@ const EXPECTED = {
   'partners-in-giving.html': ['Partners in giving',  'get-involved.html'], /* the list of partnerships (was partners.html until 27 Nov 2026) */
   'sgacc.html':        ['Sanjay Gandhi Animal Care Centre', 'founder.html'],
   'manekas-picks.html': ['Maneka’s Picks',            'founder.html'],
+  'glanders.html':     ['Glanders in horses',        'laws.html'],
   'fireworks.html':    ['Fireworks and animals',     'laws.html'],
   'behaviour.html':    ['Behaviour, A to Z',         'laws.html'],
   'pet-health.html':   ['Care Guides',             'laws.html'],

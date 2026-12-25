@@ -148,7 +148,10 @@ test('on every screen the footer is folded: the headings, and one group open at 
   /* folded on every screen; the width only decides where an open list starts */
   const place = fold.slice(fold.indexOf('function place('), fold.indexOf('function set('));
   assert.ok(place.length > 50, 'the open list is placed under its heading');
-  assert.doesNotMatch(fold.replace(place, ''), /matchMedia/, 'on every screen, not only a phone');
+  /* and hold() only asks whether the visitor wants less movement */
+  const hold = fold.slice(fold.indexOf('function hold('), fold.indexOf('groups.forEach(function (group, i)'));
+  assert.match(hold, /matchMedia\('\(prefers-reduced-motion: reduce\)'\)/);
+  assert.doesNotMatch(fold.replace(place, '').replace(hold, ''), /matchMedia/, 'on every screen, not only a phone');
   /* owner, 25 Oct 2026: "it is better if they appear 1 below the other" */
   assert.match(CSS, /\.pfa-footer\.is-folding \.pfa-footer__col\.is-open ul\{display:block;padding:6px 0 2px var\(--at,0px\);/, 'one link to a line, under its heading');
   assert.match(CSS, /\.pfa-footer\.is-folding \.pfa-footer__office\.is-open \.pfa-footer__where\{display:block;max-width:none;padding:6px 0 2px var\(--at,0px\);/);

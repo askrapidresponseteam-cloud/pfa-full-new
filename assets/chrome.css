@@ -530,6 +530,12 @@ header.site{padding-left:max(var(--gutter),env(safe-area-inset-left,0px));paddin
    rules. No second brand block: PFA's name and Donate are the header's
    (owner, same day: "pfa on top and again below.. looks confusing"). Below
    1440 it is three columns; on phones, two. */
+/* The footer is never above the bottom of the window (owner, 25 Dec 2026:
+   "why the footer has gone above"): a page shorter than the screen is made
+   as tall as the screen, and its footer goes to the foot of it. A page
+   longer than the screen is not moved at all. */
+body:has(> .pfa-footer){min-height:100vh;min-height:100svh;box-sizing:border-box}
+body > .pfa-footer{position:sticky;top:100vh}
 .pfa-footer{
   --ff-bg:#fff;--ff-fg:#111;--ff-muted:#6a6a6a;--ff-line:rgba(17,17,17,.12);--ff-pop:var(--pop,#ff3b18);
   --ff-body:'Helvetica Neue',Helvetica,Arial,sans-serif;

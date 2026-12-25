@@ -4,7 +4,7 @@
    map. that gives a count of members. and by state and dist if possible..
    you built it for rapid-response.in").
 
-     - members counted once each, by the state and district they gave,
+     - every membership counted once, by the state and district given,
        declined applications and other people left out;
      - this month, last month and the twelve months;
      - placed by PIN code (or their district), a few hundred metres to a dot,
@@ -26,17 +26,15 @@ const NOW = Date.parse('2026-12-23T08:00:00.000Z');
 const at = (iso) => Date.parse(iso);
 
 function person(over) {
-  return Object.assign({ name: 'Asha Rao', mobile: '9845000001', email: 'asha@example.com', address: '12 Temple Road', categories: ['member'], state: 'Karnataka', district: 'Udupi', pin: '576101', records: [{ category: 'member', at: at('2026-12-05T05:00:00Z') }] }, over);
+  return Object.assign({ name: 'Asha Rao', mobile: '9845000001', email: 'asha@example.com', address: '12 Temple Road', categories: ['member'], state: 'Karnataka', district: 'Udupi', pin: '576101', at: at('2026-12-05T05:00:00Z') }, over);
 }
 
 test('counted once each, by state and district; this month, last month and the year', () => {
   const people = [
     person(),
     person({ name: 'Ravi', mobile: '9845000002', district: 'Udupi', pin: '576102' }),
-    person({ name: 'Meera', state: 'Maharashtra', district: 'Pune', pin: '411001', records: [{ category: 'member', at: at('2026-11-10T05:00:00Z') }] }),
-    person({ name: 'No place', state: '', district: '', pin: '', records: [{ category: 'member', at: at('2026-06-10T05:00:00Z') }] }),
-    person({ name: 'Volunteer only', categories: ['volunteer'] }),
-    person({ name: 'Declined', categories: ['declined'] })
+    person({ name: 'Meera', state: 'Maharashtra', district: 'Pune', pin: '411001', at: at('2026-11-10T05:00:00Z') }),
+    person({ name: 'No place', state: '', district: '', pin: '', at: at('2026-06-10T05:00:00Z') })
   ];
   const c = ROUTE._private.countsOf(people, NOW);
   assert.equal(c.total, 4);
@@ -72,8 +70,8 @@ test('behind Members: refused without it, read with it', async () => {
     await H.seed(w.db, 'PFA-V-2026-00006', { kind: 'PFA-V', createdAt, receivedAtMs: at(createdAt), fields: { name: 'Vol', mobile: '9845000009', state: 'Delhi' } });
     const r = await H.call(ROUTE, { method: 'GET', token: 'tok-mem' });
     assert.equal(r.statusCode, 200, r.raw);
-    assert.equal(r.json.total, 1, 'one person, however many membership forms');
-    assert.deepEqual(r.json.states, [{ state: 'Karnataka', n: 1 }]);
+    assert.equal(r.json.total, 2, 'every membership, as the register counts them');
+    assert.deepEqual(r.json.states, [{ state: 'Karnataka', n: 2 }]);
     assert.doesNotMatch(r.raw, /Asha|9845000001/);
   } finally { w.restore(); }
 });
@@ -99,4 +97,35 @@ test('the map: India whole and credited, its own paths, loaded only when the map
   assert.doesNotMatch(ui + fs.readFileSync(path.join(ROOT, 'lib/routes/admin/member-map.js'), 'utf8'), /[\u2013\u2014]/);
   const build = fs.readFileSync(path.join(ROOT, 'scripts/build-firebase.js'), 'utf8');
   assert.match(build, /'assets\/admin-member-map\.js', 'assets\/india-map-shapes\.js'/);
+});
+
+/* owner, 25 Dec 2026, of 67 in Members and 62 on the Member map: "we cant
+   have diff numbers. membership count cannot be different" */
+test('one number of members, on every screen that says one', async () => {
+  const w = H.fresh();
+  try {
+    const add = (n, over) => {
+      const createdAt = `2026-1${n % 2 ? 1 : 2}-0${(n % 8) + 1}T05:00:00.000Z`;
+      return H.seed(w.db, `PFA-MEM-2026-000${10 + n}`, Object.assign({ kind: 'PFA-MEM', status: 'new', createdAt, receivedAtMs: at(createdAt), fields: { name: `Member ${n}`, mobile: `98450000${10 + n}`, email: `m${n}@example.com`, state: 'Karnataka', district: 'Udupi' } }, over));
+    };
+    for (let n = 0; n < 6; n += 1) await add(n);
+    /* a family on one phone, one person twice, a revoked card, one with no way to reach them */
+    await add(20, { fields: { name: 'Father', mobile: '9845000099', state: 'Punjab', district: 'Patiala' } });
+    await add(21, { fields: { name: 'Daughter', mobile: '9845000099', state: 'Punjab', district: 'Patiala' } });
+    await add(22, { status: 'revoked' });
+    await add(23, { fields: { state: 'Haryana' } });
+    /* and what is nowhere a member */
+    for (const [i, status] of ['rejected', 'withdrawn', 'removed', 'spam'].entries()) await add(30 + i, { status });
+    const get = async (route, query) => (await H.call(route, { method: 'GET', token: 'tok-a', query })).json;
+    const register = await get(require('../lib/routes/admin/registers.js'), { kind: 'membership' });
+    const map = await get(ROUTE);
+    const dir = await get(require('../lib/routes/admin/directory.js'));
+    const asked = await require('../lib/admin-claude-count').listSubmissions(w.db, { kind: 'PFA-MEM' }, NOW + 9e8);
+    assert.equal(register.rows.length, 10);
+    assert.equal(map.total, 10, 'the Member map');
+    assert.equal(map.states.reduce((a, x) => a + x.n, 0), 10, 'its states add up to it');
+    assert.equal(map.districts.reduce((a, x) => a + x.n, 0), 10, 'and its districts');
+    assert.equal(dir.categories.find((c) => c.key === 'member').count, 10, 'the People directory');
+    assert.equal(asked.data.total, 10, 'Ask PFA');
+  } finally { w.restore(); }
 });

@@ -44,6 +44,7 @@ const WAYS = {
   'behaviour.html': ['why does my dog keep barking', { link: 'behaviour.html' }],
   'pet-health.html': ['care guides for pet parents', { link: 'pet-health.html' }],
   'someone.html': ['do pigs feel things, someone not something', { link: 'someone.html' }],
+  'glanders.html': ['is glanders dangerous to people', { link: 'glanders.html' }],
   'fireworks.html': ['crackers scare my dog on diwali', { link: 'fireworks.html' }],
   'quiz.html': ['test yourself quiz on farm animals', { link: 'quiz.html' }],
   'get-involved.html#volunteer': ['I want to volunteer', { flow: 'volunteer' }],

@@ -159,6 +159,8 @@
     { id: 'academy', w: ['academy', 'antibiotic', 'antibiotics', 'antivenom', 'prescription'], p: ['first aid', 'pratham upchar', 'प्राथमिक उपचार', 'animal medicine'] },
     { id: 'behaviour', w: ['behaviour', 'behavior', 'barking', 'aggression', 'aggressive', 'scratching', 'scratches', 'chewing', 'chews', 'digging', 'howling', 'whining', 'spraying', 'litter', 'vyavhar', 'व्यवहार'], p: ['why does my dog', 'why does my cat', 'dog keeps', 'cat keeps', 'new dog', 'new cat', 'second dog', 'another dog', 'new puppy', 'new kitten', 'stop my puppy', 'stop my dog', 'stop my cat', 'separation anxiety'] },
     { id: 'someone', w: [], p: ['someone not something', 'animals we eat', 'farm animals feel', 'do hens feel', 'do pigs feel', 'do cows feel'] },
+    /* glanders (25 Dec 2026), a disease of horses that people can catch */
+    { id: 'glanders', w: ['glanders', 'glander', 'farcy', 'ग्लैंडर्स', 'ग्लैंडर'], p: ['burkholderia mallei', 'horse disease people catch'] },
     { id: 'fireworks', w: ['fireworks', 'firework', 'crackers', 'cracker', 'patakhe', 'pataka', 'पटाखे', 'पटाखा'], p: ['diwali dog', 'diwali animals'] },
     { id: 'quiz', w: [], p: ['test yourself', 'animal quiz', 'take a quiz', 'farm animal quiz', 'quiz on farm animals'] },
     { id: 'gifts', w: ['gifts', 'upahar', 'उपहार', 'deepawali', 'christmas'], p: ['seasonal gifts', 'seasonal gift', 'diwali gift', 'gift for someone', 'a gift for'] },
