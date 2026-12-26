@@ -25,7 +25,9 @@
   style.textContent = '.em-line{margin:0 0 10px;font-size:14px}.em-tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 12px}.em-tools input{flex:1 1 240px;min-width:0;height:38px;padding:0 12px;border:1px solid var(--line);background:var(--paper);font:inherit;font-size:13px;color:var(--ink)}.em-tools select{height:38px;padding:0 10px;border:1px solid var(--line);background:var(--paper);font:inherit;font-size:13px;color:var(--ink);max-width:100%}.em-tools input:focus-visible,.em-tools select:focus-visible{outline:none;border-color:var(--ink)}.em-tools .ghost{width:auto;margin:0}.em-ref{white-space:nowrap}';
   document.head.appendChild(style);
 
-  function role(r) { var f = r.fields || {}; return ROLES[f.roleId] || (f.roleId ? f.roleId : ROLES['zonal-head']); }
+  /* one applicant can be for more than one post (lib/same-case.js) */
+  function posts(r) { return r.posts && r.posts.length ? r.posts : [(r.fields || {}).roleId || 'zonal-head']; }
+  function role(r) { return posts(r).map(function (k) { return ROLES[k] || k; }).join(', '); }
   function contact(r) { var f = r.fields || {}; return { name: f.name || '', email: f.email || '', mobile: f.mobile || '' }; }
   function day(v) { var d = new Date(v || ''); return isNaN(d.getTime()) ? '' : d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }); }
 
@@ -40,7 +42,7 @@
   function shown() {
     var q = EM.q.toLowerCase();
     return EM.rows.filter(function (r) {
-      if (EM.role && (r.fields || {}).roleId !== EM.role && !(EM.role === 'zonal-head' && !(r.fields || {}).roleId)) return false;
+      if (EM.role && posts(r).indexOf(EM.role) < 0) return false;
       if (!q) return true;
       var c = contact(r);
       return [r.reference, c.name, c.email, c.mobile, role(r), (r.fields || {}).zone, (r.fields || {}).background].join(' ').toLowerCase().indexOf(q) !== -1;
@@ -52,7 +54,7 @@
     if (!node) return;
     var rows = shown();
     var by = {};
-    EM.rows.forEach(function (r) { var k = role(r); by[k] = (by[k] || 0) + 1; });
+    EM.rows.forEach(function (r) { posts(r).forEach(function (p) { var k = ROLES[p] || p; by[k] = (by[k] || 0) + 1; }); });
     var hired = EM.rows.filter(function (r) { return /hired|approved/.test(r.status || ''); }).length;
     node.innerHTML = '<p class="em-line"><b>' + EM.rows.length + (EM.rows.length === 1 ? ' applicant' : ' applicants') + '</b>'
       + (hired ? ' · ' + hired + ' hired' : '') + Object.keys(by).map(function (k) { return ' · ' + esc(k) + ' ' + by[k]; }).join('') + '</p>'

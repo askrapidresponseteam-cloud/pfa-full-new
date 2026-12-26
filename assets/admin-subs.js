@@ -156,13 +156,14 @@
   function ties(r) {
     var go = function (ref) { return '<button type="button" data-open-case="' + esc(ref) + '">' + esc(ref) + '</button>'; };
     var out = '';
-    if (r.repeatOf) out += '<p class="st__tie">Same person, same application, sent before as ' + go(r.repeatOf) + '</p>';
-    var again = r.repeats || [];
+    var parts = r.joined || [], maybe = r.maybeSame || [];
+    var said = parts.concat(maybe, r.sameAs || []);
+    if (r.repeatOf && said.indexOf(r.repeatOf) < 0) out += '<p class="st__tie">Same person, same application, sent before as ' + go(r.repeatOf) + '</p>';
+    var again = (r.repeats || []).filter(function (x) { return said.indexOf(x) < 0; });
     if (again.length) out += '<p class="st__tie">Sent again by the same person as ' + again.map(go).join(', ') + '</p>';
     /* one incident reported more than once (lib/same-case.js) */
-    if (r.sameAs) out += '<p class="st__tie">Same incident, part of ' + go(r.sameAs) + '</p>';
-    var parts = r.joined || [], maybe = r.maybeSame || [];
-    if (parts.length) out += '<p class="st__tie">' + (parts.length === 1 ? 'Reported twice' : 'Reported ' + (parts.length + 1) + ' times') + ', kept as one case. Also ' + parts.map(go).join(', ') + '</p>';
+    if (r.sameAs) out += '<p class="st__tie">Part of ' + go(r.sameAs) + '</p>';
+    if (parts.length) out += '<p class="st__tie">' + (r.posts && r.posts.length > 1 ? 'Applied for ' + r.posts.length + ' posts' : parts.length === 1 ? 'Sent twice' : 'Sent ' + (parts.length + 1) + ' times') + ', kept as one ticket. Also ' + parts.map(go).join(', ') + '</p>';
     if (maybe.length) out += '<p class="st__tie">May be the same as ' + maybe.map(go).join(', ') + '. Open to decide.</p>';
     return out;
   }

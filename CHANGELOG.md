@@ -1,3 +1,11 @@
+## v1.761
+
+- **One applicant is one ticket, on every form.** Owner, 27 Dec 2026, of two job applications from one person: "i told u to find a way to know that the 2 are the same". The check of 27 Nov tied two job applications only when the post was the same, and only said so. Now a second job application joins the first, whatever the post, and the ticket names every post (lib/same-case.js).
+- Volunteer, unit, campus, corporate, Animal Care Centre and podcast forms join the same way. Any other form joins only when it says the same thing again within a week. Two names on one number, or a closed first ticket, are left for staff with buttons to decide. What is paid for is never joined.
+- The person is told. The last look before sending says "You already sent this form on ..." to someone who sent it from the same device with the same email or mobile; the confirmation email says it only at the address the first was sent from, so nobody can learn from a number whether its owner wrote to PFA.
+- Forms already on file are checked once, when Submissions is next opened.
+- Security check: passed (every route called as an outsider, every admin route refused, no data out; the panel with hostile text in every field).
+
 ## v1.760
 
 - **Vet reads is laid out as questions and answers.** Owner, 25 Dec 2026, of the twelve tiles: "not 1 will read it this way. worst layout". The list is now what a person would ask ("My dog is overheating"), in three groups with the urgent ones first, and the answer is open beside it in large type; on a phone it opens under its question.

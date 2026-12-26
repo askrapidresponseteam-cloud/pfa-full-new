@@ -38,15 +38,15 @@
   function open(ref, words) { return '<button class="ghost" type="button" data-sc="open" data-ref="' + esc(ref) + '">' + esc(words) + '</button>'; }
   function box(html) { return '<div class="sc-box">' + html + '<p class="sc-say" role="status"></p></div>'; }
 
-  function part(ref, p) {
+  function part(ref, p, cr) {
     var keys = Object.keys(p.fields || {});
-    return box('<p><b>Also sent as ' + esc(p.reference) + '</b>' + (p.createdAt ? ', ' + esc(when(p.createdAt)) : '') + '. The same person, the same incident, so it is kept with this case.</p>'
+    return box('<p><b>Also sent as ' + esc(p.reference) + '</b>' + (p.createdAt ? ', ' + esc(when(p.createdAt)) : '') + (cr ? '. The same person, the same incident, so it is kept with this case.</p>' : '. The same person, so it is kept with this ticket.</p>')
       + (keys.length ? '<dl class="kv">' + keys.map(function (k) {
         var v = p.fields[k];
         return '<dt>' + esc((p.labels && p.labels[k]) || k) + '</dt><dd>' + esc(Array.isArray(v) ? v.join(', ') : v) + '</dd>';
-      }).join('') + '</dl>' : '<p>It says nothing this case does not already say.</p>')
+      }).join('') + '</dl>' : '<p>It says the same as this one.</p>')
       + (p.attachments ? '<div class="shots" data-sc-shots="' + esc(p.reference) + '" data-n="' + Number(p.attachments) + '"></div>' : '')
-      + '<div class="sc-acts">' + open(p.reference, 'Open it') + button('ghost', 'separate', p.reference, ref, 'Make it a separate case') + '</div>');
+      + '<div class="sc-acts">' + open(p.reference, 'Open it') + button('ghost', 'separate', p.reference, ref, 'Make it a separate ticket') + '</div>');
   }
 
   /* drawn as the case's own photographs are, and opened in the same viewer */
@@ -85,17 +85,17 @@
     at.setAttribute('data-done', '1');
     var ref = at.getAttribute('data-same'), t = {};
     try { t = JSON.parse(at.getAttribute('data-t') || '{}'); } catch (_) { t = {}; }
-    var top = '';
+    var top = '', cr = t.kind === 'PFA-CR';
     if (t.of) {
-      top += box('<p><b>Part of ' + esc(t.of) + '</b>. The same person reported the same incident more than once, so it is worked there. Nothing sent here is lost.</p><div class="sc-acts">'
-        + '<button class="press" type="button" data-sc="open" data-ref="' + esc(t.of) + '">Open ' + esc(t.of) + '</button>' + button('ghost', 'separate', ref, t.of, 'Make it a separate case') + '</div>');
+      top += box('<p><b>Part of ' + esc(t.of) + '</b>. The same person sent both, so it is worked there. Nothing sent here is lost.</p><div class="sc-acts">'
+        + '<button class="press" type="button" data-sc="open" data-ref="' + esc(t.of) + '">Open ' + esc(t.of) + '</button>' + button('ghost', 'separate', ref, t.of, 'Make it a separate ticket') + '</div>');
     }
     (t.maybe || []).forEach(function (other) {
-      top += box('<p><b>May be the same incident as ' + esc(other) + '</b>. The same person sent both, but they are not alike enough to join without you.</p><div class="sc-acts">'
-        + button('press', 'join', ref, other, 'Make them one case') + open(other, 'Open ' + other) + button('ghost', 'not-same', ref, other, 'Keep them apart') + '</div>');
+      top += box('<p><b>May be the same as ' + esc(other) + '</b>. ' + (cr ? 'The same person sent both, but they are not alike enough to join without you.' : 'Sent with the same email or mobile, but the names or details differ, or that one is closed.') + '</p><div class="sc-acts">'
+        + button('press', 'join', ref, other, 'Make them one ticket') + open(other, 'Open ' + other) + button('ghost', 'not-same', ref, other, 'Keep them apart') + '</div>');
     });
-    var parts = (t.parts || []).map(function (p) { return part(ref, p); }).join('');
-    at.innerHTML = parts ? '<p class="lab">Reported again</p>' + parts : '';
+    var parts = (t.parts || []).map(function (p) { return part(ref, p, cr); }).join('');
+    at.innerHTML = parts ? '<p class="lab">' + (t.posts && t.posts.length > 1 ? 'Applied for ' + t.posts.length + ' posts: ' + esc(t.posts.join(', ')) : cr ? 'Reported again' : 'Sent again') + '</p>' + parts : '';
     if (top) at.parentNode.insertAdjacentHTML('afterbegin', '<div>' + top + '</div>');
     Array.prototype.forEach.call(at.querySelectorAll('[data-sc-shots]'), shots);
   }

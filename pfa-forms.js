@@ -119,6 +119,7 @@
           throw new Error('That was sent, but no reference came back. Please try again before assuming it arrived.');
         }
         receipts[payload.reference] = payload;
+        rememberSent(kind, data, payload.reference);
         return payload.reference;
       })
       .catch(function (error) {
@@ -135,10 +136,41 @@
      has it. Without it (a page that does not load it, or an old cached copy of
      this file meeting a new page) the form sends as before, and the server
      still refuses a submission with no email. */
+  /* Sent before from this device (owner, 25 Dec 2026: "when applying can the
+     system check and let the person know"). Kept in this browser only: the
+     form, its number and the day, with a scrambled mark of the email and
+     mobile it was sent with, and said only to someone who types the same
+     ones. The server never answers "this number has already sent one":
+     anyone could ask that about anyone. */
+  var SENT = 'pfa:sent', SENT_DAYS = 30, lastForm = '';
+  var QUIET = { 'PFA-MED': 1, 'PFA-VP': 1, 'PFA-VI': 1, 'PFA-C': 1 };
+  function sentList() {
+    try { return (JSON.parse(localStorage.getItem(SENT) || '[]') || []).filter(function (x) { return x && x.ref && Date.now() - x.t < SENT_DAYS * 864e5; }); } catch (e) { return []; }
+  }
+  function marks(email, mobile) {
+    var m = String(mobile || '').replace(/\D/g, '').slice(-10), e = String(email || '').trim().toLowerCase();
+    return [e ? hash('e:' + e) : '', m.length === 10 ? hash('m:' + m) : ''].filter(Boolean);
+  }
+  function formKey(form) { return location.pathname.replace(/^\//, '').replace(/\.html$/, '') + '#' + ((form && form.id) || ''); }
+  function rememberSent(kind, data, reference) {
+    if (QUIET[kind] || !lastForm) return;
+    try { localStorage.setItem(SENT, JSON.stringify(sentList().concat({ form: lastForm, ref: reference, t: Date.now(), who: marks(data && data.email, data && data.mobile) }).slice(-20))); } catch (e) { /* private mode */ }
+  }
+  function sentBefore(form) {
+    var email = form.querySelector('input[type="email"]'), mobile = form.querySelector('input[type="tel"]');
+    var who = marks(email && email.value, mobile && mobile.value), key = formKey(form);
+    var hit = sentList().filter(function (x) { return x.form === key && (x.who || []).some(function (w) { return who.indexOf(w) >= 0; }); }).pop();
+    if (!hit) return '';
+    var day = new Date(hit.t).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' });
+    return 'You already sent this form on ' + day + '. Your number is ' + hit.ref + '. If this is about the same thing, you need not send it again. If you have something to add, or this is something new, go ahead.';
+  }
+
   function preview(form, options) {
     if (!form || !window.PFAPreview || typeof window.PFAPreview.confirm !== 'function') return Promise.resolve(true);
     /* every form sent here may ask to keep the sender's details confidential */
+    lastForm = formKey(form);
     var opts = Object.assign({ confidential: true }, options || {});
+    if (!opts.note) opts.note = sentBefore(form);
     return window.PFAPreview.confirm(form, opts);
   }
 

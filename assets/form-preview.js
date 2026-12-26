@@ -25,6 +25,7 @@
               extra   [[label, value]] for what is not a field (an amount,
                       the areas picked, a photograph attached)
               contact { email, mobile } inputs, when not found by type
+              note    a line said first, such as "you already sent this"
 
    Values are always written as text, never as markup. The dialog is a native
    <dialog> opened modal where the browser has one (focus held inside, Escape
@@ -262,6 +263,7 @@
     '.pfa-pv__step{margin:0 0 8px;font-size:13px;color:#595959}',
     '.pfa-pv__title{margin:0;font-family:var(--display,Marcellus,"Marcellus Fallback","Marcellus Fallback Times",Georgia,serif);font-weight:400;font-size:clamp(24px,3vw,32px);line-height:1.15;text-transform:uppercase;letter-spacing:.01em;color:var(--ink,#111)}',
     '.pfa-pv__title:focus{outline:none}',
+    '.pfa-pv__sent{margin:14px 0 0;padding:12px 16px;background:#fff1ec;font-size:15px;line-height:1.5;color:#111;overflow-wrap:anywhere}',
     '.pfa-pv__lead{margin:10px 0 0;font-size:15px;line-height:1.55;color:#333;max-width:56ch}',
     '.pfa-pv__body{overflow:auto;padding:6px 32px 22px;border-top:1px solid #e3e3e3;overscroll-behavior:contain}',
     '.pfa-pv__rows{margin:0}',
@@ -389,6 +391,7 @@
       function stepOne() {
         frame(total > 1 ? stepOf(birth ? 2 : 1) : 'Before you send', opts.title || 'Check everything before it is sent',
           'This is what PFA will receive. If anything is not right, go back and change it.');
+        if (opts.note) panel.querySelector('.pfa-pv__head').appendChild(el('p', { className: 'pfa-pv__sent', role: 'status', text: opts.note }));
         var list = el('dl', { className: 'pfa-pv__rows' });
         rows.forEach(function (row) {
           list.appendChild(el('div', { className: 'pfa-pv__row' }, [el('dt', { text: row.label }), el('dd', { text: row.value })]));

@@ -182,3 +182,100 @@ test('the panel carries it', () => {
   assert.match(read('admin.html'), /data-same=/); assert.match(read('admin.html'), /assets\/admin-same-case\.js/);
   assert.match(read('scripts/build-firebase.js'), /assets\/admin-same-case\.js/);
 });
+
+/* Owner, 27 Dec 2026, of two job applications from one advocate for two
+   posts, both New: "i told u to find a way to know that the 2 are the same" */
+const { JSDOM } = require('jsdom');
+const J = (fields) => Object.assign({}, PLACE, { name: 'Advocate Asha Rao', email: 'asha@example.com', mobile: '9811111111', background: 'Ten years at the bar, and two dogs.', pfaMember: 'No' }, fields);
+async function file(w, kind, data, after, status = 200) {
+  w.at(T0 + after);
+  const r = await call(w.intake, { body: { kind, data, page: 'x.html' } });
+  assert.equal(r.statusCode, status, JSON.stringify(r.json));
+  return r.json.reference;
+}
+function office() {
+  const db = memoryFirestore(); firebase._setDbForTests(db);
+  let now = T0; const mails = [];
+  const intake = createHandler({ getDb: () => db, deliver: async (m) => { mails.push(m); return { providerId: 'p' }; }, isConfigured: () => true, smtpConfigured: () => false, now: () => now, queue: null });
+  const panel = createCase({ getDb: () => db, fieldValue: firebase.fieldValue, requireAdmin: async () => ({ uid: 'u', email: 'staff@pfa.org' }), deliver: async () => ({}), isConfigured: () => true, now: () => now, queue: null });
+  return { db, mails, intake, panel, at: (t) => { now = t; }, doc: async (ref) => (await db.collection('submissions').doc(ref).get()).data() };
+}
+const posted = { roleId: 'cruelty-response-coordinator' };
+
+test('one job applicant is one ticket, whichever posts they apply for, and the ticket names every post', async () => {
+  const w = office();
+  const a = await file(w, 'PFA-J', J(posted), 0);
+  const b = await file(w, 'PFA-J', J({ roleId: 'social-media-fundraising' }), 0.2 * HOUR);
+  const c = await file(w, 'PFA-J', J(posted), HOUR);
+  assert.equal((await w.doc(b)).sameAs, a); assert.equal((await w.doc(c)).sameAs, a);
+  const { scanSubmissions } = require('../lib/routes/admin/records');
+  const { rows } = await scanSubmissions(w.db, { kind: 'PFA-J', status: '', cursor: null, limit: 50 });
+  assert.deepEqual(rows.map((r) => r.reference), [a]);
+  assert.deepEqual(rows[0].posts, ['cruelty-response-coordinator', 'social-media-fundraising']);
+  const open = (await call(w.panel, { method: 'GET', query: { reference: a } })).json.case;
+  assert.deepEqual(open.same.posts, ['Cruelty Response Coordinator', 'Social Media and Fundraising']);
+  assert.equal(open.same.parts.find((p) => p.reference === b).fields.roleId, 'Social Media and Fundraising');
+  await call(w.panel, { body: { reference: b, action: 'separate' } });
+  assert.deepEqual(SAME.postsOf(await w.doc(a)), ['cruelty-response-coordinator'], 'separated, its post goes with it');
+  assert.equal((await w.doc(b)).status, 'new');
+});
+
+test('two people on one mobile, or a unit in another district, are not made one: staff are asked', async () => {
+  const w = office();
+  const a = await file(w, 'PFA-J', J(posted), 0);
+  const b = await file(w, 'PFA-J', J(Object.assign({ name: 'Vikram Shetty', email: 'vikram@example.com' }, posted)), HOUR);
+  assert.equal((await w.doc(b)).status, 'new'); assert.deepEqual((await w.doc(b)).maybeSame, [a]);
+  const unit = (d, at) => ({ kind: 'PFA-U', receivedAtMs: at, fields: { name: 'Asha Rao', unitDistrict: d } });
+  assert.equal(SAME.compareForms(unit('Udupi', 2), unit('Mangaluru', 1)), 'maybe');
+  assert.equal(SAME.compareForms(unit('Udupi', 2), unit('Udupi', 1)), 'same');
+});
+
+test('any other form joins only when it says the same thing again; what is paid for is never judged', () => {
+  const q = (question, at, extra) => ({ kind: 'PFA-Q', receivedAtMs: at, fields: Object.assign({ name: 'Asha Rao', topic: 'Animal law', question }, extra) });
+  const said = 'My society has banned feeding the street dogs at our gate. Is that allowed under the law?';
+  assert.equal(SAME.compareForms(q(said, 2), q(said, 1)), 'same');
+  assert.equal(SAME.compareForms(q(said + ' Please reply.', 2), q(said, 1)), 'same');
+  assert.equal(SAME.compareForms(q('Where can I get my dog vaccinated near Udupi this week?', 2), q(said, 1)), 'none');
+  assert.equal(SAME.compareForms(q(said, 2, { topic: 'Adoption' }), q(said, 1)), 'none');
+  assert.equal(SAME.compareForms(q(said, 9 * 24 * HOUR), q(said, 1)), 'none');
+  for (const kind of ['PFA-CG', 'PFA-MEM', 'PFA-DON', 'PFA-SHP', 'PFA-MED', 'PFA-C', 'PFA-VI', 'PFA-VP']) assert.equal(SAME.handles(kind), false, kind);
+});
+
+test('the sender is told by email only at the address the first one came from', async () => {
+  const w = office();
+  const a = await file(w, 'PFA-J', J(posted), 0);
+  const told = (ref) => w.mails.find((m) => m.template === 'submission_received' && m.payload.reference === ref);
+  const b = await file(w, 'PFA-J', J(posted), HOUR);
+  const letter = require('../lib/caregiver-mail').render('submission_received', told(b).payload);
+  for (const x of [letter.html, letter.text]) assert.match(x, new RegExp(`You have already sent ${a}`));
+  /* someone else typing her number learns nothing */
+  const c = await file(w, 'PFA-J', J(Object.assign({ email: 'other@example.com' }, posted)), 2 * HOUR);
+  assert.equal(told(c).payload.again, '');
+});
+
+test('applications already on file for two posts are joined once', async () => {
+  const w = office();
+  const put = (ref, fields, at) => w.db.collection('submissions').doc(ref).set({ reference: ref, kind: 'PFA-J', status: 'new', fields, contactKeys: S.contactKeysFor(fields), receivedAtMs: T0 + at });
+  await put('PFA-J-2026-00078', J(posted), 0); await put('PFA-J-2026-00079', J({ roleId: 'veterinary-team' }), HOUR);
+  /* the first version of the check had already run */
+  await w.db.collection('siteMeta').doc('sameCases').set({ version: 1 });
+  assert.equal(await SAME.markOnce(w.db), 1);
+  assert.equal((await w.doc('PFA-J-2026-00079')).sameAs, 'PFA-J-2026-00078');
+});
+
+test('the form tells a person they already sent it, on their own device and only with the same email or mobile', async () => {
+  const read = (f) => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
+  const dom = new JSDOM('<body><form id="f"><input type="email" value="asha@example.com"><input type="tel" value="98111 11111"><button type="submit">Send</button></form></body>', { runScripts: 'outside-only', url: 'https://pfa.test/careers.html' });
+  const w = dom.window; const asked = [];
+  w.fetch = async (u) => { asked.push(u); return { ok: true, json: async () => ({ ok: true, reference: 'PFA-J-2026-00078' }) }; };
+  w.eval(read('pfa-forms.js'));
+  const notes = []; w.PFAPreview = { confirm: async (f, o) => { notes.push(o.note); return true; } };
+  const form = w.document.getElementById('f');
+  await w.PFAForms.preview(form); assert.equal(notes[0], '');
+  await w.PFAForms.submit('PFA-J', { email: 'asha@example.com', mobile: '+91 98111 11111' });
+  await w.PFAForms.preview(form); assert.match(notes[1], /^You already sent this form on .*PFA-J-2026-00078/);
+  form.querySelector('[type=email]').value = 'someone@example.com'; form.querySelector('[type=tel]').value = '9000000000';
+  await w.PFAForms.preview(form); assert.equal(notes[2], '', 'the next person on a shared phone is told nothing');
+  assert.doesNotMatch(w.localStorage.getItem('pfa:sent'), /asha|98111/, 'no contact is kept');
+  assert.equal(asked.length, 1, 'nothing is asked of the server');
+});
