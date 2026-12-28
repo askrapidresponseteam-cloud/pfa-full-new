@@ -28,8 +28,8 @@
   }
   /* a column can be on the page twice (up top and in the collection): both say the same */
   function paint(id, on, n) {
-    all('.ap-vote[data-vote="' + id + '"]').forEach(function (b) {
-      var title = b.getAttribute('data-title') || b.getAttribute('aria-label').replace(/^Upvote: /, '');
+    all('[data-vote="' + id + '"]').forEach(function (b) {
+      var title = b.getAttribute('data-title') || (b.getAttribute('aria-label') || '').replace(/^Upvote: /, '');
       b.setAttribute('data-title', title); b.setAttribute('data-n', String(n)); b.setAttribute('aria-pressed', String(on));
       b.querySelector('span').textContent = on ? 'Upvoted' : 'Upvote';
       var c = b.querySelector('b');
@@ -40,8 +40,8 @@
   }
   function paintAll() {
     var mine = voted(), seen = {};
-    all('.ap-vote').forEach(function (b) {
-      var id = b.getAttribute('data-vote'); if (seen[id]) return; seen[id] = 1;
+    all('[data-vote]').forEach(function (b) {
+      var id = b.getAttribute('data-vote'); if (!id || seen[id]) return; seen[id] = 1;
       var on = mine.indexOf(id) >= 0;
       paint(id, on, Math.max(Number(COUNTS[id]) || 0, on ? 1 : 0));
     });
@@ -70,11 +70,13 @@
     }, function () { window.prompt('Copy this link', url); });
   }
   root.addEventListener('click', function (e) {
-    var v = e.target.closest('.ap-vote'), s = e.target.closest('.ap-share');
+    var v = e.target.closest('[data-vote]'), s = e.target.closest('[data-share]');
     if (v) upvote(v); else if (s) share(s);
   });
   /* the counts come with the updates the bell reads (lib/routes/updates.js) */
   function take(d) { if (d && d.storyVotes) { COUNTS = d.storyVotes; paintAll(); } }
+  /* another article has been opened (assets/articles.js) */
+  document.addEventListener('pfa:article', paintAll);
   paintAll();
   take(window.PFA_UPDATES_DATA);
   document.addEventListener('pfa:updates', function (e) { take(e.detail); });

@@ -29,6 +29,8 @@ const PROJECT = 'pfa-new-website';
 const ENV = path.join(__dirname, '..', 'functions', '.env');
 const KNOWN = [
   'PFA_SMTP_PASS', 'PFA_IMAP_PASS', 'CRON_SECRET',
+  /* info@ on Google Workspace (28 Dec 2026, lib/mail-provider.js): once set, all mail moves there */
+  'PFA_GMAIL_APP_PASS',
   'CCAVENUE_WORKING_KEY', 'CCAVENUE_ACCESS_CODE', 'CCAVENUE_MERCHANT_ID',
   'PFA_ADMIN_TOKEN', 'PFA_AUTH_PEPPER', 'PFA_MAIL_API_KEY',
   'PFA_SHOPIFY_ADMIN_TOKEN', 'PFA_SHOPIFY_WEBHOOK_SECRET',

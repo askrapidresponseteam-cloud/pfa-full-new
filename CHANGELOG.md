@@ -1,3 +1,19 @@
+## v1.763
+
+- **The landing page is new, from the owner's own design.** Owner, 28 Dec 2026: "use this as the landing page. and let there be become a member cta as well on the landing page. next to find a unit". Donate now, Find a unit and Become a member stand together on the first screen; below are Report cruelty, four ways to help, the founder, advice and resources, and a donation of any amount.
+- **Articles is a wall of photographs, also the owner's design.** "use this for articles. but dont have animal papers on every tile". The name stands once on the opening picture. Drag, scroll or use the arrow keys; press a photograph for its story, with Upvote and Share. The header, the phone's tab bar and the chat stay (assets/articles.js).
+- The one search of Articles is kept whole (other forms of a word, Hindi, slips of the keys), now with filters by subject, publication and year. Links to a single article still open it, and each now shares its own photograph.
+- The photographs and the film in the two designs were packed inside the files (8 MB and 11 MB); they are files of their own now, loaded as they are needed.
+- The announcement strip, the online vet card and the site search still work on the landing page.
+- Security check: passed (every route called as an outsider, every admin route refused, no data out; the panel with hostile text in every field).
+
+## v1.762
+
+- **The website is ready for info@ to move from GoDaddy to Google Workspace.** Owner, 28 Dec 2026: "ensure the code of the website is right so that emails go perfectly fine ... plan so that nothing gets messed". Nothing moves with this release: mail stays on GoDaddy until the deploy is run with PFA_MOVE_TO_GOOGLE=1 and Google accepts the app password for reading and for sending (lib/mail-provider.js).
+- Sending, the reading of replies and the Sent folder then move together. No email template and no record in the panel is changed.
+- After the move the reading starts afresh in the new inbox: a new reply is never taken for one already read, and old mail copied in from GoDaddy is never filed or sent on to anyone a second time.
+- If Google's daily sending limit is reached, emails wait and go later; before, one could have been set aside as a wrong address.
+
 ## v1.761
 
 - **One applicant is one ticket, on every form.** Owner, 27 Dec 2026, of two job applications from one person: "i told u to find a way to know that the 2 are the same". The check of 27 Nov tied two job applications only when the post was the same, and only said so. Now a second job application joins the first, whatever the post, and the ticket names every post (lib/same-case.js).

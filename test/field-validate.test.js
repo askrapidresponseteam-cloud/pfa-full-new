@@ -280,7 +280,8 @@ test('no page with a data entry box was left out', () => {
      is an entry anyone submits. */
   /* library.html and read.html carry a find box each (a title on the shelves,
      a word in the document); nothing typed there leaves the browser. */
-  const skip = new Set(['admin.html', 'search.html', 'quiz.html', 'laws.html',
+  /* index.html's gift amount goes to donate.html, which checks it (28 Dec 2026) */
+  const skip = new Set(['index.html', 'admin.html', 'search.html', 'quiz.html', 'laws.html',
     'academy.html', 'units.html', 'shop.html', 'submission-collage.html',
     'library.html', 'read.html',
     /* behaviour.html's find box filters the topics on the page (11 Nov 2026) */

@@ -59,10 +59,8 @@ test('every shop photograph is a framed 2:3 copy, and the tiles are 2:3', () => 
   assert.match(script, /x0, y0 = \(cw - w\) \/\/ 2, ch - h/, 'room beside a person or above them, never below the feet');
 });
 
-test('the home hero fills the first screen on a phone and a tablet', () => {
-  const html = read('index.html');
-  assert.match(html, /@media not all and \(min-width:901px\) and \(min-aspect-ratio:23\/20\)\{\s*section\[data-screen-label="Hero"\]\{min-height:calc\(100svh - var\(--bar,115px\) - var\(--tabbar,0px\)\)\}/);
-  assert.doesNotMatch(html, /section\[data-screen-label="Hero"\]\{min-height:0\}\}/, 'the shrink-to-fit that let the founder photograph in is gone');
+test('the first screen of the landing page is one picture, down to the tab bar, at every size', () => {
+  assert.match(read('index.html'), /#pfaHome \.stage\{[^}]*height:calc\(100svh - var\(--bar,81px\) - var\(--pfa-ann-h,0px\) - var\(--tabbar,0px\)\)/);
 });
 
 test('no page lets a second photograph into its first screen', () => {

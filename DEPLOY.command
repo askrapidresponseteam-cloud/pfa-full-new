@@ -89,6 +89,24 @@ fi
 step "Installing dependencies"
 npm install --silent
 
+# info@ on Google Workspace (28 Dec 2026, lib/mail-provider.js):
+#   PFA_MOVE_TO_GOOGLE=1 ./DEPLOY.command
+# asks for info@'s Google app password, tries it with Google from this Mac
+# for reading and for sending, and only then stores it. An ordinary deploy
+# never asks and never changes where the mail lives.
+if [ "${PFA_MOVE_TO_GOOGLE:-}" = "1" ]; then
+  step "Moving info@ to Google"
+  printf 'Paste the app password of info@ (16 letters, not shown): '
+  GMAIL_PASS=""
+  IFS= read -rs GMAIL_PASS || true
+  printf '\n'
+  GMAIL_PASS="$(printf '%s' "$GMAIL_PASS" | tr -d '[:space:]')"
+  [ -n "$GMAIL_PASS" ] || { printf '\033[31mSTOPPED: no app password given. Nothing was changed.\033[0m\n'; exit 1; }
+  PFA_GMAIL_APP_PASS="$GMAIL_PASS" node scripts/check-mailbox.js --google || { printf '\033[31mSTOPPED: the site stays on GoDaddy.\033[0m\n'; exit 1; }
+  export PFA_SET_PFA_GMAIL_APP_PASS="$GMAIL_PASS"
+  unset GMAIL_PASS
+fi
+
 step "Making sure the content the zip does not carry is here"
 # Six folders live in the repository and never travel in the zip, so the zip
 # stays one file: the library's PDFs, its test PDFs, the campaign, campus and

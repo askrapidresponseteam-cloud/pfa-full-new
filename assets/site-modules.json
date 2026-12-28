@@ -216,16 +216,12 @@
    "menu": "Articles",
    "modules": [
     {
-     "id": "top",
-     "label": "The Animal Papers"
+     "id": "ap-view",
+     "label": "Article"
     },
     {
-     "id": "closer",
-     "label": "Look a little closer."
-    },
-    {
-     "id": "collection",
-     "label": "The complete collection"
+     "id": "ap-screen",
+     "label": "Find an article"
     }
    ]
   },
@@ -1195,11 +1191,31 @@
    "modules": [
     {
      "id": "welcome",
-     "label": "A kinder world for every animal"
+     "label": "A kinder world for every animal."
+    },
+    {
+     "id": "our-work",
+     "label": "Our work"
+    },
+    {
+     "id": "report-cruelty",
+     "label": "See an animal in danger?"
+    },
+    {
+     "id": "how-you-can-help",
+     "label": "How you can help"
     },
     {
      "id": "founder",
      "label": "Founder"
+    },
+    {
+     "id": "advice",
+     "label": "Advice and resources"
+    },
+    {
+     "id": "give",
+     "label": "Make a donation"
     }
    ]
   },
@@ -1749,63 +1765,12 @@
    "libNoteH": "about-documents"
   },
   "articles": {
-   "ap-count": "collection",
-   "a-plant-based-leather-has-arrived": "collection",
-   "a-cruel-business-of-artificially-inseminating-cows": "collection",
-   "a-disassociation-process-in-eating-animals": "collection",
-   "a-action-required-on-adulteration-of-honey": "collection",
-   "a-what-pigeons-have-done-for-us": "collection",
-   "a-as-go-the-elephants-so-go-the-trees": "collection",
-   "a-ignore-ecology-of-forests-at-your-own-peril": "collection",
-   "a-the-happiness-of-hens": "collection",
-   "a-dangers-orange-red-egg-yolk": "collection",
-   "a-419128": "collection",
-   "a-409890": "collection",
-   "a-405283": "collection",
-   "a-animal-kingdoms-many-eyes": "collection",
-   "a-cruelty-animals-influence-behaviour-children": "collection",
-   "a-vegan-community-needs-less-consumerism-and-more-compassion": "collection",
-   "a-forgotten-can-make-us-happy": "collection",
-   "a-nature-sees-in-countless-ways": "collection",
-   "a-common-social-behaviour-among-animals": "collection",
-   "a-how-interesting-are-crows": "collection",
-   "a-are-all-beings-the-same": "collection",
-   "a-pets-prevent-allergies": "collection",
-   "a-nurture-important-nature": "collection",
-   "a-balloons-are-no-less-damaging-to-environment": "collection",
-   "a-what-do-you-do-for-a-living": "collection",
-   "a-the-violent-sheep-wool-shearing-process": "collection",
-   "a-even-maggots-are-useful": "collection",
-   "a-do-you-understand-what-birds-say": "collection",
-   "a-saints-not-sinners": "collection",
-   "a-on-pachyderms": "collection",
-   "a-the-odd-and-lovely": "collection",
-   "a-the-fight-against-the-superbug": "collection",
-   "a-culling-not-a-solution": "collection",
-   "a-shady-business": "collection",
-   "a-safe-enough": "collection",
-   "a-a-messy-business": "collection",
-   "a-stop-the-horror": "collection",
-   "a-not-a-drop-to-drink": "collection",
-   "a-needless-exploitation-animals": "collection",
-   "a-health-first": "collection",
-   "a-faux-fur-isnt-as-fake-as-you-think": "collection",
-   "a-little-creatures-agony": "collection",
-   "a-taking-organs-animals": "collection",
-   "a-imitation-for-survival": "collection",
-   "a-the-useful-house-lizard": "collection",
-   "a-on-deliberate-and-reciprocal-kindness": "collection",
-   "a-on-the-brink-of-a-crisis": "collection",
-   "a-healthy-eating": "collection",
-   "a-animal-minds": "collection",
-   "a-animals-and-hinduism": "collection",
-   "a-bugs-in-the-system": "collection",
-   "a-the-deception": "collection",
-   "a-clever-tricks": "collection",
-   "a-for-the-birds": "collection",
-   "a-four-legged-warriors": "collection",
-   "a-poor-cute-creatures": "collection",
-   "a-animal-power": "collection"
+   "ap-photo": "ap-view",
+   "ap-meta": "ap-view",
+   "ap-title": "ap-view",
+   "ap-summary": "ap-view",
+   "ap-place": "ap-view",
+   "ap-menu": "ap-screen"
   },
   "vet-reads": {
    "v-heatstroke-in-dogs": "reads",

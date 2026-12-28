@@ -17,8 +17,9 @@
 const readline = require('readline');
 const IMAP = require('../lib/imap-open');
 
-const USER = String(process.env.PFA_IMAP_USER || process.env.PFA_SMTP_USER || process.argv[2] || 'info@peopleforanimalsindia.org').trim();
-const SMTP_HOSTS = process.env.PFA_SMTP_HOST ? [process.env.PFA_SMTP_HOST] : ['smtpout.secureserver.net'];
+const USER = String(process.env.PFA_IMAP_USER || process.env.PFA_SMTP_USER || process.argv.slice(2).find((a) => !a.startsWith('--')) || 'info@peopleforanimalsindia.org').trim();
+const GOOGLE = process.argv.includes('--google');
+const SMTP_HOSTS = GOOGLE ? ['smtp.gmail.com'] : process.env.PFA_SMTP_HOST ? [process.env.PFA_SMTP_HOST] : ['smtpout.secureserver.net'];
 
 function askHidden(question) {
   return new Promise((resolve) => {
@@ -66,11 +67,11 @@ async function checkSmtp(host, pass) {
 
 (async () => {
   console.log(`\nChecking the mailbox ${USER}\n`);
-  let pass = String(process.env.PFA_IMAP_PASS || process.env.PFA_SMTP_PASS || '');
+  let pass = GOOGLE ? String(process.env.PFA_GMAIL_APP_PASS || '').replace(/\s+/g, '') : String(process.env.PFA_IMAP_PASS || process.env.PFA_SMTP_PASS || '');
   if (!pass) pass = await askHidden('Mailbox password (not shown, not saved): ');
   if (!pass) { console.log('No password given; nothing checked.'); process.exit(1); }
   process.env.PFA_IMAP_USER = USER;
-  process.env.PFA_IMAP_PASS = pass;
+  if (GOOGLE) { process.env.PFA_GMAIL_APP_PASS = pass; delete process.env.PFA_MAIL_PROVIDER; } else { process.env.PFA_IMAP_PASS = pass; delete process.env.PFA_GMAIL_APP_PASS; }
 
   console.log('Reading (IMAP: replies and the Sent folder)');
   const reads = [];
@@ -90,6 +91,13 @@ async function checkSmtp(host, pass) {
   const reader = reads.find((r) => r.ok);
   const sender = sends.find((r) => r.ok);
   console.log('');
+  /* the move needs both: a site that sends from one mailbox and reads another loses replies */
+  if (GOOGLE) {
+    if (reader && sender) { console.log('\x1b[32mGoogle takes this app password for reading and for sending.\x1b[0m'); process.exit(0); }
+    console.log('\x1b[31mGoogle did not take it for both reading and sending. Nothing was changed: the site stays on GoDaddy.\x1b[0m');
+    console.log('Use an app password made in the info@ Google account (2-Step Verification on), not its everyday password.');
+    process.exit(1);
+  }
   /* Owner, 19 Dec 2026: "same fucking error. this is unacceptable. find a
      way to solve this". Run from the owner's own computer before the deploy
      stores the password, this tells apart the three causes the panel cannot:

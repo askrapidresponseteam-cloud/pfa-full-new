@@ -8,7 +8,7 @@
      landing page"). assets/updates.js lifts it; it lifts itself after 9s. -->
 <script id="pfa-arriving">(function(){if(/^#(watch-[\w-]+|theatre-long\?f=\d+)/.test(location.hash||'')){var d=document.documentElement;d.classList.add('pfa-arriving');setTimeout(function(){d.classList.remove('pfa-arriving');},9000);}})();</script>
 <style id="pfa-arriving-css">html.pfa-arriving body::before{content:"";position:fixed;inset:0;z-index:2147480000;background:#000}html.pfa-arriving body::after{content:"";position:fixed;left:50%;top:50%;z-index:2147480001;width:34px;height:34px;margin:-17px 0 0 -17px;border:2px solid rgba(255,255,255,.25);border-top-color:#fff;border-radius:50%;animation:pfa-arr 0.9s linear infinite}@keyframes pfa-arr{to{transform:rotate(360deg)}}@media (prefers-reduced-motion:reduce){html.pfa-arriving body::after{animation:none}}</style>
-<meta name="pfa-build" content="v1.761">
+<meta name="pfa-build" content="v1.763">
 <title>People for Animals | India’s largest animal welfare organisation</title>
 <meta name="description" content="Report cruelty, find your nearest unit, read what the law actually says, or give. People for Animals turns moments of crisis into second chances for animals across the country.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -92,161 +92,6 @@ a:hover{opacity:.65}
   --g:max(clamp(16px,4vw,72px),(100% - 1440px) / 2);
   --g-lg:max(clamp(24px,5vw,84px),(100% - 1440px) / 2);
 }
-
-
-/* ---------- one left edge (owner, 15 Sep 2026). The hero once wrapped its
-   words in a capped, auto-centred container inside a padded frame, while
-   the founder band put the cap and the padding on the same element - two
-   different constructions, so their text started on different verticals
-   whenever the cap or the gutter's own centring engaged. Neither carries a
-   max-width now: both are full-width columns padded inline with the same
-   --g, whose (100% - 1440px)/2 term does all centring, identically, for
-   both. One number, one edge. ---------- */
-
-/* ---------- hero (owner, 25 Oct 2026: "make the index, landing page grand
-   like this. ensure text doesnt clip madam's photo", then "let the font and
-   buttons be the same as before.. image repos looks good"). The photograph
-   placed as the reference places its own, on its own white; the headline in
-   the site's display face and the two buttons exactly as they were, in ink
-   on white where they were white on the photograph.
-
-   Wide screens (901px and up, wider than 23:20): the photograph stands
-   against the hero's right edge at the hero's full height, so she and the
-   dog sit in the right of the frame, and the words take the white to her
-   left. Their room is measured from her outline in the photograph itself
-   (img/hero-caregiver.webp, 1536 x 1024; on screen P tall and 1.5P wide):
-   her head starts 34% of the way across the photograph (down to 40% of
-   its height), her shoulders and arms 22% to 25% (to 82%), and the sari
-   spreads to 12% in the last 18%. So the headline stays in the top 38% and
-   runs to 0.99P short of the right edge; the line and the doors under it
-   end 18% of P above the foot, clear of the sari, and run to 1.164P; each
-   less a 48px margin. P is the screen's height under the bar, or less on a
-   squarer screen, so that the words always have 420px: the hero is then
-   simply shorter than the screen. The type is sized in units of its column
-   (cqi), so it fits at any size and never reaches her, and the script
-   below shrinks the headline should a fallback face run wider than the
-   one it was measured in (FOR EVERY ANIMAL is 9.29em in Marcellus). The photograph is never faded or
-   masked; the hero behind it carries the photograph's own edge colours.
-
-   Narrower or taller screens: the words first, on white, and the
-   photograph below them filling the rest of the screen.
-
-   Still monochrome until the person stirs, then two seconds into colour;
-   the words rise in as before. ---------- */
-section[data-screen-label="Hero"]{
-  --hh:max(520px,calc(100svh - var(--bar,115px) - var(--tabbar,0px)));
-  position:relative;margin-top:var(--bar,115px);min-height:var(--hh);overflow:hidden;isolation:isolate;
-  display:flex;flex-direction:column;color:var(--ink);
-  /* the photograph's own top edge, left to right (rgb 252 to 247), so where
-     it starts under the words there is no line to see */
-  background:linear-gradient(to right,#fcfbfc 0%,#fcfcfc 42%,#faf9fa 58%,#f9f9f9 74%,#f7f7f7 92%)}
-/* Whole on a phone and a tablet held upright: the photograph is contained,
-   sitting on the hero's floor, never cropped at the sides as it was (her
-   elbow and the dog's ear went; owner, 26 Oct 2026: "no person's head or
-   any part can be clipped anywhere"). What it does not fill is the hero's
-   own background, which is the photograph's own edge colour (above). The
-   hero is then as tall as the words and the whole photograph (3:2, two
-   thirds of the screen's width), not stretched to the screen with a white
-   gap above her. */
-/* ...and it fills the first screen down to the tab bar, so nothing of the
-   next section ever shows inside it (owner, 30 Oct 2026: "the 2nd photo in
-   crawling inside the landing view.. can never let such a thing happen on
-   mobile or anywhere else"). The photograph stays whole on the floor; the
-   words take the middle of the room above her, so the space reads as the
-   photograph's own white backdrop, not a gap. */
-@media not all and (min-width:901px) and (min-aspect-ratio:23/20){
-  section[data-screen-label="Hero"]{min-height:calc(100svh - var(--bar,115px) - var(--tabbar,0px))}
-  section[data-screen-label="Hero"] .pfa-heroin{flex:1 1 auto;justify-content:center}
-}
-section[data-screen-label="Hero"] #hero-media{display:block;flex:none;min-height:0;width:100%;height:auto;aspect-ratio:3/2;object-fit:contain;object-position:50% 100%;
-  filter:grayscale(1);transition:filter 2s ease}
-section[data-screen-label="Hero"].is-colour #hero-media{filter:grayscale(0)}
-section[data-screen-label="Hero"].is-veiled h1{opacity:0;transform:translateY(28px);transition:none}
-section[data-screen-label="Hero"].is-veiled .pfa-heroin > div{opacity:0;transform:translateY(18px);transition:none}
-section[data-screen-label="Hero"].is-waking h1{transition:opacity 1.3s ease .3s,transform 1.3s cubic-bezier(.2,.7,.2,1) .3s}
-section[data-screen-label="Hero"].is-waking .pfa-heroin > div{transition:opacity 1.1s ease .85s,transform 1.1s cubic-bezier(.2,.7,.2,1) .85s}
-.pfa-heroin{position:relative;z-index:1;flex:none;display:flex;flex-direction:column;gap:22px;padding:30px var(--g) 26px;container-type:inline-size}
-/* the headline as it was (Marcellus, capitals, two lines), never wider
-   than its column: on a phone 37px rather than 40px, so it stays two lines */
-.pfa-hero__title{margin:0;font-family:Marcellus,'Marcellus Fallback','Marcellus Fallback Times',serif;font-weight:400;text-transform:uppercase;white-space:nowrap;font-size:clamp(30px,min(10.4cqi,max(40px,7vw)),110px);line-height:.98;letter-spacing:.01em;color:var(--ink)}
-.pfa-hero__foot{display:flex;flex-direction:column;gap:24px}
-.pfa-hero__lede{margin:0;max-width:44ch;font-size:15px;line-height:1.65;color:#3b3b3b}
-/* the buttons as they were (Search (was Enter PFA, owner 12 Dec 2026) filled, Find a unit outlined, 13px
-   bold capitals), in ink now that they stand on white */
-.pfa-hero__acts{display:flex;flex-wrap:wrap;gap:12px;pointer-events:auto}
-.pfa-hero__btn{display:inline-block;border:1px solid #111;padding:15px 34px;font-size:13px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;line-height:1.4;white-space:nowrap;transition:background .3s,color .3s}
-.pfa-hero__btn--fill{background:#111;color:#fff}
-.pfa-hero__btn--line{background:transparent;color:#111}
-.pfa-hero__btn--fill:hover{background:transparent;color:#111;opacity:1}
-.pfa-hero__btn--line:hover{background:#111;color:#fff;opacity:1}
-.pfa-hero__btn:focus-visible{outline:2px solid #111;outline-offset:3px}
-@media (min-width:901px) and (min-aspect-ratio:23/20){
-  section[data-screen-label="Hero"]{
-    background:#fcfbfc;
-    --gv:max(clamp(16px,4vw,72px),(100vw - 1440px) / 2);
-    min-height:0;height:min(var(--hh),1400px,calc((100vw - var(--gv) - 468px) / .99));
-    container-type:size}
-  section[data-screen-label="Hero"] > *{--gq:max(clamp(16px,4cqw,72px),(100cqw - 1440px) / 2);--ph:100cqh}
-  /* Shown whole and unmasked (owner, 1 Nov 2026: "no one's head or body
-     part can be clipped or masked"); the hero behind it is painted in the
-     photograph's own edge colours, so there is no line where it starts. */
-  section[data-screen-label="Hero"] #hero-media{position:absolute;z-index:0;right:0;top:0;width:auto;height:100%;min-height:0;max-width:none;object-fit:contain}
-  .pfa-heroin{flex:1 1 auto;justify-content:space-between;margin-left:var(--gq);
-    padding:clamp(28px,6cqh,96px) 0 max(clamp(34px,6.5cqh,72px),calc(.18 * var(--ph)));
-    width:calc(100cqw - var(--gq) - .99 * var(--ph) - 48px);max-width:760px}
-  .pfa-hero__foot{max-width:calc(100% - .174 * var(--ph))}
-}
-
-/* ---------- founder's corner: the second door, in the hero's own
-   construction. Full-bleed photograph, the same scrim reasoning, the words
-   at the foot, one door that inverts on hover. Its column is built exactly
-   like the hero's - full width, padded with --g - which is the alignment
-   fix. Grayscale until it arrives on screen, then the same two-second
-   bloom (.arrive-bloom, woken by the IntersectionObserver below). ---------- */
-/* Never shorter than the screen below the pinned bar (owner, 5 Dec 2026:
-   "the 1st photo is creeping into the 2nd frame.. it should not happen
-   so"). It was capped at 920px and at 92% of the screen, and the footer
-   under it is short, so on a tall screen the page ran out before this
-   frame reached the bar and a strip of the hero's photograph stayed in
-   view above it. --fill is the room there is; the frame takes at least
-   that, at every width. */
-.pfa-fndr{--fill:calc(100svh - var(--bar,115px) - var(--tabbar,0px));position:relative;isolation:isolate;display:flex;min-height:max(min(92svh,920px),var(--fill));background:var(--stone);color:#fff;overflow:hidden}
-/* Never so wide that she or the dog is cut (owner, 26 Oct 2026: "no
-   person's head or any part can be clipped anywhere"). The photograph is
-   3:2 and pinned to its top; she and the dog sit in its top two thirds, so
-   the band is never more than 2.3 times as wide as it is tall, however wide
-   the screen: only the desk below them is ever left out. */
-@media (min-width:861px){.pfa-fndr{min-height:max(43.5vw,var(--fill))}}
-.pfa-fndr__media{position:absolute;inset:0;z-index:0}
-.pfa-fndr__media img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 0}
-.arrive-bloom img{filter:grayscale(1);transition:filter 2s ease}
-.arrive-bloom.is-colour img{filter:grayscale(0)}
-.pfa-fndr__scrim{position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(to top,rgba(0,0,0,.86) 0%,rgba(0,0,0,.68) 26%,rgba(0,0,0,.32) 52%,rgba(0,0,0,.05) 76%,rgba(0,0,0,0) 90%)}
-.pfa-fndr__in{position:relative;z-index:2;display:flex;flex-direction:column;justify-content:flex-end;gap:26px;width:100%;padding:140px var(--g) 52px}
-.pfa-fndr__quote{margin:0;padding:0}
-/* The quote breaks on its comma, and the break is in the markup rather than
-   left to a measure: at the old 15ch, "When the heart opens, it opens for all"
-   set as WHEN THE HEART / OPENS, IT OPENS FOR ALL. Broken on the comma at the
-   old size, the first line ran 6% longer than COMPASSION WITHOUT did (818
-   against 772px at 1190), and that line already ended at the dog's cheek. So
-   the type is 5.6% smaller and the first line stops where the old one did.
-   On a phone each half balances: WHEN THE / HEART OPENS, / IT OPENS FOR ALL. */
-.pfa-fndr__quote q{quotes:none;display:block;font-family:Marcellus,'Marcellus Fallback','Marcellus Fallback Times',serif;font-weight:400;text-transform:uppercase;font-size:clamp(34px,5.3vw,90px);line-height:1;letter-spacing:.01em;text-wrap:balance;text-shadow:0 1px 4px rgba(0,0,0,.4)}
-.pfa-fndr__foot{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:24px;border-top:1px solid rgba(255,255,255,.45);padding-top:24px}
-.pfa-fndr__who{margin:0;max-width:46ch;font-size:15px;line-height:1.65;color:rgba(255,255,255,.92);text-shadow:0 1px 3px rgba(0,0,0,.5)}
-.pfa-fndr__who b{display:block;margin-bottom:8px;font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#fff}
-.pfa-fndr__door{flex:none;background:#fff;border:1px solid #fff;color:#111;padding:15px 33px;font-size:13px;font-weight:700;letter-spacing:.1em;text-transform:uppercase}
-@media (max-width:860px){
-  /* A narrow screen cannot hold the 3:2 photograph behind the words without
-     cutting her or the dog off at the sides (it used to). So the photograph
-     comes first, whole, at its own shape, and the words follow on the dark
-     ground beneath it. */
-  .pfa-fndr{min-height:0;flex-direction:column;background:#111}
-  .pfa-fndr__media{position:relative;inset:auto;aspect-ratio:3/2}
-  .pfa-fndr__media img{object-fit:contain;object-position:50% 50%}
-  .pfa-fndr__scrim{display:none}
-  .pfa-fndr__in{padding:28px var(--g) 40px}
-}
 </style>
 
 <style>
@@ -270,109 +115,163 @@ section[data-screen-label="Hero"].is-waking .pfa-heroin > div{transition:opacity
 <link rel="stylesheet" href="assets/partner-cards.css">
 <link rel="stylesheet" href="assets/updates.css">
 
-<style id="pfa-space-refinement">
-/* Layout only: retain the existing palette, type, images and controls. */
-.pfa-heroin{gap:clamp(20px,3vw,36px)}
-.pfa-hero__foot{gap:18px}
-.pfa-hero__acts{gap:10px}
-.pfa-fndr__in{gap:20px;padding-bottom:clamp(28px,3.5vw,48px)}
-.pfa-fndr__foot{gap:20px;padding-top:18px}
-.pfa-fndr__who b{margin-bottom:6px}
-@media (min-width:901px) and (min-aspect-ratio:23/20){
-  /* The hero fills the first screen, so the founder band never starts inside
-     it (assets/chrome.js keeps a second photograph out of the first screen,
-     and used to do it with an empty gap; owner, 1 Nov 2026: "how could there
-     be so much blank space"). The photograph is P tall, P being the height
-     the words leave room for, and sits on the hero's floor; above it is the
-     photograph's own white. */
-  section[data-screen-label="Hero"]{
-    --p:min(var(--hh),1400px,calc((100vw - var(--gv) - 468px) / .99));
-    height:var(--hh);
-  }
-  section[data-screen-label="Hero"] > *{--ph:min(100cqh,var(--p))}
-  section[data-screen-label="Hero"] #hero-media{top:auto;bottom:0;height:var(--p)}
-  /* above a photograph shorter than the hero, the photograph's own top edge
-     (rgb 252 to 247, left to right, across its 1.5P width), so there is no
-     line where it starts */
-  section[data-screen-label="Hero"]{background:
-    linear-gradient(to right,#fcfbfc calc(100% - 1.5 * var(--p)),#fcfcfc calc(100% - .87 * var(--p)),#faf9fa calc(100% - .63 * var(--p)),#f9f9f9 calc(100% - .39 * var(--p)),#f7f7f7 calc(100% - .12 * var(--p))) top / 100% calc(100% - var(--p)) no-repeat,
-    /* beside it, its left edge from top to floor (rgb 252 to 246) */
-    linear-gradient(to bottom,#fcfbfc calc(100% - .5 * var(--p)),#f9fbfa calc(100% - .4 * var(--p)),#f8f8f8 calc(100% - .3 * var(--p)),#f8faf9 calc(100% - .2 * var(--p)),#f6f6f6 calc(100% - .1 * var(--p)))}
-  .pfa-heroin{
-    justify-content:flex-start;
-    gap:clamp(28px,5cqh,48px);
-    padding-top:clamp(28px,6cqh,56px);
-  }
+<style id="pfa-home">
+/* The landing page (owner's own design, 28 Dec 2026: "use this as the landing page. and let there
+   be become a member cta as well on the landing page. next to find a unit"). */
+#pfaHome{font:16px/1.55 'Helvetica Neue',Helvetica,Arial,sans-serif;color:var(--ink);background:white}
+#pfaHome :is(h1,h2,h3,p,figure,blockquote){margin:0}
+#pfaHome :is(h1,h2,h3,blockquote){font-family:Marcellus,'Marcellus Fallback',serif;font-weight:400;line-height:1.06}
+#pfaHome h2,#pfaHome blockquote{font-size:clamp(34px,3.38vw,54px);letter-spacing:-.02em}
+#pfaHome h3{font-size:clamp(22px,1.87vw,30px)}
+#pfaHome img{display:block;width:100%;height:100%;object-fit:cover}
+#pfaHome a:hover{opacity:1}
+#pfaHome .frame{margin-inline:var(--g-lg)}
+#pfaHome .kicker{font-size:11px;letter-spacing:.17em;text-transform:uppercase;font-weight:500;display:flex;align-items:center;gap:14px}
+#pfaHome .stack{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:clamp(18px,1.8vw,28px)}
+#pfaHome .actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:5px}
+#pfaHome .door{display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--ink);padding:0 26px;min-height:50px;background:var(--ink);color:white;font:500 12px/1.25 'Helvetica Neue',Helvetica,Arial,sans-serif;letter-spacing:.105em;text-transform:uppercase;cursor:pointer;border-radius:0;transition:background .22s,color .22s}
+#pfaHome .outline,#pfaHome .door:hover{color:var(--ink);background:white}
+#pfaHome .outline:hover{background:var(--ink);color:white}
+#pfaHome .stone{background:var(--stone)}
+#pfaHome .rescue{display:grid;grid-template-columns:50% 50%;background:var(--ink);color:white}
+#pfaHome .rescue .stack,#pfaHome .giving .stack{padding:clamp(32px,4.6vw,78px)}
+#pfaHome .rescue img{max-height:440px;object-position:center top}
+#pfaHome .rescue .door{background:white;color:var(--ink);border-color:white}
+#pfaHome .rescue .door:hover{background:transparent;color:white}
+#pfaHome .group{padding-block:clamp(56px,6.4vw,110px)}
+#pfaHome .group>p{margin:15px 0 0;max-width:620px}
+#pfaHome .paths{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(18px,2.4vw,48px);margin-top:40px}
+#pfaHome .path{display:flex;flex-direction:column;gap:15px;align-items:center;text-align:center}
+#pfaHome .path figure{width:100%;aspect-ratio:1.07;clip-path:polygon(16% 0,84% 0,100% 16%,100% 84%,84% 100%,16% 100%,0 84%,0 16%);margin-bottom:10px;overflow:hidden}
+#pfaHome .path p{font-size:15px;max-width:29ch;margin-bottom:8px}
+#pfaHome .path span{margin-top:auto;min-height:44px;padding:0 18px}
+#pfaHome .path:hover span{background:var(--ink);color:white}
+#pfaHome a img{transition:transform .65s cubic-bezier(.22,.61,.36,1)}
+#pfaHome a:hover img{transform:scale(1.045)}
+#pfaHome .found{position:relative;display:flex;align-items:center;padding:5vw;min-height:min(42vw,675px);isolation:isolate}
+#pfaHome .found>img{position:absolute;inset:0;z-index:-1;object-position:center 45%}
+#pfaHome .found .stack{background:white;padding:clamp(25px,3vw,50px);width:44%;gap:20px}
+#pfaHome .found blockquote{font-size:clamp(30px,3vw,48px)}
+#pfaHome .textlink{border-bottom:1px solid;padding-bottom:3px;font-size:14px}
+#pfaHome .textlink:hover{color:var(--muted)}
+#pfaHome .stories{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:35px}
+#pfaHome .story{display:grid;grid-template-columns:38% 1fr;background:var(--stone)}
+#pfaHome .story figure{overflow:hidden;min-height:150px}
+#pfaHome .story .stack{padding:24px;gap:12px}
+#pfaHome .story p{font-size:14px}
+#pfaHome .giving{display:grid;grid-template-columns:46% 54%;background:var(--ink);color:white}
+#pfaHome .giving figure{position:relative}
+#pfaHome .giving img{position:absolute;inset:0}
+#pfaHome .giving form{width:100%;display:grid;gap:14px}
+#pfaHome .amounts{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+#pfaHome .amounts button,#pfaHome input{font:inherit;color:white;background:transparent;min-height:49px;border:1px solid #b3b3b3;border-radius:0;min-width:0;cursor:pointer}
+#pfaHome .amounts button[aria-pressed=true],#pfaHome .amounts button:hover{color:#111;background:var(--stone)}
+#pfaHome input{padding:10px 14px;cursor:text;width:100%}
+#pfaHome input::placeholder{color:#e4e2df}
+#pfaHome .givebtn{border-color:white;background:white;color:#111}
+#pfaHome .givebtn:hover{background:#111;color:white}
+#pfaHome .giving h2{font-size:clamp(32px,3vw,48px)}
+@media(max-width:1000px){
+#pfaHome .paths{grid-template-columns:repeat(2,1fr);gap:42px 26px}
+#pfaHome .found .stack{width:50%}
+#pfaHome .story .stack{padding:18px}
+#pfaHome .giving{grid-template-columns:52% 48%}
 }
-@media (min-width:861px){
-  .pfa-fndr{min-height:max(43.5vw,var(--fill));background:#111}
-  /* The photograph is never cut, anywhere (owner, 5 Dec 2026: "again her
-     head cannot get chopped. no part of the photo to creep or get
-     chopped"). It is shown whole at its own 3:2 shape: as wide as the
-     screen where the frame is tall enough for that, with the frame
-     carrying on beneath it as dark ground under the words; and where the
-     frame is shorter, as tall as the frame and centred, with the same dark
-     ground at its sides. Its edges fade into the ground, so there is no
-     line where it ends. */
-  .pfa-fndr__media{top:0;right:auto;bottom:auto;left:50%;transform:translateX(-50%);height:min(100%,66.7vw);aspect-ratio:3/2;
-    -webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 140px),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - 140px),transparent)}
-  .pfa-fndr__media img{object-fit:contain;object-position:50% 50%}
+@media(min-width:761px){#pfaHome .found{display:grid;grid-template-columns:38% 62%;min-height:0;padding:0;background:var(--stone)}#pfaHome .found>img{position:absolute;left:38%;width:62%;object-position:54% 52%;z-index:0}#pfaHome .found .stack{background:var(--stone);width:100%;padding:clamp(30px,4vw,66px);min-height:min(34vw,550px)}}
+@media(max-width:760px){
+#pfaHome .frame{margin-inline:5vw}
+#pfaHome .rescue,#pfaHome .giving,#pfaHome .stories{display:flex;flex-direction:column}
+#pfaHome .actions{width:100%;gap:10px}
+#pfaHome .actions .door{flex:1;padding:0 5px;font-size:11px}
+#pfaHome .stone{padding-top:24px}
+#pfaHome .rescue img{order:-1;aspect-ratio:1.65}
+#pfaHome .rescue .stack,#pfaHome .giving .stack{padding:30px 6vw}
+#pfaHome .paths{gap:32px 16px;margin-top:28px}
+#pfaHome .path{gap:11px}
+#pfaHome .path figure{margin-bottom:4px}
+#pfaHome .path h3{font-size:clamp(18px,4.85vw,26px)}
+#pfaHome .path p{font-size:14px;line-height:1.45}
+#pfaHome .path span{font-size:10px;width:100%;padding:0 4px}
+#pfaHome .found{display:block;padding:0}
+#pfaHome .found>img{position:static;aspect-ratio:1.34;object-position:67% center}
+#pfaHome .found .stack{width:92%;position:relative;margin:-32px auto 0;background:var(--stone);gap:15px}
+#pfaHome .stories{gap:14px;margin-top:25px}
+#pfaHome .story h3{font-size:20px}
+#pfaHome .story .stack{padding:16px;gap:8px}
+#pfaHome .story figure{position:relative;min-height:135px}
+#pfaHome .story img{position:absolute}
+#pfaHome .giving figure{order:-1;aspect-ratio:1.65}
 }
-@media (min-width:861px) and (min-aspect-ratio:7/5){
-  .pfa-fndr__media{-webkit-mask-image:linear-gradient(to right,transparent,#000 90px,#000 calc(100% - 90px),transparent);mask-image:linear-gradient(to right,transparent,#000 90px,#000 calc(100% - 90px),transparent)}
+@media(prefers-reduced-motion:reduce){#pfaHome a:hover img{transform:none}}
+#pfaHome .stage{position:relative;isolation:isolate;overflow:hidden;background:#fafafa;color:var(--ink);height:calc(100svh - var(--bar,81px) - var(--pfa-ann-h,0px) - var(--tabbar,0px));min-height:max(470px,39vw);max-height:81vw;container-type:size}
+#pfaHome .portrait{position:absolute;bottom:0;left:73%;height:min(98cqh,68vw);aspect-ratio:1.5;transform:translateX(-50%);mask-image:linear-gradient(to right,transparent,#000 14%);z-index:-1}
+#pfaHome .portrait img{object-position:center top;transform-origin:50% 0;transform:scale(var(--zoom,1))}
+#pfaHome .invitation{position:absolute;left:5%;top:45%;transform:translateY(-50%);display:grid;gap:clamp(26px,4.5cqh,60px);justify-items:start}
+#pfaHome .invitation h1{font:400 6.75vw/.99 Marcellus,serif;letter-spacing:-.052em}
+#pfaHome .invitation h1 span{display:block}
+#pfaHome .stage .outline{background:transparent}
+#pfaHome .stage .outline:hover{background:#111}
+@media(max-width:980px){#pfaHome .invitation .door{padding:0 14px}}
+@media(max-width:760px),(max-aspect-ratio:4/5){
+#pfaHome .stage{min-height:520px;max-height:193vw;height:calc(100svh - var(--bar,81px) - var(--pfa-ann-h,0px) - var(--tabbar,66px))}
+#pfaHome .portrait{height:76%;left:50%;mask-image:linear-gradient(to bottom,transparent,#000 1%)}
+#pfaHome .invitation{inset:0;transform:none;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:0;padding:2.6cqh 5% 3.8cqh;text-align:center}
+#pfaHome .invitation h1{font-size:min(11.2vw,9.2cqh);line-height:1.01}
+#pfaHome .invitation h1 span{display:inline}
+#pfaHome .invitation h1 i{display:block}
+#pfaHome .invitation .actions{width:min(100%,460px);display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#pfaHome .invitation .door{padding:0 6px;font-size:11px}
+#pfaHome .invitation .outline{background:white;border-color:white}
+#pfaHome .invitation .outline:hover{background:#111}
 }
-@media (max-width:860px){
-  .pfa-heroin{padding-top:24px;padding-bottom:20px;gap:20px}
-  .pfa-hero__foot{gap:16px}
-  .pfa-fndr__in{padding:24px var(--g) 28px;gap:20px}
-  .pfa-fndr__foot{gap:18px;padding-top:16px}
+#pfaHome .statement{padding:clamp(80px,10vw,172px) 5%;text-align:center}
+#pfaHome .statement p{font:400 clamp(32px,4.5vw,82px)/1.13 Marcellus,serif;letter-spacing:-.035em;max-width:22em;margin:auto;text-wrap:balance}
+#pfaHome .statement img{display:inline-block;vertical-align:-.14em;height:1.04em;width:1.86em;margin:0 .08em;object-position:center}
+#pfaHome .statement a{display:inline-block;margin-top:2.125rem}
+#pfaHome .path figure{clip-path:none;aspect-ratio:1.09}
+#pfaHome .path figure img{object-position:center}
+#pfaHome .group>h2{font-size:clamp(38px,5vw,88px);letter-spacing:-.042em}
+#pfaHome .stone{padding-top:0}
+#pfaHome .rescue{margin:0;grid-template-columns:45% 55%}
+#pfaHome .rescue .stack{padding:6vw 5vw}
+#pfaHome .rescue img{max-height:none;aspect-ratio:1.36}
+#pfaHome .rescue h2{font-size:clamp(40px,5vw,90px)}
+#pfaHome .rescue p{max-width:26em}
+#pfaHome .rescue .actions{align-items:center;gap:18px}
+#pfaHome .rescue .door{flex:none;padding:0 20px}
+#pfaHome .rescue .textlink{margin:0!important}
+@media(min-width:761px){
+ #pfaHome .found{margin:0;grid-template-columns:40% 60%}
+ #pfaHome .found>img{left:40%;width:60%}
+ #pfaHome .found .stack{min-height:40vw;background:white;padding:5vw}
+ #pfaHome .found blockquote{font-size:4vw}
+ #pfaHome .giving{margin-inline:0}
+ #pfaHome .giving .stack{padding:6vw 7vw}
+ #pfaHome .giving h2{font-size:4.2vw}
 }
-@media (max-width:420px){
-  .pfa-hero__acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
-  .pfa-hero__btn{padding-inline:12px;text-align:center}
-  .pfa-fndr__door{box-sizing:border-box;max-width:100%;padding-inline:20px;white-space:normal;text-align:center}
+@media(max-width:760px){
+ #pfaHome .statement{padding:65px 6%}
+ #pfaHome .rescue .stack{padding:36px 6vw}
+ #pfaHome .rescue img{aspect-ratio:1.45}
+ #pfaHome .rescue .actions{gap:8px}
+ #pfaHome .rescue .door{padding:0 14px}
+ #pfaHome .rescue .textlink{margin-left:8px!important}
 }
-</style>
-
-<style id="pfa-join-now">
-/* Join now (owner, 7 Nov 2026: "we need an attractive join now button on the
-   landing page/home screen. find the best place and design for it. and it
-   should take to membership application"). In the hero, under its two
-   doors and exactly as wide as both, so it is on the first screen at every
-   size and keeps to the column that stays clear of her. A ticket rather than
-   a third rectangle: the paw on a white disc (the Donate tab's disc, in the
-   same ink), the words (owner's wording, 7 Nov 2026), and a chevron that steps forward
-   on hover. A light passes across it twice once the hero has woken, and
-   never again; none with reduced motion. It opens the membership form
-   (get-involved.html#membership opens it on arrival). */
-.pfa-hero__acts{display:grid;grid-template-columns:repeat(2,max-content);gap:10px}
-.pfa-join{grid-column:1/-1;position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;gap:14px;min-height:64px;box-sizing:border-box;padding:11px 18px 11px 12px;background:#111;border:1px solid #111;color:#fff;text-align:left;transition:background .3s,color .3s}
-.pfa-join > *{position:relative;z-index:1}
-.pfa-join__icon{flex:none;display:flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:50%;background:#fff;color:#111;transition:background .3s,color .3s,transform .3s}
-.pfa-join__words{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:3px}
-.pfa-join__words b{font-size:14px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;line-height:1.3}
-.pfa-join__words span{font-size:13px;line-height:1.4;color:rgba(255,255,255,.8);transition:color .3s}
-.pfa-join__go{flex:none;transition:transform .3s}
-.pfa-join::after{content:"";position:absolute;z-index:0;top:0;bottom:0;left:0;width:45%;pointer-events:none;
-  background:linear-gradient(100deg,rgba(255,255,255,0) 0%,rgba(255,255,255,.2) 50%,rgba(255,255,255,0) 100%);
-  transform:translateX(-130%) skewX(-18deg)}
-section.is-waking .pfa-join::after{animation:pfa-join-light 1.6s ease-in-out 2.2s 2}
-@keyframes pfa-join-light{to{transform:translateX(330%) skewX(-18deg)}}
-.pfa-join:hover{background:transparent;color:#111;opacity:1}
-.pfa-join:hover .pfa-join__icon{background:#111;color:#fff;transform:rotate(-10deg)}
-.pfa-join:hover .pfa-join__words span{color:#3b3b3b}
-.pfa-join:hover .pfa-join__go{transform:translateX(4px)}
-.pfa-join:focus-visible{outline:2px solid #111;outline-offset:3px}
-@media (prefers-reduced-motion:reduce){
-  section.is-waking .pfa-join::after{animation:none}
-  .pfa-join::after{display:none}
-  .pfa-join,.pfa-join__icon,.pfa-join__go,.pfa-join__words span{transition:none}
-  .pfa-join:hover .pfa-join__icon,.pfa-join:hover .pfa-join__go{transform:none}
+@media(prefers-reduced-motion:no-preference){
+ #pfaHome .invitation>*{animation:lift .86s .14s cubic-bezier(.16,.75,.24,1) both}
+ #pfaHome .invitation .actions{animation-delay:.26s}
+ #pfaHome .enter{animation:lift .85s var(--delay,0s) cubic-bezier(.19,.8,.25,1) both}
+ @keyframes lift{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
 }
-@media (max-width:420px){
-  .pfa-hero__acts{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .pfa-join{padding-right:14px;gap:12px}
-}
+#pfaHome .film{overflow:hidden;min-width:0}
+#pfaHome .film video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:54% center}
+@media(max-width:760px){#pfaHome .film{width:100%}}
+/* under the pinned bar; the announcement strip, when there is one, comes between and takes its own height */
+#pfaHome .stage{margin-top:var(--bar,81px)}
+#pfaHome .pfa-ann ~ .stage{margin-top:0}
+#pfaHome .film video{background:#111}
+#pfaHome .giving{margin-bottom:clamp(46px,6vw,96px)}
+@media(max-width:760px),(max-aspect-ratio:4/5){#pfaHome .invitation .door:nth-child(3){grid-column:1/-1}}
 </style>
   <!-- seo:start  generated by scripts/build-seo.js - do not edit by hand -->
   <link rel="canonical" href="https://peopleforanimalsindia.org/">
@@ -667,46 +566,107 @@ if (root.document && root.document.head) apply(read());
 </nav>
 <script src="assets/chrome.js?v=b720faae3a"></script>
 
-<section id="welcome" data-screen-label="Hero" aria-labelledby="heroTitle">
-  <div class="pfa-heroin">
-    <h1 class="pfa-hero__title" id="heroTitle">A kinder world<br>for every animal</h1>
-    <div class="pfa-hero__foot">
-      <p class="pfa-hero__lede">Rooted in compassion, rescue and everyday care, People for Animals turns moments of crisis into second chances across the country.</p>
-      <div class="pfa-hero__acts">
-        <a class="pfa-hero__btn pfa-hero__btn--fill" href="search.html" data-open-search>Search</a>
-        <a class="pfa-hero__btn pfa-hero__btn--line" href="units.html">Find a unit</a>
-        <a class="pfa-join" href="get-involved.html#membership" aria-label="Join now: become a PFA member today"><span class="pfa-join__icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor"><ellipse cx="5.9" cy="10.4" rx="1.95" ry="2.45"/><ellipse cx="9.5" cy="6.3" rx="2.05" ry="2.65"/><ellipse cx="14.5" cy="6.3" rx="2.05" ry="2.65"/><ellipse cx="18.1" cy="10.4" rx="1.95" ry="2.45"/><path d="M12 11.4c-2.7 0-5.6 3.5-5.6 6.2 0 1.6 1.1 2.5 2.6 2.5 1.2 0 1.9-.6 3-.6s1.8.6 3 .6c1.5 0 2.6-.9 2.6-2.5 0-2.7-2.9-6.2-5.6-6.2Z"/></svg></span><span class="pfa-join__words"><b>Join now</b><span>Become a member today.</span></span><svg class="pfa-join__go" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5.5 6.5 6.5L9 18.5"/></svg></a>
-      </div>
-    </div>
-  </div>
-  <img id="hero-media" src="img/hero-caregiver.webp" width="1536" height="1024" alt="A caregiver holding a rescued dog">
+<main id="pfaHome">
+<section class="stage" id="welcome" aria-labelledby="heroTitle">
+<figure class="portrait"><img src="img/hero-caregiver.webp" width="1536" height="1024" alt="A caregiver cradling a rescued dog" fetchpriority="high"></figure>
+<div class="invitation">
+<h1 id="heroTitle"><span>A kinder</span> <span>world <i></i>for</span> <span>every animal.</span></h1>
+<div class="actions"><a class="door" href="donate.html">Donate now</a><a class="door outline" href="units.html">Find a unit</a><a class="door outline" href="get-involved.html#membership">Become a member</a></div>
+</div>
 </section>
-
-<!-- The founder's corner: the second door (owner, 15 Sep 2026). The
-     photograph fills the frame like the hero above it; the words sit at the
-     foot on the same scrim reasoning; the one door inverts on hover. The
-     image is aria-hidden with the name carried in the text, so a screen
-     reader meets her once, at the door. -->
-<section class="pfa-fndr arrive-bloom" id="founder" data-screen-label="Founder" aria-labelledby="fndr-name">
-  <div class="pfa-fndr__media" aria-hidden="true">
-    <img src="img/founder-portrait-1536.jpg"
-         srcset="img/founder-portrait-960.jpg 960w, img/founder-portrait-1536.jpg 1536w"
-         sizes="100vw" width="1536" height="1024" loading="lazy" alt="">
-  </div>
-  <div class="pfa-fndr__scrim"></div>
-  <div class="pfa-fndr__in">
-    <blockquote class="pfa-fndr__quote"><q>When the heart opens,<br> it opens for all</q></blockquote>
-    <div class="pfa-fndr__foot">
-      <p class="pfa-fndr__who"><b id="fndr-name">Smt. Maneka Sanjay Gandhi</b>She started People for Animals and built it into India&rsquo;s largest animal welfare body. Her story, her argument, and what she set out to build.</p>
-      <a class="pfa-fndr__door pfa-hv1" href="founder.html">Enter the founder&rsquo;s corner</a>
-    </div>
-  </div>
+<section class="statement" id="our-work">
+<p>Across India, we rescue injured animals, <img alt="A care team bandaging a dog’s leg"  src="media/internship/field-notes/07.webp" width="1280" height="720" loading="lazy" decoding="async"> care for them as they heal and work to prevent cruelty.</p>
+<a class="textlink" href="units.html">Explore our work across India</a>
 </section>
-
+<script>
+(()=>{
+const stage=document.querySelector('.stage'),motion=matchMedia('(prefers-reduced-motion: reduce)');
+let pending=false;
+function render(){
+ pending=false;const rect=stage.getBoundingClientRect(),progress=motion.matches?0:Math.max(0,Math.min(1,-rect.top/rect.height));
+ stage.style.setProperty('--zoom',1+progress*.055);
+}
+addEventListener('scroll',()=>{if(!pending){pending=true;requestAnimationFrame(render)}},{passive:true});
+document.addEventListener('DOMContentLoaded',()=>{
+if(motion.matches||!window.IntersectionObserver)return;
+const watcher=new IntersectionObserver(entries=>entries.forEach(({target,isIntersecting})=>{if(isIntersecting){target.classList.add('enter');watcher.unobserve(target)}}),{rootMargin:'0px 0px 4% 0px'});
+document.querySelectorAll('#pfaHome .statement p,#pfaHome .rescue .stack,#pfaHome .path,#pfaHome .group>h2,#pfaHome .found .stack,#pfaHome .story,#pfaHome .giving .stack').forEach(el=>{
+if(el.getBoundingClientRect().top<innerHeight)return;
+if(el.matches('.path'))el.style.setProperty('--delay',Array.from(el.parentElement.children).indexOf(el)*.075+'s');
+watcher.observe(el)
+});
+});
+})();
+</script>
+<div class="stone">
+ <section class="rescue frame" id="report-cruelty">
+  <div class="stack"><div class="kicker">Report cruelty</div><h2>See an animal<br>in danger?</h2>
+  <p>Tell us where the animal is and what you saw. Attach up to three photographs and use your reference number to track the report.</p>
+  <div class="actions"><a class="door" href="report.html">Report cruelty</a><a href="track.html" class="textlink" style="align-self:center;margin-left:6px">Track a report</a></div></div>
+  <!-- https://www.pexels.com/photo/brown-short-coated-dog-behind-a-mesh-fence-10667985/ | https://www.pexels.com/license/ -->
+<img alt="A brown dog looking through a wire fence" style="object-position:50% 50%;filter:brightness(1.38)" src="img/home-fence-dog.webp" width="1600" height="2400" loading="lazy" decoding="async">
+ </section>
+ <section class="group frame" id="how-you-can-help"><h2>How you can help</h2>
+ <p>Give a few hours at a local unit, care for animals on your street or bring animal welfare to your campus.</p>
+ <div class="paths">
+ <a class="path" href="get-involved.html#volunteer"><figure><img src="media/internship/0fc016d44a.webp" width="1200" height="831" loading="lazy" decoding="async" alt="A volunteer holding a puppy"></figure><h3>Give your time</h3><p>Help your local team with shelter care, rescues and outreach.</p><span class="door outline">Volunteer</span></a>
+ <a class="path" href="get-involved.html#caregiver"><figure><img src="media/wall-landing/ginger-cat.webp" width="1600" height="1090" loading="lazy" decoding="async" alt="Ginger cat on a garden wall"></figure><h3>Care close to home</h3><p>Register as a caregiver for the animals in your colony.</p><span class="door outline">Register</span></a>
+ <a class="path" href="campus.html"><figure><img src="media/internship/304a40663b.webp" width="900" height="900" loading="lazy" decoding="async" alt="Students working together"></figure><h3>Start on campus</h3><p>Bring students together to help animals at your school or college.</p><span class="door outline">PFA Campus</span></a>
+ <a class="path" href="get-involved.html#membership"><figure><img alt="A group of volunteers with dogs and puppies outside a shelter" style="object-position:46% 50%" src="media/internship/ad0de52a2c.webp" width="960" height="706" loading="lazy" decoding="async"></figure><h3>Become a member</h3><p>Join a nationwide community working to protect animals.</p><span class="door outline">Join PFA</span></a>
+ </div></section>
+</div>
+<section class="found frame" id="founder">
+<img src="img/founder-cows-1660.jpg" width="1660" height="948" loading="lazy" decoding="async" alt="Smt. Maneka Sanjay Gandhi among cattle at a shelter">
+<div class="stack"><div class="kicker">Our founder</div><blockquote>“When the heart opens, it opens for all.”</blockquote><p>Smt. Maneka Sanjay Gandhi</p><a class="textlink" href="founder.html">Visit the founder’s corner</a></div>
+</section>
+<section class="group frame" id="advice"><h2>Advice and resources</h2>
+<p><a class="textlink" href="search.html" data-open-search>Search the whole site</a></p>
+<div class="stories">
+<a class="story" href="laws.html"><figure><img src="media/wall-landing/indian-dog.webp" width="1600" height="1126" loading="lazy" decoding="async" alt=""></figure><div class="stack"><h3>Animal laws in India</h3><p>Find the rules that apply to animals in your community.</p><span class="textlink">Explore the laws</span></div></a>
+<a class="story" href="pet-health.html"><figure><img src="img/achievements/rec-082.webp" width="800" height="533" loading="lazy" decoding="async" alt=""></figure><div class="stack"><h3>Animal care guides</h3><p>Look up common health concerns and everyday care.</p><span class="textlink">Browse guides</span></div></a>
+<a class="story" href="articles.html"><figure><img src="img/articles-elephant.webp" width="1280" height="853" loading="lazy" decoding="async" alt=""></figure><div class="stack"><h3>Articles by Smt. Maneka Sanjay Gandhi</h3><p>Read about wildlife, the lives of farm animals and more.</p><span class="textlink">Read articles</span></div></a>
+<a class="story" href="newsroom.html"><figure><img src="img/achievements/rec-076.webp" width="800" height="450" loading="lazy" decoding="async" alt=""></figure><div class="stack"><h3>From the field</h3><p>Follow rescue stories and updates on cruelty cases.</p><span class="textlink">Visit the newsroom</span></div></a>
+</div></section>
 <!-- A channel partner's service (19 Dec 2026). In the page empty and hidden; filled and
      shown by assets/partner-cards.js only while the panel's Channel Partners section has
      the service open and its home page placement on. -->
 <div class="pcard" id="partner-online-vet" data-partner-card="online-vet" data-partner-placement="home" hidden></div>
+<section class="giving frame" id="give">
+ <div class="stack"><h2>Make a donation</h2><p>Your donation helps pay for food, veterinary treatment and shelter for rescued animals across India.</p>
+ <form action="donate.html" method="get">
+ <input type="hidden" name="freq" value="once">
+ <div class="amounts" role="group" aria-label="Choose a donation amount">
+ <button type="button" data-gift value="500" aria-pressed="false">₹500</button><button type="button" data-gift value="1500" aria-pressed="true">₹1500</button><button type="button" data-gift value="5000" aria-pressed="false">₹5000</button></div>
+ <input type="number" name="amt" min="10" max="500000" required inputmode="numeric" placeholder="Other amount (₹)" aria-label="Other amount in rupees">
+ <button class="door givebtn" type="submit">Donate ₹1500</button>
+ </form></div>
+ <!-- Wibhas Onnom. https://www.pexels.com/video/petting-a-sleeping-dog-on-the-floor-3078386/ | https://www.pexels.com/license/ -->
+<figure class="film">
+<video disablepictureinpicture disableremoteplayback muted playsinline loop preload="none" aria-label="A resting dog being gently stroked" poster="img/home-give.webp"></video>
+</figure>
+<style>
+#pfaHome .film{overflow:hidden;min-width:0}
+#pfaHome .film video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:54% center}
+@media(max-width:760px){#pfaHome .film{width:100%}}
+</style>
+<script>
+(()=>{
+const v=document.querySelector('#give video'),reduce=matchMedia('(prefers-reduced-motion:reduce)');
+let visible=false,started=false;
+function load(){
+ if(started)return;
+ started=true;
+ v.muted=true;v.src='media/home-give.mp4';
+}
+function play(){const p=v.play();if(p&&p.catch)p.catch(()=>{})}
+function sync(){if(!visible||document.hidden){v.pause();return}load();if(!reduce.matches)play()}
+document.addEventListener('visibilitychange',sync);
+reduce.addEventListener('change',()=>{if(reduce.matches)v.pause();else sync()});
+if(window.IntersectionObserver)new IntersectionObserver(([e])=>{visible=e.isIntersecting;sync()},{threshold:.05}).observe(v);
+})();
+</script>
+</section>
+</main>
 
 <footer class="pfa-footer" data-cursor="dark" id="donate" data-screen-label="Footer">
   <!-- Folded (owner, 25 Oct 2026: "make footer cleaner.. like expand only if
@@ -818,9 +778,6 @@ if (root.document && root.document.head) apply(read());
 
 <script>
 (function () {
-  /* Slot images are hard-coded as <img loading="lazy" decoding="async"> in the markup, so they render with no
-     JavaScript at all. data-img is kept only as a record of each slot's source. */
-
   var root = document.documentElement;
   var header = document.querySelector('header');
 
@@ -836,61 +793,20 @@ if (root.document && root.document.head) apply(read());
   setInterval(measureBar, 400);
   addEventListener('resize', measureBar);
   document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('#annClose')) setTimeout(measureBar, 0); });
-
-  /* The hero holds its breath in black and white until the person stirs.
-     One movement of the mouse - or a touch or a scroll, on screens that
-     have no mouse - and the photograph blooms into colour. The listeners
-     remove themselves after the single use. */
-  (function bloom() {
-    var hero = document.querySelector('section[data-screen-label="Hero"]');
-    if (!hero) return;
-    var events = ['mousemove', 'touchstart', 'wheel', 'scroll', 'keydown'];
-    hero.classList.add('is-veiled');   /* script-applied, so no script means no veil */
-    function wake() {
-      hero.classList.add('is-waking');
-      void hero.offsetWidth;           /* a frame between classes, so the entrance transitions */
-      hero.classList.remove('is-veiled');
-      hero.classList.add('is-colour');
-      events.forEach(function (type) { document.removeEventListener(type, wake); });
-    }
-    events.forEach(function (type) { document.addEventListener(type, wake, { passive: true, once: true }); });
-  })();
-
-  /* The headline is sized to its column in CSS (cqi). A fallback face
-     wider than Marcellus could still push it past the column, toward her;
-     then it is set smaller until it fits. */
-  (function fitHero() {
-    var col = document.querySelector('#welcome .pfa-heroin');
-    var title = col && col.querySelector('.pfa-hero__title');
-    if (!title) return;
-    function fit() {
-      title.style.fontSize = '';
-      var room = col.clientWidth - (parseFloat(getComputedStyle(col).paddingLeft) || 0) - (parseFloat(getComputedStyle(col).paddingRight) || 0);
-      var need = title.scrollWidth;
-      if (room > 0 && need > room) title.style.fontSize = (parseFloat(getComputedStyle(title).fontSize) * room / need * 0.98) + 'px';
-    }
-    fit();
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
-    addEventListener('resize', fit);
-  })();
-
-  /* Bands marked .arrive-bloom warm from grayscale into colour when a
-     third of the band reaches the screen - the hero's bloom, keyed to
-     arrival instead of first touch, because the hero's wake fires while
-     these bands are still below the fold and would spend the bloom
-     unseen. Without IntersectionObserver, colour from the start. */
-  (function arrive() {
-    var bands = [].slice.call(document.querySelectorAll('.arrive-bloom'));
-    if (!bands.length) return;
-    if (!('IntersectionObserver' in window)) { bands.forEach(function (b) { b.classList.add('is-colour'); }); return; }
-    var io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (entry) {
-        if (entry.isIntersecting) { entry.target.classList.add('is-colour'); io.unobserve(entry.target); }
-      });
-    }, { threshold: 0.35 });
-    bands.forEach(function (b) { io.observe(b); });
-  })();
-
+})();
+</script>
+<script>
+(()=>{
+const form=document.querySelector('#give form'),field=form.elements.amt,buttons=form.querySelectorAll('[data-gift]'),submit=form.querySelector('.givebtn');
+function update(value){
+ buttons.forEach(b=>b.setAttribute('aria-pressed',b.value===value));
+ submit.textContent=value && +value>0?'Donate ₹'+Number(value):'Donate now';
+}
+function choose(value){field.value='';field.required=false;field.dataset.preset=value;update(value)}
+buttons.forEach(b=>b.onclick=()=>choose(b.value));
+field.oninput=()=>{field.required=true;field.dataset.preset='';update(field.value)};
+form.addEventListener('submit',()=>{if(!field.value)field.value=field.dataset.preset});
+choose('1500');
 })();
 </script>
 <!-- CineKind opens on its film leader. A click on any CineKind link here

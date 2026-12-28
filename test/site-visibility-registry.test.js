@@ -73,7 +73,7 @@ test('Laws, its parts and its notes; Units; Policies; About: all reachable as se
   for (const id of ['top', 'watch', 'numbers', 'her-words', 'aims', 'gallery', 'rapid-response', 'carry-on']) assert.ok(ids('founder').includes(id), `founder#${id}`);
   assert.deepEqual(page('get-involved').modules.map((m) => [m.id, m.label]),
     [['volunteer', 'Volunteer'], ['membership', 'Become a member'], ['caregiver', 'Colony caregiver']], 'named as the menu names them');
-  assert.deepEqual(ids('index'), ['welcome', 'founder']);
+  assert.deepEqual(ids('index'), ['welcome', 'our-work', 'report-cruelty', 'how-you-can-help', 'founder', 'advice', 'give']);
 });
 
 test('every section on the list is really on its page, once, and every top-level section of a page is on the list', () => {

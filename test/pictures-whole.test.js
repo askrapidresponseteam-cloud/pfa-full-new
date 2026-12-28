@@ -120,7 +120,4 @@ test('no photograph of a person is cut by its frame, on any page', () => {
       assert.deepEqual(live, [], `${file}: no hover zoom on a photograph`);
     }
   }
-  /* 5 Dec 2026: no longer by limiting the band's shape; the photograph is shown whole at 3:2 at every size */
-  assert.match(read('index.html'), /\.pfa-fndr__media\{top:0;right:auto;bottom:auto;left:50%;transform:translateX\(-50%\);height:min\(100%,66\.7vw\);aspect-ratio:3\/2;/, 'the founder photograph keeps its own shape, so neither she nor the dog is cut');
-  assert.match(read('index.html'), /\.pfa-fndr__media img\{object-fit:contain;object-position:50% 50%\}\n\}/);
 });
