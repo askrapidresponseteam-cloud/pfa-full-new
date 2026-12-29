@@ -1,3 +1,13 @@
+## v1.764
+
+- **Articles: 35 more, up to October 2026, with no repeats.** Owner, 29 Dec 2026: "arent there posts till 2026", "then pls update the site, ensure no repeats". The wall holds 91, from nine papers; Mathrubhumi, Kashmir Observer, Scroll.in, Down To Earth and The Hindu are new to it.
+- The same column often ran in two papers under two headlines. Each new one was compared by subject and day with those already here and with each other, and only one of each is shown. A test fails if a page, a title or a photograph is ever there twice.
+- **Newsroom: Animal Laws of India, eighth edition.** Owner, 29 Dec 2026: "can you add this in newsroom. give proper description" (Gauri Maulekhi's reel, posted with PFA on 28 Dec 2026). The reel plays on the page, with no login; its picture is the reel's own closing frame, the book in her hands.
+- The chat gives the site's own guidance first: her columns come up when someone asks for her writing, never in place of the emergency lesson for a sick animal (lib/assist.js).
+- Held back for Ma'am: the pieces about the Supreme Court's street dog orders, those on religion, and those with sweeping health or national claims.
+- The new articles use photographs the site already had; none was on the wall before.
+- Security check: passed (every route called as an outsider, every admin route refused, no data out; the panel with hostile text in every field).
+
 ## v1.763
 
 - **The landing page is new, from the owner's own design.** Owner, 28 Dec 2026: "use this as the landing page. and let there be become a member cta as well on the landing page. next to find a unit". Donate now, Find a unit and Become a member stand together on the first screen; below are Report cruelty, four ways to help, the founder, advice and resources, and a donation of any amount.

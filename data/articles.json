@@ -1,10 +1,58 @@
 {
  "articles": [
   {
+   "id": "a-we-painted-animals",
+   "title": "Long before we named the gods, we painted animals",
+   "body": "Her introduction to Animals, Raghu Rai’s book of photographs: what animals have meant to us. By Smt. Maneka Sanjay Gandhi, in Scroll.in.",
+   "photo": "img/articles/we-painted-animals.webp"
+  },
+  {
+   "id": "a-lower-our-intolerance",
+   "title": "We should lower our intolerance",
+   "body": "Why dog bite figures mislead, and what sterilisation and patience can do for street dogs. By Smt. Maneka Sanjay Gandhi, in Down To Earth.",
+   "photo": "img/articles/lower-our-intolerance.webp"
+  },
+  {
+   "id": "a-street-dogs-human-conflict",
+   "title": "Understanding the street dogs-human conflict",
+   "body": "Long companions, now in conflict: what the law and good sense ask of cities. By Smt. Maneka Sanjay Gandhi, in The Hindu.",
+   "photo": "img/articles/street-dogs-human-conflict.webp"
+  },
+  {
+   "id": "a-vegan-diet-and-gut-bacteria",
+   "title": "Link between vegan diet and gut bacteria",
+   "body": "What eating plants may change among the microbes that live inside us. By Smt. Maneka Sanjay Gandhi, in Mathrubhumi.",
+   "photo": "img/articles/vegan-diet-and-gut-bacteria.webp"
+  },
+  {
+   "id": "a-when-vegans-face-discrimination",
+   "title": "When vegans face discrimination",
+   "body": "A sausage roll, the jokes it set off, and how vegans are treated. By Smt. Maneka Sanjay Gandhi, in Mathrubhumi.",
+   "photo": "img/articles/when-vegans-face-discrimination.webp"
+  },
+  {
+   "id": "a-what-we-wear-also-kills-earth",
+   "title": "What we wear also kills earth",
+   "body": "Cotton, silk and wool: what clothes cost the land and its animals. By Smt. Maneka Sanjay Gandhi, in Mathrubhumi.",
+   "photo": "img/articles/what-we-wear-also-kills-earth.webp"
+  },
+  {
    "id": "a-plant-based-leather-has-arrived",
    "title": "Plant based leather has arrived",
    "body": "Pineapple leaf, cactus, mushroom and coconut: the leathers that spare animals. By Smt. Maneka Sanjay Gandhi, in Garhwal Post.",
    "photo": "img/articles/plant-based-leather-has-arrived.webp"
+  },
+  {
+   "id": "a-courses-and-careers-animal-welfare",
+   "title": "Courses and careers promoting animal welfare",
+   "body": "Animal welfare as a subject in law colleges, and the work it can lead to. By Smt. Maneka Sanjay Gandhi, in Mathrubhumi.",
+   "photo": "img/articles/courses-and-careers-animal-welfare.webp"
+  },
+  {
+   "id": "a-overlooked-parvo-virus",
+   "title": "In the Throes of Overlooked Parvo Virus",
+   "body": "A virus killing thousands of puppies, and how little notice it gets. By Smt. Maneka Sanjay Gandhi, in Kashmir Observer.",
+   "photo": "img/articles/overlooked-parvo-virus.webp"
   },
   {
    "id": "a-cruel-business-of-artificially-inseminating-cows",
@@ -23,6 +71,54 @@
    "title": "Action required on adulteration of Honey",
    "body": "Fake honey, struggling bees, and what needs to change. By Smt. Maneka Sanjay Gandhi, in Garhwal Post.",
    "photo": "img/articles/action-required-on-adulteration-of-honey.webp"
+  },
+  {
+   "id": "a-how-to-battle-bird-flu",
+   "title": "How to battle bird flu?",
+   "body": "Killing whole flocks is the usual answer to bird flu. Is there a better one? By Smt. Maneka Sanjay Gandhi, in Mathrubhumi.",
+   "photo": "img/articles/how-to-battle-bird-flu.webp"
+  },
+  {
+   "id": "a-children-of-the-same-god",
+   "title": "Children of the Same God",
+   "body": "Bumblebees that solve problems, and why clever minds of every size deserve care. By Smt. Maneka Sanjay Gandhi, in Mathrubhumi.",
+   "photo": "img/articles/children-of-the-same-god.webp"
+  },
+  {
+   "id": "a-harmless-ways-wild-animals",
+   "title": "Choose harmless ways to get rid of wild animals",
+   "body": "Traps and explosives kill cruelly. Gentler ways to keep wild visitors away. By Smt. Maneka Sanjay Gandhi, in Mathrubhumi.",
+   "photo": "img/articles/harmless-ways-wild-animals.webp"
+  },
+  {
+   "id": "a-eating-baby-animals",
+   "title": "Cruel act of eating baby animals",
+   "body": "From puppies left in the garbage to the young killed for the table. By Smt. Maneka Sanjay Gandhi, in Mathrubhumi.",
+   "photo": "img/articles/eating-baby-animals.webp"
+  },
+  {
+   "id": "a-dairy-poultry-farms-pollution",
+   "title": "How dairy, poultry farms contribute to pollution",
+   "body": "What dairies, poultry sheds and slaughterhouses leave in the air and water. By Smt. Maneka Sanjay Gandhi, in Mathrubhumi.",
+   "photo": "img/articles/dairy-poultry-farms-pollution.webp"
+  },
+  {
+   "id": "a-benefits-of-vegan-diet",
+   "title": "Benefits of vegan diet",
+   "body": "Strength, stamina and protein: old doubts about plant eating, answered. By Smt. Maneka Sanjay Gandhi, in Mathrubhumi.",
+   "photo": "img/articles/benefits-of-vegan-diet.webp"
+  },
+  {
+   "id": "a-why-you-should-not-eat-meat",
+   "title": "Why you should not eat meat",
+   "body": "Land that grows feed for animals could feed people instead. By Smt. Maneka Sanjay Gandhi, in Mathrubhumi.",
+   "photo": "img/articles/why-you-should-not-eat-meat.webp"
+  },
+  {
+   "id": "a-science-and-the-dairy-dilemma",
+   "title": "Science and the Dairy Dilemma",
+   "body": "How India came to drink so much milk, and what the science says. By Smt. Maneka Sanjay Gandhi, in Mathrubhumi.",
+   "photo": "img/articles/science-and-the-dairy-dilemma.webp"
   },
   {
    "id": "a-what-pigeons-have-done-for-us",
@@ -127,6 +223,12 @@
    "photo": "img/articles/pets-prevent-allergies.webp"
   },
   {
+   "id": "a-grandparents-and-grand-children",
+   "title": "Of Grandparents and Grand Children",
+   "body": "Whales, elephants and langurs: grandmothers who help raise the young. By Smt. Maneka Sanjay Gandhi, in Kashmir Observer.",
+   "photo": "img/articles/grandparents-and-grand-children.webp"
+  },
+  {
    "id": "a-nurture-important-nature",
    "title": "Nurture is more important than nature",
    "body": "Dogs come to resemble their people, and the way we live with them shapes who they become. By Smt. Maneka Sanjay Gandhi, in The Statesman.",
@@ -151,10 +253,52 @@
    "photo": "img/articles/the-violent-sheep-wool-shearing-process.webp"
   },
   {
+   "id": "a-quality-of-egg",
+   "title": "Quality of egg is an issue",
+   "body": "Thin shells and tired hens: what an egg says about the life behind it. By Smt. Maneka Sanjay Gandhi, in The Statesman.",
+   "photo": "img/articles/quality-of-egg.webp"
+  },
+  {
+   "id": "a-pate-foie-gras",
+   "title": "A gruesome fact on ‘pate foie gras’",
+   "body": "Ducks and geese force-fed until their livers swell, for a luxury on toast. By Smt. Maneka Sanjay Gandhi, in The Statesman.",
+   "photo": "img/articles/pate-foie-gras.webp"
+  },
+  {
    "id": "a-even-maggots-are-useful",
    "title": "Even Maggots are Useful",
    "body": "How specially raised fly larvae came to help heal wounds. By Smt. Maneka Sanjay Gandhi, in Garhwal Post.",
    "photo": "img/articles/even-maggots-are-useful.webp"
+  },
+  {
+   "id": "a-cocktail-of-drugs-in-meat",
+   "title": "Beware! There Is A Cocktail Of Drugs In Your Meat",
+   "body": "Growth drugs, hormones and pesticide residues that travel from farm to plate. By Smt. Maneka Sanjay Gandhi, in Kashmir Observer.",
+   "photo": "img/articles/cocktail-of-drugs-in-meat.webp"
+  },
+  {
+   "id": "a-mythological-birds",
+   "title": "Our mythological birds",
+   "body": "Hansa, Gandaberunda and Byangoma: the birds of our old stories. By Smt. Maneka Sanjay Gandhi, in The Statesman.",
+   "photo": "img/articles/mythological-birds.webp"
+  },
+  {
+   "id": "a-termites-fascinating-insects",
+   "title": "Termites: Fascinating insects!",
+   "body": "Few are pests. The rest keep the soil under our feet alive. By Smt. Maneka Sanjay Gandhi, in The Statesman.",
+   "photo": "img/articles/termites-fascinating-insects.webp"
+  },
+  {
+   "id": "a-pesticide-in-eggs",
+   "title": "Are Eggs Safe To Eat?",
+   "body": "Fipronil in Europe’s eggs, and the questions it raises here. By Smt. Maneka Sanjay Gandhi, in Kashmir Observer.",
+   "photo": "img/articles/pesticide-in-eggs.webp"
+  },
+  {
+   "id": "a-myths-about-animals",
+   "title": "Myths About Animals You Probably Think Are True",
+   "body": "Bulls and red cloth, ostriches and sand: common beliefs put right. By Smt. Maneka Sanjay Gandhi, in Kashmir Observer.",
+   "photo": "img/articles/myths-about-animals.webp"
   },
   {
    "id": "a-do-you-understand-what-birds-say",
@@ -163,10 +307,46 @@
    "photo": "img/articles/do-you-understand-what-birds-say.webp"
   },
   {
+   "id": "a-meat-without-killing-animals",
+   "title": "Soon You’ll Be Able To Eat Meat Without Killing Animals!",
+   "body": "A future where meat needs no slaughter. By Smt. Maneka Sanjay Gandhi, in Kashmir Observer.",
+   "photo": "img/articles/meat-without-killing-animals.webp"
+  },
+  {
+   "id": "a-no-doctors-to-look-after-them",
+   "title": "‘There are no doctors to look after them’",
+   "body": "Distemper, parvo and maggots: the three killers of animals on the road. By Smt. Maneka Sanjay Gandhi, in The Statesman.",
+   "photo": "img/articles/no-doctors-to-look-after-them.webp"
+  },
+  {
    "id": "a-saints-not-sinners",
    "title": "Saints not sinners",
    "body": "Rumi, the Sufi poet who refused meat and sacrifice, as a guide to kinder eating. By Smt. Maneka Sanjay Gandhi, in The Kathmandu Post.",
    "photo": "img/articles/saints-not-sinners.webp"
+  },
+  {
+   "id": "a-arsenic-in-broiler-chicken",
+   "title": "Arsenic In Broiler Chicken Is Killing You Silently",
+   "body": "Arsenic in the broiler trade, and who ends up eating it. By Smt. Maneka Sanjay Gandhi, in Kashmir Observer.",
+   "photo": "img/articles/arsenic-in-broiler-chicken.webp"
+  },
+  {
+   "id": "a-shunning-rabbit-fur",
+   "title": "Why Fashion World is Shunning Rabbit Fur",
+   "body": "Angora is leaving the shops. The reasons are in how it is taken. By Smt. Maneka Sanjay Gandhi, in Kashmir Observer.",
+   "photo": "img/articles/shunning-rabbit-fur.webp"
+  },
+  {
+   "id": "a-nibbling-fishes",
+   "title": "Nibbling fishes",
+   "body": "Fish pedicures: bad for the fish, and a way to pass on infection. By Smt. Maneka Sanjay Gandhi, in The Kathmandu Post.",
+   "photo": "img/articles/nibbling-fishes.webp"
+  },
+  {
+   "id": "a-truth-about-poultry-farming",
+   "title": "The Truth About Poultry Farming In India",
+   "body": "What a 2017 study found around India’s poultry farms. By Smt. Maneka Sanjay Gandhi, in Kashmir Observer.",
+   "photo": "img/articles/truth-about-poultry-farming.webp"
   },
   {
    "id": "a-on-pachyderms",
@@ -187,6 +367,12 @@
    "photo": "img/articles/the-fight-against-the-superbug.webp"
   },
   {
+   "id": "a-feline-facts",
+   "title": "Feline facts",
+   "body": "A complaint about a neighbour’s cats, and what cats are really like. By Smt. Maneka Sanjay Gandhi, in The Statesman.",
+   "photo": "img/articles/feline-facts.webp"
+  },
+  {
    "id": "a-culling-not-a-solution",
    "title": "Culling not a solution",
    "body": "Killing Andaman crocodiles will not stop conflict that tourism, building and waste have caused. By Smt. Maneka Sanjay Gandhi, in The Kathmandu Post.",
@@ -197,6 +383,12 @@
    "title": "Shady business",
    "body": "Inside the smuggling of exotic animals, and the gaps in enforcement. By Smt. Maneka Sanjay Gandhi, in The Kathmandu Post.",
    "photo": "img/articles/shady-business.webp"
+  },
+  {
+   "id": "a-the-ayurvedic-way",
+   "title": "The ayurvedic way",
+   "body": "Panchgavya, a mixture made from what cows give, used to help plants grow. By Smt. Maneka Sanjay Gandhi, in The Kathmandu Post.",
+   "photo": "img/articles/the-ayurvedic-way.webp"
   },
   {
    "id": "a-safe-enough",
@@ -253,6 +445,12 @@
    "photo": "img/articles/taking-organs-animals.webp"
   },
   {
+   "id": "a-fish-in-aquariums",
+   "title": "The plight of fish in aquariums",
+   "body": "No room to swim, play or mate: a tank is no home for a fish. By Smt. Maneka Sanjay Gandhi, in Kashmir Observer.",
+   "photo": "img/articles/fish-in-aquariums.webp"
+  },
+  {
    "id": "a-imitation-for-survival",
    "title": "Imitation for survival",
    "body": "Mimicry in nature: copying to attract, to hunt and to hide. By Smt. Maneka Sanjay Gandhi, in The Kathmandu Post.",
@@ -307,6 +505,12 @@
    "photo": "img/articles/the-deception.webp"
   },
   {
+   "id": "a-street-dogs-some-facts",
+   "title": "Street Dogs: Some Facts",
+   "body": "Her answer to those who call street dogs a danger. By Smt. Maneka Sanjay Gandhi, in Kashmir Observer.",
+   "photo": "img/articles/street-dogs-some-facts.webp"
+  },
+  {
    "id": "a-clever-tricks",
    "title": "Clever tricks",
    "body": "Sharing farms and gardens with wildlife while still saving the crop. By Smt. Maneka Sanjay Gandhi, in The Kathmandu Post.",
@@ -329,6 +533,12 @@
    "title": "Poor cute creatures",
    "body": "How films, ads and viral videos push animals into the pet trade. By Smt. Maneka Sanjay Gandhi, in The Kathmandu Post.",
    "photo": "img/articles/poor-cute-creatures.webp"
+  },
+  {
+   "id": "a-buffalo-woe",
+   "title": "Heads and Tails: Buffalo woe",
+   "body": "As old in our lives as the cow, and left without her protection. By Smt. Maneka Sanjay Gandhi, in The Kathmandu Post.",
+   "photo": "img/articles/buffalo-woe.webp"
   },
   {
    "id": "a-animal-power",

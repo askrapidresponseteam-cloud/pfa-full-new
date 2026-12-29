@@ -60,3 +60,9 @@ test('the writer is given the Academy’s emergency lesson for these questions',
     assert.ok(found.some((p) => p.url === 'academy.html#g2'), q);
   }
 });
+
+test('her columns never stand in for care: none is given for a sick animal, and one is when asked for', () => {
+  for (const q of ['dog not eating', 'puppy has diarrhoea', 'my dog is sick', 'parvo in puppy']) assert.ok(!A.retrieve(q, 3).some((p) => /^articles\.html/.test(p.url)), q);
+  assert.ok(A.retrieve('article about crows', 3).some((p) => p.url === 'articles.html#a-how-interesting-are-crows'));
+  assert.ok(A.retrieve('what has maneka gandhi written on bird flu', 3).some((p) => p.url === 'articles.html#a-how-to-battle-bird-flu'));
+});

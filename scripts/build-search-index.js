@@ -181,7 +181,9 @@ function build() {
       t: title, s: 'Pages', y: 'page', u: file === 'index.html' ? 'index.html' : file,
       d: pageDesc,
       k: pageKeys,
-      b: bodyWords(text(stripped.replace(/<form\b[\s\S]*?<\/form>/gi, ' ')), title + ' ' + pageDesc + ' ' + pageKeys, 500)
+      /* every article has a row of its own, so the page does not answer for
+         a word inside one of them ("cat stuck in tree") */
+      b: file === 'articles.html' ? '' : bodyWords(text(stripped.replace(/<form\b[\s\S]*?<\/form>/gi, ' ')), title + ' ' + pageDesc + ' ' + pageKeys, 500)
     });
     /* Anchored sections: walk the page once, remembering the last id seen,
        and give every h2/h3 that can be reached by an anchor its own row. */

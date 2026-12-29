@@ -29,7 +29,7 @@
       small: small, large: small.replace(/-s\.webp$/, '.webp'), photo: pic ? pic.getAttribute('href') : '' };
   });
   /* the owner's hanging: neighbours differ in animal, colour and tone */
-  var HUNG = [22, 54, 6, 28, 4, 42, 17, 7, 39, 49, 51, 10, 29, 48, 53, 0, 41, 5, 40, 24, 50, 1, 32, 20, 13, 19, 36, 8, 26, 47, 31, 16, 34, 45, 55, 38, 9, 15, 30, 23, 14, 33, 3, 18, 27, 11, 37, 12, 43, 25, 2, 52, 44, 35, 46, 21];
+  var HUNG = [81, 23, 2, 16, 87, 7, 50, 72, 37, 63, 49, 53, 38, 57, 8, 59, 45, 29, 80, 78, 68, 43, 18, 82, 40, 71, 67, 28, 61, 55, 12, 31, 36, 4, 0, 34, 22, 88, 26, 75, 39, 60, 44, 24, 58, 65, 89, 84, 3, 6, 66, 76, 70, 83, 69, 41, 32, 73, 85, 90, 42, 25, 33, 48, 35, 74, 27, 46, 17, 56, 47, 19, 54, 5, 64, 14, 15, 51, 1, 20, 11, 77, 86, 9, 21, 10, 62, 30, 52, 13, 79];
   var all = HUNG.filter(function (i) { return works[i]; }).map(function (i) { return works[i]; });
   works.forEach(function (w) { if (all.indexOf(w) < 0) all.push(w); });   /* an article added later hangs at the end */
   function mod(v, n) { return ((v % n) + n) % n; }

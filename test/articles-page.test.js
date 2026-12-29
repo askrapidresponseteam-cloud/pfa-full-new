@@ -29,17 +29,17 @@ function open(where, size) {
 const press = (w, text) => [...w.document.querySelectorAll('.ap-menu button')].find((b) => b.textContent.replace(/\d+$/, '') === text).click();
 const results = (w) => [...w.document.querySelectorAll('.ap-result span')].map((s) => s.textContent);
 
-test('all 56 columns are in the page, newest first, each with its subject, paper, day and photograph', () => {
+test('all 91 articles are in the page, newest first, each with its subject, paper, day and photograph', () => {
   const doc = new JSDOM(page).window.document;
   const rows = [...doc.querySelectorAll('.ap-story')].map((li) => ({ id: li.id, topic: li.getAttribute('data-topic'), title: li.querySelector('h3 a'), paper: li.querySelector('.ap-stamp b').textContent,
     date: li.querySelector('.ap-stamp time').getAttribute('datetime'), pic: li.querySelector('img').getAttribute('src') }));
-  assert.equal(rows.length, 56);
-  assert.equal(new Set(rows.map((r) => r.title.href)).size, 56, 'no column twice');
-  assert.deepEqual([...new Set(rows.map((r) => r.paper))].sort(), ['Garhwal Post', 'The Kathmandu Post', 'The Statesman', 'ThePrint']);
+  assert.equal(rows.length, 91);
+  assert.equal(new Set(rows.map((r) => r.title.href)).size, 91, 'no column twice');
+  assert.deepEqual([...new Set(rows.map((r) => r.paper))].sort(), ['Down To Earth', 'Garhwal Post', 'Kashmir Observer', 'Mathrubhumi', 'Scroll.in', 'The Hindu', 'The Kathmandu Post', 'The Statesman', 'ThePrint']);
   rows.forEach((r) => {
     assert.ok(r.topic);
     assert.equal(r.title.getAttribute('rel'), 'noopener');
-    assert.match(r.title.href, /^https:\/\/(garhwalpost\.in|kathmandupost\.com|www\.thestatesman\.com|theprint\.in)\//);
+    assert.match(r.title.href, /^https:\/\/(garhwalpost\.in|kathmandupost\.com|www\.thestatesman\.com|theprint\.in|english(archives)?\.mathrubhumi\.com|kashmirobserver\.net|scroll\.in|www\.downtoearth\.org\.in|www\.thehindu\.com)\//);
     assert.ok(fs.existsSync(path.join(ROOT, r.pic)), r.pic);
     assert.ok(fs.existsSync(path.join(ROOT, r.pic.replace('-s.webp', '.webp'))), r.id + ', large');
     assert.ok(fs.statSync(path.join(ROOT, r.pic)).size < 90000, r.id + ': the wall loads small pictures');
@@ -48,6 +48,17 @@ test('all 56 columns are in the page, newest first, each with its subject, paper
   assert.deepEqual(dates, dates.slice().sort().reverse(), 'newest first');
   assert.doesNotMatch(page, /[–—]/);
   assert.doesNotMatch(page, /data:image/, 'no picture packed into the page');
+});
+
+test('no article twice: not the page, the title or the photograph, and the hanging holds each once', () => {
+  const doc = new JSDOM(page).window.document, crypto = require('crypto');
+  const norm = (s) => s.toLowerCase().replace(/[^a-z0-9]/g, '');
+  const li = [...doc.querySelectorAll('.ap-story')];
+  assert.equal(new Set(li.map((l) => norm(l.querySelector('h3').textContent))).size, li.length);
+  assert.equal(new Set(li.map((l) => l.querySelector('h3 a').href.replace(/^https?:\/\/(www\.)?/, '').replace(/\/(amp)?$/, ''))).size, li.length);
+  assert.equal(new Set(li.map((l) => crypto.createHash('md5').update(fs.readFileSync(path.join(ROOT, l.querySelector('img').getAttribute('src')))).digest('hex'))).size, li.length);
+  const hung = JSON.parse(/var HUNG = (\[[^\]]*\])/.exec(read('assets/articles.js'))[1]);
+  assert.deepEqual(hung.slice().sort((a, b) => a - b), li.map((_, i) => i));
 });
 
 test('the name stands once on the opening picture, never on every tile, and always Smt.', () => {
@@ -96,11 +107,11 @@ test('filters by subject, publication and year narrow the wall, and clear', () =
   const w = open(); const doc = w.document;
   const shown = () => new Set([...doc.querySelectorAll('.ap-tile')].map((t) => t.getAttribute('aria-label')));
   doc.querySelector('.ap-dots').click(); press(w, 'Subject'); press(w, 'Birds');
-  assert.equal(shown().size, 4); assert.match(w.id('status').textContent, /^Birds \(4\)Clear$/);
+  assert.equal(shown().size, 5); assert.match(w.id('status').textContent, /^Birds \(5\)Clear$/);
   w.id('status').querySelector('button').click();
   assert.ok(shown().size > 20); assert.equal(w.id('status').hidden, true);
   doc.querySelector('.ap-dots').click(); press(w, 'Publication');
-  assert.equal(doc.querySelectorAll('.ap-menu .ap-big').length, 4);
+  assert.equal(doc.querySelectorAll('.ap-menu .ap-big').length, 9);
 });
 
 /* One search (owner, 10 Dec 2026: "let there be 1 enterprise grade search for articles as well") */
@@ -117,7 +128,7 @@ test('the search: every word must be found, in any form, with a slip of the keys
   assert.deepEqual(ask('frogs habitat'), ['The little creature\u2019s agony'], 'every word must be found');
   assert.ok(ask('2019').length >= 5, 'by year'); assert.ok(ask('statesman').length >= 5, 'by paper');
   assert.deepEqual(ask('zzqx'), []); assert.match(doc.querySelector('.ap-total').textContent, /Nothing found/);
-  assert.equal(ask('').length, 56);
+  assert.equal(ask('').length, 91);
   ask('honey'); doc.querySelector('.ap-result').click();
   assert.equal(w.id('title').textContent, 'Action required on adulteration of Honey');
 });
@@ -138,12 +149,12 @@ test('it is under Learn, in the header and the footer, after the Resources libra
 
 test('every article has its own address, and site search and the chat land on it', () => {
   const ids = [...page.matchAll(/<li class="ap-story" id="(a-[a-z0-9-]+)"/g)].map((m) => m[1]);
-  assert.equal(ids.length, 56);
-  assert.equal(new Set(ids).size, 56);
+  assert.equal(ids.length, 91);
+  assert.equal(new Set(ids).size, 91);
   const ix = JSON.parse(read('search-index.json')).rows.filter((r) => /^articles\.html#a-/.test(r.u));
-  assert.equal(ix.length, 56, 'one site search result per article, landing on it');
+  assert.equal(ix.length, 91, 'one site search result per article, landing on it');
   const said = JSON.parse(read('assets/assistant-answers.json')).passages.filter((p) => /^articles\.html#a-/.test(p.u));
-  assert.equal(said.length, 56, 'one passage per article for the chat');
+  assert.equal(said.length, 91, 'one passage per article for the chat');
   assert.match(said.find((p) => /crows/i.test(p.h)).x, /^Article by Smt\. Maneka Sanjay Gandhi: "How interesting are Crows!", published in Garhwal Post on 4 September 2019/);
 });
 
@@ -155,9 +166,9 @@ test('every article can be upvoted, once a phone, and shared by its own short li
   const B = require('../scripts/build-articles.js');
   assert.deepEqual(JSON.parse(read('data/articles.json')).articles, B.read(page), 'npm run build:articles after a change to the page');
   assert.equal(B.withCodes(page), page, 'every row carries its code');
-  assert.equal(L.articles().length, 56);
+  assert.equal(L.articles().length, 91);
   const { stories } = require('../lib/newsroom-stories');
-  assert.equal(new Set(L.articles().map((a) => a.short).concat(stories().map((s) => s.short))).size, 56 + stories().length, 'no two share a link');
+  assert.equal(new Set(L.articles().map((a) => a.short).concat(stories().map((s) => s.short))).size, 91 + stories().length, 'no two share a link');
   const db = memoryFirestore(); const id = 'a-how-interesting-are-crows'; const key = 'k'.repeat(24);
   assert.ok(L.byId(id));
   assert.equal((await V.vote(db, { id, key, on: true, ip: '1.2.3.4' })).votes, 1);
