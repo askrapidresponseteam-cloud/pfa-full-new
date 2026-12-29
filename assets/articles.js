@@ -26,10 +26,10 @@
     var a = li.querySelector('h3 a'), small = li.querySelector('img').getAttribute('src'), pic = li.querySelector('.ap-pic');
     return { id: li.id, topic: li.getAttribute('data-topic'), short: li.getAttribute('data-short'), title: a.textContent, url: a.getAttribute('href'),
       summary: li.querySelector('.ap-sdek').textContent, paper: li.querySelector('.ap-stamp b').textContent, date: li.querySelector('time').textContent,
-      small: small, large: small.replace(/-s\.webp$/, '.webp'), photo: pic ? pic.getAttribute('href') : '' };
+      small: small, large: small.replace(/-s\.webp$/, '.webp'), photo: pic ? pic.getAttribute('href') : '', credit: pic ? pic.textContent : '' };
   });
   /* the owner's hanging: neighbours differ in animal, colour and tone */
-  var HUNG = [81, 23, 2, 16, 87, 7, 50, 72, 37, 63, 49, 53, 38, 57, 8, 59, 45, 29, 80, 78, 68, 43, 18, 82, 40, 71, 67, 28, 61, 55, 12, 31, 36, 4, 0, 34, 22, 88, 26, 75, 39, 60, 44, 24, 58, 65, 89, 84, 3, 6, 66, 76, 70, 83, 69, 41, 32, 73, 85, 90, 42, 25, 33, 48, 35, 74, 27, 46, 17, 56, 47, 19, 54, 5, 64, 14, 15, 51, 1, 20, 11, 77, 86, 9, 21, 10, 62, 30, 52, 13, 79];
+  var HUNG = [8, 32, 11, 59, 28, 30, 89, 45, 33, 21, 43, 72, 78, 20, 39, 64, 84, 82, 70, 90, 42, 52, 48, 35, 69, 63, 17, 55, 6, 61, 15, 56, 47, 66, 49, 60, 34, 22, 2, 71, 86, 87, 76, 19, 80, 51, 40, 54, 1, 58, 73, 53, 37, 29, 81, 68, 75, 74, 7, 57, 18, 41, 46, 16, 23, 3, 67, 25, 79, 83, 9, 27, 31, 5, 85, 77, 12, 14, 50, 4, 44, 88, 26, 0, 13, 36, 65, 38, 24, 62, 10];
   var all = HUNG.filter(function (i) { return works[i]; }).map(function (i) { return works[i]; });
   works.forEach(function (w) { if (all.indexOf(w) < 0) all.push(w); });   /* an article added later hangs at the end */
   function mod(v, n) { return ((v % n) + n) % n; }
@@ -162,7 +162,7 @@
     big = new Image(); big.onload = function () { if (selected === a) im.src = a.large; }; big.src = a.large;
     $('title').textContent = a.title; $('summary').textContent = a.summary; $('meta').textContent = a.topic + ' · ' + a.paper + ' · ' + a.date;
     $('read').href = a.url; $('read').setAttribute('aria-label', 'Read article in ' + a.paper + ', opens in a new tab');
-    $('credit').hidden = !a.photo; $('credit').href = a.photo || '#';
+    $('credit').hidden = !a.photo; $('credit').href = a.photo || '#'; $('credit').textContent = a.credit;
     $('place').textContent = (list.indexOf(a) + 1) + ' / ' + list.length;
     var vote = view.querySelector('[data-vote]'), share = view.querySelector('[data-share]');
     vote.setAttribute('data-vote', a.id); vote.setAttribute('data-title', a.title); vote.setAttribute('data-n', '0'); vote._busy = false;

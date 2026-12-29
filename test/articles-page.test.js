@@ -61,6 +61,19 @@ test('no article twice: not the page, the title or the photograph, and the hangi
   assert.deepEqual(hung.slice().sort((a, b) => a - b), li.map((_, i) => i));
 });
 
+/* Owner, 29 Dec 2026: "cant have her photo for article. use relevant license free image" */
+test('every photograph is free to use, and names where it is from: Pexels, or Wikimedia Commons with its author and licence', () => {
+  const doc = new JSDOM(page).window.document;
+  for (const li of doc.querySelectorAll('.ap-story')) {
+    const a = li.querySelector('.ap-pic'); assert.ok(a, li.id);
+    if (/^https:\/\/www\.pexels\.com\/photo\//.test(a.href)) continue;
+    assert.match(a.href, /^https:\/\/commons\.wikimedia\.org\/wiki\/File:/, li.id);
+    assert.match(a.textContent, /^Photograph: .+, (CC (BY|BY-SA) \d\.\d( IN)?|CC0|public domain)(, cropped)?$/, li.id);
+  }
+  const w = open('#a-nurture-important-nature'); assert.equal(w.id('credit').textContent, 'Photograph');
+  w.location.hash = ''; const v = open('#a-buffalo-woe'); assert.equal(v.id('credit').textContent, 'Photograph: Fabian Roudra Baroi, CC BY-SA 4.0');
+});
+
 test('the name stands once on the opening picture, never on every tile, and always Smt.', () => {
   const w = open(); const doc = w.document;
   assert.equal(doc.querySelectorAll('.ap-splash b').length, 1);

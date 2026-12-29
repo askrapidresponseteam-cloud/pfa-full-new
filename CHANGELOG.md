@@ -1,3 +1,10 @@
+## v1.765
+
+- **Articles: no staged portrait on a column, and every photograph free to use.** Owner, 29 Dec 2026, of the woman and puppy on "Nurture is more important than nature": "cant have her photo for article. use relevant license free image". It is now a dog in its owner's arms (Pexels).
+- The 35 photographs v1.764 took from elsewhere on the site carried no source, so each is replaced by one that fits its column and is free to use: Wikimedia Commons, its author and licence under the story, linked to its page.
+- The wall is hung again so that no two of one animal are near each other. A test fails if a photograph has no source, or none that is free.
+- Security check: passed (every route called as an outsider, every admin route refused, no data out; the panel with hostile text in every field).
+
 ## v1.764
 
 - **Articles: 35 more, up to October 2026, with no repeats.** Owner, 29 Dec 2026: "arent there posts till 2026", "then pls update the site, ensure no repeats". The wall holds 91, from nine papers; Mathrubhumi, Kashmir Observer, Scroll.in, Down To Earth and The Hindu are new to it.
