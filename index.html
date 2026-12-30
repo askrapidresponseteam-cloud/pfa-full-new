@@ -8,7 +8,7 @@
      landing page"). assets/updates.js lifts it; it lifts itself after 9s. -->
 <script id="pfa-arriving">(function(){if(/^#(watch-[\w-]+|theatre-long\?f=\d+)/.test(location.hash||'')){var d=document.documentElement;d.classList.add('pfa-arriving');setTimeout(function(){d.classList.remove('pfa-arriving');},9000);}})();</script>
 <style id="pfa-arriving-css">html.pfa-arriving body::before{content:"";position:fixed;inset:0;z-index:2147480000;background:#000}html.pfa-arriving body::after{content:"";position:fixed;left:50%;top:50%;z-index:2147480001;width:34px;height:34px;margin:-17px 0 0 -17px;border:2px solid rgba(255,255,255,.25);border-top-color:#fff;border-radius:50%;animation:pfa-arr 0.9s linear infinite}@keyframes pfa-arr{to{transform:rotate(360deg)}}@media (prefers-reduced-motion:reduce){html.pfa-arriving body::after{animation:none}}</style>
-<meta name="pfa-build" content="v1.765">
+<meta name="pfa-build" content="v1.766">
 <title>People for Animals | India’s largest animal welfare organisation</title>
 <meta name="description" content="Report cruelty, find your nearest unit, read what the law actually says, or give. People for Animals turns moments of crisis into second chances for animals across the country.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -269,6 +269,12 @@ a:hover{opacity:.65}
 /* under the pinned bar; the announcement strip, when there is one, comes between and takes its own height */
 #pfaHome .stage{margin-top:var(--bar,81px)}
 #pfaHome .pfa-ann ~ .stage{margin-top:0}
+#pfaHome .drawn{padding-top:0}
+#pfaHome .drawn .path{gap:8px}
+#pfaHome .drawn .path p{margin-bottom:0}
+#pfaHome .drawn .drawn__all{margin-top:36px}
+/* between a phone and a wide screen the third button goes under the first two, clear of her arm */
+@media(min-width:761px) and (min-aspect-ratio:4/5){#pfaHome .invitation .actions{max-width:38vw}}
 #pfaHome .film video{background:#111}
 #pfaHome .giving{margin-bottom:clamp(46px,6vw,96px)}
 @media(max-width:760px),(max-aspect-ratio:4/5){#pfaHome .invitation .door:nth-child(3){grid-column:1/-1}}
@@ -397,6 +403,7 @@ css += 'body>:not(.announce):not(header):not(.pfa-tabs):not(.pfa-footer):not(.mn
 + '#pfa-gone p{margin:0;font-size:16px}'
 + '#pfa-gone a{color:inherit;text-decoration:underline;text-underline-offset:4px}';
 }
+s.pages.forEach(function (p) { css += '[data-needs-page="' + p + '"]{display:none!important}'; });
 return { css: css, gone: gone };
 }
 function blocked(url, state, anchors) {
@@ -627,6 +634,18 @@ watcher.observe(el)
 <a class="story" href="articles.html"><figure><img src="img/articles-elephant.webp" width="1280" height="853" loading="lazy" decoding="async" alt=""></figure><div class="stack"><h3>Articles by Smt. Maneka Sanjay Gandhi</h3><p>Read about wildlife, the lives of farm animals and more.</p><span class="textlink">Read articles</span></div></a>
 <a class="story" href="newsroom.html"><figure><img src="img/achievements/rec-076.webp" width="800" height="450" loading="lazy" decoding="async" alt=""></figure><div class="stack"><h3>From the field</h3><p>Follow rescue stories and updates on cruelty cases.</p><span class="textlink">Visit the newsroom</span></div></a>
 </div></section>
+<!-- The shop (owner, 30 Dec 2026: "can you add a section on shop as well on the landing page..
+     it shouldnt sound like mktng or sales"): the drawings and who made them. No price, no offer. -->
+<section class="group frame drawn" id="designs" data-needs-page="shop"><h2>Animals, drawn by designers</h2>
+<p>Some of India’s designers have each made a T-shirt with People for Animals. The money from them supports our work for animals.</p>
+<div class="paths">
+ <a class="path" href="shop.html#raw-mango"><figure><img src="img/home-shop-raw-mango.webp" width="620" height="569" loading="lazy" decoding="async" alt="White T-shirt with a painted dog lying down"></figure><h3>Raw Mango</h3><p>A dog at rest.</p></a>
+ <a class="path" href="shop.html#jj-valaya"><figure><img src="img/home-shop-jj-valaya.webp" width="640" height="587" loading="lazy" decoding="async" alt="Cream T-shirt with a drawing of a deer"></figure><h3>J J Valaya</h3><p>A deer, standing still.</p></a>
+ <a class="path" href="shop.html#varun-bahl"><figure><img src="img/home-shop-varun-bahl.webp" width="600" height="550" loading="lazy" decoding="async" alt="Sand T-shirt with a person holding a cat and a dog"></figure><h3>Varun Bahl</h3><p>A cat, a dog and their friend.</p></a>
+ <a class="path" href="shop.html#sabyasachi"><figure><img src="img/home-shop-sabyasachi.webp" width="600" height="550" loading="lazy" decoding="async" alt="White T-shirt with tigers under an umbrella"></figure><h3>Sabyasachi</h3><p>Tigers in the shade.</p></a>
+</div>
+<p class="drawn__all"><a class="textlink" href="shop.html">See all the designs</a></p>
+</section>
 <!-- A channel partner's service (19 Dec 2026). In the page empty and hidden; filled and
      shown by assets/partner-cards.js only while the panel's Channel Partners section has
      the service open and its home page placement on. -->

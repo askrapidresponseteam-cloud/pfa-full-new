@@ -75,3 +75,18 @@ test('the first screen ends at the screen, with the announcement strip or withou
   assert.match(HTML, /height:calc\(100svh - var\(--bar,81px\) - var\(--pfa-ann-h,0px\) - var\(--tabbar,0px\)\)/);
   assert.match(read('assets/announce.js'), /--pfa-ann-h/);
 });
+
+/* Owner, 30 Dec 2026: "can you add a section on shop as well on the landing page.. it shouldnt sound like mktng or sales" */
+test('the shop on the landing page: four designs by name, each going to its own T-shirt, and nothing that sells', () => {
+  const sec = main.querySelector('#designs'), shop = read('shop.html');
+  const cards = [...sec.querySelectorAll('.path')]; assert.equal(cards.length, 4);
+  cards.forEach((a) => {
+    const id = a.getAttribute('href').split('#')[1];
+    assert.match(shop, new RegExp(`<article class="item" id="${id}"[\\s\\S]{0,200}data-designer="${a.querySelector('h3').textContent}"`));
+    assert.ok(a.querySelector('img').alt);
+  });
+  assert.doesNotMatch(sec.textContent, /₹|%|\b(buy|shop|sale|offer|discount|limited|exclusive|edition|now|price|cart|bag)\b|!/i);
+  const V = require('../assets/site-visibility.js');
+  assert.match(V.PFA_VISIBILITY.plan({ pages: ['shop'], modules: [] }, 'index').css, /\[data-needs-page="shop"\]\{display:none!important\}/);
+  assert.equal(sec.getAttribute('data-needs-page'), 'shop');
+});

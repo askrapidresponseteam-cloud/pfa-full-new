@@ -175,6 +175,8 @@
         + '#pfa-gone p{margin:0;font-size:16px}'
         + '#pfa-gone a{color:inherit;text-decoration:underline;text-underline-offset:4px}';
     }
+    /* A section that is only about another page goes when that page does. */
+    s.pages.forEach(function (p) { css += '[data-needs-page="' + p + '"]{display:none!important}'; });
     return { css: css, gone: gone };
   }
 

@@ -370,6 +370,7 @@ css += 'body>:not(.announce):not(header):not(.pfa-tabs):not(.pfa-footer):not(.mn
 + '#pfa-gone p{margin:0;font-size:16px}'
 + '#pfa-gone a{color:inherit;text-decoration:underline;text-underline-offset:4px}';
 }
+s.pages.forEach(function (p) { css += '[data-needs-page="' + p + '"]{display:none!important}'; });
 return { css: css, gone: gone };
 }
 function blocked(url, state, anchors) {

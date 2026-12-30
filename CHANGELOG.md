@@ -1,3 +1,9 @@
+## v1.766
+
+- **The landing page shows the shop's designs.** Owner, 30 Dec 2026: "can you add a section on shop as well on the landing page.. it shouldnt sound like mktng or sales". "Animals, drawn by designers": four T-shirts shown by their drawing and who made it, each going to its own place in the shop. No price, no offer. It can be switched off in the panel, and goes by itself when the shop is.
+- On a middling window "Become a member" ran across the caregiver's arm; there it now stands under the other two buttons.
+- Security check: passed (every route called as an outsider, every admin route refused, no data out; the panel with hostile text in every field).
+
 ## v1.765
 
 - **Articles: no staged portrait on a column, and every photograph free to use.** Owner, 29 Dec 2026, of the woman and puppy on "Nurture is more important than nature": "cant have her photo for article. use relevant license free image". It is now a dog in its owner's arms (Pexels).
