@@ -42,7 +42,7 @@ function engine() {
   };
   win.window = win; win.self = win; win.globalThis = win; doc.defaultView = win;
   vm.runInContext(read('pfa-search.js'), vm.createContext(win), { filename: 'pfa-search.js' });
-  return new Promise((resolve) => setImmediate(() => setImmediate(() => resolve(win.PFASearch))));
+  return new Promise((resolve) => win.PFASearch.ready(() => resolve(win.PFASearch)));
 }
 
 let S;

@@ -1,3 +1,14 @@
+## v1.767
+
+- **The website costs less to run, and its pages are lighter.** Owner, 31 Dec 2026: "how is pfa website consuming 1k per month ... keep in ming ux cannot be compromised". Read from Google's bill for 1 to 30 December: downloads 457 rupees, database reads 271, the fixed address for email 165, stored passwords 100.
+- The search index (230 KB) is fetched when somebody goes to search, not on every page. A finger or pointer on the search button starts it; the curated rows answer until it lands.
+- The landing page's film is a third lighter and looks the same.
+- The units page fetches a photograph when its unit is chosen and the strip's tiles as they come into view, from light copies (scripts/build-unit-photos.py). The originals stay, and nothing is clipped.
+- The panel's Overview still refreshes every half minute, but no longer reads every register each time: what is left of the test data is remembered, and forms never copied to an inbox are looked for on opening, after a press and every ten minutes.
+- New membership photographs are looked for only while the panel is on screen, and at once when it is looked at again.
+- The database's indexes go up with each deploy, so the check on open payments reads only the open ones.
+- Security check: passed (every route called as an outsider, every admin route refused, no data out; the panel with hostile text in every field).
+
 ## v1.766
 
 - **The landing page shows the shop's designs.** Owner, 30 Dec 2026: "can you add a section on shop as well on the landing page.. it shouldnt sound like mktng or sales". "Animals, drawn by designers": four T-shirts shown by their drawing and who made it, each going to its own place in the shop. No price, no offer. It can be switched off in the panel, and goes by itself when the shop is.

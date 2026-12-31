@@ -1161,11 +1161,15 @@
         label.innerHTML = esc(rows.length === 1 ? 'One result' : 'Top ' + rows.length) + seeAll;
         if (res.corrected) label.innerHTML += ' <span class="pfa-search__dym">Did you mean <a href="#" data-fill="' + esc(res.corrected) + '">' + esc(res.corrected) + '</a>?</span>';
       }
-      if (!rows.length) {
+      if (!pageReady && (!rows.length || mode === 'closest')) {
+        /* the whole index is still on its way: not yet "nothing matched" */
+        label.innerHTML = 'Searching for “' + esc(q) + '”…';
+        rows = []; mode = 'results';
+      } else if (!rows.length) {
         label.innerHTML = 'Nothing matched “' + esc(q) + '”. Check the spelling or start from one of these.';
         rows = popularRows(4); mode = 'popular';
       }
-      emit('pfa:search', { query: q, results: res.rows.length, corrected: res.corrected, surface: 'overlay' });
+      if (pageReady) emit('pfa:search', { query: q, results: res.rows.length, corrected: res.corrected, surface: 'overlay' });
     }
     list.dataset.mode = mode;
     list.innerHTML = rows.map(function (r, i) { return rowHtml(r, mode === 'results' ? q : '', i); }).join('');
@@ -1206,6 +1210,7 @@
     overlay.hidden = false;
     document.documentElement.classList.add('pfa-search-open');
     render(input.value);
+    warm();
     if (!liveHits) loadPopular(function () { if (overlay && !overlay.hidden && !input.value.trim()) render(''); });
     /* Focused now, inside the tap that opened it: an iPhone raises the
        keyboard only for a field focused in the tap itself, and a focus one
@@ -1430,25 +1435,46 @@
     box.value = q; box.dispatchEvent(new Event('input', { bubbles: true }));
     setTimeout(function () { box.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 150);
   }
-  function ready() {
-    handoff();
+  /* The whole index is fetched when somebody goes to search, not when a page
+     opens (31 Dec 2026: it was 230 KB on every page for every visitor, near
+     half of the landing page, and most never search). A finger or pointer on
+     the search button starts it, so it is usually in before the first letter
+     is typed; opening the box, the results page and a question in the chat
+     start it too. Until it lands the curated rows answer. */
+  var asked = false, queue = [];
+  function warm(after) {
+    if (typeof after === 'function') { if (pageReady) after(); else queue.push(after); }
+    if (asked) return;
+    asked = true;
     var waiting = 2;
     function go() {
       waiting -= 1;
       if (waiting) return;
       var root = document.querySelector('[data-search-page]');
-      if (root) initPage(root);
       pageReady = true;
+      if (root) initPage(root);
       if (overlay && !overlay.hidden) render(input.value);
+      queue.splice(0).forEach(function (f) { try { f(); } catch (_) { /* the next one still runs */ } });
     }
     mergeCrawl(go);
     loadAnchors(go);
+  }
+  function near(e) {
+    if (asked) return;
+    var t = e.target;
+    if (t && t.closest && t.closest('[data-open-search]')) warm();
+  }
+  ['pointerover', 'pointerdown', 'touchstart', 'focusin'].forEach(function (type) { document.addEventListener(type, near, { passive: true }); });
+  function ready() {
+    handoff();
+    if (document.querySelector('[data-search-page]')) warm();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ready); else ready();
 
   /* The panel changed what is hidden while this page was open
      (assets/chrome.js says so): answer again with the new state. */
   window.addEventListener('pfa:visibility', function () {
+    if (!asked) return;
     loadAnchors(function () {
       var root = document.querySelector('[data-search-page]');
       if (root && pageReady) renderPage(root);
@@ -1456,5 +1482,5 @@
     });
   });
 
-  window.PFASearch = { search: search, complete: complete, open: open, close: close, index: function () { return INDEX; } };
+  window.PFASearch = { ready: warm, search: search, complete: complete, open: open, close: close, index: function () { return INDEX; } };
 })();

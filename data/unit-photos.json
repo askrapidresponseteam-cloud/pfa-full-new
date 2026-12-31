@@ -1,0 +1,402 @@
+{
+ "agra": {
+  "from": "agra.jpg",
+  "sha1": "d79ae26856bbc4889622c594c29606133b06d301",
+  "ar": 1.0
+ },
+ "ahmedabad": {
+  "from": "ahmedabad.jpg",
+  "sha1": "eded6c40438ae0ea71946367466b1b9c59542424",
+  "ar": 1.0
+ },
+ "ahmednagar": {
+  "from": "ahmednagar.jpg",
+  "sha1": "13bffba93e896bd585a43cdcc815c77daeb1017e",
+  "ar": 1.0
+ },
+ "alipurduar": {
+  "from": "alipurduar.jpg",
+  "sha1": "4e0785700a3a64d003a25bcc346e4f954ac18cf6",
+  "ar": 1.0
+ },
+ "alwar": {
+  "from": "alwar.jpg",
+  "sha1": "503099da98eb4f77e56ba4da33878bb61b831773",
+  "ar": 1.0
+ },
+ "aurangabad": {
+  "from": "aurangabad.jpg",
+  "sha1": "da17f478c37cccbc3f91a9aadf1ee4a10d33842f",
+  "ar": 1.0
+ },
+ "badaun": {
+  "from": "badaun.jpg",
+  "sha1": "740d14c5fea4af491215df6ec7cf2506e7f9f55f",
+  "ar": 1.0
+ },
+ "bangalore": {
+  "from": "bangalore.jpg",
+  "sha1": "f35c15cf78ea3de44570f54de92ee93f9a6b9df2",
+  "ar": 1.0
+ },
+ "bharatpur": {
+  "from": "bharatpur.jpg",
+  "sha1": "707bf024660fa5307ff2227a3c4ff9073dc50263",
+  "ar": 1.0
+ },
+ "bhiwadi": {
+  "from": "bhiwadi.jpg",
+  "sha1": "7c9f6e8b230c7dc7d7107c72eedd211953089960",
+  "ar": 0.753
+ },
+ "bhopal": {
+  "from": "bhopal.jpg",
+  "sha1": "afc0601476a6a87b10a7074118e03e2432d70575",
+  "ar": 1.0
+ },
+ "bhubaneshwar": {
+  "from": "bhubaneshwar.png",
+  "sha1": "6a03cfa44b239b4917ff6470de634d84d1fbd205",
+  "ar": 1.0
+ },
+ "calicut": {
+  "from": "calicut.jpg",
+  "sha1": "8192b1d387db581ef49f411554f0506800d52117",
+  "ar": 1.0
+ },
+ "charkhi-dadri": {
+  "from": "charkhi-dadri.jpg",
+  "sha1": "5bb018138de46b936a6d0d837a4d325699793f09",
+  "ar": 0.855
+ },
+ "dehradun": {
+  "from": "dehradun.jpg",
+  "sha1": "2f95547282d9d1514bc6589e858929d37efdc8db",
+  "ar": 1.0
+ },
+ "dhar": {
+  "from": "dhar.jpg",
+  "sha1": "30803d8775d895c6cb58c29e918785c470caceb9",
+  "ar": 1.0
+ },
+ "durg-bhilai": {
+  "from": "durg-bhilai.png",
+  "sha1": "d831a9125727ee1394b39c9abebbb495ca5dc8e4",
+  "ar": 1.4903
+ },
+ "faridabad": {
+  "from": "faridabad.jpg",
+  "sha1": "059ddda4913a9dc58becbbfe9c2febe3ea97c595",
+  "ar": 0.75
+ },
+ "firozabad": {
+  "from": "firozabad.jpg",
+  "sha1": "1b13405edd0331967d58c36ad79bf03ac31ebe67",
+  "ar": 1.0
+ },
+ "ghaziabad": {
+  "from": "ghaziabad.jpg",
+  "sha1": "fd9f25355c2620b1b974f1b2ed8371cb337af88c",
+  "ar": 1.0
+ },
+ "gondia": {
+  "from": "gondia.jpg",
+  "sha1": "b856fe86dc148a19f1dff7e296a924a36e50668a",
+  "ar": 1.0
+ },
+ "gurgaon-sadhana": {
+  "from": "gurgaon-sadhana.jpg",
+  "sha1": "dcf2391065b6e9f428622b3c13de3f243ee0e112",
+  "ar": 1.0
+ },
+ "guwahati": {
+  "from": "guwahati.jpg",
+  "sha1": "c9b50f516364517d1248a2dfae4a6986baae5b64",
+  "ar": 1.0
+ },
+ "hanumangarh": {
+  "from": "hanumangarh.jpg",
+  "sha1": "35be32f419d67c1a448ad7aef7685af5eb9c0dc0",
+  "ar": 1.0
+ },
+ "haridwar": {
+  "from": "haridwar.jpg",
+  "sha1": "6ee816bffd6653d25f032eb722f37f8efe33a231",
+  "ar": 1.0
+ },
+ "hooghly": {
+  "from": "hooghly.jpg",
+  "sha1": "f9614360aa3b285f5240b2dbe5fb8653ae1e6ea9",
+  "ar": 1.0
+ },
+ "hubli": {
+  "from": "hubli.jpg",
+  "sha1": "e4f881c440255603ff9a85b6f80e916043c4c10e",
+  "ar": 1.0
+ },
+ "indore": {
+  "from": "indore.jpg",
+  "sha1": "f083576e888d1506d8807b565ec095fcc34d5a1d",
+  "ar": 1.0
+ },
+ "jaipur": {
+  "from": "jaipur.jpg",
+  "sha1": "c2507fd78279f91f8ab0df3bd991b62b587d0dda",
+  "ar": 1.0
+ },
+ "jalandhar": {
+  "from": "jalandhar.jpg",
+  "sha1": "0d88aeb055a8381dac4779c7e178623608062965",
+  "ar": 1.0
+ },
+ "kalimpong": {
+  "from": "kalimpong.jpg",
+  "sha1": "215d9d83e25fa30b3a8d96897605139ad6b25d50",
+  "ar": 1.0
+ },
+ "kanpur": {
+  "from": "kanpur.jpg",
+  "sha1": "4f2ddeb8eae7068e7043c0e731af41df30e73578",
+  "ar": 1.0
+ },
+ "kendrapara": {
+  "from": "kendrapara.jpg",
+  "sha1": "194b265d71064ba62613d0008ed66fdb2dc24bd3",
+  "ar": 1.0
+ },
+ "khamgaon": {
+  "from": "khamgaon.jpg",
+  "sha1": "27810d51511ace1c56e3ea2b604f85503e5e636e",
+  "ar": 1.0
+ },
+ "kolhapur": {
+  "from": "kolhapur.jpg",
+  "sha1": "f9614360aa3b285f5240b2dbe5fb8653ae1e6ea9",
+  "ar": 1.0
+ },
+ "kollam": {
+  "from": "kollam.jpg",
+  "sha1": "0ba965e753c755061611d21eef5c576d15f48698",
+  "ar": 1.0
+ },
+ "kota": {
+  "from": "kota.jpg",
+  "sha1": "59fef3e711eadbc21c1dd4437f177a1d657dcd54",
+  "ar": 1.0
+ },
+ "kotabagh": {
+  "from": "kotabagh.jpg",
+  "sha1": "4c5781b904fee5a47dbfb1012a18b5704816e962",
+  "ar": 1.0
+ },
+ "kumbakonam": {
+  "from": "kumbakonam.jpg",
+  "sha1": "ef017f152d44cb926a061b1537e0be6db194e1ee",
+  "ar": 1.0
+ },
+ "latur-i": {
+  "from": "latur-i.jpg",
+  "sha1": "ac5ea835ac90ea65b7f1beca73b85e2207ab13d5",
+  "ar": 1.0
+ },
+ "latur-ii": {
+  "from": "latur-ii.jpg",
+  "sha1": "6128470249d689fa00d096304e76d1eb21ddb767",
+  "ar": 1.0
+ },
+ "lucknow-ii": {
+  "from": "lucknow-ii.jpg",
+  "sha1": "cb1ec09ef99e57654b5e188dd112a98167397e32",
+  "ar": 0.75
+ },
+ "lucknow": {
+  "from": "lucknow.jpg",
+  "sha1": "a9156063d8af93f85c1f1348d5efa5d55e135b9a",
+  "ar": 1.0
+ },
+ "madurai": {
+  "from": "madurai.jpg",
+  "sha1": "c3b260cca290878bbf5cb9e7d186dbe552aa0b0f",
+  "ar": 1.0
+ },
+ "malkangiri": {
+  "from": "malkangiri.jpg",
+  "sha1": "1a4315da7a70db85678a4b8405238a90ddf0ff5c",
+  "ar": 1.0
+ },
+ "moradabad": {
+  "from": "moradabad.jpg",
+  "sha1": "af106aa8fb86f51bf893c97820a7661debda74cb",
+  "ar": 1.0
+ },
+ "mumbai": {
+  "from": "mumbai.jpg",
+  "sha1": "d7b1c39148b64f7b6045f94fb7430644a2c04794",
+  "ar": 1.0
+ },
+ "mysore": {
+  "from": "mysore.jpg",
+  "sha1": "6f4228804ef2dbf59b1e2ab32c8e3d7accd47c32",
+  "ar": 1.0
+ },
+ "nagpur-vidarbha": {
+  "from": "nagpur-vidarbha.jpg",
+  "sha1": "ba087453f56d23a2e16a353f280dec7903fe06fe",
+  "ar": 1.0
+ },
+ "nashik": {
+  "from": "nashik.jpg",
+  "sha1": "7b7d9974078c4fff48b9489263079f58f73fd73d",
+  "ar": 1.0
+ },
+ "pakyong": {
+  "from": "pakyong.jpg",
+  "sha1": "91172c0552e54acfebc5eec52bc037b3f551cde3",
+  "ar": 1.0
+ },
+ "pali-marwar": {
+  "from": "pali-marwar.jpg",
+  "sha1": "edb7c75d7d2554224d25f9db72b649bc538c7eda",
+  "ar": 1.0
+ },
+ "panchgani": {
+  "from": "panchgani.jpg",
+  "sha1": "c02fc676c5ba74274c4d3579c8e39341163bdb79",
+  "ar": 1.0
+ },
+ "parbhani": {
+  "from": "parbhani.jpg",
+  "sha1": "89cf7164f37329906a5b420489e51d6a2d53d918",
+  "ar": 0.668
+ },
+ "ponda": {
+  "from": "ponda.jpg",
+  "sha1": "67a28ae443e45f313a6fe95c40e3bd0a66d4f6e9",
+  "ar": 1.0
+ },
+ "raiganj": {
+  "from": "raiganj.jpg",
+  "sha1": "d8d66a461f2a88ba349398de8f7c0994eda09564",
+  "ar": 1.0
+ },
+ "rohilkhand-bareilly": {
+  "from": "rohilkhand-bareilly.jpg",
+  "sha1": "f17f88f9654d1802c1ea3c00e386df40c3d3b097",
+  "ar": 1.0
+ },
+ "roorkee": {
+  "from": "roorkee.jpg",
+  "sha1": "09e432456d94f2172836b4bc67825b335391fd6d",
+  "ar": 1.0
+ },
+ "sambalpur": {
+  "from": "sambalpur.jpg",
+  "sha1": "49d4e3716240c0e8a1c5de0f746de33f28e0c1ab",
+  "ar": 1.0
+ },
+ "secunderabad": {
+  "from": "secunderabad.jpg",
+  "sha1": "061277a3641bc223f846d9d33dd3fbd928bc3790",
+  "ar": 1.0
+ },
+ "shahjahanpur-i": {
+  "from": "shahjahanpur-i.jpg",
+  "sha1": "5c3ffa9b0fb11185c750d2ae58f4dc8c63ce751c",
+  "ar": 0.853
+ },
+ "shahjahanpur-ii": {
+  "from": "shahjahanpur-ii.jpg",
+  "sha1": "1c480a7d017ca15f7fcf8fd54bda91689e916e69",
+  "ar": 1.0
+ },
+ "shillong": {
+  "from": "shillong.jpg",
+  "sha1": "5c5351c17e419804f5085a0deed99c8df70be509",
+  "ar": 1.0
+ },
+ "shimla": {
+  "from": "shimla.jpg",
+  "sha1": "d42a9abcf3bd472b5b21cf2d17629c215d446224",
+  "ar": 1.0
+ },
+ "siliguri": {
+  "from": "siliguri.jpg",
+  "sha1": "f53d661e5127f2c49044757602ecec8309c38a9f",
+  "ar": 1.0
+ },
+ "sirohi": {
+  "from": "sirohi.jpg",
+  "sha1": "488dc03ca7209b18379c25071f71ee0159524b9a",
+  "ar": 0.662
+ },
+ "sivakasi": {
+  "from": "sivakasi.jpg",
+  "sha1": "94054693a434f6d0850b1f329e1217daa997c6b7",
+  "ar": 1.0
+ },
+ "sriganganagar": {
+  "from": "sriganganagar.jpg",
+  "sha1": "dc8b0fb7e147ea0eac4c17f8be02dbf8fb8e9b77",
+  "ar": 1.0
+ },
+ "suratgarh": {
+  "from": "suratgarh.jpg",
+  "sha1": "41dae573d5db00bc6c846b32ca4229a4d881c2ac",
+  "ar": 1.0
+ },
+ "talcher-ii": {
+  "from": "talcher-ii.jpg",
+  "sha1": "7dcaf0b115cdf6bfce6ba09f5eb6802a68e7522e",
+  "ar": 1.0
+ },
+ "talcher": {
+  "from": "talcher.jpg",
+  "sha1": "bdf78af9743e70219ae933ca15566596590611b2",
+  "ar": 1.0
+ },
+ "tambaram": {
+  "from": "tambaram.jpg",
+  "sha1": "b6af4d5c9930dcdffbb80f2a40ea1a86dd6160bb",
+  "ar": 1.0
+ },
+ "thiruvananthapuram": {
+  "from": "thiruvananthapuram.jpg",
+  "sha1": "5eef92d1ce6304c379ef2d8c1a411a0003cadee5",
+  "ar": 0.75
+ },
+ "thrissur": {
+  "from": "thrissur.jpg",
+  "sha1": "611cb1fd48a1128d197a3f02c6aa435e20772a3e",
+  "ar": 0.841
+ },
+ "tirupur": {
+  "from": "tirupur.jpg",
+  "sha1": "eea7feb1b7875a2f95f0730d1d281fab763462aa",
+  "ar": 1.0
+ },
+ "trichy": {
+  "from": "trichy.jpg",
+  "sha1": "760cd55cda679f2bc32ba32484801d3c346628b8",
+  "ar": 1.3387
+ },
+ "udaipur": {
+  "from": "udaipur.jpg",
+  "sha1": "e9675be19c2b70f82c75fa076d9d70318cd0058a",
+  "ar": 0.814
+ },
+ "uttar-dinajpur": {
+  "from": "uttar-dinajpur.jpg",
+  "sha1": "de575040b249b011079b9d4fdbed758055be4d97",
+  "ar": 0.66
+ },
+ "vasco": {
+  "from": "vasco.png",
+  "sha1": "d831a9125727ee1394b39c9abebbb495ca5dc8e4",
+  "ar": 1.4903
+ },
+ "wardha": {
+  "from": "wardha.png",
+  "sha1": "d831a9125727ee1394b39c9abebbb495ca5dc8e4",
+  "ar": 1.4903
+ }
+}

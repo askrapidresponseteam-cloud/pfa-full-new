@@ -297,6 +297,7 @@ async function searchWith(state) {
   const ctx = vm.createContext(win);
   vm.runInContext(read('assets/site-visibility.js'), ctx, { filename: 'site-visibility.js' });
   vm.runInContext(read('pfa-search.js'), ctx, { filename: 'pfa-search.js' });
+  win.PFASearch.ready();
   for (let i = 0; i < 5; i += 1) await new Promise((r) => setImmediate(r));
   return win.PFASearch;
 }

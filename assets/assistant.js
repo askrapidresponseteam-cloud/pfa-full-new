@@ -634,17 +634,19 @@
       }).catch(function () { finish(a.id, { units: mine, place: place }); });
     }
     if (a.type === 'search') {
-      var rows = [];
-      try {
-        /* only pages that match: when nothing does, the search offers its
-           closest guesses, which are not an answer (17 Nov 2026: a name was
-           answered with Care Guides) */
-        var found = window.PFASearch && a.q ? window.PFASearch.search(a.q, { limit: 5 }) : null;
-        if (found && found.via !== 'closest') rows = (found.rows || []).map(function (r) { return { title: r.t, url: r.u, desc: r.d || '' }; });
-      } catch (_) { rows = []; }
+      /* the search's index is fetched on the first question, not with the page */
+      var searchIn = window.PFASearch && window.PFASearch.ready ? new Promise(function (r) { window.PFASearch.ready(r); }) : null;
       /* the site's own words that answer it (16 Nov 2026): its paragraphs,
          as scripts/build-answer-index.js gathers them, read once */
-      return Promise.all([siteText(), publicPeople()]).then(function (got) {
+      return Promise.all([siteText(), publicPeople(), searchIn]).then(function (got) {
+        var rows = [];
+        try {
+          /* only pages that match: when nothing does, the search offers its
+             closest guesses, which are not an answer (17 Nov 2026: a name was
+             answered with Care Guides) */
+          var found = window.PFASearch && a.q ? window.PFASearch.search(a.q, { limit: 5 }) : null;
+          if (found && found.via !== 'closest') rows = (found.rows || []).map(function (r) { return { title: r.t, url: r.u, desc: r.d || '' }; });
+        } catch (_) { rows = []; }
         var passage = null;
         var people = [];
         /* a reply to the conversation itself ("didn't understand"): no

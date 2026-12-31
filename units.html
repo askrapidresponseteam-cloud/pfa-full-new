@@ -852,7 +852,7 @@ if (root.document && root.document.head) apply(read());
   <a class="pfa-tab" href="shop.html" data-tab="shop"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.6 3.5 3.5 6.3l1.9 4 2-.9v11.1h9.2V9.4l2 .9 1.9-4-5.1-2.8c-.5 1.5-1.8 2.4-3.4 2.4s-2.9-.9-3.4-2.4Z"/></svg><span class="pfa-tab__badge" aria-hidden="true"></span><span class="pfa-tab__label">Shop</span></a>
   <button class="pfa-tab pfa-tab--menu" type="button" data-tab="menu" aria-controls="mnav" aria-expanded="false"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span class="pfa-tab__label">Menu</span></button>
 </nav>
-<script src="assets/chrome.js?v=b720faae3a"></script>
+<script src="assets/chrome.js?v=4780ed6674"></script>
 
 <main>
 
@@ -1919,7 +1919,11 @@ if (root.document && root.document.head) apply(read());
      takes the photograph's own shape (fit, below), and the photograph fills
      it exactly, every pixel of it shown. A logo with clear parts sits on
      white, so its black lettering is never lost on a dark ground. */
-  function photoCss(p){ return 'url("' + p.url + '") center / 100% 100% no-repeat #fff'; }
+  function layer(u){ return 'url("' + u + '") center / 100% 100% no-repeat'; }
+  /* the large picture over its own small one, which is usually here already,
+     so a unit's photograph shows at once and sharpens as the rest arrives */
+  function photoCss(p){ return layer(p.url) + (p.small ? ',' + layer(p.small) : '') + ' #fff'; }
+  function tileCss(p){ return layer(p.small || p.url) + ' #fff'; }
   function art(ix){ return photos[ix] ? photoCss(photos[ix]) : paintCss(ix); }
   /* the box a photograph of shape ar (width over height) takes inside a
      space of shape room: as large as fits, centred, the rest the mat's own */
@@ -1970,9 +1974,34 @@ if (root.document && root.document.head) apply(read());
     im.onerror = function(){ probeOne(ix, s, k + 1); };
     im.src = url;
   }
+  /* 31 Dec 2026: every original was fetched on every visit, 8.4 MB of them.
+     scripts/build-unit-photos.py makes a light copy and a small tile of
+     each and writes its shape (width over height) here. The tile is fetched
+     as the strip brings it into view, the large one when its unit is
+     chosen. A photograph not in the table is still found the old way. */
+  var PHOTO_AR = /* unit-photos */{"agra":1.0,"ahmedabad":1.0,"ahmednagar":1.0,"alipurduar":1.0,"alwar":1.0,"aurangabad":1.0,"badaun":1.0,"bangalore":1.0,"bharatpur":1.0,"bhiwadi":0.753,"bhopal":1.0,"bhubaneshwar":1.0,"calicut":1.0,"charkhi-dadri":0.855,"dehradun":1.0,"dhar":1.0,"durg-bhilai":1.4903,"faridabad":0.75,"firozabad":1.0,"ghaziabad":1.0,"gondia":1.0,"gurgaon-sadhana":1.0,"guwahati":1.0,"hanumangarh":1.0,"haridwar":1.0,"hooghly":1.0,"hubli":1.0,"indore":1.0,"jaipur":1.0,"jalandhar":1.0,"kalimpong":1.0,"kanpur":1.0,"kendrapara":1.0,"khamgaon":1.0,"kolhapur":1.0,"kollam":1.0,"kota":1.0,"kotabagh":1.0,"kumbakonam":1.0,"latur-i":1.0,"latur-ii":1.0,"lucknow-ii":0.75,"lucknow":1.0,"madurai":1.0,"malkangiri":1.0,"moradabad":1.0,"mumbai":1.0,"mysore":1.0,"nagpur-vidarbha":1.0,"nashik":1.0,"pakyong":1.0,"pali-marwar":1.0,"panchgani":1.0,"parbhani":0.668,"ponda":1.0,"raiganj":1.0,"rohilkhand-bareilly":1.0,"roorkee":1.0,"sambalpur":1.0,"secunderabad":1.0,"shahjahanpur-i":0.853,"shahjahanpur-ii":1.0,"shillong":1.0,"shimla":1.0,"siliguri":1.0,"sirohi":0.662,"sivakasi":1.0,"sriganganagar":1.0,"suratgarh":1.0,"talcher-ii":1.0,"talcher":1.0,"tambaram":1.0,"thiruvananthapuram":0.75,"thrissur":0.841,"tirupur":1.0,"trichy":1.3387,"udaipur":0.814,"uttar-dinajpur":0.66,"vasco":1.4903,"wardha":1.4903}/* end */;
+  rows.forEach(function(r, ix){
+    var s = slug(r.city), ar = PHOTO_AR[s];
+    if (ar) photos[ix] = { url: 'media/units/web/' + s + '.webp', small: 'media/units/web/' + s + '-s.webp', ar: ar };
+  });
+  function drawTile(ix){
+    var tile = stripEl.children[ix] && stripEl.children[ix].querySelector('.gth__p');
+    if (tile && photos[ix]) tile.style.background = tileCss(photos[ix]);
+  }
+  function watchTiles(){
+    if (!('IntersectionObserver' in window)) { rows.forEach(function(r, ix){ drawTile(ix); }); return; }
+    var io = new IntersectionObserver(function(seen){
+      seen.forEach(function(e){
+        if (!e.isIntersecting) return;
+        io.unobserve(e.target);
+        drawTile([].indexOf.call(stripEl.children, e.target));
+      });
+    }, { root: stripEl, rootMargin: '0px 600px' });
+    [].forEach.call(stripEl.children, function(el){ io.observe(el); });
+  }
   function probePhotos(){
     rows.forEach(function(r, ix){
-      var s = slug(r.city); if (!s) return;
+      var s = slug(r.city); if (!s || photos[ix]) return;
       probeOne(ix, s, 0);
     });
   }
@@ -2065,13 +2094,14 @@ if (root.document && root.document.head) apply(read());
     b.className = 'gth';
     b.setAttribute('aria-label', 'PFA ' + r.city + ' unit' + (r.name ? ', ' + r.name : ''));
     var n = document.createElement('span'); n.className = 'gth__n'; n.textContent = pad(ix + 1);
-    var p = document.createElement('span'); p.className = 'gth__p'; p.style.background = art(ix);
+    var p = document.createElement('span'); p.className = 'gth__p'; p.style.background = photos[ix] ? '#fff' : paintCss(ix);
     fitTile(p, ix);
     b.appendChild(n); b.appendChild(p);
     b.addEventListener('click', function(){ show(ix); });
     stripEl.appendChild(b);
   });
   probePhotos();
+  watchTiles();
   window.addEventListener('resize', function(){ [].slice.call(artEl.querySelectorAll('.ugal__paint')).forEach(function(el){ fitPaint(el); }); });
   document.addEventListener('keydown', function(e){
     var t = e.target && e.target.tagName;

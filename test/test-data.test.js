@@ -138,13 +138,27 @@ test('the line is the end of 20 Oct 2026 in India', () => {
 
 test('the panel is told what would move, and nothing moves until it is asked', async () => {
   await seed();
-  const before = JSON.stringify(dump());
+  const before = dump();
   const seen = await call(route());
   assert.equal(seen.statusCode, 200, seen.raw);
   assert.equal(seen.json.until, '20 Oct 2026');
   assert.deepEqual(seen.json.counts, { cases: 3, payments: 3, cards: 1, emails: 2, records: TOP });
   assert.equal(seen.json.moved, null);
-  assert.equal(JSON.stringify(dump()), before, 'looking changed nothing');
+  const now = dump();
+  delete now[`${TEST.ROOT}/preview`];
+  assert.deepEqual(now, before, 'looking changed nothing but its own remembered answer');
+
+  /* asked again, every register is not read again (31 Dec 2026) */
+  const whole = TEST.preview;
+  let read = 0;
+  TEST.preview = (...a) => { read += 1; return whole(...a); };
+  try {
+    assert.deepEqual((await call(route())).json, seen.json, 'the same answer');
+    assert.equal(read, 0, 'from the one remembered');
+    await call(route(), { method: 'POST', body: { action: 'archive' } });
+    assert.equal((await call(route())).json.counts.records, 0, 'and after a press, the new one');
+    assert.equal(read, 1);
+  } finally { TEST.preview = whole; }
 });
 
 test('only a super administrator can move them', async () => {

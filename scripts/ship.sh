@@ -441,6 +441,15 @@ else
 fi
 rm -f "$RULES_LOG"
 
+# 31 Dec 2026: firestore.indexes.json was never deployed, so the check on open
+# payments read every recent payment, 144 times a day. --non-interactive: an
+# index on the project that is not in the file is left alone, never deleted.
+# Google builds a new index in a few minutes; until then, and if this fails,
+# the code asks the wider question, so nothing waits on it.
+step "The database's indexes"
+npx --yes firebase-tools deploy --only firestore:indexes --non-interactive --project "$PROJECT" \
+  || printf '\n\033[33m  Warning:\033[0m the indexes were not deployed this time. The site works the same; the next deploy tries again.\n'
+
 step "The public website's own Hosting site on Firebase"
 # 24 Nov 2026 (owner: "next month I plan to migrate main site to firebase"):
 # the website is deployed to Firebase too, to its own Hosting site, so it can

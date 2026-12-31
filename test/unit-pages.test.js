@@ -127,7 +127,7 @@ test('no unit\'s photograph is ever clipped: its frame and its tile take the pho
   /* owner, 30 Nov 2026: "can u ensure photos are not clipped. not even 1 should be clipped" */
   const html = read('units.html');
   assert.doesNotMatch(html, /center 18% \/ cover/, 'no photograph laid over its frame with cover');
-  assert.match(html, /function photoCss\(p\)\{ return 'url\("' \+ p\.url \+ '"\) center \/ 100% 100% no-repeat #fff'; \}/);
+  assert.match(html, /function layer\(u\)\{ return 'url\("' \+ u \+ '"\) center \/ 100% 100% no-repeat'; \}/, 'every layer fills the frame');
   assert.match(html, /photos\[ix\] = \{ url: url, ar: \(im\.naturalWidth \/ im\.naturalHeight\) \|\| 0\.75 \};/);
   assert.match(html, /fitPaint\(next, ix\);/);
   assert.match(html, /fitTile\(p, ix\);/);

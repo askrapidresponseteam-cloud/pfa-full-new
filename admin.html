@@ -1765,10 +1765,14 @@ window.addEventListener('unhandledrejection', function (event) {
 
   /* `after` is a line to say once the section is drawn again, so the answer
      to a press is not wiped by the redraw that follows it. */
+  var missedKept = null, missedAt = 0;
   function mailbox(after) {
     var box = $('#mailbox');
     if (!box) return Promise.resolve();
-    return api('/api/admin/mail-check').then(function (m) {
+    /* the costly list: on opening, after a press, every ten minutes */
+    var quick = !after && missedKept && Date.now() - missedAt < 600000;
+    return api('/api/admin/mail-check' + (quick ? '?quick=1' : '')).then(function (m) {
+      if (m.missed) { missedKept = m.missed; missedAt = Date.now(); } else m.missed = missedKept;
       var to = (m.inboxes || []).join(', ');
       var failing = m.failing || [];
       var resendable = failing.filter(function (r) { return r.canResend; });
@@ -4682,7 +4686,7 @@ window.addEventListener('unhandledrejection', function (event) {
   var photoSeen = -1;
   var photoTimer = null;
   function photoWatch() {
-    if (!can('membership') || $('#app').hidden) return;
+    if (!can('membership') || $('#app').hidden || document.hidden) return;
     api('/api/admin/membership?queue=review').then(function (d) {
       var rows = d.rows || [];
       var n = (d.counts || {}).review || rows.length;
@@ -4730,7 +4734,10 @@ window.addEventListener('unhandledrejection', function (event) {
     birthdayWatch();
     if (can('livechat') && window.PFALiveChat) window.PFALiveChat.watch();
     photoWatch();
-    if (!photoTimer && can('membership')) photoTimer = setInterval(photoWatch, 60000);
+    if (!photoTimer && can('membership')) {
+      photoTimer = setInterval(photoWatch, 60000);
+      document.addEventListener('visibilitychange', photoWatch);
+    }
     if (!can('submissions')) return;
     var look = function () {
       if ($('#app').hidden) return;

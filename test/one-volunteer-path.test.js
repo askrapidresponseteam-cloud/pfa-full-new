@@ -101,7 +101,7 @@ test('search sends "volunteer", in any of its forms, to the one application', as
   };
   win.window = win; win.self = win; win.globalThis = win; doc.defaultView = win;
   vm.runInContext(read('pfa-search.js'), vm.createContext(win), { filename: 'pfa-search.js' });
-  const S = await new Promise((r) => setImmediate(() => setImmediate(() => r(win.PFASearch))));
+  const S = await new Promise((r) => win.PFASearch.ready(() => r(win.PFASearch)));
   for (const q of ['volunteer', 'volunteering', 'volunteer at shelter', 'volunteer in delhi', 'volunteer at sgacc', 'volunteer with animals']) {
     const first = S.search(q, { limit: 1 }).rows[0];
     assert.equal(first && first.u, 'get-involved.html#volunteer', `"${q}" opened ${first && first.u}`);
